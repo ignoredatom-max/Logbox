@@ -7,25 +7,19 @@
 ---
 
 ## 1. Active Task
-**Comprehensive SVG Icon System & Complete Zero-Emoji Overhaul**
+**Single-Rating Rewatch Rule — Remove Rating & Review from Rewatched Entries**
 
 ## 2. Objective
-- Eliminate all emojis throughout the application and replace them with modern, sharp vector SVGs and clean typography.
-- Re-architect favourite hearts with scalable, animated SVG vectors (`renderFavHeartSvg`).
-- Replace action and status icons (Share, Delete, Add/Edit status dropdowns, Timeline badges, Search empty states) with crisp SVGs.
-- Standardize platform and social icons (Settings sheet, About modal) with dedicated SVGs.
-- Replace close buttons with high-DPI vector cross elements.
-- Ensure 100% consistency across Android, iOS, Windows, and Linux.
+- Prevent asking for a rating or review when logging or editing any title marked or auto-detected as `Rewatched` so users rate a title once.
+- Remove rating and review data from rewatched entries (both on save and via startup/sync migration for existing rewatched logs).
+- Ensure every UI view cleanly omits rating badges and reviews on rewatched entries without falling back to `Decent`.
 
 ## 3. Relevant Source Files
-- `index.html` — `renderFavHeartSvg`, `SVG_ICONS`, modal templates, status dropdowns, timeline badges, external links.
-- `LOGGER-VAULT/` — Updated changelog and task tracking.
+- `index.html` — `isRewatchedEntry`, `getEntryRatingKey`, `migrateRatings`, `statusOpts`, `isEntryRewatch`, `getModalRewatchState`, `updateStatusDependentFields`, `openModal`, `#saveBtn`, `renderRow`, `renderFavs`, `openShareCard`, `renderProfile`, `profileCard`, `findMatchingLoggedEntry`, `showInfoCard`, `pubDiaryRow`, `pubPosterCard`, `renderPublicStats`, `renderSearchItemCard`, `openCollectionOverlay`, `renderDeepPersonalSection`.
+- `LOGGER-VAULT/` — Updated feature, component, changelog, and task notes.
 
 ## 4. Work Completed
-1. **Row Favourite Spacing & Scale Fix**: Render heart only when `e.fav` is true, eliminating empty gap before review note icon (`ᯓ`); reduced heart size to `11px`.
-1. **Vector Heart System**: Introduced `renderFavHeartSvg` across Diary rows and Favourites views, replacing `❤️`/`🤍`.
-2. **Clean Typography Statuses**: Removed all status dropdown emojis (`⚡`, `♾️`, `🏆`, `❌`, `🎬`, `📺`), switching to clean labels.
-3. **SVG Action Icons**: Added SVG Share, Trash, Search, Bookmark, Calendar, and Repeat icons.
-4. **Settings & About Overhaul**: Replaced all emojis in Settings and About with sharp SVG vectors (Google Auth, Cloud sync, TMDB, IGDB, Mail, Instagram, Discord, Telegram).
-5. **Close Buttons**: Converted all modal and sheet close buttons to crisp vector crosses.
-6. **Platform Certification Badges**: Standardized age rating country indicators to clean ISO badges (`US`, `GB`, `JP`, `INTL`).
+1. **Modal & Save Enforcement**: Added `Rewatched` to `statusOpts()` across films, series, and games; hid `#ratingField` and `#notesField` and saved `rating: ''`, `notes: ''` whenever `status === 'rewatched'` or `isEntryRewatch()` matches.
+2. **Timestamp-Safe Rewatch Detection**: Updated `isEntryRewatch()` with `isSameMediaEntry()` and `x.id < effectiveId` on edits so original entries stay editable while rewatches/replays cannot re-rate.
+3. **Migration & Cleanup**: Extended `migrateRatings()` (`lgr_migrated_v5_rewatch_clean`) across `localStorage`, Firestore `fsLoad`/`refreshAllUserData`, `fsLoadPublic`, and JSON import to strip `rating` and `notes` from rewatched entries.
+4. **Zero-Fallback Rendering**: Updated all diary, profile, share, search, collection, deep card, and public views to use `getEntryRatingKey()` / `isRewatchedEntry()` and hide rating/review elements on rewatched logs.

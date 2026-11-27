@@ -16,5 +16,5 @@ Tactile touch-friendly controls for selecting 4-tier ratings and contextual medi
   - `Peak`: Vibrant purple (`#bf5af2`) with purple glow.
 - **Active State High Contrast**: The active button text transitions to solid black (`#000000`, font-weight 800) for sharp readability against the colored pill.
 - **Gesture Support**: Supports both instant button clicks and smooth continuous drag/swipe gestures across the bar with haptic vibration feedback.
-- **Zero-Loss Data Migration**: Legacy `mediocre` entries automatically migrate to `decent` on app startup across local storage caches and Firestore cloud documents, backed by a persistent one-time check flag (`lgr_migrated_v4_ratings`).
-- **Status Pickers**: Context-aware buttons (Films: *Watched, Want to watch*; Series: *Watching, Completed, Dropped*; Games: *Completed, Started, Ongoing, Backlog*).
+- **Zero-Loss Data Migration**: Legacy `mediocre` entries automatically migrate to `decent` on app startup, and rewatched entries automatically clear legacy ratings/reviews across local storage caches and Firestore cloud documents (`lgr_migrated_v5_rewatch_clean`).
+- **Status Pickers**: Context-aware options (Films: *Watched, Rewatched, Dropped*; Series: *Watching, Finished, Rewatched, Dropped*; Games: *Started, Ongoing, Completed, Rewatched, Dropped*). Selecting `Rewatched` or matching a rewatch hides Rating and Review controls.

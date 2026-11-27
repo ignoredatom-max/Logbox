@@ -9,6 +9,12 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Single-Rating Rewatch Rule (No Rating or Review on Rewatches)
+- **No Rating or Review Prompts for Rewatches**: Added `Rewatched` as an explicit status option across films, series, and games, and updated the Add/Edit modal (`updateStatusDependentFields()`, `getModalRewatchState()`) to hide both Rating and Review whenever an entry is marked `Rewatched` or auto-detected as a rewatch (`isEntryRewatch()`).
+- **One Rating Per Title**: Fixed `isEntryRewatch()` timestamp/ID awareness so editing an original watch remains editable while subsequent rewatches/replays cannot re-rate or add reviews (and logging a new higher season of a TV series still unlocks rating/review).
+- **Removed Ratings & Reviews from Existing Rewatched Entries**: Extended `migrateRatings()` (flag `lgr_migrated_v5_rewatch_clean`) to strip `rating` and `notes` from existing rewatched entries across `localStorage`, Firestore sync/refresh, public views, and JSON backup imports.
+- **Clean UI Rendering**: Added `isRewatchedEntry()` / `getEntryRatingKey()` so Diary rows, Favourites, Profile stats, Top Picks, Share Cards, Universal Search, Collection chips, Deep Cards, and Public Profiles omit rating pills and reviews for rewatched entries rather than falling back to `Decent`.
+
 ### November 2026 — Comprehensive SVG Icon System & Zero-Emoji Overhaul
 - **Full Emoji Elimination**: Replaced all user-facing emojis throughout the app with bespoke, modern, inline SVG icons and clean typography.
 - **List Row Favourite Spacing & Size Polish**: Conditionally rendered `.row-fav-inline` only on favourited entries (`e.fav ? ... : ''`), eliminating the phantom gap before the review note indicator (`ᯓ`) on non-favourited items. Reduced heart size to a compact, proportionate `11px` with zero padding.

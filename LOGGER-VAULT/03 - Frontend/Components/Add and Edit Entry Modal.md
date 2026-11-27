@@ -12,8 +12,8 @@ Floating squircle sheet used to create a new diary log entry or edit an existing
 - **Form Controls**:
   - Live title search integration with autocomplete suggestions.
   - Media type toggle (Film, Series, Game).
-  - Status selector (Watched, Finished, Completed, Watching, Started, Dropped).
+  - Status selector (`Watched`, `Finished`, `Completed`, `Watching`, `Started`, `Ongoing`, `Rewatched`, `Dropped`).
   - TV Season picker (automatically fetches and lists seasons from TMDB).
-  - Tactile 5-tier rating slider with colored track fill.
-  - Multiline notes and review quote input.
+  - Tactile 4-tier rating bar (`Skip`, `Decent`, `Excellent`, `Peak`) — hidden automatically when status is `Started` (games) or when the entry is marked/detected as `Rewatched`.
+  - Multiline notes and review quote input — hidden automatically alongside Rating for `Started` games and `Rewatched` entries.
   - Favorite toggle switch.

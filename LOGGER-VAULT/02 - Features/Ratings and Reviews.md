@@ -14,8 +14,9 @@ Emotive, non-numeric evaluation system providing immediate clarity on how much a
 | `excellent`| Excellent | `--green: #00c566` | High quality, outstanding execution |
 | `peak` | Peak | `--purple: #bf5af2` | Masterpiece, personal favorite |
 
-> [!NOTE] Legacy Tier Migration
-> In November 2026, the intermediate *Mediocre* tier was sunset. All historical entries with `rating: "mediocre"` are seamlessly and automatically migrated to `rating: "decent"` across both local caches and Firestore, with zero data loss. Legacy backups containing `mediocre` also safely alias to `Decent`.
+> [!NOTE] Legacy Tier Migration & Single-Rating Rewatch Rule
+> - In November 2026, the intermediate *Mediocre* tier was sunset (`mediocre` → `decent` across local caches and Firestore).
+> - Rewatched entries (whether marked `Rewatched` in Status or auto-detected via `isEntryRewatch()`) do not ask for or store a rating or review, enforcing a single rating per title. Startup/sync migration (`lgr_migrated_v5_rewatch_clean`) strips any legacy rating and review fields from existing rewatched entries, and UI views omit rating/review badges for rewatched logs.
 
 ## Interactive Rating Bar
 - Segmented pill container (`.rating-bar`, height `46px`, `border-radius: 14px`) spanning 100% modal dialog width.

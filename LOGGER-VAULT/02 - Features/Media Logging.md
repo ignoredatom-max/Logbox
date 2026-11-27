@@ -16,9 +16,10 @@ The central activity of Logger: logging an entertainment title (movie, TV series
    - *Movies*: Watched status, 5-tier rating slider, date picker, notes, favorite toggle.
    - *TV Series*: Season picker up to last watched season, automatic episode counts.
    - *Games*: Status options (*Completed, Started, Ongoing, Dropped, Backlog*).
-4. **Rewatch Detection**:
-   - The app scans existing `DATA` for matching title and media type.
-   - If logging a previously finished movie or lower/equal TV season, automatically assigns `rewatched: true` and displays an indigo badge.
+4. **Rewatch Detection & Single-Rating Rule**:
+   - Users can mark any movie, series, or game as `Rewatched` via the Status picker, or trigger automatic rewatch detection (`isEntryRewatch()`) when logging a previously logged movie, an equal/lower TV season, or a replay of a completed game.
+   - Rewatched entries hide both the Rating bar and Review field on logging/editing and save with empty `rating` and `notes` (`rewatched: true`), ensuring a title is rated only once.
+   - One-time startup/sync migration (`migrateRatings()`) strips any legacy ratings and reviews from existing rewatched entries across `localStorage` and Firestore.
 5. **Persistence**:
    - Generates unique ID (`Date.now()`).
    - Appends to in-memory `DATA`.

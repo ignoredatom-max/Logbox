@@ -6778,7 +6778,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
         </div>
         <div class="tmdb-attr" id="tmdbAttr">Movie &amp; series data from <a href="https://www.themoviedb.org" target="_blank" style="color:var(--teal);text-decoration:none">TMDB</a></div>
       </div>
-      <div class="dup-banner" id="dupBanner">Already in your log · saving will tag as Rewatched.</div>
+      <div class="dup-banner" id="dupBanner">Already in your log · saving will tag as Rewatched (rating &amp; review skipped).</div>
       <div class="sel-preview" id="selPreview">
         <img class="sel-img" id="selImg" src="" alt="">
         <div class="sel-info"><div class="sel-title" id="selName"></div><div class="sel-sub" id="selSub"></div></div>
@@ -7187,6 +7187,7 @@ async function fsLoadPublic(uid){
       })
     ]);
     DATA = (snapEntries && snapEntries.docs) ? snapEntries.docs.map(d => d.data()) : [];
+    migrateRatings(DATA);
     window.DATA = DATA;
     
     let wlItems = [];
@@ -7265,31 +7266,53 @@ const RATINGS=['skip','decent','excellent','peak'];
 const RATING_LABELS={skip:'Skip',decent:'Decent',excellent:'Excellent',peak:'Peak',mediocre:'Decent'};
 const RATING_CLASS={skip:'r-skip',decent:'r-decent',excellent:'r-excellent',peak:'r-peak',mediocre:'r-decent'};
 
-// ── RATING MIGRATION (Safely upgrade 'mediocre' -> 'decent' with zero data loss) ──
+function isRewatchedEntry(e){
+  return !!(e && (e.rewatched || e.status === 'rewatched'));
+}
+function getEntryRatingKey(e){
+  if(!e || isRewatchedEntry(e)) return '';
+  if(e.rating === 'mediocre') return 'decent';
+  return RATINGS.includes(e.rating) ? e.rating : '';
+}
+
+// ── RATING & REWATCH MIGRATION (Upgrade 'mediocre' -> 'decent' & strip rating/review from rewatched entries) ──
 function getRatingIdx(r){
   if(r === 'mediocre') return 1;
   const idx = RATINGS.indexOf(r);
-  return idx >= 0 ? idx : 1;
+  return idx >= 0 ? idx : -1;
 }
 window.getRatingIdx = getRatingIdx;
 
 function migrateRatings(entries){
   if(!Array.isArray(entries) || entries.length === 0) return { changed: false, entries: [], migrated: [] };
-  // Quick bail-out: if no mediocre entries exist, return immediately without allocating
-  let hasMediocre = false;
+  // Quick bail-out: if no legacy or rewatched-with-rating/review entries exist, return immediately without allocating
+  let needsWork = false;
   for(let i = 0; i < entries.length; i++){
-    if(entries[i] && entries[i].rating === 'mediocre'){
-      hasMediocre = true;
+    const e = entries[i];
+    if(!e) continue;
+    const rewatched = isRewatchedEntry(e);
+    if((!rewatched && e.rating === 'mediocre') || (rewatched && ((e.rating || '') !== '' || (e.notes || '') !== '' || !e.rewatched))){
+      needsWork = true;
       break;
     }
   }
-  if(!hasMediocre) return { changed: false, entries, migrated: [] };
+  if(!needsWork) return { changed: false, entries, migrated: [] };
 
   let changed = false;
   const migrated = [];
   entries.forEach(e => {
-    if(e && e.rating === 'mediocre'){
+    if(!e) return;
+    let dirty = false;
+    const rewatched = isRewatchedEntry(e);
+    if(rewatched){
+      if((e.rating || '') !== ''){ e.rating = ''; dirty = true; }
+      if((e.notes || '') !== ''){ e.notes = ''; dirty = true; }
+      if(!e.rewatched){ e.rewatched = true; dirty = true; }
+    } else if(e.rating === 'mediocre'){
       e.rating = 'decent';
+      dirty = true;
+    }
+    if(dirty){
       changed = true;
       migrated.push(e);
     }
@@ -7297,7 +7320,7 @@ function migrateRatings(entries){
   return { changed, entries, migrated };
 }
 
-const MIGRATION_FLAG = 'lgr_migrated_v4_ratings';
+const MIGRATION_FLAG = 'lgr_migrated_v5_rewatch_clean';
 function migrateAllLocalCaches(){
   try {
     // If this device has already completed migration, skip entirely (0 load overhead)
@@ -7350,15 +7373,18 @@ function statusOpts(t){
     {v:'started',l:'Started'},
     {v:'ongoing',l:'Ongoing'},
     {v:'done',l:'Completed'},
+    {v:'rewatched',l:'Rewatched'},
     {v:'dropped',l:'Dropped'}
   ];
   if(t==='movie') return [
     {v:'done',l:'Watched'},
+    {v:'rewatched',l:'Rewatched'},
     {v:'dropped',l:'Dropped'}
   ];
   return [
     {v:'watching',l:'Watching'},
     {v:'done',l:'Finished'},
+    {v:'rewatched',l:'Rewatched'},
     {v:'dropped',l:'Dropped'}
   ];
 }
@@ -7640,7 +7666,7 @@ function isStartedGameActive(entry, allData){
   // A started entry is active if there is NO completed (done) entry for this game
   // logged on or after this started entry's timestamp (or referencing this startedDate)
   const isCompleted = dataset.some(x => {
-    if(x.type !== 'game' || x.status !== 'done' || x.id === entry.id) return false;
+    if(x.type !== 'game' || (x.status !== 'done' && x.status !== 'rewatched') || x.id === entry.id) return false;
     const sameGame = (igdbId && x.igdbId && Number(x.igdbId) === igdbId) ||
                      (cleanTitle(x.title || '') === cleanTitle(title));
     if(!sameGame) return false;
@@ -7657,7 +7683,7 @@ function isStartedGameActive(entry, allData){
 function shouldDisplayInLog(entry, allData){
   if(!entry) return false;
   if(entry.type !== 'game') return true;
-  if(entry.status === 'done' || entry.status === 'ongoing') return true;
+  if(entry.status === 'done' || entry.status === 'ongoing' || entry.status === 'rewatched') return true;
   return isStartedGameActive(entry, allData);
 }
 
@@ -7673,7 +7699,7 @@ function renderLog(){
     .filter(x => shouldDisplayInLog(x, allData));
   if(sortBy==='new')  list.sort((a,b)=>b.id-a.id);
   if(sortBy==='old')  list.sort((a,b)=>a.id-b.id);
-  if(sortBy==='rate') list.sort((a,b)=>getRatingIdx(b.rating)-getRatingIdx(a.rating));
+  if(sortBy==='rate') list.sort((a,b)=>getRatingIdx(getEntryRatingKey(b))-getRatingIdx(getEntryRatingKey(a)));
   if(sortBy==='az')   list.sort((a,b)=>a.title.localeCompare(b.title));
   if(!list.length){
     container.innerHTML='<div class="empty"><div class="empty-ico-svg"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg></div><div class="empty-title">Nothing in your diary yet</div><div class="empty-sub">Tap ＋ in the bottom nav to start tracking</div></div>'+FOOTER;
@@ -7703,12 +7729,13 @@ function renderRow(e,i){
   const icon=getTypeIcon(e.type);
   const day=new Date(e.id).getDate();
   const thumb=renderPosterHtml(e.poster, e.title, e.type, 'row-thumb', 'row-thumb-ph');
-  const rKey=RATINGS.includes(e.rating)?e.rating:'decent';
-  const rBadge=`<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`;
-  const sKey=e.rewatched?'rewatched':(e.status||'done');
+  const isRewatch=isRewatchedEntry(e);
+  const rKey=getEntryRatingKey(e);
+  const rBadge=rKey?`<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`:'';
+  const sKey=isRewatch?'rewatched':(e.status||'done');
   const sPill=`<span class="pill ${pillCls[sKey]||'pill-done'}">${getPillLabel(sKey,e.type,e)}</span>`;
   const typeIco=`<span class="row-type-ico">${icon}</span>`;
-  const noteIco=e.notes?`<span class="note-icon">ᯓ</span>`:'';
+  const noteIco=(!isRewatch && e.notes && e.notes.trim())?`<span class="note-icon">ᯓ</span>`:'';
   const fav=e.fav?`<button class="row-fav-inline on" onclick="toggleFav(${e.id},event)" aria-label="Toggle Favourite">${renderFavHeartSvg(true, 11)}</button>`:'';
   return `<div class="row ${e.type}" style="animation-delay:${Math.min(i*0.03,0.4)}s" onclick="event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})">
     <div class="row-day">${day}</div>
@@ -7786,14 +7813,18 @@ function renderFavs(){
   }
   favs.sort((a,b)=>b.id-a.id);
   el.innerHTML=favs.map((e,i)=>{
-    const rKey=RATINGS.includes(e.rating)?e.rating:'decent';
+    const rKey=getEntryRatingKey(e);
+    const isRewatch=isRewatchedEntry(e);
+    const badgeHtml=rKey
+      ? `<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`
+      : (isRewatch ? `<span class="pill pill-rewatched">${getPillLabel('rewatched',e.type,e)}</span>` : '');
     const thumb=renderPosterHtml(e.poster, e.title, e.type, 'fav-thumb', 'fav-ph');
     return `<div class="fav-card ${e.type}" style="animation-delay:${i*0.04}s" onclick="event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})">
       ${thumb}
       <div class="fav-info">
         <div class="fav-title">${e.title}</div>
         <div class="fav-sub">${[e.year,e.genre].filter(Boolean).join(' · ')||'-'}</div>
-        <div style="margin-top:5px"><span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span></div>
+        ${badgeHtml ? `<div style="margin-top:5px">${badgeHtml}</div>` : ''}
       </div>
       <button class="row-fav on" onclick="toggleFav(${e.id},event)" aria-label="Remove from Favourites">${renderFavHeartSvg(true, 18)}</button>
     </div>`;
@@ -9094,10 +9125,22 @@ async function refreshAllUserData(isManual = false){
         const snap = await getDocs(colEntries());
         if(snap && snap.docs && snap.docs.length > 0){
           DATA = snap.docs.map(d => d.data());
+          const mRes = migrateRatings(DATA);
           cacheWrite(DATA);
+          if(mRes.changed && currentUser && mRes.migrated.length > 0){
+            mRes.migrated.forEach(entry => {
+              try {
+                setDoc(doc(db_fs, `users/${currentUser.uid}/entries/${entry.id}`), entry);
+              } catch(e){}
+            });
+          }
         } else if(!DATA || !DATA.length){
           const cached = cacheRead();
-          if(cached && cached.length) DATA = cached;
+          if(cached && cached.length){
+            DATA = cached;
+            const mRes = migrateRatings(DATA);
+            if(mRes.changed) cacheWrite(DATA);
+          }
         }
         const wlSnap = await getDoc(docWL());
         if(wlSnap && wlSnap.exists()){
@@ -9108,13 +9151,21 @@ async function refreshAllUserData(isManual = false){
       } catch(netErr){
         console.warn('Network read skipped during refresh, using local cache:', netErr);
         const cached = cacheRead();
-        if(cached && cached.length) DATA = cached;
+        if(cached && cached.length){
+          DATA = cached;
+          const mRes = migrateRatings(DATA);
+          if(mRes.changed) cacheWrite(DATA);
+        }
       }
     } else if(PUBLIC_UID){
       await fsLoadPublic(PUBLIC_UID);
     } else {
       const cached = cacheRead();
-      if(cached && cached.length) DATA = cached;
+      if(cached && cached.length){
+        DATA = cached;
+        const mRes = migrateRatings(DATA);
+        if(mRes.changed) cacheWrite(DATA);
+      }
     }
 
     renderLog();
@@ -9167,6 +9218,7 @@ document.getElementById('fileInput').addEventListener('change',async e=>{
     if(!confirm(`Restore ${entries.length} log entries${json.watchlist?` + ${json.watchlist.length} watchlist items`:''}? Will merge.`))return;
     const ids=new Set(DATA.map(x=>x.id));
     const add=entries.filter(x=>!ids.has(x.id));
+    migrateRatings(add);
     for(const en of add){ await fsSave(en); DATA.push(en); }
     if(Array.isArray(json.watchlist)&&json.watchlist.length){
       const wl=getWL();
@@ -9214,51 +9266,61 @@ const dropdown=document.getElementById('dropdown');
 const spin=document.getElementById('spin');
 function closeDD(){dropdown.classList.remove('show');}
 
-function isEntryRewatch(title, type, lastSeason, existingEditId, currentEntryId){
+function isSameMediaEntry(entry, title, type, tmdbId, igdbId){
+  if(!entry) return false;
+  const eType = (entry.type || 'movie').toLowerCase();
+  const tType = (type || 'movie').toLowerCase();
+  if(eType !== tType) return false;
+  if(tType === 'game' && igdbId && entry.igdbId) return Number(entry.igdbId) === Number(igdbId);
+  if(tType !== 'game' && tmdbId && entry.tmdbId) return Number(entry.tmdbId) === Number(tmdbId);
+  return (entry.title || '').toLowerCase().trim() === (title || '').toLowerCase().trim();
+}
+
+function isEntryRewatch(title, type, lastSeason, existingEditId, currentEntryId, tmdbId, igdbId){
   if(!title) return false;
-  const tNorm = title.toLowerCase().trim();
   const effectiveId = currentEntryId || existingEditId || (Date.now() + 100000);
-  
+  const sameEarlier = DATA.filter(x =>
+    isSameMediaEntry(x, title, type, tmdbId, igdbId) &&
+    (!existingEditId || (x.id !== existingEditId && x.id < effectiveId))
+  );
+
   if(type === 'game'){
-    // For games: ONLY a rewatch if an earlier completed playthrough (status === 'done') already exists in DATA
-    return DATA.some(x => 
-      x.type === 'game' && 
-      (x.title || '').toLowerCase().trim() === tNorm && 
-      x.status === 'done' && 
-      x.id < effectiveId && 
-      (!existingEditId || x.id !== existingEditId)
-    );
+    // For games: ONLY a rewatch if an earlier completed playthrough already exists in DATA
+    return sameEarlier.some(x => x.status === 'done' || x.status === 'rewatched' || x.rewatched);
   }
-  
+
   if(type === 'series'){
-    const seriesLogs = DATA.filter(x => x.type === 'series' && (x.title||'').toLowerCase().trim() === tNorm && (!existingEditId || x.id !== existingEditId));
-    const ex = seriesLogs[0];
-    return !!ex && !(ex.lastSeason > 0 && lastSeason > ex.lastSeason);
+    if(!sameEarlier.length) return false;
+    const maxPrevSeason = Math.max(0, ...sameEarlier.map(x => x.lastSeason || 0));
+    if(maxPrevSeason > 0){
+      return !(lastSeason > maxPrevSeason);
+    }
+    return sameEarlier.some(x => x.status === 'done' || x.status === 'rewatched' || x.rewatched);
   }
-  
+
   // For movies: any previous entry of the same movie is a rewatch
-  const movieLogs = DATA.filter(x => x.type === 'movie' && (x.title||'').toLowerCase().trim() === tNorm && (!existingEditId || x.id !== existingEditId));
-  return movieLogs.length > 0;
+  return sameEarlier.length > 0;
 }
 
 function checkDup(title){
   if(!title||editId)return;
-  const isRewatch = isEntryRewatch(title, mType, mLastSeason, editId, null);
-  document.getElementById('dupBanner').classList.toggle('show', isRewatch);
   // Pre-fill season from last entry of same series
   if(mType==='series'){
-    const ex = DATA.find(x=>x.title.toLowerCase()===title.toLowerCase()&&x.type==='series');
+    const ex = DATA.find(x=>isSameMediaEntry(x, title, 'series', mTmdbId, mIgdbId));
     if(ex && ex.lastSeason>0){
       mLastSeason = ex.lastSeason;
       if(mSeasons>0) renderSeasonPicker(mLastSeason);
     }
   }
+  updateStatusDependentFields();
 }
 
 searchInp.addEventListener('input',()=>{
   const q=searchInp.value.trim();
-  mTitle='';mPoster='';mGenre='';mYear='';hidePreview();
-  checkDup(q);clearTimeout(searchTmr);
+  mTitle='';mPoster='';mGenre='';mYear='';mTmdbId=null;mIgdbId=null;hidePreview();
+  checkDup(q);
+  if(!q) updateStatusDependentFields();
+  clearTimeout(searchTmr);
   if(q.length<2){closeDD();return;}
   searchTmr=setTimeout(()=>runSearch(q),380);
 });
@@ -9281,9 +9343,10 @@ function pickResult(r){
   closeDD();mTitle=r.title;mPoster=r.poster||'';mGenre=r.genre||'';mYear=r.year||'';mReleaseDate=r.releaseDate||'';
   mTmdbId=r.tmdbId||(r.type!=='game'?r.id:null);
   mIgdbId=r.igdbId||(r.type==='game'?r.id:null);
+  mLastSeason=0;
   searchInp.value=r.title;checkDup(r.title);
   showPreview(mPoster,mTitle,[r.year,r.genre].filter(Boolean).join(' · '));
-  if(mType==='series'){ mLastSeason=0; fetchAndRenderSeasons(r.title,0); }
+  if(mType==='series'){ fetchAndRenderSeasons(r.title, mLastSeason); }
 }
 function showPreview(poster,title,sub){
   const img=document.getElementById('selImg');
@@ -9294,8 +9357,8 @@ function showPreview(poster,title,sub){
 }
 function hidePreview(){document.getElementById('selPreview').classList.remove('show');}
 document.getElementById('selClear').addEventListener('click',()=>{
-  mTitle='';mPoster='';mGenre='';mYear='';mReleaseDate='';searchInp.value='';hidePreview();
-  document.getElementById('dupBanner').classList.remove('show');
+  mTitle='';mPoster='';mGenre='';mYear='';mReleaseDate='';mTmdbId=null;mIgdbId=null;mLastSeason=0;searchInp.value='';hidePreview();
+  updateStatusDependentFields();
 });
 document.addEventListener('click',e=>{if(!e.target.closest('#searchBox'))closeDD();});
 
@@ -9350,10 +9413,11 @@ function setMediaType(type, triggerSearch = true){
   if(triggerSearch){
     const q = searchInp ? searchInp.value.trim() : '';
     if(q.length >= 2){
-      mTitle = ''; mPoster = ''; mGenre = ''; mYear = ''; hidePreview();
+      mTitle = ''; mPoster = ''; mGenre = ''; mYear = ''; mTmdbId = null; mIgdbId = null; hidePreview();
       runSearch(q);
     }
     checkDup(q);
+    if(!q) updateStatusDependentFields();
   }
   if(mType === 'series' && mTitle){
     mLastSeason = 0;
@@ -9402,6 +9466,23 @@ function triggerSearchFocus(){
   } catch(e){}
 }
 
+function getModalRewatchState(){
+  const status = document.getElementById('fStatus')?.value;
+  const currentTitle = (mTitle || searchInp?.value || '').trim();
+  const forcedTs = mDateOverride ? dateToMidnightTs(mDateOverride) : null;
+  const effectiveId = forcedTs || editId || null;
+  const isDupRewatch = currentTitle
+    ? isEntryRewatch(currentTitle, mType, mLastSeason, editId, effectiveId, mTmdbId, mIgdbId)
+    : false;
+  const isRewatchStatus = (status === 'rewatched');
+  return {
+    status,
+    isDupRewatch,
+    isRewatchStatus,
+    isRewatch: isRewatchStatus || isDupRewatch
+  };
+}
+
 function setStatusOpts(val){
   const sel=document.getElementById('fStatus');
   sel.innerHTML=statusOpts(mType).map(o=>`<option value="${o.v}">${o.l}</option>`).join('');
@@ -9412,18 +9493,22 @@ document.getElementById('fStatus').addEventListener('change', updateStatusDepend
 
 function updateStatusDependentFields(){
   const field = document.getElementById('seasonField');
-  const status = document.getElementById('fStatus')?.value;
-  if(mType==='series' && status==='done'){ field.style.display='block'; }
+  const { status, isDupRewatch, isRewatch } = getModalRewatchState();
+  if(mType==='series' && (status==='done' || status==='rewatched')){ field.style.display='block'; }
   else { field.style.display='none'; if(mType!=='series'){ mSeasons=0; mLastSeason=0; } }
+
+  const dupBanner = document.getElementById('dupBanner');
+  if(dupBanner) dupBanner.classList.toggle('show', isDupRewatch);
 
   const ratingField = document.getElementById('ratingField');
   const notesField = document.getElementById('notesField');
   const isGameStarted = (mType==='game' && (status==='started' || status==='playing'));
+  const hideRatingAndReview = isGameStarted || isRewatch;
   if(ratingField){
-    ratingField.style.display = isGameStarted ? 'none' : 'block';
-    if(!isGameStarted) requestAnimationFrame(() => updateSlider(mRating, true));
+    ratingField.style.display = hideRatingAndReview ? 'none' : 'block';
+    if(!hideRatingAndReview) requestAnimationFrame(() => updateSlider(mRating, true));
   }
-  if(notesField) notesField.style.display = isGameStarted ? 'none' : 'block';
+  if(notesField) notesField.style.display = hideRatingAndReview ? 'none' : 'block';
 }
 
 async function fetchAndRenderSeasons(title, existingLastSeason){
@@ -9456,11 +9541,7 @@ function renderSeasonPicker(selectedUpTo){
       if(s===mLastSeason){ mLastSeason=s-1; }
       else { mLastSeason=s; }
       renderSeasonPicker(mLastSeason);
-      // Update rewatch banner without calling checkDup (avoids loop)
-      if(mType==='series' && mTitle){
-        const isRewatch = isEntryRewatch(mTitle, 'series', mLastSeason, editId, null);
-        document.getElementById('dupBanner').classList.toggle('show', isRewatch);
-      }
+      updateStatusDependentFields();
     });
   });
 }
@@ -9617,23 +9698,24 @@ function openModal(entry,prefill){
     }
   }
   document.getElementById('modalTitle').textContent=entry?'Edit Entry':'New Entry';
+  mSeasons=0; mLastSeason=entry?.lastSeason||0;
   setMediaType(mType, false);
   if(mTitle) searchInp.value=mTitle;
-  document.getElementById('fNotes').value=entry?entry.notes:'';
-  setStatusOpts(entry?entry.status:null);
+  document.getElementById('fNotes').value=(entry && !isRewatchedEntry(entry))?(entry.notes||''):'';
+  setStatusOpts(entry ? (isRewatchedEntry(entry) ? 'rewatched' : entry.status) : null);
+  if(!entry && mTitle) checkDup(mTitle);
   // Season picker
-  mSeasons=0; mLastSeason=entry?.lastSeason||0;
   if(mType==='series' && mTitle){
     document.getElementById('seasonPicker').innerHTML='<span style="font-size:11px;color:var(--text3)">Fetching seasons…</span>';
     fetchAndRenderSeasons(mTitle, mLastSeason);
   }
   initRatingBar();
+  updateStatusDependentFields();
   updateSlider(mRating, true);
   requestAnimationFrame(() => updateSlider(mRating, true));
   setTimeout(() => updateSlider(mRating, true), 50);
   setTimeout(() => updateSlider(mRating, true), 150);
   document.getElementById('favBtn').classList.toggle('on',mFav);
-  document.getElementById('dupBanner').classList.remove('show');
   closeDD();
   if(mPoster||mTitle){showPreview(mPoster,mTitle,[mYear,mGenre].filter(Boolean).join(' · '));}
   else{hidePreview();if(mTitle&&mTitle.length>=2)runSearch(mTitle);}
@@ -9681,6 +9763,7 @@ document.getElementById('dateBtn')?.addEventListener('click',()=>{
     // default to today if empty, so user can easily nudge
     if(!inp.value) inp.value = todayVal();
     mDateOverride = inp.value;
+    updateStatusDependentFields();
     setTimeout(()=>inp.focus(), 60);
   } else {
     // keep value; user can reopen and adjust
@@ -9688,6 +9771,7 @@ document.getElementById('dateBtn')?.addEventListener('click',()=>{
 });
 document.getElementById('dateInp')?.addEventListener('input', (e)=>{
   mDateOverride = e.target.value || '';
+  updateStatusDependentFields();
 });
 document.getElementById('openBtn')?.addEventListener('click',()=>openModal(null));
 document.getElementById('modalCloseBtn')?.addEventListener('click',closeModal);
@@ -9730,8 +9814,6 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
   if(!title){searchInp.style.boxShadow='0 0 0 2px var(--red)';setTimeout(()=>searchInp.style.boxShadow='',900);searchInp.focus({ preventScroll: true });return;}
   const statusVal = document.getElementById('fStatus').value;
   const isGameStarted = (mType==='game' && (statusVal==='started' || statusVal==='playing'));
-  const ratingKey = isGameStarted ? '' : (RATINGS[mRating]||'decent');
-  const notesVal = isGameStarted ? '' : document.getElementById('fNotes').value.trim();
 
   let entryId=editId||Date.now();
   const forcedTs = mDateOverride ? dateToMidnightTs(mDateOverride) : null;
@@ -9747,6 +9829,12 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
   }
   const movedFromId = (editId && entryId !== editId) ? editId : null;
   if(!editId){while(DATA.find(x=>x.id===entryId))entryId++;}
+
+  const isDup = isEntryRewatch(title, mType, mLastSeason, editId, entryId, mTmdbId, mIgdbId);
+  const isRewatch = (statusVal === 'rewatched') || !!isDup;
+  const hideRatingAndReview = isGameStarted || isRewatch;
+  const ratingKey = hideRatingAndReview ? '' : (RATINGS[mRating]||'decent');
+  const notesVal = hideRatingAndReview ? '' : document.getElementById('fNotes').value.trim();
   
   // Game Started / Completed Journey handling
   let preservedStartedDate = null;
@@ -9777,11 +9865,11 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
     }
   }
 
-  const isDup = isEntryRewatch(title, mType, mLastSeason, editId, entryId);
+  const isDupFinal = isRewatch;
   const entry={
     id:entryId,type:mType,title,poster:mPoster,genre:mGenre,year:mYear,
     status:statusVal,
-    rating:ratingKey,fav:mFav,rewatched:!!isDup,
+    rating:ratingKey,fav:mFav,rewatched:!!isDupFinal,
     notes:notesVal,
     lastSeason:mType==='series'?mLastSeason:0
   };
@@ -9814,7 +9902,7 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
   if(_activeCollectionId){
     openCollectionOverlay(_activeCollectionId, _activeCollectionData?.title || null, null);
   }
-  toast(isDup ? 'Saved as Rewatched' : (editId ? 'Entry updated' : 'Saved to Diary'), 'success');
+  toast((!editId && isRewatch) ? 'Saved as Rewatched' : (editId ? 'Entry updated' : 'Saved to Diary'), 'success');
 });
 
 // ── SHARE CARD ───────────────────────────────────────────
@@ -9873,7 +9961,8 @@ function openShareCard(entryOrId){
   editId = entry.id;
   if(typeof window !== 'undefined') window.editId = entry.id;
   const overlay = document.getElementById('shareOverlay');
-  const rKey = RATINGS.includes(entry.rating)?entry.rating:'decent';
+  const isRewatch = isRewatchedEntry(entry);
+  const rKey = getEntryRatingKey(entry);
 
   document.getElementById('scName').textContent = getDisplayName();
 
@@ -9896,11 +9985,22 @@ function openShareCard(entryOrId){
 
   // Rating word
   const rWord = document.getElementById('scRatingWord');
-  rWord.textContent = RATING_LABELS[rKey];
-  rWord.style.background = RATING_BG[rKey];
-  rWord.style.color = RATING_COLOURS[rKey];
+  if(rKey){
+    rWord.style.display = 'inline-flex';
+    rWord.textContent = RATING_LABELS[rKey];
+    rWord.style.background = RATING_BG[rKey];
+    rWord.style.color = RATING_COLOURS[rKey];
+  } else if(isRewatch){
+    rWord.style.display = 'inline-flex';
+    rWord.textContent = 'Rewatched';
+    rWord.style.background = 'rgba(88,86,214,0.22)';
+    rWord.style.color = '#9d9bf2';
+  } else {
+    rWord.style.display = 'none';
+  }
 
   // Meta
+  const icon = getTypeIcon(entry.type);
   document.getElementById('scMeta').innerHTML =
     `<span>${icon}</span>${[entry.genre,entry.year].filter(Boolean).map(x=>`<span>${x.toUpperCase()}</span>`).join('<span style="color:rgba(255,255,255,0.2)"> · </span>')}`;
 
@@ -9908,8 +10008,8 @@ function openShareCard(entryOrId){
 
   // Note
   const noteEl = document.getElementById('scNote');
-  if(entry.notes){ noteEl.textContent='"'+entry.notes+'"'; noteEl.classList.add('show'); }
-  else { noteEl.classList.remove('show'); }
+  if(!isRewatch && entry.notes && entry.notes.trim()){ noteEl.textContent='"'+entry.notes.trim()+'"'; noteEl.classList.add('show'); }
+  else { noteEl.textContent=''; noteEl.classList.remove('show'); }
 
   overlay.classList.add('show');
 }
@@ -10290,7 +10390,7 @@ function renderProfile(){
   updateProfileShareBtn();
 
   const totalEntries = DATA.length;
-  const peaks = DATA.filter(x=>x.rating==='peak').length;
+  const peaks = DATA.filter(x=>!isRewatchedEntry(x)&&x.rating==='peak').length;
   document.getElementById('profileSub').textContent =
     totalEntries ? `${totalEntries} logged · ${peaks} peaks` : 'nothing logged yet';
 
@@ -10313,9 +10413,9 @@ function renderProfile(){
   const games  = DATA.filter(x=>x.type==='game').length;
   const statsTotal = DATA.length || 1;
   const statsFavs  = DATA.filter(x=>x.fav).length;
-  const skips      = DATA.filter(x=>x.rating==='skip').length;
-  const excellent  = DATA.filter(x=>x.rating==='excellent').length;
-  const decent     = DATA.filter(x=>x.rating==='decent'||x.rating==='mediocre').length;
+  const skips      = DATA.filter(x=>!isRewatchedEntry(x)&&x.rating==='skip').length;
+  const excellent  = DATA.filter(x=>!isRewatchedEntry(x)&&x.rating==='excellent').length;
+  const decent     = DATA.filter(x=>!isRewatchedEntry(x)&&(x.rating==='decent'||x.rating==='mediocre')).length;
 
   // Genres
   const genres = {};
@@ -10499,8 +10599,14 @@ function animateStatCountUp(el, targetVal, duration = 420){
 }
 
 function profileCard(e, removable){
-  const rKey = RATINGS.includes(e.rating)?e.rating:'decent';
-  const bg   = {skip:'rgba(255,69,58,0.85)',mediocre:'rgba(255,159,10,0.85)',decent:'rgba(0,180,216,0.85)',excellent:'rgba(0,197,102,0.85)',peak:'rgba(191,90,242,0.85)'}[rKey];
+  const rKey = getEntryRatingKey(e);
+  const isRewatch = isRewatchedEntry(e);
+  const bg   = rKey
+    ? {skip:'rgba(255,69,58,0.85)',mediocre:'rgba(255,159,10,0.85)',decent:'rgba(0,180,216,0.85)',excellent:'rgba(0,197,102,0.85)',peak:'rgba(191,90,242,0.85)'}[rKey]
+    : 'rgba(88,86,214,0.88)';
+  const badgeHtml = rKey
+    ? `<span class="profile-card-badge" style="background:${bg};color:#fff">${RATING_LABELS[rKey]}</span>`
+    : (isRewatch ? `<span class="profile-card-badge" style="background:${bg};color:#fff">Rewatched</span>` : '');
   const poster = e.poster
     ? `<img src="${e.poster}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">`
     : `<div class="profile-card-ph" style="background:var(--bg4);display:flex;align-items:center;justify-content:center;">${getMediaSvgIcon(e.type)}</div>`;
@@ -10512,7 +10618,7 @@ function profileCard(e, removable){
     ${removeBtn}
     <div class="profile-card-info">
       <div class="profile-card-title">${e.title}</div>
-      <span class="profile-card-badge" style="background:${bg};color:#fff">${RATING_LABELS[rKey]}</span>
+      ${badgeHtml}
     </div>
   </div>`;
 }
@@ -10740,6 +10846,16 @@ function findMatchingLoggedEntry(item, deepData){
   const allData = (typeof DATA !== 'undefined' && DATA.length) ? DATA : ((typeof window !== 'undefined' && window.DATA) ? window.DATA : []);
   if(!allData.length || !item) return null;
 
+  // 1. Direct diary entry ID match (tapping a specific row in Diary/Calendar/Profile)
+  if(item.id){
+    const direct = allData.find(x => x.id === item.id);
+    if(direct) return direct;
+  }
+  if(item.localEntry && item.localEntry.id){
+    const directLocal = allData.find(x => x.id === item.localEntry.id);
+    if(directLocal) return directLocal;
+  }
+
   const targetType = (item.type || item.mediaType || 'movie').toLowerCase();
   const rawTitle = item.title || item.name || deepData?.title || deepData?.name || '';
   const targetClean = cleanTitle(rawTitle);
@@ -10747,11 +10863,7 @@ function findMatchingLoggedEntry(item, deepData){
   const targetTmdb = item.tmdbId || (targetType !== 'game' ? (item.id || deepData?.id) : null);
   const targetIgdb = item.igdbId || (targetType === 'game' ? (item.id || deepData?.id) : null);
 
-  return allData.find(x => {
-    // 1. Direct ID match in diary
-    if(item.id && x.id === item.id) return true;
-    if(item.localEntry && item.localEntry.id && x.id === item.localEntry.id) return true;
-
+  const matches = allData.filter(x => {
     const xType = (x.type || 'movie').toLowerCase();
     const typeMatches = (xType === targetType) || (xType === 'movie' && targetType === 'film') || (xType === 'film' && targetType === 'movie');
     if(!typeMatches) return false;
@@ -10767,7 +10879,12 @@ function findMatchingLoggedEntry(item, deepData){
     if(xClean && targetClean && xClean === targetClean) return true;
 
     return false;
-  }) || null;
+  });
+  if(!matches.length) return null;
+
+  return matches.find(x => !isRewatchedEntry(x) && getEntryRatingKey(x))
+    || matches.find(x => !isRewatchedEntry(x))
+    || matches[0];
 }
 
 function showInfoCard(entry, context){
@@ -10812,8 +10929,9 @@ function showInfoCard(entry, context){
   }
 
   // Meta
+  const icon = getTypeIcon(entry.type);
   const typeLabels = {movie:'Film',series:'Series',game:'Game'};
-  document.getElementById('infoTypePill').textContent = `${icon} ${typeLabels[entry.type]||'Film'}`;
+  document.getElementById('infoTypePill').innerHTML = `${icon} ${typeLabels[entry.type]||'Film'}`;
   document.getElementById('infoYear').textContent = entry.year||'';
   document.getElementById('infoScore').style.display = 'none';
   document.getElementById('infoTitle').textContent = entry.title;
@@ -10822,10 +10940,11 @@ function showInfoCard(entry, context){
   document.getElementById('infoDetails').innerHTML = '';
 
   // Fav & Rewatch badges in header
+  const isRewatch = isRewatchedEntry(entry);
   const favTag = document.getElementById('infoFavTag');
   if(favTag) favTag.style.display = entry.fav ? 'inline-flex' : 'none';
   const rewatchTag = document.getElementById('infoRewatchTag');
-  if(rewatchTag) rewatchTag.style.display = entry.rewatched ? 'inline-flex' : 'none';
+  if(rewatchTag) rewatchTag.style.display = isRewatch ? 'inline-flex' : 'none';
 
   // Personal Diary Section (shown for logged entries)
   const isLogged = context !== 'watchlist' && context !== 'unlogged';
@@ -10834,23 +10953,36 @@ function showInfoCard(entry, context){
     if(isLogged){
       diarySec.style.display = 'block';
 
-      // Rating Pill
-      const rKey = RATINGS.includes(entry.rating) ? entry.rating : 'decent';
-      const rClass = RATING_CLASS[rKey] || 'r-decent';
-      const rLabel = RATING_LABELS[rKey] || 'Decent';
-      document.getElementById('infoDiaryRating').innerHTML = `<div class="info-rating-pill ${rClass}">${rLabel}</div>`;
+      // Rating Pill (hidden for rewatched or unrated entries)
+      const rKey = getEntryRatingKey(entry);
+      const ratingEl = document.getElementById('infoDiaryRating');
+      const ratingCard = ratingEl ? ratingEl.closest('.info-diary-card') : null;
+      const statusEl = document.getElementById('infoDiaryStatus');
+      const statusCard = statusEl ? statusEl.closest('.info-diary-card') : null;
+      if(rKey){
+        const rClass = RATING_CLASS[rKey] || 'r-decent';
+        const rLabel = RATING_LABELS[rKey] || 'Decent';
+        ratingEl.innerHTML = `<div class="info-rating-pill ${rClass}">${rLabel}</div>`;
+        if(ratingCard) ratingCard.style.display = '';
+        if(statusCard) statusCard.style.gridColumn = '';
+      } else {
+        if(ratingEl) ratingEl.innerHTML = '';
+        if(ratingCard) ratingCard.style.display = 'none';
+        if(statusCard) statusCard.style.gridColumn = 'span 2';
+      }
 
       // Status
-      const sKey = entry.rewatched ? 'rewatched' : (entry.status || 'done');
-      document.getElementById('infoDiaryStatus').textContent = getPillLabel(sKey, entry.type, entry);
+      const sKey = isRewatch ? 'rewatched' : (entry.status || 'done');
+      if(statusEl) statusEl.textContent = getPillLabel(sKey, entry.type, entry);
 
       // Logged date
       document.getElementById('infoDiaryDate').textContent = formatLogDate(entry.id);
 
-      // Review notes
+      // Review notes (hidden for rewatched entries)
       const reviewBox = document.getElementById('infoDiaryReviewBox');
       const notesEl = document.getElementById('infoDiaryNotes');
-      if(notesEl){
+      if(reviewBox) reviewBox.style.display = isRewatch ? 'none' : '';
+      if(notesEl && !isRewatch){
         if(entry.notes && entry.notes.trim()){
           notesEl.textContent = entry.notes.trim();
           notesEl.classList.remove('review-empty');
@@ -10940,7 +11072,7 @@ function showInfoCard(entry, context){
 
     const editBtn = document.createElement('button');
     editBtn.className = 'info-btn-edit';
-    editBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>Edit Review';
+    editBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>${isRewatchedEntry(entry) ? 'Edit Entry' : 'Edit Review'}`;
     editBtn.onclick = () => { closeInfoCard(); setTimeout(() => openModal(entry), 120); };
     primaryRow.appendChild(editBtn);
 
@@ -11019,13 +11151,13 @@ function renderJourneySection(entry, context){
       .sort((a,b) => a.id - b.id);
     
     const startEntry = gameEntries.find(x => x.status === 'started' || x.status === 'playing' || x.status === 'ongoing') || gameEntries[0];
-    const doneEntry = [...gameEntries].reverse().find(x => x.status === 'done');
+    const doneEntry = [...gameEntries].reverse().find(x => x.status === 'done' || x.status === 'rewatched');
     
     const explicitStart = entry.startedDate || entry.startDate;
     const startDate = explicitStart ? (typeof explicitStart === 'number' ? explicitStart : dateToMidnightTs(explicitStart)) : ((startEntry && startEntry.id) ? startEntry.id : entry.id);
     const doneDate = (doneEntry && doneEntry.id) ? doneEntry.id : entry.id;
     
-    const isCompleted = entry.status === 'done' || (doneEntry && doneEntry.id >= startDate);
+    const isCompleted = entry.status === 'done' || entry.status === 'rewatched' || (doneEntry && doneEntry.id >= startDate);
     const isOngoing = entry.status === 'ongoing' || (!isCompleted && (entry.status === 'started' || entry.status === 'playing'));
     
     if(isCompleted && (doneDate > startDate || explicitStart)){
@@ -11055,7 +11187,7 @@ function renderJourneySection(entry, context){
       if(durVal) durVal.textContent = formatDateDiff(startDate, doneDate);
       durCard.style.display = 'flex';
       jSec.style.display = 'block';
-    } else if(isCompleted && entry.status === 'done'){
+    } else if(isCompleted && (entry.status === 'done' || entry.status === 'rewatched')){
       // Single completed entry logged on one date
       tl.innerHTML = `
         <div class="timeline-step">
@@ -11930,7 +12062,7 @@ function pubPosterCard(item, badgeText){
     ? `${posterBackdrop}<img src="${item.poster}" alt="${title}" loading="lazy" class="pub-poster-img" onerror="if(typeof onPosterError==='function'){onPosterError(this,'${type}','${safeTitleParam}','pub-poster-ph');}else{this.onerror=null;this.parentElement.innerHTML='<div class=\\\'pub-poster-ph\\\'>${icon}</div>';}">`
     : `<div class="pub-poster-ph ph-${typeClass}" data-type="${type}" title="${safeTitleParam}">${icon}</div>`;
 
-  const rKey = item.rating && RATINGS && RATINGS.includes(item.rating) ? item.rating : '';
+  const rKey = getEntryRatingKey(item);
   const rClass = rKey && RATING_CLASS ? (RATING_CLASS[rKey] || '') : '';
   const rLabel = rKey && RATING_LABELS ? (RATING_LABELS[rKey] || '') : '';
   const ratingBadge = rLabel ? `<span class="pub-rating-badge ${rClass}">${rLabel}</span>` : '';
@@ -11967,9 +12099,12 @@ function pubDiaryRow(entry){
   const type = entry.type || 'movie';
   const icon = getMediaSvgIcon(type);
   const encoded = encodeItemForClick(entry);
-  const rKey = RATINGS.includes(entry.rating) ? entry.rating : 'decent';
-  const rClass = RATING_CLASS[rKey] || 'r-decent';
-  const rLabel = RATING_LABELS[rKey] || 'Decent';
+  const isRewatch = isRewatchedEntry(entry);
+  const rKey = getEntryRatingKey(entry);
+  const rClass = rKey ? (RATING_CLASS[rKey] || '') : '';
+  const rLabel = rKey ? (RATING_LABELS[rKey] || '') : '';
+  const sKey = isRewatch ? 'rewatched' : (entry.status || 'done');
+  const statusPillHtml = isRewatch ? `<span class="pill ${pillCls[sKey] || 'pill-rewatched'}">${getPillLabel(sKey, type, entry)}</span>` : '';
   const dateStr = formatLogDate(entry.id);
 
   const posterHtml = entry.poster
@@ -11987,11 +12122,12 @@ function pubDiaryRow(entry){
           ${year ? `<span class="pub-diary-year">(${year})</span>` : ''}
         </div>
         <div class="pub-diary-meta">
-          <span class="pub-rating-badge ${rClass}">${rLabel}</span>
+          ${rLabel ? `<span class="pub-rating-badge ${rClass}">${rLabel}</span>` : ''}
+          ${statusPillHtml}
           ${entry.fav ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="var(--red,#ff4d42)" stroke="none" style="display:inline-block;vertical-align:-1px"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' : ''}
           <span class="pub-diary-date">${dateStr}</span>
         </div>
-        ${entry.notes && entry.notes.trim() ? `
+        ${!isRewatch && entry.notes && entry.notes.trim() ? `
           <div class="pub-diary-notes">${entry.notes.trim()}</div>
         ` : ''}
       </div>
@@ -12149,6 +12285,7 @@ function renderPublicStats(entries){
 
   const rCounts = { peak: 0, excellent: 0, decent: 0, skip: 0 };
   entries.forEach(x => {
+    if(isRewatchedEntry(x)) return;
     const r = (x.rating === 'mediocre') ? 'decent' : x.rating;
     if(rCounts[r] !== undefined) rCounts[r]++;
   });
@@ -12333,9 +12470,10 @@ function normalizeToUnifiedModel(rawItem, source, localDiaryEntry, localWLEntry)
     isLogged,
     isWatchlist,
     isFav,
-    userRating: localDiaryEntry ? localDiaryEntry.rating : null,
-    userStatus: localDiaryEntry ? (localDiaryEntry.rewatched ? 'rewatched' : (localDiaryEntry.status || 'done')) : null,
-    userNotes: localDiaryEntry ? (localDiaryEntry.notes || '') : '',
+    isRewatched: isRewatchedEntry(localDiaryEntry),
+    userRating: localDiaryEntry ? getEntryRatingKey(localDiaryEntry) : null,
+    userStatus: localDiaryEntry ? (isRewatchedEntry(localDiaryEntry) ? 'rewatched' : (localDiaryEntry.status || 'done')) : null,
+    userNotes: (localDiaryEntry && !isRewatchedEntry(localDiaryEntry)) ? (localDiaryEntry.notes || '') : '',
     loggedDate: localDiaryEntry ? localDiaryEntry.id : null,
     localEntry: localDiaryEntry || localWLEntry || null
   };
@@ -12480,7 +12618,7 @@ function renderUniversalSearchResults(query){
 
     try {
       // 1. Strictly matched local results
-      const localMatches = [];
+      const localByKey = new Map();
       const seenKeys = new Set();
 
       for(const item of localDiary){
@@ -12488,13 +12626,19 @@ function renderUniversalSearchResults(query){
         const title = item.title || '';
         const score = computeRelevanceScore(title, rawQ, item.type, item.rating ? 5 : 0, true, false);
 
-        if(score > 0 || title.toLowerCase().includes(q) || (item.notes && item.notes.toLowerCase().includes(q))){
+        if(score > 0 || title.toLowerCase().includes(q) || (!isRewatchedEntry(item) && item.notes && item.notes.toLowerCase().includes(q))){
           const key = `${item.type}:${title.toLowerCase().trim()}`;
-          seenKeys.add(key);
-          const unified = normalizeToUnifiedModel(item, 'logger', item, null);
-          localMatches.push({ item: unified, score: Math.max(score, 60) });
+          const prev = localByKey.get(key);
+          const itemIsRated = !isRewatchedEntry(item) && !!getEntryRatingKey(item);
+          const prevIsRated = prev && !isRewatchedEntry(prev.raw) && !!getEntryRatingKey(prev.raw);
+          if(!prev || (itemIsRated && !prevIsRated) || (!isRewatchedEntry(item) && isRewatchedEntry(prev.raw))){
+            seenKeys.add(key);
+            const unified = normalizeToUnifiedModel(item, 'logger', item, null);
+            localByKey.set(key, { item: unified, score: Math.max(score, 60), raw: item });
+          }
         }
       }
+      const localMatches = Array.from(localByKey.values()).map(({ item, score }) => ({ item, score }));
 
       for(const item of localWL){
         if(_diarySearchFilter !== 'all' && item.type !== _diarySearchFilter) continue;
@@ -12821,13 +12965,13 @@ function renderSearchItemCard(e, index, q){
   // Status Badge
   let statusBadgeHtml = '';
   if(e.isLogged && e.localEntry){
-    const rKey = RATINGS.includes(e.userRating) ? e.userRating : 'decent';
-    const rClass = RATING_CLASS[rKey] || 'r-decent';
-    const rLabel = RATING_LABELS[rKey] || 'Decent';
+    const rKey = getEntryRatingKey(e.localEntry);
+    const rLabel = rKey ? (RATING_LABELS[rKey] || '') : '';
     const sKey = e.userStatus || 'done';
     const sLabel = getPillLabel(sKey, e.type, e.localEntry);
     const favPart = e.isFav ? ' · Favourite' : '';
-    statusBadgeHtml = `<span class="search-status-pill logged">${rLabel} · ${sLabel}${favPart}</span>`;
+    const prefix = rLabel ? `${rLabel} · ` : '';
+    statusBadgeHtml = `<span class="search-status-pill logged">${prefix}${sLabel}${favPart}</span>`;
   } else if(e.isWatchlist){
     statusBadgeHtml = `<span class="search-status-pill wl">Watchlist</span>`;
   } else {
@@ -14197,12 +14341,15 @@ async function openCollectionOverlay(collectionId, collectionName, currentMovieI
           const isCurrent = Number(pId) === Number(currentMovieId);
           const isUnreleased = p.release_date ? p.release_date > today : false;
 
-          // Check if user logged this movie
-          const logged = allData.find(x => {
+          // Check if user logged this movie (prefer original rated watch over rewatch)
+          const loggedMatches = allData.filter(x => {
             if(x.type !== 'movie') return false;
             if(x.tmdbId && Number(x.tmdbId) === Number(pId)) return true;
             return cleanTitle(x.title || '') === cleanTitle(pTitle);
           });
+          const logged = loggedMatches.find(x => !isRewatchedEntry(x) && getEntryRatingKey(x))
+            || loggedMatches.find(x => !isRewatchedEntry(x))
+            || loggedMatches[0];
 
           // Check if in watchlist
           const inWL = !logged && allWL.some(x => {
@@ -14216,8 +14363,8 @@ async function openCollectionOverlay(collectionId, collectionName, currentMovieI
             chipsHtml += `<span class="coll-film-chip chip-current">Viewing Now</span>`;
           }
           if(logged){
-            const rKey = RATINGS.includes(logged.rating) ? logged.rating : 'decent';
-            const rLabel = RATING_LABELS[rKey] || 'Logged';
+            const rKey = getEntryRatingKey(logged);
+            const rLabel = rKey ? (RATING_LABELS[rKey] || 'Logged') : (isRewatchedEntry(logged) ? 'Rewatched' : 'Logged');
             chipsHtml += `<span class="coll-film-chip chip-logged">${rLabel}</span>`;
           } else if(inWL){
             chipsHtml += `<span class="coll-film-chip chip-wl">Watchlist</span>`;
@@ -14314,10 +14461,11 @@ function renderDeepPersonalSection(item, deepData){
   }
 
   if(loggedEntry){
-    const rKey = RATINGS.includes(loggedEntry.rating) ? loggedEntry.rating : 'decent';
-    const rClass = RATING_CLASS[rKey] || 'r-decent';
-    const rLabel = RATING_LABELS[rKey] || 'Decent';
-    const sKey = loggedEntry.rewatched ? 'rewatched' : (loggedEntry.status || 'done');
+    const isRewatch = isRewatchedEntry(loggedEntry);
+    const rKey = getEntryRatingKey(loggedEntry);
+    const rClass = rKey ? (RATING_CLASS[rKey] || '') : '';
+    const rLabel = rKey ? (RATING_LABELS[rKey] || '') : '';
+    const sKey = isRewatch ? 'rewatched' : (loggedEntry.status || 'done');
     const sLabel = getPillLabel(sKey, loggedEntry.type, loggedEntry);
     const favBadge = loggedEntry.fav ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);margin-left:6px"><svg viewBox="0 0 24 24" width="12" height="12" fill="var(--red,#ff4d42)" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>Favourite</span>' : '';
     const isTopPick = getPicks().some(x => x.id === loggedEntry.id || (cleanTitle(x.title) === cleanTitle(loggedEntry.title) && x.type === loggedEntry.type));
@@ -14338,24 +14486,24 @@ function renderDeepPersonalSection(item, deepData){
     personalContent.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <div class="info-rating-pill ${rClass}">${rLabel}</div>
+          ${rLabel ? `<div class="info-rating-pill ${rClass}">${rLabel}</div>` : ''}
           <div class="pill ${pillCls[sKey] || 'pill-done'}">${sLabel}</div>
           ${favBadge}
           ${topPickBadge}
         </div>
         <div style="font-size:11.5px;color:var(--text3);font-weight:600">${dateLine}</div>
       </div>
-      ${loggedEntry.notes && loggedEntry.notes.trim() ? `
+      ${!isRewatch ? (loggedEntry.notes && loggedEntry.notes.trim() ? `
         <div class="info-review-box" style="margin-bottom:14px">
           <div class="info-review-lbl">${reviewLabel}</div>
           <div class="info-review-content">${loggedEntry.notes.trim()}</div>
         </div>
-      ` : '<div style="font-size:12px;color:var(--text3);margin-bottom:14px;font-style:italic">No review notes added.</div>'}
+      ` : '<div style="font-size:12px;color:var(--text3);margin-bottom:14px;font-style:italic">No review notes added.</div>') : ''}
       <div class="deep-personal-actions" style="display:flex;gap:10px;flex-wrap:wrap">
         ${!readonly ? `
         <button class="deep-action-btn btn-log" onclick="closeDeepCard(); setTimeout(() => openEdit(${loggedEntry.id}), 120)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-          Edit Review
+          ${isRewatch ? 'Edit Entry' : 'Edit Review'}
         </button>
         <button class="deep-action-btn btn-share" onclick="closeDeepCard(); setTimeout(() => openShareCard(${loggedEntry.id}), 120)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
