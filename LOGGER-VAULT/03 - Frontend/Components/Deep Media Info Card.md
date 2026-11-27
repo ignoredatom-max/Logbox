@@ -14,3 +14,4 @@ Full-screen encyclopedia overlay providing comprehensive metadata, credits, cast
   - **Attribution & Certifications**: Content rating badges (PG-13, R, TV-MA) fetched live via Worker.
   - **Franchise Collection Link**: Detects belonging to a film collection, rendering a "View Full Collection" timeline button.
   - **Share Review Button**: Triggers image export for existing diary entries.
+  - **First-Watch Rating & Review Jump on Rewatches**: When inspecting a rewatched diary entry, `renderDeepPersonalSection()` displays the rating badge from the original watch (`findFirstWatchEntry()`) alongside the `Rewatched` pill and provides a compact `First Watch Review` button (`jumpToDeepEntry()`) to switch directly to the original watch's review in place.

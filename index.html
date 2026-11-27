@@ -4519,6 +4519,29 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 .deep-action-btn:active{
   transform:scale(0.97);
 }
+.deep-first-watch-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 10px;
+  border-radius:10px;
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  color:var(--text2);
+  font-family:var(--font-sans);
+  font-size:11.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background 0.15s, color 0.15s, transform 0.15s;
+  margin-bottom:12px;
+}
+.deep-first-watch-btn:hover{
+  background:rgba(255,255,255,0.09);
+  color:var(--text);
+}
+.deep-first-watch-btn:active{
+  transform:scale(0.96);
+}
 
 /* Skeletons */
 .deep-skeleton{
@@ -10887,6 +10910,35 @@ function findMatchingLoggedEntry(item, deepData){
     || matches[0];
 }
 
+function findFirstWatchEntry(entry, allData){
+  if(!entry) return null;
+  const list = Array.isArray(allData) ? allData : ((typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || []));
+  if(!list.length) return null;
+
+  const eType = (entry.type || 'movie').toLowerCase();
+  const eClean = cleanTitle(entry.title || '');
+  const matches = list.filter(x => {
+    if(!x || x.id === entry.id) return false;
+    const xType = (x.type || 'movie').toLowerCase();
+    const typeOk = (xType === eType) || (xType === 'movie' && eType === 'film') || (xType === 'film' && eType === 'movie');
+    if(!typeOk) return false;
+    if(eType === 'game' && entry.igdbId && x.igdbId) return Number(entry.igdbId) === Number(x.igdbId);
+    if(eType !== 'game' && entry.tmdbId && x.tmdbId) return Number(entry.tmdbId) === Number(x.tmdbId);
+    const xClean = cleanTitle(x.title || '');
+    if(xClean && eClean && xClean === eClean) return true;
+    return isSameMediaEntry(x, entry.title, entry.type, entry.tmdbId, entry.igdbId);
+  }).sort((a, b) => (a.id || 0) - (b.id || 0));
+
+  if(!matches.length) return null;
+  if(eType === 'series' && entry.lastSeason > 0){
+    const sameSeasonRated = matches.find(x => !isRewatchedEntry(x) && getEntryRatingKey(x) && x.lastSeason === entry.lastSeason);
+    if(sameSeasonRated) return sameSeasonRated;
+  }
+  return matches.find(x => !isRewatchedEntry(x) && getEntryRatingKey(x))
+    || matches.find(x => !isRewatchedEntry(x))
+    || null;
+}
+
 function showInfoCard(entry, context){
   if(entry && entry.title){
     const yr = entry.year ? ` (${entry.year})` : '';
@@ -10953,16 +11005,18 @@ function showInfoCard(entry, context){
     if(isLogged){
       diarySec.style.display = 'block';
 
-      // Rating Pill (hidden for rewatched or unrated entries)
+      // Rating Pill (for rewatched entries, fall back to the rating given on first watch)
       const rKey = getEntryRatingKey(entry);
+      const firstWatch = isRewatch ? findFirstWatchEntry(entry, DATA) : null;
+      const effectiveRKey = rKey || (firstWatch ? getEntryRatingKey(firstWatch) : '');
       const ratingEl = document.getElementById('infoDiaryRating');
       const ratingCard = ratingEl ? ratingEl.closest('.info-diary-card') : null;
       const statusEl = document.getElementById('infoDiaryStatus');
       const statusCard = statusEl ? statusEl.closest('.info-diary-card') : null;
-      if(rKey){
-        const rClass = RATING_CLASS[rKey] || 'r-decent';
-        const rLabel = RATING_LABELS[rKey] || 'Decent';
-        ratingEl.innerHTML = `<div class="info-rating-pill ${rClass}">${rLabel}</div>`;
+      if(effectiveRKey){
+        const rClass = RATING_CLASS[effectiveRKey] || 'r-decent';
+        const rLabel = RATING_LABELS[effectiveRKey] || 'Decent';
+        ratingEl.innerHTML = `<div class="info-rating-pill ${rClass}"${!rKey && firstWatch ? ` title="Rated on first watch (${formatLogDate(firstWatch.id)})"` : ''}>${rLabel}</div>`;
         if(ratingCard) ratingCard.style.display = '';
         if(statusCard) statusCard.style.gridColumn = '';
       } else {
@@ -10978,19 +11032,29 @@ function showInfoCard(entry, context){
       // Logged date
       document.getElementById('infoDiaryDate').textContent = formatLogDate(entry.id);
 
-      // Review notes (hidden for rewatched entries)
+      // Review notes (for rewatched entries, link to first watch review if available)
       const reviewBox = document.getElementById('infoDiaryReviewBox');
       const notesEl = document.getElementById('infoDiaryNotes');
-      if(reviewBox) reviewBox.style.display = isRewatch ? 'none' : '';
-      if(notesEl && !isRewatch){
-        if(entry.notes && entry.notes.trim()){
-          notesEl.textContent = entry.notes.trim();
+      const reviewLblEl = reviewBox ? reviewBox.querySelector('.info-review-lbl') : null;
+      if(reviewBox) reviewBox.style.display = (isRewatch && !firstWatch) ? 'none' : '';
+      if(notesEl){
+        if(isRewatch && firstWatch){
+          const firstHasNotes = !!(firstWatch.notes && firstWatch.notes.trim());
+          if(reviewLblEl) reviewLblEl.textContent = 'First Watch';
+          notesEl.innerHTML = `<button type="button" class="deep-first-watch-btn" style="margin-bottom:0" onclick="const fw=DATA.find(x=>x.id===${firstWatch.id});if(fw)showInfoCard(fw,'logged')"><span>${firstHasNotes ? 'First Watch Review' : 'First Watch'} · ${formatLogDate(firstWatch.id)}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>`;
           notesEl.classList.remove('review-empty');
           if(reviewBox) reviewBox.classList.remove('is-empty');
         } else {
-          notesEl.textContent = 'No review added yet';
-          notesEl.classList.add('review-empty');
-          if(reviewBox) reviewBox.classList.add('is-empty');
+          if(reviewLblEl) reviewLblEl.textContent = 'My Review';
+          if(entry.notes && entry.notes.trim()){
+            notesEl.textContent = entry.notes.trim();
+            notesEl.classList.remove('review-empty');
+            if(reviewBox) reviewBox.classList.remove('is-empty');
+          } else {
+            notesEl.textContent = 'No review added yet';
+            notesEl.classList.add('review-empty');
+            if(reviewBox) reviewBox.classList.add('is-empty');
+          }
         }
       }
     } else {
@@ -13041,6 +13105,7 @@ function selectUniversalSearchResult(itemDataStrOrIndex){
 
 // ── COMPLETE DEEP MEDIA INFO CARD (ENCYCLOPEDIA MODE) ──
 let _activeDeepItem = null;
+let _activeDeepData = null;
 
 function closeDeepCard(){
   const overlay = document.getElementById('deepOverlay');
@@ -13053,6 +13118,7 @@ function closeDeepCard(){
     }, 280);
   }
   _activeDeepItem = null;
+  _activeDeepData = null;
   updateDocTitle();
 }
 
@@ -13065,6 +13131,7 @@ async function openDeepCard(mediaItem){
   const initialPoster = mediaItem.poster || mediaItem.background_image || mediaItem.cover || mediaItem.image || '';
   mediaItem.poster = initialPoster;
   _activeDeepItem = mediaItem;
+  _activeDeepData = null;
 
   const overlay = document.getElementById('deepOverlay');
   const sheet = document.getElementById('deepSheet');
@@ -13250,6 +13317,7 @@ async function fetchDeepDetails(item){
 }
 
 function renderDeepCard(data, initialItem){
+  _activeDeepData = data || {};
   const type = initialItem.type || 'movie';
 
   // 1. BACKDROP & HERO
@@ -13944,6 +14012,7 @@ function renderDeepCard(data, initialItem){
 }
 
 function renderDeepCardFallback(item){
+  _activeDeepData = {};
   const type = item.type || item.mediaType || 'movie';
   const posterEl = document.getElementById('deepPoster');
   const posterPh = document.getElementById('deepPosterPh');
@@ -14428,6 +14497,14 @@ async function openCollectionSheet(collectionId, collectionName){
   return openCollectionOverlay(collectionId, collectionName);
 }
 
+function jumpToDeepEntry(targetId, fromRewatchId = null){
+  const allData = (typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || []);
+  const target = allData.find(x => x.id === targetId);
+  if(!target) return;
+  _activeDeepItem = fromRewatchId ? Object.assign({}, target, { _fromRewatchId: fromRewatchId }) : target;
+  renderDeepPersonalSection(_activeDeepItem, _activeDeepData || {});
+}
+
 function renderDeepPersonalSection(item, deepData){
   const personalContent = document.getElementById('deepPersonalContent');
   if(!personalContent) return;
@@ -14463,8 +14540,10 @@ function renderDeepPersonalSection(item, deepData){
   if(loggedEntry){
     const isRewatch = isRewatchedEntry(loggedEntry);
     const rKey = getEntryRatingKey(loggedEntry);
-    const rClass = rKey ? (RATING_CLASS[rKey] || '') : '';
-    const rLabel = rKey ? (RATING_LABELS[rKey] || '') : '';
+    const firstWatch = isRewatch ? findFirstWatchEntry(loggedEntry, allData) : null;
+    const effectiveRKey = rKey || (firstWatch ? getEntryRatingKey(firstWatch) : '');
+    const rClass = effectiveRKey ? (RATING_CLASS[effectiveRKey] || '') : '';
+    const rLabel = effectiveRKey ? (RATING_LABELS[effectiveRKey] || '') : '';
     const sKey = isRewatch ? 'rewatched' : (loggedEntry.status || 'done');
     const sLabel = getPillLabel(sKey, loggedEntry.type, loggedEntry);
     const favBadge = loggedEntry.fav ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);margin-left:6px"><svg viewBox="0 0 24 24" width="12" height="12" fill="var(--red,#ff4d42)" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>Favourite</span>' : '';
@@ -14482,17 +14561,37 @@ function renderDeepPersonalSection(item, deepData){
     }
 
     const reviewLabel = readonly ? `${activeName}'s Review` : 'Your Review';
+    const firstHasNotes = !!(firstWatch && firstWatch.notes && firstWatch.notes.trim());
+    const firstWatchBtnHtml = (isRewatch && firstWatch) ? `
+      <div>
+        <button type="button" class="deep-first-watch-btn" onclick="jumpToDeepEntry(${firstWatch.id}, ${loggedEntry.id})">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg>
+          <span>${firstHasNotes ? 'First Watch Review' : 'First Watch'} · ${formatLogDate(firstWatch.id)}</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    ` : '';
+    const backToRewatchBtnHtml = (!isRewatch && item && item._fromRewatchId) ? `
+      <div>
+        <button type="button" class="deep-first-watch-btn" onclick="jumpToDeepEntry(${item._fromRewatchId})">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>Back to Rewatch</span>
+        </button>
+      </div>
+    ` : '';
 
     personalContent.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          ${rLabel ? `<div class="info-rating-pill ${rClass}">${rLabel}</div>` : ''}
+          ${rLabel ? `<div class="info-rating-pill ${rClass}"${!rKey && firstWatch ? ` title="Rated on first watch (${formatLogDate(firstWatch.id)})"` : ''}>${rLabel}</div>` : ''}
           <div class="pill ${pillCls[sKey] || 'pill-done'}">${sLabel}</div>
           ${favBadge}
           ${topPickBadge}
         </div>
         <div style="font-size:11.5px;color:var(--text3);font-weight:600">${dateLine}</div>
       </div>
+      ${firstWatchBtnHtml}
+      ${backToRewatchBtnHtml}
       ${!isRewatch ? (loggedEntry.notes && loggedEntry.notes.trim() ? `
         <div class="info-review-box" style="margin-bottom:14px">
           <div class="info-review-lbl">${reviewLabel}</div>
@@ -14916,6 +15015,7 @@ window.showInfoCard     = showInfoCard;
 window.updateInfoCard   = updateInfoCard;
 window.openDeepCard     = openDeepCard;
 window.closeDeepCard    = closeDeepCard;
+window.jumpToDeepEntry  = jumpToDeepEntry;
 window.openCollectionOverlay = openCollectionOverlay;
 window.closeCollectionOverlay = closeCollectionOverlay;
 window.openCollectionSheet = openCollectionSheet;

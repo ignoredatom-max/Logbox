@@ -14,6 +14,7 @@ This document records the chronological development history of **Logger** (Proje
 - **One Rating Per Title**: Fixed `isEntryRewatch()` timestamp/ID awareness so editing an original watch remains editable while subsequent rewatches/replays cannot re-rate or add reviews (and logging a new higher season of a TV series still unlocks rating/review).
 - **Removed Ratings & Reviews from Existing Rewatched Entries**: Extended `migrateRatings()` (flag `lgr_migrated_v5_rewatch_clean`) to strip `rating` and `notes` from existing rewatched entries across `localStorage`, Firestore sync/refresh, public views, and JSON backup imports.
 - **Clean UI Rendering**: Added `isRewatchedEntry()` / `getEntryRatingKey()` so Diary rows, Favourites, Profile stats, Top Picks, Share Cards, Universal Search, Collection chips, Deep Cards, and Public Profiles omit rating pills and reviews for rewatched entries rather than falling back to `Decent`.
+- **First-Watch Rating & Review Jump on Rewatch Detail**: Opening a rewatched entry's detail card (`renderDeepPersonalSection()`, `showInfoCard()`) displays the rating already given on the original watch (`findFirstWatchEntry()`) alongside `Rewatched` and adds a compact `First Watch Review` button (`jumpToDeepEntry()`) to jump straight to the first watch's review (with a `Back to Rewatch` return pill).
 
 ### November 2026 — Comprehensive SVG Icon System & Zero-Emoji Overhaul
 - **Full Emoji Elimination**: Replaced all user-facing emojis throughout the app with bespoke, modern, inline SVG icons and clean typography.

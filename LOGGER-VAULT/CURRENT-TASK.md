@@ -15,7 +15,7 @@
 - Ensure every UI view cleanly omits rating badges and reviews on rewatched entries without falling back to `Decent`.
 
 ## 3. Relevant Source Files
-- `index.html` — `isRewatchedEntry`, `getEntryRatingKey`, `migrateRatings`, `statusOpts`, `isEntryRewatch`, `getModalRewatchState`, `updateStatusDependentFields`, `openModal`, `#saveBtn`, `renderRow`, `renderFavs`, `openShareCard`, `renderProfile`, `profileCard`, `findMatchingLoggedEntry`, `showInfoCard`, `pubDiaryRow`, `pubPosterCard`, `renderPublicStats`, `renderSearchItemCard`, `openCollectionOverlay`, `renderDeepPersonalSection`.
+- `index.html` — `isRewatchedEntry`, `getEntryRatingKey`, `migrateRatings`, `statusOpts`, `isEntryRewatch`, `getModalRewatchState`, `updateStatusDependentFields`, `openModal`, `#saveBtn`, `renderRow`, `renderFavs`, `openShareCard`, `renderProfile`, `profileCard`, `findMatchingLoggedEntry`, `findFirstWatchEntry`, `jumpToDeepEntry`, `showInfoCard`, `pubDiaryRow`, `pubPosterCard`, `renderPublicStats`, `renderSearchItemCard`, `openCollectionOverlay`, `renderDeepPersonalSection`.
 - `LOGGER-VAULT/` — Updated feature, component, changelog, and task notes.
 
 ## 4. Work Completed
@@ -23,3 +23,4 @@
 2. **Timestamp-Safe Rewatch Detection**: Updated `isEntryRewatch()` with `isSameMediaEntry()` and `x.id < effectiveId` on edits so original entries stay editable while rewatches/replays cannot re-rate.
 3. **Migration & Cleanup**: Extended `migrateRatings()` (`lgr_migrated_v5_rewatch_clean`) across `localStorage`, Firestore `fsLoad`/`refreshAllUserData`, `fsLoadPublic`, and JSON import to strip `rating` and `notes` from rewatched entries.
 4. **Zero-Fallback Rendering**: Updated all diary, profile, share, search, collection, deep card, and public views to use `getEntryRatingKey()` / `isRewatchedEntry()` and hide rating/review elements on rewatched logs.
+5. **First-Watch Rating & Review Jump**: Opening a rewatched entry's detail card now displays the rating given on the first watch (`findFirstWatchEntry()`) and includes a small `First Watch Review` button (`jumpToDeepEntry()`) to switch directly to the first watch review and back.
