@@ -9108,21 +9108,42 @@ async function hydrateMissingMediaArtwork(){
       const type = item.type || 'movie';
       let foundUrl = '';
       if(type === 'game'){
-        const q = item.igdbId || item.title;
+        let gameId = validMediaId(item.igdbId);
+        if(!gameId){
+          const sr = await fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(item.title)}&page_size=20`);
+          if(sr.ok){
+            const sd = await sr.json();
+            const best = pickBestMediaMatch(sd.results || sd, item, 'game');
+            if(best) gameId = validMediaId(best.id);
+          }
+        }
+        const q = gameId || item.title;
         const r = await fetch(`${API_BASE}/api/game/${encodeURIComponent(q)}`);
         if(r.ok){
           const d = await r.json();
           foundUrl = d.background_image || d.cover || (d.artworks && d.artworks[0]) || (d.screenshots && d.screenshots[0]) || '';
-          if(d.id && !item.igdbId) item.igdbId = d.id;
+          const dId = validMediaId(d.id || gameId);
+          if(dId && !validMediaId(item.igdbId)) item.igdbId = dId;
         }
       } else {
-        const q = item.tmdbId || item.title;
         const endpoint = type === 'series' ? 'tv' : 'movie';
-        const r = await fetch(`${API_BASE}/api/${endpoint}/${encodeURIComponent(q)}`);
-        if(r.ok){
-          const d = await r.json();
-          foundUrl = d.poster_path ? `https://image.tmdb.org/t/p/w500${d.poster_path}` : '';
-          if(d.id && !item.tmdbId) item.tmdbId = d.id;
+        let mediaId = validMediaId(item.tmdbId);
+        if(!mediaId){
+          const sr = await fetch(`${API_BASE}/api/search/${endpoint}?query=${encodeURIComponent(item.title)}`);
+          if(sr.ok){
+            const sd = await sr.json();
+            const best = pickBestMediaMatch(sd.results, item, type);
+            if(best) mediaId = validMediaId(best.id);
+          }
+        }
+        if(mediaId){
+          const r = await fetch(`${API_BASE}/api/${endpoint}/${mediaId}`);
+          if(r.ok){
+            const d = await r.json();
+            foundUrl = d.poster_path ? `https://image.tmdb.org/t/p/w500${d.poster_path}` : '';
+            const dId = validMediaId(d.id || mediaId);
+            if(dId && !validMediaId(item.tmdbId)) item.tmdbId = dId;
+          }
         }
       }
 
@@ -9288,6 +9309,115 @@ const searchInp=document.getElementById('searchInp');
 const dropdown=document.getElementById('dropdown');
 const spin=document.getElementById('spin');
 function closeDD(){dropdown.classList.remove('show');}
+
+function validMediaId(v){
+  if(v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return (!isNaN(n) && isFinite(n) && n > 0 && n < 2000000000) ? n : null;
+}
+
+function extractMediaImageKey(urlOrPath, type){
+  if(!urlOrPath) return '';
+  let s = String(urlOrPath).trim();
+  try { s = decodeURIComponent(s); } catch(e){}
+  const pathMatch = s.match(/[?&]path=([^&]+)/i);
+  if(pathMatch) s = pathMatch[1];
+  s = s.split('?')[0].split('#')[0];
+  const fileMatch = s.match(/\/([^/]+\.(?:jpg|jpeg|png|webp))$/i);
+  if(fileMatch) return fileMatch[1].toLowerCase();
+  if(s.startsWith('/') && !s.includes(' ')) return s.replace(/^\/+/, '').toLowerCase();
+  return '';
+}
+
+function pickBestMediaMatch(results, item, type){
+  if(!Array.isArray(results) || !results.length) return null;
+  if(!item) return results[0];
+
+  const t = (type || item.type || 'movie').toLowerCase();
+  const itemTitle = (item.title || item.name || '').toLowerCase().trim();
+  const itemClean = cleanTitle(itemTitle);
+  const itemYear = String(item.year || (item.releaseDate ? String(item.releaseDate).slice(0,4) : '') || '').slice(0,4);
+  const itemImgKey = extractMediaImageKey(item.poster || item.background_image || item.cover || '', t);
+
+  let best = results[0];
+  let bestScore = -Infinity;
+
+  for(let i = 0; i < results.length; i++){
+    const c = results[i];
+    if(!c) continue;
+    let score = 0;
+
+    // 1. Poster / cover filename match (strongest unambiguous identity signal)
+    const candImg = t === 'game'
+      ? (c.background_image || (typeof c.cover === 'string' ? c.cover : (c.cover?.image_id ? `${c.cover.image_id}.jpg` : '')))
+      : (c.poster_path || c.poster || '');
+    const candImgKey = extractMediaImageKey(candImg, t);
+    if(itemImgKey && candImgKey){
+      if(itemImgKey === candImgKey) score += 10000;
+      else score -= 40;
+    }
+
+    // 2. Title match (prefer exact title over substring matches like "Kill Code" for "Kill")
+    const cTitle = (c.title || c.name || '').toLowerCase().trim();
+    const cOrig = (c.original_title || c.original_name || '').toLowerCase().trim();
+    const cClean = cleanTitle(cTitle);
+    const cOrigClean = cleanTitle(cOrig);
+    if(itemTitle && (cTitle === itemTitle || cOrig === itemTitle)){
+      score += 500;
+    } else if(itemClean && (cClean === itemClean || cOrigClean === itemClean)){
+      score += 350;
+    } else if(itemTitle && (cTitle.startsWith(itemTitle) || cOrig.startsWith(itemTitle))){
+      score += 60;
+    } else if(itemClean && !cClean.includes(itemClean) && !cOrigClean.includes(itemClean)){
+      score -= 120;
+    }
+
+    // 3. Release year match
+    const cYear = String(c.release_date || c.first_air_date || c.released || c.year || '').slice(0,4);
+    if(itemYear && /^\d{4}$/.test(itemYear) && /^\d{4}$/.test(cYear)){
+      const diff = Math.abs(Number(cYear) - Number(itemYear));
+      if(diff === 0) score += 600;
+      else if(diff === 1) score += 200;
+      else score -= 300;
+    }
+
+    // 4. Popularity / rating count tie-breaker (and slight preference for earlier API rank on true ties)
+    const pop = Number(c.popularity || c.total_rating_count || c.vote_count || 0);
+    if(pop > 0) score += Math.min(80, Math.log10(pop + 1) * 20);
+    score -= i * 0.1;
+
+    if(score > bestScore){
+      bestScore = score;
+      best = c;
+    }
+  }
+  return best;
+}
+
+function isFetchedDetailMismatched(data, item, type){
+  if(!data || !item) return false;
+  const t = (type || item.type || 'movie').toLowerCase();
+  const itemImgKey = extractMediaImageKey(item.poster || item.background_image || item.cover || '', t);
+  const dataImg = t === 'game'
+    ? (data.background_image || (typeof data.cover === 'string' ? data.cover : (data.cover?.image_id ? `${data.cover.image_id}.jpg` : '')))
+    : (data.poster_path || '');
+  const dataImgKey = extractMediaImageKey(dataImg, t);
+
+  if(itemImgKey && dataImgKey && itemImgKey === dataImgKey) return false;
+
+  const iClean = cleanTitle(item.title || item.name || '');
+  const dClean = cleanTitle(data.title || data.name || '');
+  const dOrigClean = cleanTitle(data.original_title || data.original_name || '');
+  const titleMatches = !iClean || (dClean === iClean) || (dOrigClean === iClean);
+
+  const iYear = String(item.year || '').slice(0, 4);
+  const dYear = String(data.release_date || data.first_air_date || data.released || '').slice(0, 4);
+  const yearMismatch = (/^\d{4}$/.test(iYear) && /^\d{4}$/.test(dYear) && Math.abs(Number(iYear) - Number(dYear)) > 1);
+
+  if(itemImgKey && dataImgKey && itemImgKey !== dataImgKey && (!titleMatches || yearMismatch)) return true;
+  if(!titleMatches && yearMismatch) return true;
+  return false;
+}
 
 function isSameMediaEntry(entry, title, type, tmdbId, igdbId){
   if(!entry) return false;
@@ -9537,11 +9667,15 @@ function updateStatusDependentFields(){
 async function fetchAndRenderSeasons(title, existingLastSeason){
   if(mType!=='series'||!title) return;
   try{
-    const r = await fetch(`${API_BASE}/api/search/tv?query=${encodeURIComponent(title)}`);
-    const d = await r.json();
-    const first = d.results?.[0];
-    if(!first) return;
-    const detail = await fetch(`${API_BASE}/api/tv/${first.id}`);
+    let tvId = validMediaId(mTmdbId);
+    if(!tvId){
+      const r = await fetch(`${API_BASE}/api/search/tv?query=${encodeURIComponent(title)}`);
+      const d = await r.json();
+      const best = pickBestMediaMatch(d.results, { title, year: mYear, poster: mPoster }, 'series');
+      if(best) tvId = validMediaId(best.id);
+    }
+    if(!tvId) return;
+    const detail = await fetch(`${API_BASE}/api/tv/${tvId}`);
     const tv = await detail.json();
     // Filter out specials (season 0)
     mSeasons = (tv.seasons||[]).filter(s=>s.season_number>0).length;
@@ -9702,8 +9836,8 @@ function openModal(entry,prefill){
   mGenre=entry?(entry.genre||''):(prefill?prefill.genre||'':'');
   mYear=entry?(entry.year||''):(prefill?prefill.year||'':'');
   mReleaseDate=entry?(entry.releaseDate||''):(prefill?prefill.releaseDate||'':'');
-  mTmdbId=entry?(entry.tmdbId||null):(prefill?(prefill.tmdbId||(prefill.type==='game'?null:prefill.id)||null):null);
-  mIgdbId=entry?(entry.igdbId||null):(prefill?(prefill.igdbId||(prefill.type==='game'?prefill.id:null)||null):null);
+  mTmdbId=entry?validMediaId(entry.tmdbId):(prefill?(validMediaId(prefill.tmdbId)||(prefill.type==='game'?null:validMediaId(prefill.id))):null);
+  mIgdbId=entry?validMediaId(entry.igdbId):(prefill?(validMediaId(prefill.igdbId)||(prefill.type==='game'?validMediaId(prefill.id):null)):null);
   mFav=entry?!!entry.fav:false;
   // Date override (rare)
   mDateOverride = '';
@@ -10274,6 +10408,8 @@ function addPick(entry){
     }
     const pickEntry = {
       id: entry.id || Date.now(),
+      tmdbId: entry.type !== 'game' ? validMediaId(entry.tmdbId) : null,
+      igdbId: entry.type === 'game' ? validMediaId(entry.igdbId) : null,
       title: entry.title || entry.name || 'Untitled',
       poster: entry.poster || '',
       year: entry.year || '',
@@ -10742,7 +10878,7 @@ async function runPickSearch(q, type){
           <div style="font-size:10px;color:var(--text3)">${[r.year,r.genre].filter(Boolean).join(' · ')}</div>
         </div>`;
       div.addEventListener('click',()=>{
-        addPickFromSearch({title:r.title,poster:r.poster,year:r.year,genre:r.genre,type});
+        addPickFromSearch({title:r.title,poster:r.poster,year:r.year,genre:r.genre,type,tmdbId:r.tmdbId||null,igdbId:r.igdbId||null});
       });
       res.appendChild(div);
     });
@@ -10753,8 +10889,8 @@ function addPickFromSearch(r){
   try{
     const picks = getPicks();
     if(picks.length>=6){ toast('Maximum 6 picks allowed', 'neutral'); return; }
-    const existing = DATA.find(x=>x.title.toLowerCase()===r.title.toLowerCase()&&x.type===r.type);
-    const pickEntry = existing || { id: Date.now(), title:r.title, poster:r.poster||'', year:r.year||'', genre:r.genre||'', type:r.type, rating:'decent', fav:false, notes:'' };
+    const existing = DATA.find(x=>isSameMediaEntry(x, r.title, r.type, r.tmdbId, r.igdbId));
+    const pickEntry = existing || { id: Date.now(), tmdbId: r.type!=='game'?validMediaId(r.tmdbId):null, igdbId: r.type==='game'?validMediaId(r.igdbId):null, title:r.title, poster:r.poster||'', year:r.year||'', genre:r.genre||'', type:r.type, rating:'decent', fav:false, notes:'' };
     if(!picks.find(x=>x.id===pickEntry.id)){
       picks.push(pickEntry);
       savePicks(picks);
@@ -10882,24 +11018,32 @@ function findMatchingLoggedEntry(item, deepData){
   const targetType = (item.type || item.mediaType || 'movie').toLowerCase();
   const rawTitle = item.title || item.name || deepData?.title || deepData?.name || '';
   const targetClean = cleanTitle(rawTitle);
+  const targetYear = String(item.year || (item.releaseDate ? String(item.releaseDate).slice(0,4) : '') || (deepData?.release_date || deepData?.first_air_date || deepData?.released || '').slice(0,4) || '').slice(0,4);
   
-  const targetTmdb = item.tmdbId || (targetType !== 'game' ? (item.id || deepData?.id) : null);
-  const targetIgdb = item.igdbId || (targetType === 'game' ? (item.id || deepData?.id) : null);
+  const targetTmdb = targetType !== 'game' ? (validMediaId(item.tmdbId) || validMediaId(deepData?.id) || (!item.status && !item.rating ? validMediaId(item.id) : null)) : null;
+  const targetIgdb = targetType === 'game' ? (validMediaId(item.igdbId) || validMediaId(deepData?.id) || (!item.status && !item.rating ? validMediaId(item.id) : null)) : null;
 
   const matches = allData.filter(x => {
     const xType = (x.type || 'movie').toLowerCase();
     const typeMatches = (xType === targetType) || (xType === 'movie' && targetType === 'film') || (xType === 'film' && targetType === 'movie');
     if(!typeMatches) return false;
 
-    // 2. TMDB ID match
-    if(targetTmdb && x.tmdbId && Number(x.tmdbId) === Number(targetTmdb)) return true;
+    const xTmdb = validMediaId(x.tmdbId);
+    const xIgdb = validMediaId(x.igdbId);
 
-    // 3. IGDB ID match
-    if(targetIgdb && x.igdbId && Number(x.igdbId) === Number(targetIgdb)) return true;
+    // 2. If both have TMDB/IGDB IDs, require an exact ID match (never fall back to title across distinct entries)
+    if(targetType !== 'game' && targetTmdb && xTmdb) return Number(xTmdb) === Number(targetTmdb);
+    if(targetType === 'game' && targetIgdb && xIgdb) return Number(xIgdb) === Number(targetIgdb);
 
-    // 4. Normalized clean title match
+    // 3. Normalized clean title match (when one lacks an ID), guarding against clearly different release years
     const xClean = cleanTitle(x.title);
-    if(xClean && targetClean && xClean === targetClean) return true;
+    if(xClean && targetClean && xClean === targetClean){
+      const xYear = String(x.year || '').slice(0,4);
+      if(/^\d{4}$/.test(xYear) && /^\d{4}$/.test(targetYear) && Math.abs(Number(xYear) - Number(targetYear)) > 1){
+        return false;
+      }
+      return true;
+    }
 
     return false;
   });
@@ -11097,7 +11241,15 @@ function showInfoCard(entry, context){
     logBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Log It';
     logBtn.onclick = () => {
       closeInfoCard();
-      setTimeout(() => openModal(null, { title: entry.title, type: entry.type || 'movie', year: entry.year, poster: entry.poster }), 120);
+      setTimeout(() => openModal(null, {
+        title: entry.title,
+        type: entry.type || 'movie',
+        year: entry.year,
+        poster: entry.poster,
+        genre: entry.genre || '',
+        tmdbId: entry.type !== 'game' ? (validMediaId(entry.tmdbId) || validMediaId(entry.id)) : null,
+        igdbId: entry.type === 'game' ? (validMediaId(entry.igdbId) || validMediaId(entry.id)) : null
+      }), 120);
     };
     primaryRow.appendChild(logBtn);
 
@@ -11365,12 +11517,12 @@ async function fetchExtraInfo(entry){
   try{
     let data = null;
     if(entry.type==='movie'){
-      let id = entry.tmdbId;
+      let id = validMediaId(entry.tmdbId);
       if(!id){
         const search = await fetch(`${API_BASE}/api/search/movie?query=${encodeURIComponent(entry.title)}`);
         const sd = await search.json();
-        const first = sd.results?.[0];
-        if(first) id = first.id;
+        const best = pickBestMediaMatch(sd.results, entry, 'movie');
+        if(best) id = validMediaId(best.id);
       }
       if(id){
         const detail = await fetch(`${API_BASE}/api/movie/${id}`);
@@ -11390,12 +11542,12 @@ async function fetchExtraInfo(entry){
         });
       }
     } else if(entry.type==='series'){
-      let id = entry.tmdbId;
+      let id = validMediaId(entry.tmdbId);
       if(!id){
         const search = await fetch(`${API_BASE}/api/search/tv?query=${encodeURIComponent(entry.title)}`);
         const sd = await search.json();
-        const first = sd.results?.[0];
-        if(first) id = first.id;
+        const best = pickBestMediaMatch(sd.results, entry, 'series');
+        if(best) id = validMediaId(best.id);
       }
       if(id){
         const detail = await fetch(`${API_BASE}/api/tv/${id}`);
@@ -11415,14 +11567,12 @@ async function fetchExtraInfo(entry){
         });
       }
     } else if(entry.type==='game'){
-      let id = entry.igdbId;
-      if(!id && isNaN(Number(entry.id))){
-        const search = await fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(entry.title)}&page_size=1`);
+      let id = validMediaId(entry.igdbId) || (!entry.status && !entry.rating ? validMediaId(entry.id) : null);
+      if(!id){
+        const search = await fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(entry.title)}&page_size=20`);
         const sd = await search.json();
-        const first = sd.results?.[0];
-        if(first) id = first.id;
-      } else if(!id && !isNaN(Number(entry.id))){
-        id = entry.id;
+        const best = pickBestMediaMatch(sd.results || sd, entry, 'game');
+        if(best) id = validMediaId(best.id);
       }
       if(id || entry.title){
         const detail = await fetch(`${API_BASE}/api/game/${id || encodeURIComponent(entry.title)}`);
@@ -12505,12 +12655,12 @@ function normalizeToUnifiedModel(rawItem, source, localDiaryEntry, localWLEntry)
   const year = rawItem.year || (rawItem.release_date ? rawItem.release_date.slice(0,4) : (rawItem.first_air_date ? rawItem.first_air_date.slice(0,4) : (rawItem.released ? rawItem.released.slice(0,4) : '')));
   const poster = rawItem.poster || rawItem.background_image || (typeof rawItem.cover === 'string' ? rawItem.cover : (rawItem.cover?.image_id ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${rawItem.cover.image_id}.jpg` : '')) || (rawItem.poster_path ? `https://image.tmdb.org/t/p/w200${rawItem.poster_path}` : '');
   
-  let tmdbId = rawItem.tmdbId || (source === 'tmdb' ? rawItem.id : null);
-  let igdbId = rawItem.igdbId || (source === 'igdb' ? rawItem.id : null);
+  let tmdbId = mediaType !== 'game' ? (validMediaId(rawItem.tmdbId) || (source === 'tmdb' ? validMediaId(rawItem.id) : null)) : null;
+  let igdbId = mediaType === 'game' ? (validMediaId(rawItem.igdbId) || (source === 'igdb' ? validMediaId(rawItem.id) : null)) : null;
 
   if(localDiaryEntry){
-    if(localDiaryEntry.tmdbId) tmdbId = localDiaryEntry.tmdbId;
-    if(localDiaryEntry.igdbId) igdbId = localDiaryEntry.igdbId;
+    if(validMediaId(localDiaryEntry.tmdbId)) tmdbId = validMediaId(localDiaryEntry.tmdbId);
+    if(validMediaId(localDiaryEntry.igdbId)) igdbId = validMediaId(localDiaryEntry.igdbId);
   }
 
   const isLogged = Boolean(localDiaryEntry && localDiaryEntry.id && (localDiaryEntry.rating || localDiaryEntry.status));
@@ -12825,24 +12975,28 @@ function renderUniversalSearchResults(query){
       }
 
       const combinedMap = new Map();
+      const matchedDiaryIds = new Set();
 
-      // Add local matches first to map
-      for(const m of localMatches){
-        const key = `${m.item.type}:${(m.item.title||'').toLowerCase().trim()}`;
-        combinedMap.set(key, m);
-      }
-
-      // Merge and score external results
+      // 1. Merge and score external results (keyed by media ID so same-title works never collide)
       for(const ext of externalResults){
-        const key = `${ext.type}:${(ext.title||'').toLowerCase().trim()}`;
+        const extId = ext.type === 'game' ? validMediaId(ext.igdbId || ext.id) : validMediaId(ext.tmdbId || ext.id);
+        const key = extId ? `${ext.type}:id:${extId}` : `${ext.type}:${(ext.title||'').toLowerCase().trim()}:${ext.year||''}`;
         
         // Find existing local diary or watchlist entry
         const existingDiary = findMatchingLoggedEntry(ext, null);
+        if(existingDiary && existingDiary.id) matchedDiaryIds.add(existingDiary.id);
         const existingWL = !existingDiary && localWL.find(x => {
           const xType = (x.type || 'movie').toLowerCase();
           const extType = (ext.type || 'movie').toLowerCase();
           const typeMatch = (xType === extType) || (xType === 'movie' && extType === 'film') || (xType === 'film' && extType === 'movie');
-          return typeMatch && cleanTitle(x.title) === cleanTitle(ext.title);
+          if(!typeMatch) return false;
+          const xId = extType === 'game' ? validMediaId(x.igdbId) : validMediaId(x.tmdbId);
+          if(xId && extId) return Number(xId) === Number(extId);
+          if(cleanTitle(x.title) !== cleanTitle(ext.title)) return false;
+          const xYear = String(x.year || '').slice(0,4);
+          const eYear = String(ext.year || '').slice(0,4);
+          if(/^\d{4}$/.test(xYear) && /^\d{4}$/.test(eYear) && Math.abs(Number(xYear) - Number(eYear)) > 1) return false;
+          return true;
         });
 
         const isLogged = Boolean(existingDiary);
@@ -12860,18 +13014,30 @@ function renderUniversalSearchResults(query){
         const unified = normalizeToUnifiedModel(ext, ext.type === 'game' ? 'igdb' : 'tmdb', existingDiary, existingWL);
 
         if(combinedMap.has(key)){
-          // Upgrade score if external popularity or exact matching gives a better score
           const existing = combinedMap.get(key);
           if(score > existing.score){
             existing.score = score;
           }
-          // Merge metadata
           if(!existing.item.poster && unified.poster) existing.item.poster = unified.poster;
           if(!existing.item.year && unified.year) existing.item.year = unified.year;
           if(!existing.item.genre && unified.genre) existing.item.genre = unified.genre;
         } else {
           combinedMap.set(key, { item: unified, score });
         }
+      }
+
+      // 2. Add any local matches not already represented by an external result
+      for(const m of localMatches){
+        if(m.item.loggedDate && matchedDiaryIds.has(m.item.loggedDate)) continue;
+        const mId = m.item.type === 'game' ? validMediaId(m.item.igdbId) : validMediaId(m.item.tmdbId);
+        const idKey = mId ? `${m.item.type}:id:${mId}` : null;
+        if(idKey && combinedMap.has(idKey)) continue;
+        const alreadyInExternalWL = m.item.isWatchlist && Array.from(combinedMap.values()).some(c =>
+          c.item.isWatchlist && c.item.type === m.item.type && cleanTitle(c.item.title) === cleanTitle(m.item.title)
+        );
+        if(alreadyInExternalWL) continue;
+        const fallbackKey = idKey || `${m.item.type}:local:${m.item.id || (m.item.title||'').toLowerCase().trim()}`;
+        if(!combinedMap.has(fallbackKey)) combinedMap.set(fallbackKey, m);
       }
 
       const combined = Array.from(combinedMap.values());
@@ -13209,8 +13375,13 @@ async function openDeepCard(mediaItem){
   if(skeletonContainer) skeletonContainer.style.display = 'block';
   if(contentContainer) contentContainer.style.display = 'none';
 
-  // Check in-memory cache
-  const cacheKey = `${mediaType}:${(mediaItem.title||'').toLowerCase().trim()}:${mediaItem.tmdbId||mediaItem.igdbId||mediaItem.id||''}`;
+  // Check in-memory cache (key by verified TMDB/IGDB ID, or title+year+poster)
+  const idPart = mediaType === 'game'
+    ? (validMediaId(mediaItem.igdbId) || (!mediaItem.status && !mediaItem.rating ? validMediaId(mediaItem.id) : null))
+    : (validMediaId(mediaItem.tmdbId) || (!mediaItem.status && !mediaItem.rating ? validMediaId(mediaItem.id) : null));
+  const cacheKey = idPart
+    ? `${mediaType}:id:${idPart}`
+    : `${mediaType}:${(mediaItem.title||'').toLowerCase().trim()}:${mediaItem.year||''}:${extractMediaImageKey(mediaItem.poster, mediaType)}`;
   if(DEEP_CACHE.has(cacheKey)){
     const cachedData = DEEP_CACHE.get(cacheKey);
     renderDeepCard(cachedData, mediaItem);
@@ -13223,7 +13394,9 @@ async function openDeepCard(mediaItem){
   try {
     const deepData = await fetchDeepDetails(mediaItem);
     if(deepData){
+      const resolvedId = validMediaId(deepData.id);
       DEEP_CACHE.set(cacheKey, deepData);
+      if(resolvedId) DEEP_CACHE.set(`${mediaType}:id:${resolvedId}`, deepData);
       // Only render if modal is still open for this item
       if(_activeDeepItem && _activeDeepItem.title === mediaItem.title){
         renderDeepCard(deepData, mediaItem);
@@ -13248,61 +13421,112 @@ async function fetchDeepDetails(item){
   const title = item.title || item.name || '';
 
   if(type === 'movie'){
-    let tmdbId = item.tmdbId;
-    if(!tmdbId || isNaN(Number(tmdbId)) || Number(tmdbId) > 2000000000){
+    let tmdbId = validMediaId(item.tmdbId) || (!item.status && !item.rating && !item.loggedDate ? validMediaId(item.id) : null);
+    let data = null;
+    let resolvedViaSearch = false;
+
+    if(tmdbId){
+      const r = await fetch(`${API_BASE}/api/movie/${tmdbId}?append_to_response=credits,release_dates,videos,keywords,similar`);
+      if(r.ok) data = await r.json();
+      if(!data || data.success === false || isFetchedDetailMismatched(data, item, 'movie')){
+        data = null;
+        tmdbId = null;
+      }
+    }
+
+    if(!tmdbId && title){
       const s = await fetch(`${API_BASE}/api/search/movie?query=${encodeURIComponent(title)}`);
       const sd = await s.json();
-      const first = sd.results?.[0];
-      if(first) tmdbId = first.id;
+      const best = pickBestMediaMatch(sd.results, item, 'movie');
+      if(best){
+        tmdbId = validMediaId(best.id);
+        resolvedViaSearch = true;
+      }
     }
     if(!tmdbId) return null;
-    const r = await fetch(`${API_BASE}/api/movie/${tmdbId}?append_to_response=credits,release_dates,videos,keywords,similar`);
-    return await r.json();
+    if(!data){
+      const r = await fetch(`${API_BASE}/api/movie/${tmdbId}?append_to_response=credits,release_dates,videos,keywords,similar`);
+      data = await r.json();
+    }
+    if(data && resolvedViaSearch) data._resolvedViaSearch = true;
+    return data;
   }
 
   if(type === 'series'){
-    let tmdbId = item.tmdbId;
-    if(!tmdbId || isNaN(Number(tmdbId)) || Number(tmdbId) > 2000000000){
+    let tmdbId = validMediaId(item.tmdbId) || (!item.status && !item.rating && !item.loggedDate ? validMediaId(item.id) : null);
+    let data = null;
+    let resolvedViaSearch = false;
+
+    if(tmdbId){
+      const r = await fetch(`${API_BASE}/api/tv/${tmdbId}?append_to_response=credits,aggregate_credits,content_ratings,videos,keywords,similar,external_ids`);
+      if(r.ok) data = await r.json();
+      if(!data || data.success === false || isFetchedDetailMismatched(data, item, 'series')){
+        data = null;
+        tmdbId = null;
+      }
+    }
+
+    if(!tmdbId && title){
       const s = await fetch(`${API_BASE}/api/search/tv?query=${encodeURIComponent(title)}`);
       const sd = await s.json();
-      const first = sd.results?.[0];
-      if(first) tmdbId = first.id;
+      const best = pickBestMediaMatch(sd.results, item, 'series');
+      if(best){
+        tmdbId = validMediaId(best.id);
+        resolvedViaSearch = true;
+      }
     }
     if(!tmdbId) return null;
-    const r = await fetch(`${API_BASE}/api/tv/${tmdbId}?append_to_response=credits,aggregate_credits,content_ratings,videos,keywords,similar,external_ids`);
-    return await r.json();
+    if(!data){
+      const r = await fetch(`${API_BASE}/api/tv/${tmdbId}?append_to_response=credits,aggregate_credits,content_ratings,videos,keywords,similar,external_ids`);
+      data = await r.json();
+    }
+    if(data && resolvedViaSearch) data._resolvedViaSearch = true;
+    return data;
   }
 
   if(type === 'game'){
-    let queryId = item.igdbId;
+    let queryId = validMediaId(item.igdbId) || ((item.source === 'igdb' || (!item.status && !item.rating && !item.loggedDate)) ? validMediaId(item.id) : null);
     let fallbackPoster = item.poster || item.background_image || item.cover || item.image || '';
-    if(!queryId || isNaN(Number(queryId)) || Number(queryId) > 1000000000){
-      if(item.id && !isNaN(Number(item.id)) && Number(item.id) < 1000000000 && item.source === 'igdb'){
-        queryId = item.id;
-      } else {
-        const s = await fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(title)}&page_size=5`);
-        const sd = await s.json();
-        const list = sd.results || sd;
-        const first = Array.isArray(list) ? list[0] : null;
-        if(first) {
-          queryId = first.id;
-          if(first.background_image && !fallbackPoster) fallbackPoster = first.background_image;
-        }
+    let resData = null;
+    let resolvedViaSearch = false;
+
+    if(queryId){
+      const r = await fetch(`${API_BASE}/api/game/${queryId}`);
+      if(r.ok) resData = await r.json();
+      if(!resData || resData.error || isFetchedDetailMismatched(resData, item, 'game')){
+        resData = null;
+        queryId = null;
       }
     }
-    const r = await fetch(`${API_BASE}/api/game/${queryId || encodeURIComponent(title)}`);
-    const resData = await r.json();
+
+    if(!queryId && title){
+      const s = await fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(title)}&page_size=20`);
+      const sd = await s.json();
+      const list = sd.results || sd;
+      const best = pickBestMediaMatch(Array.isArray(list) ? list : [], item, 'game');
+      if(best){
+        queryId = validMediaId(best.id);
+        resolvedViaSearch = true;
+        if(best.background_image && !fallbackPoster) fallbackPoster = best.background_image;
+      }
+    }
+
+    if(!resData){
+      const r = await fetch(`${API_BASE}/api/game/${queryId || encodeURIComponent(title)}`);
+      resData = await r.json();
+    }
     if(resData){
+      if(resolvedViaSearch) resData._resolvedViaSearch = true;
       if(!resData.background_image && !resData.cover && fallbackPoster){
         resData.background_image = fallbackPoster;
         resData.cover = fallbackPoster;
       }
       if(!resData.background_image && !resData.cover){
         try {
-          const s2 = await fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(resData.name || title)}&page_size=3`);
+          const s2 = await fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(resData.name || title)}&page_size=10`);
           const s2d = await s2.json();
           const list2 = s2d.results || s2d;
-          const match2 = Array.isArray(list2) ? list2[0] : null;
+          const match2 = pickBestMediaMatch(Array.isArray(list2) ? list2 : [], { ...item, title: resData.name || title }, 'game');
           if(match2 && match2.background_image){
             resData.background_image = match2.background_image;
             resData.cover = match2.background_image;
@@ -13369,28 +13593,46 @@ function renderDeepCard(data, initialItem){
       posterPh.innerHTML = `${getMediaSvgIcon(type)}<span class="ph-title">${(mainTitle||'').replace(/"/g, '&quot;')}</span>`;
     };
 
-    // Auto-backfill to DATA and Watchlist if entry previously lacked a poster
+    // Auto-backfill missing poster and resolved TMDB/IGDB ID onto DATA and Watchlist
     if(initialItem && !initialItem.poster){
       initialItem.poster = posterUrl;
-      const allLogs = (typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || []);
-      const matched = findMatchingLoggedEntry(initialItem, data);
-      if(matched && (!matched.poster || matched.poster !== posterUrl)){
-        matched.poster = posterUrl;
-        if(data.id){
-          if(matched.type === 'game' && !matched.igdbId) matched.igdbId = data.id;
-          else if(matched.type !== 'game' && !matched.tmdbId) matched.tmdbId = data.id;
+    }
+    if(initialItem && data && !document.body.classList.contains('readonly')){
+      const resolvedId = validMediaId(data.id);
+      if(resolvedId){
+        const matched = findMatchingLoggedEntry(initialItem, data);
+        if(matched){
+          let changed = false;
+          if(!matched.poster && posterUrl){ matched.poster = posterUrl; changed = true; }
+          if(matched.type === 'game' && (!validMediaId(matched.igdbId) || data._resolvedViaSearch)){
+            if(Number(matched.igdbId) !== resolvedId){ matched.igdbId = resolvedId; changed = true; }
+          } else if(matched.type !== 'game' && (!validMediaId(matched.tmdbId) || data._resolvedViaSearch)){
+            if(Number(matched.tmdbId) !== resolvedId){ matched.tmdbId = resolvedId; changed = true; }
+          }
+          if(changed){
+            if(initialItem.type === 'game') initialItem.igdbId = resolvedId;
+            else initialItem.tmdbId = resolvedId;
+            fsSave(matched);
+            renderLog();
+            renderFavs();
+          }
         }
-        fsSave(matched);
-        renderLog();
-        renderFavs();
-      }
-      const wl = getWL();
-      const wlItem = wl.find(x => cleanTitle(x.title) === cleanTitle(initialItem.title) && x.type === initialItem.type);
-      if(wlItem && !wlItem.poster){
-        wlItem.poster = posterUrl;
-        saveWL(wl);
-        renderWL();
-        renderUpcoming();
+        const wl = getWL();
+        const wlItem = wl.find(x => cleanTitle(x.title) === cleanTitle(initialItem.title) && x.type === initialItem.type);
+        if(wlItem){
+          let wlChanged = false;
+          if(!wlItem.poster && posterUrl){ wlItem.poster = posterUrl; wlChanged = true; }
+          if(wlItem.type === 'game' && (!validMediaId(wlItem.igdbId) || data._resolvedViaSearch)){
+            if(Number(wlItem.igdbId) !== resolvedId){ wlItem.igdbId = resolvedId; wlChanged = true; }
+          } else if(wlItem.type !== 'game' && (!validMediaId(wlItem.tmdbId) || data._resolvedViaSearch)){
+            if(Number(wlItem.tmdbId) !== resolvedId){ wlItem.tmdbId = resolvedId; wlChanged = true; }
+          }
+          if(wlChanged){
+            saveWL(wl);
+            renderWL();
+            renderUpcoming();
+          }
+        }
       }
     }
   } else {
@@ -13993,7 +14235,7 @@ function renderDeepCard(data, initialItem){
         : (sim.cover || '');
       const sYear = sim.year || (sim.release_date ? sim.release_date.slice(0,4) : (sim.first_air_date ? sim.first_air_date.slice(0,4) : ''));
       return `
-        <div class="deep-cast-card" style="flex:0 0 94px;cursor:pointer" onclick="openDeepCard({ title: '${(sTitle||'').replace(/'/g,"\\'")}', type: '${type}', tmdbId: ${sim.id||'null'}, igdbId: ${sim.id||'null'}, poster: '${sPoster}' })">
+        <div class="deep-cast-card" style="flex:0 0 94px;cursor:pointer" onclick="openDeepCard({ title: '${(sTitle||'').replace(/'/g,"\\'")}', type: '${type}', tmdbId: ${type!=='game'?(sim.id||'null'):'null'}, igdbId: ${type==='game'?(sim.id||'null'):'null'}, year: '${sYear}', poster: '${sPoster}' })">
           <div class="deep-poster-wrap" style="width:90px;height:130px;margin-bottom:6px">
             ${sPoster ? `<img src="${sPoster}" class="deep-poster" alt="">` : `<div class="deep-poster-ph">${getMediaSvgIcon("movie")}</div>`}
           </div>
@@ -14628,8 +14870,6 @@ function renderDeepPersonalSection(item, deepData){
 
   } else if(wlItem || wlIdx >= 0){
     const realWlIdx = wlIdx >= 0 ? wlIdx : allWL.findIndex(x => x.type === itemType && cleanTitle(x.title) === cleanTitle(itemTitle));
-    const safeTitle = (item.title || item.name || '').replace(/'/g, "\\'");
-    const safePoster = (item.poster || '').replace(/'/g, "\\'");
     const wlNote = readonly ? `This title is on ${activeName}'s watchlist.` : 'This title is in your watchlist. Log it once you have finished watching or playing.';
     personalContent.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
@@ -14638,7 +14878,7 @@ function renderDeepPersonalSection(item, deepData){
       <div style="font-size:12px;color:var(--text3);margin-bottom:12px">${wlNote}</div>
       <div class="deep-personal-actions" style="display:flex;gap:10px;flex-wrap:wrap">
         ${!readonly ? `
-        <button class="deep-action-btn btn-log" onclick="closeDeepCard(); setTimeout(() => openModal(null, { title: '${safeTitle}', type: '${itemType}', year: '${item.year||''}', poster: '${safePoster}' }), 120)">
+        <button class="deep-action-btn btn-log" onclick="openLogModalFromDeep(${realWlIdx})">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           Log to Diary
         </button>
@@ -14666,7 +14906,7 @@ function renderDeepPersonalSection(item, deepData){
       </div>
       <div class="deep-personal-actions" style="display:flex;gap:10px;flex-wrap:wrap">
         ${!readonly ? `
-        <button class="deep-action-btn btn-log" onclick="closeDeepCard(); setTimeout(() => openModal(null, { title: '${safeTitle}', type: '${itemType}', year: '${item.year||''}', poster: '${safePoster}' }), 120)">
+        <button class="deep-action-btn btn-log" onclick="openLogModalFromDeep(-1)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           Log It
         </button>
@@ -14682,18 +14922,46 @@ function renderDeepPersonalSection(item, deepData){
   }
 }
 
+function openLogModalFromDeep(wlIndex){
+  const item = _activeDeepItem || {};
+  const data = _activeDeepData || {};
+  const type = item.type || item.mediaType || 'movie';
+  const resolvedTmdb = type !== 'game' ? (validMediaId(item.tmdbId) || validMediaId(data.id) || validMediaId(item.id)) : null;
+  const resolvedIgdb = type === 'game' ? (validMediaId(item.igdbId) || validMediaId(data.id) || validMediaId(item.id)) : null;
+  const resolvedPoster = item.poster || (type !== 'game' && data.poster_path ? `https://image.tmdb.org/t/p/w200${data.poster_path}` : (data.background_image || ''));
+  const resolvedYear = item.year || (data.release_date || data.first_air_date || data.released || '').slice(0, 4);
+  const resolvedGenre = item.genre || (Array.isArray(data.genres) ? data.genres.slice(0, 2).map(g => g.name).filter(Boolean).join(', ') : '');
+  const resolvedRel = item.releaseDate || data.release_date || data.first_air_date || data.released || '';
+  if(typeof wlIndex === 'number' && wlIndex >= 0){
+    wlLogIdx = wlIndex;
+  }
+  closeDeepCard();
+  setTimeout(() => openModal(null, {
+    title: item.title || item.name || data.title || data.name || '',
+    type,
+    year: resolvedYear,
+    poster: resolvedPoster,
+    genre: resolvedGenre,
+    releaseDate: resolvedRel,
+    tmdbId: resolvedTmdb,
+    igdbId: resolvedIgdb
+  }), 120);
+}
+
 async function quickAddDeepToWL(title, type, year, poster){
   const wl = getWL();
   if(!wl.some(x => x.title.toLowerCase() === title.toLowerCase() && x.type === type)){
-    const tmdbId = _activeDeepItem?.tmdbId || _activeDeepItem?.id || null;
-    const igdbId = _activeDeepItem?.igdbId || _activeDeepItem?.id || null;
-    const genre = _activeDeepItem?.genre || '';
-    wl.unshift({ title, type, year, poster, genre, tmdbId, igdbId });
+    const data = _activeDeepData || {};
+    const tmdbId = type !== 'game' ? (validMediaId(_activeDeepItem?.tmdbId) || validMediaId(data.id) || validMediaId(_activeDeepItem?.id)) : null;
+    const igdbId = type === 'game' ? (validMediaId(_activeDeepItem?.igdbId) || validMediaId(data.id) || validMediaId(_activeDeepItem?.id)) : null;
+    const genre = _activeDeepItem?.genre || (Array.isArray(data.genres) ? data.genres.slice(0, 2).map(g => g.name).filter(Boolean).join(', ') : '');
+    const releaseDate = _activeDeepItem?.releaseDate || data.release_date || data.first_air_date || data.released || '';
+    wl.unshift({ title, type, year, poster, genre, releaseDate, tmdbId, igdbId });
     saveWL(wl);
     if(currentUser) await fsSaveWL(wl);
     renderWL();
     toast('Added to Watchlist', 'watchlist');
-    if(_activeDeepItem) renderDeepPersonalSection(_activeDeepItem, {});
+    if(_activeDeepItem) renderDeepPersonalSection(_activeDeepItem, data);
   } else {
     toast('Already in Watchlist', 'neutral');
   }
@@ -15016,6 +15284,7 @@ window.updateInfoCard   = updateInfoCard;
 window.openDeepCard     = openDeepCard;
 window.closeDeepCard    = closeDeepCard;
 window.jumpToDeepEntry  = jumpToDeepEntry;
+window.openLogModalFromDeep = openLogModalFromDeep;
 window.openCollectionOverlay = openCollectionOverlay;
 window.closeCollectionOverlay = closeCollectionOverlay;
 window.openCollectionSheet = openCollectionSheet;

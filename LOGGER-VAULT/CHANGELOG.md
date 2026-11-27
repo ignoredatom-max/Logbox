@@ -9,6 +9,11 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Exact Media Identity Resolution (Fix Same-Title Info Card & Backdrop Mismatch)
+- **Eliminated Blind First-Result Lookup (`sd.results[0]`)**: Replaced blind `[0]` picks in `fetchDeepDetails()`, `fetchAndRenderSeasons()`, `hydrateMissingMediaArtwork()`, and `fetchExtraInfo()` with `pickBestMediaMatch()`, scoring candidates by poster image key (`extractMediaImageKey()`), exact title/original title, and release year (`±1` year tolerance).
+- **Mismatch Self-Healing & ID Backfill**: Added `isFetchedDetailMismatched()` in `fetchDeepDetails()` and updated `renderDeepCard()` to backfill and heal `tmdbId` / `igdbId` on diary and watchlist entries even when `poster` was already saved.
+- **Preserved IDs Across All Flows**: Replaced inline stringified Deep Card log actions with `openLogModalFromDeep()`, fixed `showInfoCard()` "Log It", `quickAddDeepToWL()`, `addPick()` / `addPickFromSearch()`, `openModal()` (`validMediaId()`), similar-title cards, `DEEP_CACHE` keys, `findMatchingLoggedEntry()`, and Universal Search `combinedMap` deduplication so same-name movies, series, and games never cross-wire.
+
 ### November 2026 — Single-Rating Rewatch Rule (No Rating or Review on Rewatches)
 - **No Rating or Review Prompts for Rewatches**: Added `Rewatched` as an explicit status option across films, series, and games, and updated the Add/Edit modal (`updateStatusDependentFields()`, `getModalRewatchState()`) to hide both Rating and Review whenever an entry is marked `Rewatched` or auto-detected as a rewatch (`isEntryRewatch()`).
 - **One Rating Per Title**: Fixed `isEntryRewatch()` timestamp/ID awareness so editing an original watch remains editable while subsequent rewatches/replays cannot re-rate or add reviews (and logging a new higher season of a TV series still unlocks rating/review).

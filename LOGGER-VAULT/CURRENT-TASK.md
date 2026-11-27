@@ -7,20 +7,17 @@
 ---
 
 ## 1. Active Task
-**Single-Rating Rewatch Rule — Remove Rating & Review from Rewatched Entries**
+**Exact Media Identity Resolution Across Movies, Series & Games**
 
 ## 2. Objective
-- Prevent asking for a rating or review when logging or editing any title marked or auto-detected as `Rewatched` so users rate a title once.
-- Remove rating and review data from rewatched entries (both on save and via startup/sync migration for existing rewatched logs).
-- Ensure every UI view cleanly omits rating badges and reviews on rewatched entries without falling back to `Decent`.
+- Fix clicking logged titles with shared/ambiguous names (e.g. *Kill* opening *Kill Code*) so Info Cards and backdrops always match the exact title the user logged.
+- Prevent `tmdbId`/`igdbId` loss when logging from Deep Cards, Info Cards, Watchlist, or Top Picks, and self-heal missing/mismatched IDs on existing diary entries.
 
 ## 3. Relevant Source Files
-- `index.html` — `isRewatchedEntry`, `getEntryRatingKey`, `migrateRatings`, `statusOpts`, `isEntryRewatch`, `getModalRewatchState`, `updateStatusDependentFields`, `openModal`, `#saveBtn`, `renderRow`, `renderFavs`, `openShareCard`, `renderProfile`, `profileCard`, `findMatchingLoggedEntry`, `findFirstWatchEntry`, `jumpToDeepEntry`, `showInfoCard`, `pubDiaryRow`, `pubPosterCard`, `renderPublicStats`, `renderSearchItemCard`, `openCollectionOverlay`, `renderDeepPersonalSection`.
-- `LOGGER-VAULT/` — Updated feature, component, changelog, and task notes.
+- `index.html` — `validMediaId`, `extractMediaImageKey`, `pickBestMediaMatch`, `isFetchedDetailMismatched`, `fetchDeepDetails`, `openDeepCard`, `renderDeepCard`, `openLogModalFromDeep`, `quickAddDeepToWL`, `fetchAndRenderSeasons`, `hydrateMissingMediaArtwork`, `findMatchingLoggedEntry`, `openDiarySearch`, `showInfoCard`, `fetchExtraInfo`, `openModal`, `addPick`, `addPickFromSearch`.
+- `LOGGER-VAULT/` — Updated Deep Media Info Card, Changelog, and task notes.
 
 ## 4. Work Completed
-1. **Modal & Save Enforcement**: Added `Rewatched` to `statusOpts()` across films, series, and games; hid `#ratingField` and `#notesField` and saved `rating: ''`, `notes: ''` whenever `status === 'rewatched'` or `isEntryRewatch()` matches.
-2. **Timestamp-Safe Rewatch Detection**: Updated `isEntryRewatch()` with `isSameMediaEntry()` and `x.id < effectiveId` on edits so original entries stay editable while rewatches/replays cannot re-rate.
-3. **Migration & Cleanup**: Extended `migrateRatings()` (`lgr_migrated_v5_rewatch_clean`) across `localStorage`, Firestore `fsLoad`/`refreshAllUserData`, `fsLoadPublic`, and JSON import to strip `rating` and `notes` from rewatched entries.
-4. **Zero-Fallback Rendering**: Updated all diary, profile, share, search, collection, deep card, and public views to use `getEntryRatingKey()` / `isRewatchedEntry()` and hide rating/review elements on rewatched logs.
-5. **First-Watch Rating & Review Jump**: Opening a rewatched entry's detail card now displays the rating given on the first watch (`findFirstWatchEntry()`) and includes a small `First Watch Review` button (`jumpToDeepEntry()`) to switch directly to the first watch review and back.
+1. **Smart Candidate Matching (`pickBestMediaMatch`)**: Matches fallback searches using poster path/IGDB image ID, exact title/original title, and release year across movies, TV series, and games (`page_size=20`).
+2. **Mismatch Detection & Healing**: `isFetchedDetailMismatched()` detects conflicting poster+title/year on fetched details and re-resolves via search; `renderDeepCard()` backfills resolved `tmdbId`/`igdbId` onto existing diary and watchlist entries.
+3. **Zero ID Loss Across Flows**: Added `openLogModalFromDeep()` and `validMediaId()`, fixed `showInfoCard()`, `quickAddDeepToWL()`, `fetchAndRenderSeasons()`, `hydrateMissingMediaArtwork()`, `addPick()`, `DEEP_CACHE` keys, `findMatchingLoggedEntry()`, and Universal Search ID keying.
