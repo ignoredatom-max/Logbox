@@ -21,7 +21,7 @@ A personal media diary PWA to track movies, series and games you've watched or p
 
 ## Install on Android
 ### Native Android App (APK)
-1. Download **`Logger-v2.1.2.apk`** from [GitHub Releases](https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest)
+1. Download **`Logger-v2.1.3.apk`** from [GitHub Releases](https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest)
 2. Open the `.apk` file on your Android device and tap **Install** *(allow "Install unknown apps" if prompted)*
 3. Sign in with Google to sync your diary, watchlist, and favourites via Firebase
 

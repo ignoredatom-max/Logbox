@@ -9,6 +9,9 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Android APK `v2.1.3` (Status Bar Safe-Area Insets Fix)
+- **Fixed Status Bar Overlap (`targetSdkVersion 36`)**: Disabled Capacitor `SystemBars` CSS passthrough in `capacitor.config.json` (`insetsHandling: "disable"`, `style: "DARK"`), set dark `#0d0d0f` window attributes in `styles.xml`, and wired `ViewCompat.setOnApplyWindowInsetsListener` in `MainActivity.java` for `systemBars() | displayCutout()` and `ime()` so Logger's top logo, sticky headers, and modals sit cleanly below the Android status bar and camera cutout.
+
 ### November 2026 — Standalone Android APK via Capacitor (`com.atomyn.logger`)
 - **Capacitor 8 Android Project (`android/`)**: Added `package.json`, `capacitor.config.json`, `scripts/sync-www.js`, and generated the native Android project (`com.atomyn.logger`, `targetSdkVersion 36`, `minSdkVersion 24`) with dark `#0d0d0f` launcher icons, adaptive icon foreground/background, splash screens, dark system bars, and `SOFT_INPUT_ADJUST_RESIZE`.
 - **Single-File WebView Native Bridges (`index.html`)**:
