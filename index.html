@@ -102,6 +102,7 @@ body::before{
   left:0;right:0;bottom:0;
   z-index:100;
   pointer-events:none;
+  will-change:transform, opacity;
   transition:transform 0.32s cubic-bezier(0.4,0,0.2,1), opacity 0.28s ease;
 }
 .nav.hidden{
@@ -3712,6 +3713,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   height:100%;
   object-fit:cover;
   display:block;
+  will-change:transform, opacity;
   filter:brightness(0.6);
   mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
   -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
@@ -6722,7 +6724,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.1.4 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.1.5 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -7155,7 +7157,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.1.4';
+const NATIVE_APP_VERSION = '2.1.5';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest';
 
@@ -9175,12 +9177,14 @@ document.querySelectorAll('[data-wlf]').forEach(btn=>{
   });
 });
 
-// Dynamic Glassmorphism Blur on Scroll for Sticky Headers
+// Dynamic Glassmorphism Blur on Scroll for Sticky Headers (only mutates DOM on threshold cross)
+let _lastStickyScrolled = null;
+const _stickyHeaders = [...document.querySelectorAll('.sticky-header')];
 window.addEventListener('scroll', () => {
   const scrolled = (window.scrollY || document.documentElement.scrollTop) > 10;
-  document.querySelectorAll('.sticky-header').forEach(h => {
-    h.classList.toggle('is-scrolled', scrolled);
-  });
+  if(scrolled === _lastStickyScrolled) return;
+  _lastStickyScrolled = scrolled;
+  _stickyHeaders.forEach(h => h.classList.toggle('is-scrolled', scrolled));
 }, { passive: true });
 
 // ── NAV ─────────────────────────────────────────────────
@@ -13633,7 +13637,7 @@ async function openDeepCard(mediaItem){
       const st = scrollBody.scrollTop;
       const bd = document.getElementById('deepBackdrop');
       if(bd && st >= 0 && st < 300){
-        bd.style.transform = `translateY(${st * 0.36}px) scale(${1 + st * 0.0003})`;
+        bd.style.transform = `translate3d(0, ${st * 0.36}px, 0) scale(${1 + st * 0.0003})`;
         bd.style.opacity = String(Math.max(0.15, 1 - st / 280));
       }
     }, { passive: true });

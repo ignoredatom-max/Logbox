@@ -2,7 +2,10 @@ package com.atomyn.logger;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.hardware.display.DisplayManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.Display;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -20,6 +23,68 @@ public class MainActivity extends BridgeActivity {
         ensureFirebaseInitialized();
         super.onCreate(savedInstanceState);
         configureSystemWindow();
+        enableHighRefreshRate();
+    }
+
+    @Override
+    public void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        enableHighRefreshRate();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        enableHighRefreshRate();
+    }
+
+    /**
+     * Requests the highest refresh rate matching the display's native resolution
+     * (e.g. 90Hz/120Hz/144Hz) and signals Android 15+ Adaptive Refresh Rate to keep
+     * WebView scrolling and animations at peak frame rate.
+     */
+    private void enableHighRefreshRate() {
+        Window window = getWindow();
+        if (window == null) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Display display = window.getDecorView().getDisplay();
+            if (display == null) {
+                DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+                if (dm != null) {
+                    display = dm.getDisplay(Display.DEFAULT_DISPLAY);
+                }
+            }
+            if (display != null) {
+                Display.Mode currentMode = display.getMode();
+                Display.Mode[] supportedModes = display.getSupportedModes();
+                Display.Mode bestMode = null;
+                float maxHz = currentMode != null ? currentMode.getRefreshRate() : 60f;
+                for (Display.Mode mode : supportedModes) {
+                    boolean sameRes = currentMode == null
+                        || (mode.getPhysicalWidth() == currentMode.getPhysicalWidth()
+                            && mode.getPhysicalHeight() == currentMode.getPhysicalHeight());
+                    if (sameRes && mode.getRefreshRate() > maxHz) {
+                        maxHz = mode.getRefreshRate();
+                        bestMode = mode;
+                    }
+                }
+                if (bestMode != null) {
+                    WindowManager.LayoutParams params = window.getAttributes();
+                    if (params.preferredDisplayModeId != bestMode.getModeId()) {
+                        params.preferredDisplayModeId = bestMode.getModeId();
+                        window.setAttributes(params);
+                    }
+                }
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            window.getDecorView().setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
+            }
+        }
     }
 
     /**

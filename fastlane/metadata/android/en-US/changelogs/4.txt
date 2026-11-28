@@ -1,0 +1,1 @@
+Enabled high refresh rate display mode selection (90Hz / 120Hz / 144Hz), Android 15+ Adaptive Refresh Rate high-frame-rate hints for WebView, and smoother scroll/compositor pacing.

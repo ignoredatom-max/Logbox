@@ -9,6 +9,10 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Android APK `v2.1.5` (High Refresh Rate 90Hz/120Hz/144Hz Support)
+- **Native Peak Refresh Rate**: Updated `MainActivity.java` (`enableHighRefreshRate()`) to select the highest `Display.Mode` refresh rate matching native resolution (`preferredDisplayModeId`) and set Android 15+ `REQUESTED_FRAME_RATE_CATEGORY_HIGH` on the `WebView`, with `android:hardwareAccelerated="true"` explicitly enabled in `AndroidManifest.xml`.
+- **120fps WebView Polish (`index.html`)**: Eliminated redundant per-scroll `.sticky-header` DOM queries/toggles, added `will-change: transform, opacity` on `.nav` and `.deep-backdrop`, and switched hero parallax to `translate3d`.
+
 ### November 2026 — Android APK `v2.1.4` (F-Droid Repo, Auto-Prune Releases, In-App Updater & FOSS Metadata)
 - **Custom F-Droid Repository on GitHub Pages**: Added `.github/workflows/pages-and-fdroid.yml`, `fdroid/metadata/com.atomyn.logger.yml`, and `fdroid/index.html` to publish a persistently signed F-Droid repo at `/fdroid/repo` alongside the main Web PWA.
 - **Auto-Prune Old GitHub Releases & Release Automation**: Workflow and `scripts/release-apk.ps1` (`npm run apk:publish`) keep only the latest 1 release on GitHub Releases and locally in `dist/` so APKs do not pile up.
