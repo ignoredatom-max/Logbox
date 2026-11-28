@@ -47,6 +47,7 @@ This Obsidian vault serves as the permanent architectural blueprint, system docu
 │   └── [[Local Storage Schemas]] · [[Data Lifecycle and Synchronization]]
 ├── 06 - Infrastructure & Deployment
 │   ├── [[Development Environment]] · [[Build and Execution Process]] · [[Deployment Workflows]]
+│   ├── [[Android APK and F-Droid]] · [[How to Release Changes]]
 │   └── [[Environment Variables and Secrets]] · [[PWA Configuration]]
 ├── 07 - Quality & Performance
 │   ├── [[Testing Strategy]] · [[Performance Optimizations]] · [[Accessibility]]

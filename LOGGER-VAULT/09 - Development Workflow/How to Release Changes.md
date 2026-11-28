@@ -1,19 +1,34 @@
 # 🚢 How to Release Changes
 
-> **Tag**: #workflow #release #deployment
-> **Related Notes**: [[Deployment Workflows]]
+> **Tag**: `#workflow` `#release` `#deployment` `#android`
+> **Related Notes**: [[Deployment Workflows]], [[Android APK and F-Droid]], [[CURRENT-STATE]], [[CHANGELOG]]
 
-1. **Commit and Push Frontend**:
-   ```bash
+## 1. Web-Only Frontend Update
+1. Verify JS syntax in `index.html` using Node `vm.Script`.
+2. Commit and push to `origin/main`:
+   ```powershell
    git add index.html
    git commit -m "feat: your descriptive commit message"
    git push origin main
    ```
-   GitHub Pages will automatically update within 1-2 minutes.
-2. **Deploy Worker (If `worker/src/index.js` changed)**:
-   ```bash
-   cd worker
-   npm run deploy
+   `.github/workflows/pages-and-fdroid.yml` automatically updates GitHub Pages + preserves `/fdroid/repo`.
+
+## 2. Cloudflare Worker Update (If `worker/src/index.js` Changed)
+```powershell
+cd worker
+C:\Program Files\nodejs\npm.cmd run deploy
+```
+
+## 3. Full Android APK Release (`vX.Y.Z`)
+1. Bump version numbers across:
+   - `android/app/build.gradle` (`versionCode` +1, `versionName "X.Y.Z"`)
+   - `package.json` (`"version": "X.Y.Z"`)
+   - `index.html` (`NATIVE_APP_VERSION = 'X.Y.Z'` and `#checkUpdateSub` text)
+   - `README.md` (if version number is mentioned)
+   - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`
+2. Update vault notes: [[CURRENT-STATE]], [[CHANGELOG]], and [[CURRENT-TASK]].
+3. Publish signed APK + tag + GitHub Release + auto-prune old releases:
+   ```powershell
+   C:\Program Files\nodejs\npm.cmd run apk:publish
    ```
-3. **Update Vault**:
-   Update [[CURRENT-STATE]], [[CHANGELOG]], and [[CURRENT-TASK]].
+4. Verify `.github/workflows/pages-and-fdroid.yml` succeeds and `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo/index-v2.json` serves the new `versionCode`.

@@ -14,3 +14,4 @@ This catalog records all major architectural decisions made during the design an
 | [[ADR-005 Client-Side Multi-Tier Caching for Instant Boot]] | Sub-millisecond startup caching | March 2026 | Accepted |
 | [[ADR-006 Replacing Graph View with Native DOM Movie Wall]] | Sunset canvas graph in favor of CSS Grid | October 2026 | Accepted |
 | [[ADR-007 Public Read-Only Profiles via URL Parameters]] | Public viewing architecture via `?u=UID` | March 2026 | Accepted |
+| [[ADR-008 Capacitor Android Wrapper and Distribution]] | Capacitor 8 APK, native bridges, F-Droid Pages repo & auto-prune | November 2026 | Accepted |

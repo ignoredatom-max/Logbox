@@ -46,6 +46,7 @@ This index catalogs every technical note, architectural decision, component spec
   - [[ADR-005 Client-Side Multi-Tier Caching for Instant Boot]] — Sub-millisecond startup via localStorage.
   - [[ADR-006 Replacing Graph View with Native DOM Movie Wall]] — Replacement of heavy canvas simulation with CSS Grid.
   - [[ADR-007 Public Read-Only Profiles via URL Parameters]] — URL query parameter architecture for profile sharing.
+  - [[ADR-008 Capacitor Android Wrapper and Distribution]] — Capacitor 8 APK, native bridges, F-Droid Pages repo, and auto-prune releases.
 
 ---
 
@@ -117,7 +118,8 @@ This index catalogs every technical note, architectural decision, component spec
 - [[Build and Execution Process]] — Zero-build frontend execution and Cloudflare Worker bundling via Wrangler.
 - [[Environment Variables and Secrets]] — Secret management in Cloudflare (`.dev.vars`) and local dev API keys.
 - [[PWA Configuration]] — Service workers, `manifest.json`, home screen icons, and standalone display.
-- [[Deployment Workflows]] — Automated GitHub Pages deployment from `main` and manual Worker deployment.
+- [[Deployment Workflows]] — Automated GitHub Pages + F-Droid repo workflow, auto-pruned releases, and Worker deploy.
+- [[Android APK and F-Droid]] — Capacitor 8 Android architecture, `MainActivity.java`, signing keystores, and update pipelines.
 - [[Dependencies and External Assets]] — Third-party libraries (`html2canvas`, Firebase SDK, Google Fonts).
 
 ---

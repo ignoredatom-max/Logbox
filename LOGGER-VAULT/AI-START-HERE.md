@@ -1,7 +1,7 @@
 # 🚀 AI Start Here — Instruction Manual for Future Coding Sessions
 
 > **Audience**: AI Coding Assistants (Antigravity, Claude, Cursor, Copilot, ChatGPT, Gemini, etc.) entering a fresh session on this codebase.
-> **Last Updated**: October 2026
+> **Last Updated**: November 2026
 > **Tag**: `#guide` `#ai-workflow`
 
 ---
@@ -24,26 +24,25 @@ Logger is a high-performance, single-page Progressive Web App (PWA) designed as 
 
 ```text
 Project-FlickShelft/
-├── index.html          ← ENTIRE FRONTEND: HTML, CSS, JS, Firebase SDK, App UI
+├── index.html          ← ENTIRE FRONTEND: HTML, CSS, JS, Firebase SDK, App UI & Capacitor bridges
 ├── server.js           ← Local development server (port 8080) with mock/proxy routes
+├── package.json        ← Capacitor 8 plugins and APK sync/build/publish scripts
+├── capacitor.config.json ← Capacitor native config (com.atomyn.logger, SystemBars, Google auth)
+├── LICENSE             ← MIT License
 ├── manifest.json       ← PWA manifest (standalone display, theme color, icons)
 ├── icon-192.png        ← App icon (192x192)
 ├── icon-512.png        ← App icon (512x512)
 ├── logo.png            ← Wordmark branding asset
-├── Patchnotes.txt      ← Historical chronological changelog (v1.0 to v2.1+)
-├── AGENTS.md           ← Legacy agent technical instructions
-├── README.md           ← Public repository overview
-├── .gitignore          ← Excludes worker/.dev.vars and node_modules
-├── worker/             ← Cloudflare Worker Serverless Backend Proxy
-│   ├── src/
-│   │   └── index.js    ← Production API proxy (TMDB, IGDB via Twitch, Image Proxy)
-│   ├── wrangler.jsonc  ← Wrangler Cloudflare configuration (service: logger-proxy)
-│   ├── package.json    ← Worker devDependencies (wrangler)
-│   ├── .dev.vars       ← Local secrets for wrangler dev (gitignored)
-│   ├── .dev.vars.example ← Secrets template
-│   ├── test-server.ps1 ← PowerShell API test server
-│   └── serve-app.ps1   ← PowerShell static dev server
-└── LOGGER-VAULT/       ← THIS OBSIDIAN VAULT (Architecture, Features, Docs)
+├── AGENTS.md           ← Primary technical quick-reference & release guide for AI agents
+├── README.md           ← Compact user overview & install table (APK, F-Droid, Obtainium, PWA)
+├── .gitignore          ← Excludes keystores (*.jks, *.p12, keystore.properties), dist/, www/, .dev.vars
+├── .github/workflows/  ← GitHub Pages (PWA + F-Droid repo) & release auto-prune workflows
+├── scripts/            ← sync-www.js and automated release-apk.ps1
+├── android/            ← Generated Capacitor 8 Android project (MainActivity, icons, google-services.json)
+├── fdroid/             ← Custom F-Droid repo landing page & metadata
+├── fastlane/           ← Store listing metadata & release changelogs
+├── worker/             ← Cloudflare Worker Serverless Backend Proxy (TMDB, IGDB, Image Proxy)
+└── LOGGER-VAULT/       ← THIS OBSIDIAN VAULT (Architecture, Features, ADRs, Docs)
 ```
 
 ---

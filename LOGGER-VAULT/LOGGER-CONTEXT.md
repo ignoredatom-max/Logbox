@@ -30,7 +30,8 @@ It gives movie, television, and video game enthusiasts a beautiful, friction-fre
 | **Film & TV Data** | TMDB API v3 | Rich movie/TV metadata, cast, high-res posters, release certifications | [[TMDB Integration]] |
 | **Video Game Data** | IGDB API v4 via Twitch OAuth | Industry-standard comprehensive video game database; replaces legacy RAWG | [[IGDB Integration]] |
 | **Image Generation** | HTML5 `<canvas>` + `html2canvas` | Instant on-device client generation of shareable cards and collection posters | [[Sharing and Snapshots]] |
-| **Hosting & CI/CD** | GitHub Pages | Zero-cost, edge-distributed static hosting directly synced to `main` | [[Deployment Workflows]] |
+| **Hosting & CI/CD** | GitHub Pages + GitHub Actions | Unified workflow serving Web PWA at `/` and signed F-Droid repo at `/fdroid/repo`, plus auto-pruned GitHub Releases | [[Deployment Workflows]] |
+| **Android Packaging** | Capacitor 8 (`com.atomyn.logger`) | Offline-bundled APK wrapping single `index.html` with native Google Auth, filesystem share, WindowInsets safe areas, and 90-144Hz ARR | [[Android APK and F-Droid]] |
 | **Local Dev Server** | Custom Node.js HTTP Server (`server.js`) | Zero-dependency local dev server supporting LAN sharing and TMDB/IGDB proxying | [[Local Development Server]] |
 
 ---
@@ -87,8 +88,8 @@ graph TD
    - Do not break the frontend into separate JS/CSS files unless explicitly requested by the creator.
    - See [[ADR-001 Single-File Frontend Architecture]].
 2. **Dynamic API Routing (`API_BASE`)**:
-   - The app dynamically detects its hostname. On `localhost`, `127.0.0.1`, or local LAN IPs (`192.168.*`, `10.*`), `API_BASE` is empty (`""`), routing to `server.js:8080`.
-   - In production (GitHub Pages), `API_BASE` points to `https://logger-proxy.ignoredatom.workers.dev`.
+   - The app dynamically checks `!IS_NATIVE_APP` plus hostname. In a local browser on `localhost`, `127.0.0.1`, or LAN IPs, `API_BASE` is empty (`""`), routing to `server.js:8080`.
+   - In production (GitHub Pages) **and inside the Capacitor Android APK (`IS_NATIVE_APP === true`, even though WebView origin is `https://localhost`)**, `API_BASE` points to `https://logger-proxy.ignoredatom.workers.dev`.
    - Direct frontend calls to TMDB or IGDB are strictly forbidden; all requests must flow through `API_BASE`.
 3. **Multi-Tier Instant-Boot Caching**:
    - On startup, `bootCacheRead()` checks `localStorage.getItem('lgr_cache_' + uid)` and loads entries into the DOM immediately.
@@ -122,6 +123,7 @@ See [[Ratings and Reviews]] for implementation details.
 
 ## 6. Known Development Constraints
 
-- **Cloudflare Worker Deployments**: Changes to `worker/src/index.js` require running `npm run deploy` inside `worker/`. Pushing to GitHub Pages does NOT deploy worker changes.
-- **Gitignored Secrets**: `worker/.dev.vars` contains live API keys (`TMDB_API_KEY`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`). It is excluded from version control and must be copied manually during migrations.
+- **Cloudflare Worker Deployments**: Changes to `worker/src/index.js` require running `C:\Program Files\nodejs\npm.cmd run deploy` inside `worker/`. Pushing to GitHub Pages does NOT deploy worker changes.
+- **Gitignored Secrets & Keystores**: `worker/.dev.vars`, `android/logger-release.jks`, `android/keystore.properties`, `fdroid/repo-keystore.p12`, and `fdroid/config.yml` are strictly excluded from version control and must never be committed.
+- **Android APK Sync**: Updating `index.html` does NOT automatically update existing installed APKs — follow [[How to Release Changes]] (`npm run apk:publish`) to bump `versionCode`/`versionName`/`NATIVE_APP_VERSION`, rebuild, push tag, and update GitHub Releases + `/fdroid/repo`.
 - **Single Threaded Event Loop**: Since all frontend components share a global execution context, global namespace pollution must be avoided by scoping helper functions or naming them with distinctive prefixes.
