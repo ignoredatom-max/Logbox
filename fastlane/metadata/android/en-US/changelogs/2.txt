@@ -1,0 +1,1 @@
+Fixed Android 15/16 status bar safe-area overlap and dark system bar styling.

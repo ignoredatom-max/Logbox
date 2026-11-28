@@ -19,7 +19,11 @@ Project-FlickShelft/
 ├── scripts/
 │   └── sync-www.js             # Copies static frontend assets into www/ for Capacitor
 ├── android/                    # Generated Android Gradle project (com.atomyn.logger)
-├── dist/                       # Output APK artifacts (gitignored)
+├── fdroid/                     # Custom F-Droid repo landing page and metadata
+├── fastlane/                   # Fastlane store metadata (en-US descriptions, icon, changelogs)
+├── dist/                       # Output APK artifact (gitignored)
+├── .github/workflows/          # GitHub Pages + F-Droid repo build & release pruning
+├── LICENSE                     # MIT open-source license
 ├── manifest.json               # PWA configuration manifest
 ├── icon-192.png                # App icon (192x192 px)
 ├── icon-512.png                # App icon (512x512 px)

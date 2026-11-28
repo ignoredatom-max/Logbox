@@ -1,0 +1,10 @@
+Logger is a dark-themed personal media diary by ATOMYN to track movies, TV series, and video games you have watched or played.
+
+Features:
+- Fast diary logging grouped chronologically by month
+- 4-tier rating system (Skip, Decent, Excellent, Peak) with single-rating rewatch rules
+- Universal Search across TMDB (movies, TV series, collections) and IGDB (games)
+- Rich encyclopedia info cards with cast, age ratings, seasons, and franchise timelines
+- Watchlist with upcoming release countdowns and touch drag reordering
+- Calendar view, Profile Top Picks, stats, and high-res Movie Wall / Share Card exports
+- Cloud sync and Google Sign-In via Firebase, plus read-only public diary sharing and JSON backup export/restore

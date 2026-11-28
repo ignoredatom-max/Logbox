@@ -1,0 +1,121 @@
+name: Deploy Pages, F-Droid Repo & Prune Old Releases
+
+on:
+  push:
+    branches: [ main ]
+  release:
+    types: [ published, deleted ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-and-fdroid
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Auto-prune superseded GitHub Releases (keep latest 1)
+        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OLD_TAGS=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt,isDraft \
+            | jq -r '[.[] | select(.isDraft == false)] | sort_by(.createdAt) | reverse | .[1:][] | .tagName')
+          for TAG in $OLD_TAGS; do
+            echo "Pruning superseded release: $TAG"
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes
+          done
+
+      - name: Setup Android tools and fdroidserver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apksigner python3-pip
+          pip3 install --user fdroidserver
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Stage Web PWA static files
+        run: |
+          mkdir -p _site/fdroid
+          cp index.html manifest.json icon-192.png icon-512.png logo.png _site/
+          touch _site/.nojekyll
+
+      - name: Build signed F-Droid repo from latest GitHub Release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FDROID_KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
+          FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+          FDROID_KEY_PASS: ${{ secrets.FDROID_KEY_PASS }}
+          FDROID_KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$FDROID_KEYSTORE_B64" ]; then
+            echo "ERROR: Missing FDROID_KEYSTORE_B64 secret."
+            exit 1
+          fi
+
+          mkdir -p fdroid_work/repo fdroid_work/metadata/com.atomyn.logger
+          cp fdroid/metadata/com.atomyn.logger.yml fdroid_work/metadata/com.atomyn.logger.yml
+          cp -r fastlane/metadata/android/* fdroid_work/metadata/com.atomyn.logger/
+          cp icon-512.png fdroid_work/repo/icon.png
+
+          LATEST_TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 20 --json tagName,createdAt,isDraft \
+            | jq -r '[.[] | select(.isDraft == false)] | sort_by(.createdAt) | reverse | .[0].tagName // empty')
+          if [ -z "$LATEST_TAG" ]; then
+            echo "ERROR: No published GitHub release found."
+            exit 1
+          fi
+          echo "Packaging F-Droid repo for release tag: $LATEST_TAG"
+          gh release download "$LATEST_TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir fdroid_work/repo
+
+          echo "$FDROID_KEYSTORE_B64" | base64 --decode > /tmp/fdroid-repo.p12
+          chmod 600 /tmp/fdroid-repo.p12
+
+          FINGERPRINT=$(keytool -list -v -keystore /tmp/fdroid-repo.p12 -alias "$FDROID_KEY_ALIAS" -storepass "$FDROID_KEYSTORE_PASS" \
+            | awk -F'SHA256: ' '/SHA256:/ {gsub(/:/, "", $2); print toupper($2); exit}')
+
+          cat > fdroid_work/config.yml <<EOF
+          repo_url: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/fdroid/repo"
+          repo_name: "Logger App Repo"
+          repo_icon: "icon.png"
+          repo_description: >
+            Official F-Droid repository for Logger (com.atomyn.logger), serving the latest signed GitHub Release APK with Google Sign-In and Firebase sync intact.
+          archive_older: 0
+          sdk_path: "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          keystore: "/tmp/fdroid-repo.p12"
+          repo_keyalias: "${FDROID_KEY_ALIAS}"
+          keystorepass: "${FDROID_KEYSTORE_PASS}"
+          keypass: "${FDROID_KEY_PASS}"
+          EOF
+          chmod 600 fdroid_work/config.yml
+
+          (cd fdroid_work && fdroid update --create-metadata --pretty)
+
+          mkdir -p _site/fdroid/repo
+          cp -r fdroid_work/repo/. _site/fdroid/repo/
+          rm -f /tmp/fdroid-repo.p12 fdroid_work/config.yml
+
+          sed "s/__FDROID_FINGERPRINT__/${FINGERPRINT}/g" fdroid/index.html > _site/fdroid/index.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

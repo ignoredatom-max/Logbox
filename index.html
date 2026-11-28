@@ -6718,6 +6718,14 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
       </div>
     </div>
   </a>
+  <div class="sheet-item" id="checkUpdateBtn" style="display:none">
+    <div class="sheet-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
+    <div class="sheet-info">
+      <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.1.4 · check GitHub Releases</div>
+    </div>
+    <div class="sheet-arrow">›</div>
+  </div>
   <div class="sheet-item" id="supportBtn" style="border-bottom:none">
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
     <div class="sheet-info">
@@ -7147,9 +7155,124 @@ function initNativeBackHandler(){
   });
 }
 
+const NATIVE_APP_VERSION = '2.1.4';
+const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest';
+const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest';
+
+function compareSemVer(a, b){
+  const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  for(let i = 0; i < 3; i++){
+    if((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  }
+  return 0;
+}
+
+function openExternalUrl(url){
+  try {
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if(!win) window.location.href = url;
+  } catch(_){
+    window.location.href = url;
+  }
+}
+
+function showNativeUpdateBanner({ tag, downloadUrl }){
+  if(!IS_NATIVE_APP) return;
+  document.getElementById('nativeUpdateBanner')?.remove();
+  const banner = document.createElement('div');
+  banner.id = 'nativeUpdateBanner';
+  banner.style.cssText = 'position:fixed;bottom:84px;left:12px;right:12px;z-index:410;background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,0.45);';
+
+  const msg = document.createElement('div');
+  msg.style.cssText = 'min-width:0;flex:1;';
+  msg.innerHTML = `<div style="font-weight:700">Logger ${tag} available</div><div style="font-size:11px;color:var(--text3)">Update in place without extra setup</div>`;
+
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
+
+  const laterBtn = document.createElement('button');
+  laterBtn.type = 'button';
+  laterBtn.textContent = 'Later';
+  laterBtn.style.cssText = 'background:transparent;color:var(--text3);border:1px solid var(--border);padding:5px 10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font-sans);';
+  laterBtn.onclick = () => {
+    try { localStorage.setItem('lgr_upd_dismissed', tag); } catch(_){}
+    banner.remove();
+  };
+
+  const updBtn = document.createElement('button');
+  updBtn.type = 'button';
+  updBtn.textContent = 'Update';
+  updBtn.style.cssText = 'background:var(--blue);color:#fff;border:none;padding:5px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font-sans);';
+  updBtn.onclick = () => openExternalUrl(downloadUrl || RELEASES_LATEST_WEB);
+
+  actions.appendChild(laterBtn);
+  actions.appendChild(updBtn);
+  banner.appendChild(msg);
+  banner.appendChild(actions);
+  document.body.appendChild(banner);
+}
+
+/** Checks GitHub latest release inside the native APK and offers in-place download. */
+async function checkNativeAppUpdate({ manual = false } = {}){
+  if(!IS_NATIVE_APP) return;
+  const subEl = document.getElementById('checkUpdateSub');
+  const now = Date.now();
+  if(!manual){
+    try {
+      const last = parseInt(localStorage.getItem('lgr_last_upd_chk') || '0', 10);
+      if(last && (now - last) < 6 * 60 * 60 * 1000) return;
+    } catch(_){}
+  } else if(subEl){
+    subEl.textContent = 'Checking GitHub Releases…';
+  }
+
+  try {
+    const res = await fetch(RELEASES_LATEST_API, { headers: { Accept: 'application/vnd.github+json' } });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const rel = await res.json();
+    try { localStorage.setItem('lgr_last_upd_chk', String(now)); } catch(_){}
+    const tag = String(rel.tag_name || '').trim();
+    const apkAsset = Array.isArray(rel.assets) ? rel.assets.find(a => a && a.name && a.name.toLowerCase().endsWith('.apk')) : null;
+    const downloadUrl = (apkAsset && apkAsset.browser_download_url) || rel.html_url || RELEASES_LATEST_WEB;
+
+    if(tag && compareSemVer(tag, NATIVE_APP_VERSION) > 0){
+      if(subEl) subEl.textContent = `Update available: ${tag} · tap to install`;
+      const updateBtn = document.getElementById('checkUpdateBtn');
+      if(updateBtn) updateBtn.dataset.updateUrl = downloadUrl;
+      let dismissed = '';
+      try { dismissed = localStorage.getItem('lgr_upd_dismissed') || ''; } catch(_){}
+      if(manual || dismissed !== tag){
+        showNativeUpdateBanner({ tag, downloadUrl });
+      }
+      if(manual) openExternalUrl(downloadUrl);
+    } else {
+      if(subEl) subEl.textContent = `Installed v${NATIVE_APP_VERSION} · up to date`;
+      if(manual) toast(`Up to date (v${NATIVE_APP_VERSION})`, 'success');
+    }
+  } catch(_){
+    if(subEl) subEl.textContent = `Installed v${NATIVE_APP_VERSION} · check GitHub Releases`;
+    if(manual) openExternalUrl(RELEASES_LATEST_WEB);
+  }
+}
+
+function initNativeAppFeatures(){
+  initNativeBackHandler();
+  const btn = document.getElementById('checkUpdateBtn');
+  if(btn){
+    btn.style.display = 'flex';
+    btn.addEventListener('click', () => {
+      closeSheet();
+      if(btn.dataset.updateUrl) openExternalUrl(btn.dataset.updateUrl);
+      else checkNativeAppUpdate({ manual: true });
+    });
+  }
+  setTimeout(() => checkNativeAppUpdate({ manual: false }), 3500);
+}
+
 if(IS_NATIVE_APP){
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNativeBackHandler);
-  else initNativeBackHandler();
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNativeAppFeatures);
+  else initNativeAppFeatures();
 }
 
 let currentUser = null;

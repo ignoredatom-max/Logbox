@@ -95,6 +95,6 @@ This document captures the **verified real-world state** of the Logger project. 
 - **Working Tree**: Local Capacitor Android & APK bridge updates ready for review/push.
 - **Node Server**: Verified working on `http://localhost:8080` (HTTP 200).
 - **JS Syntax**: Verified valid with `vm.Script`.
-- **Android APK (`com.atomyn.logger`)**: Release-signed APK (`dist/Logger-v2.1.3.apk`, `versionCode 2`) compiled with `google-services.json` and uniform native `WindowInsetsCompat` system-bar padding, verified via Gradle `assembleRelease`, `apksigner verify`, and `aapt2 dump badging/resources`.
+- **Android APK (`com.atomyn.logger`)**: Release-signed APK (`dist/Logger-v2.1.4.apk`, `versionCode 3`) with native `WindowInsetsCompat` safe-area padding, in-app update checker, Obtainium support, custom GitHub Pages F-Droid repository (`/fdroid/repo`), MIT `LICENSE`, Fastlane metadata, and auto-pruning GitHub Releases (latest 1 kept).
 - **Cloudflare Worker**: Live at `https://logger-proxy.ignoredatom.workers.dev`.
 - **Production Host**: Live at `https://ignoredatom-max.github.io/Project-FlickShelft/`.

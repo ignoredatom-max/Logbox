@@ -1,0 +1,1 @@
+Added automatic GitHub Release update checker inside Settings and on launch, MIT license, Fastlane metadata, and custom F-Droid repository support.

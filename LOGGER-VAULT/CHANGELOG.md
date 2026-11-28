@@ -9,6 +9,12 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Android APK `v2.1.4` (F-Droid Repo, Auto-Prune Releases, In-App Updater & FOSS Metadata)
+- **Custom F-Droid Repository on GitHub Pages**: Added `.github/workflows/pages-and-fdroid.yml`, `fdroid/metadata/com.atomyn.logger.yml`, and `fdroid/index.html` to publish a persistently signed F-Droid repo at `/fdroid/repo` alongside the main Web PWA.
+- **Auto-Prune Old GitHub Releases & Release Automation**: Workflow and `scripts/release-apk.ps1` (`npm run apk:publish`) keep only the latest 1 release on GitHub Releases and locally in `dist/` so APKs do not pile up.
+- **In-App Update Checker (`index.html`)**: Added Settings update item (`#checkUpdateBtn`) and non-intrusive launch update check (`checkNativeAppUpdate()`) gated strictly to `IS_NATIVE_APP`.
+- **IzzyOnDroid Readiness & Documentation**: Added MIT `LICENSE`, `fastlane/metadata/android/en-US/` (title, summary, description, icon, changelogs), and Obtainium + F-Droid setup guides in `README.md`.
+
 ### November 2026 — Android APK `v2.1.3` (Status Bar Safe-Area Insets Fix)
 - **Fixed Status Bar Overlap (`targetSdkVersion 36`)**: Disabled Capacitor `SystemBars` CSS passthrough in `capacitor.config.json` (`insetsHandling: "disable"`, `style: "DARK"`), set dark `#0d0d0f` window attributes in `styles.xml`, and wired `ViewCompat.setOnApplyWindowInsetsListener` in `MainActivity.java` for `systemBars() | displayCutout()` and `ime()` so Logger's top logo, sticky headers, and modals sit cleanly below the Android status bar and camera cutout.
 
