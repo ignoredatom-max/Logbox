@@ -92,8 +92,9 @@ This document captures the **verified real-world state** of the Logger project. 
 ## 4. Current Build & Environment Health
 
 - **Git Branch**: `main`
-- **Working Tree**: Clean, synchronized with `origin/main`.
+- **Working Tree**: Local Capacitor Android & APK bridge updates ready for review/push.
 - **Node Server**: Verified working on `http://localhost:8080` (HTTP 200).
-- **JS Syntax**: Verified valid with `node -e "new vm.Script(...)"`.
+- **JS Syntax**: Verified valid with `vm.Script`.
+- **Android APK (`com.atomyn.logger`)**: Release-signed APK (`dist/Logger-v2.1.2.apk`) compiled with `google-services.json` and verified via Gradle `assembleRelease`, `apksigner verify`, and `aapt2 dump badging/resources` (`default_web_client_id` verified).
 - **Cloudflare Worker**: Live at `https://logger-proxy.ignoredatom.workers.dev`.
 - **Production Host**: Live at `https://ignoredatom-max.github.io/Project-FlickShelft/`.

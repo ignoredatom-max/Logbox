@@ -1,0 +1,14 @@
+{
+  "appId": "com.atomyn.logger",
+  "appName": "Logger",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": ["google.com"]
+    }
+  }
+}

@@ -7,17 +7,19 @@
 ---
 
 ## 1. Active Task
-**Exact Media Identity Resolution Across Movies, Series & Games**
+**Standalone Android APK Packaging via Capacitor (`com.atomyn.logger`)**
 
 ## 2. Objective
-- Fix clicking logged titles with shared/ambiguous names (e.g. *Kill* opening *Kill Code*) so Info Cards and backdrops always match the exact title the user logged.
-- Prevent `tmdbId`/`igdbId` loss when logging from Deep Cards, Info Cards, Watchlist, or Top Picks, and self-heal missing/mismatched IDs on existing diary entries.
+- Package the single-file Logger PWA (`index.html`) into a standalone offline-bundled Android APK (`com.atomyn.logger`) with native bridges for Google Sign-In, Cloudflare Worker API calls, Share Card / Movie Wall export, JSON backups, clipboard/profile link sharing, and Android hardware Back navigation.
 
 ## 3. Relevant Source Files
-- `index.html` — `validMediaId`, `extractMediaImageKey`, `pickBestMediaMatch`, `isFetchedDetailMismatched`, `fetchDeepDetails`, `openDeepCard`, `renderDeepCard`, `openLogModalFromDeep`, `quickAddDeepToWL`, `fetchAndRenderSeasons`, `hydrateMissingMediaArtwork`, `findMatchingLoggedEntry`, `openDiarySearch`, `showInfoCard`, `fetchExtraInfo`, `openModal`, `addPick`, `addPickFromSearch`.
-- `LOGGER-VAULT/` — Updated Deep Media Info Card, Changelog, and task notes.
+- `index.html` — Capacitor native platform detection (`IS_NATIVE_APP`), Worker `API_BASE` routing, `performGoogleSignIn()`, `signOutUnified()`, `copyTextUnified()`, `nativeSaveOrShareFile()`, and `initNativeBackHandler()`.
+- `package.json`, `capacitor.config.json`, `scripts/sync-www.js` — Capacitor 8 configuration, plugins (`@capacitor-firebase/authentication`, `@capacitor/app`, `@capacitor/clipboard`, `@capacitor/filesystem`, `@capacitor/share`), and `www/` sync script.
+- `android/` — Generated Android Gradle project configured with `#0d0d0f` dark theme/icons/splash, `rgcfaIncludeGoogle = true`, `file_paths.xml`, and `MainActivity.java` FirebaseApp fallback initialization + dark system bars.
+- `dist/Logger-v2.1.2-debug.apk` — Compiled and v2-signed debug APK artifact.
 
 ## 4. Work Completed
-1. **Smart Candidate Matching (`pickBestMediaMatch`)**: Matches fallback searches using poster path/IGDB image ID, exact title/original title, and release year across movies, TV series, and games (`page_size=20`).
-2. **Mismatch Detection & Healing**: `isFetchedDetailMismatched()` detects conflicting poster+title/year on fetched details and re-resolves via search; `renderDeepCard()` backfills resolved `tmdbId`/`igdbId` onto existing diary and watchlist entries.
-3. **Zero ID Loss Across Flows**: Added `openLogModalFromDeep()` and `validMediaId()`, fixed `showInfoCard()`, `quickAddDeepToWL()`, `fetchAndRenderSeasons()`, `hydrateMissingMediaArtwork()`, `addPick()`, `DEEP_CACHE` keys, `findMatchingLoggedEntry()`, and Universal Search ID keying.
+1. **Android Toolchain & Capacitor Setup**: Configured JDK 21 + Android SDK (`platforms;android-35/36`, `build-tools;35.0.0/36.0.0`), installed Capacitor 8 + 5 native Android plugins, and generated `android/` (`com.atomyn.logger`).
+2. **Native Android Configuration**: Enabled Google Auth (`variables.gradle`), added `FirebaseApp` fallback initialization + dark `#0d0d0f` window/status/nav bars + `adjustResize` in `MainActivity.java`, expanded `file_paths.xml`, and generated Logger dark launcher icons and splash screens.
+3. **Single-File WebView Bridges (`index.html`)**: Wired native Google Sign-In/Sign-Out, forced Worker `API_BASE` inside native WebView, Share Card JPEG + Movie Wall PNG + JSON backup saving/sharing via `@capacitor/filesystem` + `@capacitor/share`, public profile sharing via `@capacitor/clipboard` / `PUBLIC_APP_BASE`, and hardware Back button overlay stack dismissal via `@capacitor/app`.
+4. **APK Build & Verification**: Synced `www/`, bundled `android/app/google-services.json` (verified `com.atomyn.logger`, release/debug SHA-1s, and `default_web_client_id`), compiled `dist/Logger-v2.1.2.apk` signed with `android/logger-release.jks`, verified via `apksigner verify` and `aapt2 dump resources`, and prepared GitHub release tag `v2.1.2`.

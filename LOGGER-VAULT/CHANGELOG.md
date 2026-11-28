@@ -9,6 +9,14 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Standalone Android APK via Capacitor (`com.atomyn.logger`)
+- **Capacitor 8 Android Project (`android/`)**: Added `package.json`, `capacitor.config.json`, `scripts/sync-www.js`, and generated the native Android project (`com.atomyn.logger`, `targetSdkVersion 36`, `minSdkVersion 24`) with dark `#0d0d0f` launcher icons, adaptive icon foreground/background, splash screens, dark system bars, and `SOFT_INPUT_ADJUST_RESIZE`.
+- **Single-File WebView Native Bridges (`index.html`)**:
+  - Routed `API_BASE` to the live Cloudflare Worker inside native WebView (`IS_NATIVE_APP`) so TMDB/IGDB search and artwork load cleanly offline from GitHub Pages.
+  - Added unified native Google Sign-In (`performGoogleSignIn()`, `@capacitor-firebase/authentication` + `signInWithCredential`) and `signOutUnified()`, plus safe `FirebaseApp` fallback initialization in `MainActivity.java` when `google-services.json` is absent.
+  - Added `nativeSaveOrShareFile()` (`@capacitor/filesystem` + `@capacitor/share`) for Share Card JPEG export, Movie Wall PNG sharing, and JSON diary backup export.
+  - Updated `profileShareBtn` to copy/share the live GitHub Pages `?u=<uid>` URL via `@capacitor/clipboard` / `@capacitor/share`, and wired `@capacitor/app` hardware Back button dismissal across all modals and overlays.
+
 ### November 2026 — Exact Media Identity Resolution (Fix Same-Title Info Card & Backdrop Mismatch)
 - **Eliminated Blind First-Result Lookup (`sd.results[0]`)**: Replaced blind `[0]` picks in `fetchDeepDetails()`, `fetchAndRenderSeasons()`, `hydrateMissingMediaArtwork()`, and `fetchExtraInfo()` with `pickBestMediaMatch()`, scoring candidates by poster image key (`extractMediaImageKey()`), exact title/original title, and release year (`±1` year tolerance).
 - **Mismatch Self-Healing & ID Backfill**: Added `isFetchedDetailMismatched()` in `fetchDeepDetails()` and updated `renderDeepCard()` to backfill and heal `tmdbId` / `igdbId` on diary and watchlist entries even when `poster` was already saved.

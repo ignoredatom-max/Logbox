@@ -1,0 +1,24 @@
+{
+  "name": "logger-pwa",
+  "version": "2.1.2",
+  "description": "Logger — Personal Media Diary by ATOMYN",
+  "private": true,
+  "scripts": {
+    "sync:www": "node scripts/sync-www.js",
+    "cap:sync": "node scripts/sync-www.js && npx cap sync android",
+    "apk:debug": "node scripts/sync-www.js && npx cap sync android && cd android && gradlew.bat assembleDebug",
+    "apk:release": "node scripts/sync-www.js && npx cap sync android && cd android && gradlew.bat assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^8.6.0",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/clipboard": "^8.0.0",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}

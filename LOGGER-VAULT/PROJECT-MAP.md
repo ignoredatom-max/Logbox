@@ -14,6 +14,12 @@ Project-FlickShelft/
 │
 ├── index.html                  # Core application (all HTML, CSS, client JS)
 ├── server.js                   # Node.js local dev server & static file host (port 8080)
+├── package.json                # Capacitor 8 dependencies and APK build/sync scripts
+├── capacitor.config.json       # Capacitor config (com.atomyn.logger, webDir: www)
+├── scripts/
+│   └── sync-www.js             # Copies static frontend assets into www/ for Capacitor
+├── android/                    # Generated Android Gradle project (com.atomyn.logger)
+├── dist/                       # Output APK artifacts (gitignored)
 ├── manifest.json               # PWA configuration manifest
 ├── icon-192.png                # App icon (192x192 px)
 ├── icon-512.png                # App icon (512x512 px)

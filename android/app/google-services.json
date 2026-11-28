@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "966109923364",
+    "project_id": "movie-logs",
+    "storage_bucket": "movie-logs.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966109923364:android:6fbb4b1b279df57d2230b1",
+        "android_client_info": {
+          "package_name": "com.atomyn.logger"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "966109923364-d2q721mcee95edk6i6vmf6ni24sf5t47.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.atomyn.logger",
+            "certificate_hash": "467869c24bf7d357e00cc53c6cd4166b490cf9ab"
+          }
+        },
+        {
+          "client_id": "966109923364-d5rvj440u3vbb5jlsg0kfp7029o5rsp1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.atomyn.logger",
+            "certificate_hash": "4450d72014a1327fdfb4dde29ce611d9f096bbba"
+          }
+        },
+        {
+          "client_id": "966109923364-u5ae4ol7ui8uqqbo94vo76q4ug68rl2p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAGm4aTpi3pAPzAfWOUt14Y6cNaNSjdKg4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "966109923364-u5ae4ol7ui8uqqbo94vo76q4ug68rl2p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

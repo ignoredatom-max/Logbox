@@ -6981,7 +6981,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 <script type="module">
 // ── FIREBASE ────────────────────────────────────────────
 import { initializeApp }                          from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged }
                                                    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch }
                                                    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
@@ -6997,6 +6997,160 @@ const firebaseConfig = {
 const fbApp  = initializeApp(firebaseConfig);
 const auth   = getAuth(fbApp);
 const db_fs  = getFirestore(fbApp);
+
+const IS_NATIVE_APP = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+const PUBLIC_APP_BASE = 'https://ignoredatom-max.github.io/Project-FlickShelft/';
+
+function getNativePlugin(name){
+  return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null;
+}
+
+function blobToBase64(blob){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = String(reader.result || '');
+      const idx = res.indexOf(',');
+      resolve(idx >= 0 ? res.slice(idx + 1) : res);
+    };
+    reader.onerror = () => reject(reader.error || new Error('Failed to read file data'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function dataUrlToBase64(dataUrl){
+  const str = String(dataUrl || '');
+  const idx = str.indexOf(',');
+  return idx >= 0 ? str.slice(idx + 1) : str;
+}
+
+/** Signs in with Google natively via Capacitor when packaged as an APK, or via Firebase popup on web. */
+async function performGoogleSignIn(){
+  try {
+    if(!IS_NATIVE_APP){
+      return await signInWithPopup(auth, new GoogleAuthProvider());
+    }
+    const nativeAuth = getNativePlugin('FirebaseAuthentication');
+    if(!nativeAuth) throw new Error('Native Google Sign-In plugin is unavailable.');
+    let result;
+    try {
+      result = await nativeAuth.signInWithGoogle();
+    } catch(err){
+      const msg = String(err && err.message || err || '');
+      if(/canceled|cancelled/i.test(msg)) return null;
+      if(/credential|NoCredentialException|16/i.test(msg)){
+        result = await nativeAuth.signInWithGoogle({ useCredentialManager: false });
+      } else {
+        throw err;
+      }
+    }
+    const idToken = result && result.credential && result.credential.idToken;
+    if(!idToken){
+      throw new Error('Google Sign-In requires Firebase Android setup (SHA-1 + google-services.json in Firebase Console).');
+    }
+    return await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+  } catch(e){
+    const msg = String(e && e.message || e || 'Unknown error');
+    if(/canceled|cancelled/i.test(msg)) return null;
+    if(/\b10\b|DEVELOPER_ERROR|WILL_BE_OVERRIDDEN/i.test(msg)){
+      toast('Google Sign-In needs SHA-1 + google-services.json configured in Firebase Console', 'error', 4200);
+    } else {
+      toast('Sign-in failed: ' + msg, 'error');
+    }
+    return null;
+  }
+}
+
+async function signOutUnified(){
+  await signOut(auth);
+  if(IS_NATIVE_APP){
+    try { await getNativePlugin('FirebaseAuthentication')?.signOut?.(); } catch(_){}
+  }
+}
+
+async function copyTextUnified(textValue){
+  if(IS_NATIVE_APP){
+    const clipboard = getNativePlugin('Clipboard');
+    if(clipboard && typeof clipboard.write === 'function'){
+      await clipboard.write({ string: textValue });
+      return;
+    }
+  }
+  await navigator.clipboard.writeText(textValue);
+}
+
+/** Persists a generated export/card to Documents/Logger (when permitted) and opens the Android share sheet. */
+async function nativeSaveOrShareFile({ filename, mimeType, base64Data, utf8Text, title, text, dialogTitle }){
+  const filesystem = getNativePlugin('Filesystem');
+  const share = getNativePlugin('Share');
+  if(!filesystem || !share){
+    throw new Error('Native file sharing plugins are unavailable.');
+  }
+  const writeOpts = utf8Text != null
+    ? { path: filename, data: utf8Text, directory: 'CACHE', encoding: 'utf8', recursive: true }
+    : { path: filename, data: base64Data, directory: 'CACHE', recursive: true };
+
+  // Best-effort persistent copy in Documents/Logger (ignored cleanly on restricted Android 10 scoped storage)
+  try {
+    await filesystem.writeFile({
+      ...writeOpts,
+      path: 'Logger/' + filename,
+      directory: 'DOCUMENTS'
+    });
+  } catch(_){}
+
+  const cacheFile = await filesystem.writeFile(writeOpts);
+  try {
+    await share.share({
+      title: title || filename,
+      text: text || undefined,
+      files: [cacheFile.uri],
+      dialogTitle: dialogTitle || title || 'Share'
+    });
+  } catch(err){
+    if(!/canceled|cancelled/i.test(String(err && err.message || err || ''))){
+      throw err;
+    }
+  }
+}
+
+function isOverlayVisible(id, mode){
+  const el = document.getElementById(id);
+  if(!el) return false;
+  if(mode === 'class') return el.classList.contains('show');
+  if(mode === 'either') return el.classList.contains('show') || (!!el.style.display && el.style.display !== 'none');
+  return !!el.style.display && el.style.display !== 'none';
+}
+
+function initNativeBackHandler(){
+  const appPlugin = getNativePlugin('App');
+  if(!appPlugin || typeof appPlugin.addListener !== 'function') return;
+  appPlugin.addListener('backButton', () => {
+    if(isOverlayVisible('confirmOverlay', 'display')){ document.getElementById('confirmOverlay').style.display = 'none'; return; }
+    if(isOverlayVisible('aboutOverlay', 'display')){ if(typeof closeAbout === 'function') closeAbout(); return; }
+    if(isOverlayVisible('shareOverlay', 'class')){ document.getElementById('shareOverlay').classList.remove('show'); return; }
+    if(isOverlayVisible('collOverlay', 'either')){ if(typeof closeCollectionOverlay === 'function') closeCollectionOverlay(); return; }
+    if(isOverlayVisible('deepOverlay', 'either')){ if(typeof closeDeepCard === 'function') closeDeepCard(); return; }
+    if(isOverlayVisible('infoOverlay', 'class')){ if(typeof closeInfoCard === 'function') closeInfoCard(); return; }
+    if(isOverlayVisible('overlay', 'class')){ if(typeof closeModal === 'function') closeModal(); return; }
+    if(isOverlayVisible('settingsSheet', 'class')){ if(typeof closeSheet === 'function') closeSheet(); return; }
+    if(isOverlayVisible('movieWallOverlay', 'either')){ if(typeof closeMovieWall === 'function') closeMovieWall(); return; }
+    if(isOverlayVisible('diarySearchOverlay', 'either')){ if(typeof closeDiarySearch === 'function') closeDiarySearch(); return; }
+    if(isOverlayVisible('tutorialOverlay', 'display')){ if(typeof hideTutorial === 'function') hideTutorial(); return; }
+
+    const logPage = document.getElementById('page-log');
+    if(logPage && !logPage.classList.contains('on')){
+      document.querySelector('.nav-btn[data-page="log"]')?.click();
+      return;
+    }
+    appPlugin.exitApp();
+  });
+}
+
+if(IS_NATIVE_APP){
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNativeBackHandler);
+  else initNativeBackHandler();
+}
 
 let currentUser = null;
 
@@ -7183,12 +7337,10 @@ onAuthStateChanged(auth, async user=>{
 document.getElementById('authBtn').addEventListener('click', async()=>{
   closeSheet();
   if(currentUser){
-    await signOut(auth);
+    await signOutUnified();
     toast('Signed out', 'cloud');
   } else {
-    try{
-      await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch(e){ toast('Sign-in failed: ' + e.message, 'error'); }
+    await performGoogleSignIn();
   }
 });
 
@@ -7282,7 +7434,7 @@ async function fsLoadPublic(uid){
 }
 
 // ── CONSTANTS ────────────────────────────────────────────
-const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.startsWith('192.168.') || window.location.hostname.startsWith('10.') || window.location.hostname.startsWith('172.')) ? '' : 'https://logger-proxy.ignoredatom.workers.dev';
+const API_BASE = (!IS_NATIVE_APP && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.startsWith('192.168.') || window.location.hostname.startsWith('10.') || window.location.hostname.startsWith('172.'))) ? '' : 'https://logger-proxy.ignoredatom.workers.dev';
 const TMDB_IMG='https://image.tmdb.org/t/p/w200';
 const TMDB_GENRES={28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Sci-Fi',53:'Thriller',10752:'War',37:'Western',10759:'Action & Adventure',10762:'Kids',10765:'Sci-Fi & Fantasy',10768:'War & Politics'};
 const RATINGS=['skip','decent','excellent','peak'];
@@ -9243,12 +9395,29 @@ document.getElementById('refreshDataBtn')?.addEventListener('click', async () =>
   closeSheet();
   await refreshAllUserData(true);
 });
-document.getElementById('exportBtn').addEventListener('click',()=>{
+document.getElementById('exportBtn').addEventListener('click', async()=>{
   closeSheet();
+  const filename = `logger-backup-${new Date().toISOString().slice(0,10)}.json`;
   const payload=JSON.stringify({exported:new Date().toISOString(),entries:DATA,watchlist:getWL()},null,2);
+  if(IS_NATIVE_APP){
+    try {
+      await nativeSaveOrShareFile({
+        filename,
+        mimeType: 'application/json',
+        utf8Text: payload,
+        title: 'Logger Backup',
+        dialogTitle: 'Save or share Logger backup'
+      });
+      toast('Backup ready to save', 'success');
+    } catch(e){
+      console.error(e);
+      toast('Could not export backup', 'error');
+    }
+    return;
+  }
   const blob=new Blob([payload],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=`logger-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.download=filename;
   a.click();URL.revokeObjectURL(a.href);
   toast('Backup downloaded', 'success');
 });
@@ -10288,11 +10457,24 @@ document.getElementById('shareDlBtn').addEventListener('click', async()=>{
       }
     }
 
-    const a = document.createElement('a');
-    a.href = finalCanvas.toDataURL('image/jpeg',0.95);
-    a.download = `logger-${(entry?.title||'card').replace(/\s+/g,'-').toLowerCase()}.jpg`;
-    a.click();
-    toast('Card saved to photos', 'success');
+    const filename = `logger-${(entry?.title||'card').replace(/\s+/g,'-').toLowerCase()}.jpg`;
+    const dataUrl = finalCanvas.toDataURL('image/jpeg',0.95);
+    if(IS_NATIVE_APP){
+      await nativeSaveOrShareFile({
+        filename,
+        mimeType: 'image/jpeg',
+        base64Data: dataUrlToBase64(dataUrl),
+        title: entry?.title || 'Logger Card',
+        dialogTitle: 'Save or share Logger card'
+      });
+      toast('Card saved/shared', 'success');
+    } else {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      a.click();
+      toast('Card saved to photos', 'success');
+    }
   } catch(e){
     console.error(e);
     toast('Could not generate image', 'error');
@@ -11662,8 +11844,7 @@ document.getElementById('guestBtn').addEventListener('click',()=>{
 
 document.getElementById('guestSignInInstead').addEventListener('click', async()=>{
   document.getElementById('guestWarning').style.display='none';
-  try{ await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch(e){ toast('Sign-in failed: ' + e.message, 'error'); }
+  await performGoogleSignIn();
 });
 
 document.getElementById('guestContinueAnyway').addEventListener('click',()=>{
@@ -11688,22 +11869,27 @@ function hideTutorial(){
   document.getElementById('tutorialOverlay').style.display='none';
 }
 document.getElementById('tutorialSignInBtn').addEventListener('click', async()=>{
-  try{
-    await signInWithPopup(auth, new GoogleAuthProvider());
-  } catch(e){ toast('Sign-in failed: ' + e.message, 'error'); }
+  await performGoogleSignIn();
 });
 
 // ── PROFILE SHARE LINK ────────────────────────────────────
-document.getElementById('profileShareBtn').addEventListener('click',()=>{
+document.getElementById('profileShareBtn').addEventListener('click', async()=>{
   if(!currentUser){ toast('Sign in first', 'neutral'); return; }
-  const base = window.location.origin + window.location.pathname;
+  const base = IS_NATIVE_APP ? PUBLIC_APP_BASE : (window.location.origin + window.location.pathname);
   const link = `${base}?u=${currentUser.uid}`;
-  navigator.clipboard.writeText(link).then(()=>{
+  try{
+    await copyTextUnified(link);
     toast('Link copied to clipboard', 'link');
-  }).catch(()=>{
+  } catch{
+    if(IS_NATIVE_APP){
+      try{
+        await getNativePlugin('Share')?.share({ title: 'My Logger Diary', url: link, dialogTitle: 'Share your Logger profile' });
+        return;
+      } catch(_){}
+    }
     // Fallback for browsers that block clipboard
     prompt('Copy your share link:', link);
-  });
+  }
 });
 
 // Show share and preview buttons only when signed in
@@ -15811,30 +15997,43 @@ async function shareMovieWall(){
       const filename = `logger-movie-wall-${Date.now()}.png`;
       const file = new File([blob], filename, { type: 'image/png' });
 
-      let shared = false;
-      if(navigator.canShare && navigator.canShare({ files: [file] })){
-        try {
-          await navigator.share({
-            title: `${displayName}'s Movie Wall`,
-            text: `Check out my Movie Wall on Logger! ${items.length} titles`,
-            files: [file]
-          });
-          shared = true;
-          if(typeof toast === 'function') toast('Movie Wall shared!', 'watchlist', 2500);
-        } catch(e){
-          // User closed share sheet
+      if(IS_NATIVE_APP){
+        const base64Data = await blobToBase64(blob);
+        await nativeSaveOrShareFile({
+          filename,
+          mimeType: 'image/png',
+          base64Data,
+          title: `${displayName}'s Movie Wall`,
+          text: `Check out my Movie Wall on Logger! ${items.length} titles`,
+          dialogTitle: 'Share or save Movie Wall'
+        });
+        if(typeof toast === 'function') toast('Movie Wall ready!', 'watchlist', 2500);
+      } else {
+        let shared = false;
+        if(navigator.canShare && navigator.canShare({ files: [file] })){
+          try {
+            await navigator.share({
+              title: `${displayName}'s Movie Wall`,
+              text: `Check out my Movie Wall on Logger! ${items.length} titles`,
+              files: [file]
+            });
+            shared = true;
+            if(typeof toast === 'function') toast('Movie Wall shared!', 'watchlist', 2500);
+          } catch(e){
+            // User closed share sheet
+          }
         }
-      }
 
-      if(!shared){
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(a.href);
-        if(typeof toast === 'function') toast('Movie Wall saved!', 'watchlist', 2800);
+        if(!shared){
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(a.href);
+          if(typeof toast === 'function') toast('Movie Wall saved!', 'watchlist', 2800);
+        }
       }
 
       if(shareBtn) shareBtn.disabled = false;
