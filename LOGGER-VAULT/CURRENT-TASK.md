@@ -1,25 +1,35 @@
-# 📌 Current Task — Active Work & Session Handoff
+# 📌 Current Task — Release Baseline & Session Handoff
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: November 2026
-> **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]]
+> **Current Production Version**: **Web PWA + Android APK `v2.1.8` (`versionCode 7`)**
+> **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
-## 1. Active Task
-**Standalone Android APK Packaging via Capacitor (`com.atomyn.logger`)**
+## 1. Current Baseline Status
+All planned work for **`Logger v2.1.8` (`versionCode 7`)** is **completed, signed, published, and live across both platforms**:
+- **Web PWA (`main` `5bb24ac`)**: Deployed to `https://ignoredatom-max.github.io/Project-FlickShelft/` with Service Worker `logger-cache-v218`.
+- **Android APK (`com.atomyn.logger`)**: Release APK (`Logger-v2.1.8.apk`, `versionCode 7`) published on [GitHub Releases](https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest) (old releases pruned) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Fully synchronized with exact `v2.1.8` line anchors, subsystem architectures, native Android bridges, and bug-fix invariants.
 
-## 2. Objective
-- Package the single-file Logger PWA (`index.html`) into a standalone offline-bundled Android APK (`com.atomyn.logger`) with native bridges for Google Sign-In, Cloudflare Worker API calls, Share Card / Movie Wall export, JSON backups, clipboard/profile link sharing, and Android hardware Back navigation.
+There are **zero open half-finished code tasks** in the working tree.
 
-## 3. Relevant Source Files
-- `index.html` — Capacitor native platform detection (`IS_NATIVE_APP`), Worker `API_BASE` routing, `performGoogleSignIn()`, `signOutUnified()`, `copyTextUnified()`, `nativeSaveOrShareFile()`, and `initNativeBackHandler()`.
-- `package.json`, `capacitor.config.json`, `scripts/sync-www.js` — Capacitor 8 configuration, plugins (`@capacitor-firebase/authentication`, `@capacitor/app`, `@capacitor/clipboard`, `@capacitor/filesystem`, `@capacitor/share`), and `www/` sync script.
-- `android/` — Generated Android Gradle project configured with `#0d0d0f` dark theme/icons/splash, `rgcfaIncludeGoogle = true`, `file_paths.xml`, and `MainActivity.java` FirebaseApp fallback initialization + dark system bars.
-- `dist/Logger-v2.1.8.apk` (`versionCode 7`) — Compiled and release-signed APK artifact (plus matching GitHub Release & F-Droid repo entry).
+---
 
-## 4. Work Completed
-1. **Android Toolchain & Capacitor Setup**: Configured JDK 21 + Android SDK (`platforms;android-35/36`, `build-tools;35.0.0/36.0.0`), installed Capacitor 8 + 5 native Android plugins, and generated `android/` (`com.atomyn.logger`).
-2. **Native Android Configuration**: Enabled Google Auth (`variables.gradle`), added `FirebaseApp` fallback initialization + dark `#0d0d0f` window/status/nav bars + `adjustResize` + `LoggerNativeBridge.hideKeyboard()` native IME bridge in `MainActivity.java`, expanded `file_paths.xml`, and generated Logger dark launcher icons and splash screens.
-3. **Single-File WebView Bridges (`index.html`)**: Wired native Google Sign-In/Sign-Out, forced Worker `API_BASE` inside native WebView, Share Card JPEG + Movie Wall PNG + JSON backup saving/sharing via `@capacitor/filesystem` + `@capacitor/share`, public profile sharing via `@capacitor/clipboard` / `PUBLIC_APP_BASE`, and hardware Back button overlay stack dismissal via `@capacitor/app`.
-4. **APK Distribution, Performance & UX (`v2.1.5`–`v2.1.8`)**: High-refresh-rate ARR support, offline Firestore `persistentLocalCache` + `sw.js` SDK caching + `lgr_last_uid` boot hydration, `0px` sticky header/month seam, fixed Public Profile poster grid, bounded edge-compressing spring pills + squircle `+` button + directional page transitions, instant keyboard dismissal on modal close, fixed Movie Wall CORS poster loading + fallbacks, Calendar Monthly / Yearly / All-Time views, compact SVG Settings sheet, and launch splash backing background poster warm-up. Plus permanent rule: **"the update" ALWAYS targets both Web PWA and Android APK**.
+## 2. Key Implemented Systems Inside Current Baseline (`v2.1.8`)
+1. **Smooth Spring Pills, Squircle FAB & Page Transitions**: `animateBoundSpringPill()` (`stiffness = 240, damping = 16.2`), `.nav-add-btn` (`border-radius: 20px`), `switchAppPage()` (`210ms` directional WAAPI slide, `fill: 'none'`), and `body overflow-x: clip`.
+2. **Calendar Month, Year & All-Time Views**: `#calViewSeg` + `renderCalendarYearView()` (`3×4` mini weekday dot grid) + `renderCalendarAllTimeView()` (multi-year breakdown, `Best Streak`, color ratio bars, year-grouped timeline).
+3. **Movie Wall Poster Reliability**: CORS-free / non-lazy DOM grid tiles, `_renderedWallSig` layout reuse, 3-stage `onWallPosterError()` Worker fallback, `window.onPosterError` exposed, and `notaint=1` inside `shareMovieWall()`.
+4. **Native Android IME Dismissal**: `dismissKeyboardUnified()` cancelling `_searchFocusTimer` + blurring before `inert` + calling `LoggerNativeBridge.hideKeyboard()` (`MainActivity.java`).
+5. **Compact Settings Sheet & Launch Splash**: `#settingsSheet` `2×2` SVG tile grid with legible TMDB/IGDB cards, `#launchSplash` (`820ms` min hold) backing parallel `48`-poster `warmAppAssetsInBackground()` decode.
+
+---
+
+## 3. Ready-State Checklist for the Next Request
+- **Next APK Release Version**: Increment to **`versionCode 8`** and **`v2.1.9`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/8.txt`).
+- **QA Tip for Automated Browser Checks**:
+  - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
+  - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.
+  - Load `http://localhost:8080/?u=kFMRmHi4hzakOaQFx7ccanUsIbl1` to inspect read-only public profiles.
+- **Remember Permanent Dual-Platform Rule**: Whenever the user asks to apply/publish **"the update"**, ship **both** the Web PWA and a newly signed Android APK via `C:\Program Files\nodejs\npm.cmd run apk:publish`.

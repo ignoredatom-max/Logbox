@@ -13,7 +13,7 @@ The central activity of Logger: logging an entertainment title (movie, TV series
 1. **Initiation**: User taps the center floating `+` button or selects a title from [[Universal Search]].
 2. **Prefill**: If chosen from search, `openModal(null, prefillItem)` pre-populates title, poster, year, genre, and TMDB/IGDB IDs.
 3. **Type-Specific Fields**:
-   - *Movies*: Watched status, 5-tier rating slider, date picker, notes, favorite toggle.
+   - *Movies*: Watched/Rewatched status, 4-tier rating bar (`skip`, `decent`, `excellent`, `peak`), date picker, notes, favorite toggle.
    - *TV Series*: Season picker up to last watched season, automatic episode counts.
    - *Games*: Status options (*Completed, Started, Ongoing, Dropped, Backlog*).
 4. **Rewatch Detection & Single-Rating Rule**:

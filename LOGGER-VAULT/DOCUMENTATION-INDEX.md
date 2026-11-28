@@ -58,18 +58,18 @@ This index catalogs every technical note, architectural decision, component spec
 - [[Games]] — IGDB video game integration, platform icons, acronym expansion, and release tracking.
 - [[Universal Search]] — Multi-source parallel search (TMDB, IGDB, Local Diary) with debouncing.
 - [[Watchlist]] — Watchlist queuing, upcoming countdown grid, iOS drag reordering, and swipe actions.
-- [[Ratings and Reviews]] — 5-tier rating system (Skip to Peak), notes, quotes, and badges.
-- [[User Profiles]] — Custom display names, profile avatars, segmented stats, and count-up animations.
+- [[Ratings and Reviews]] — 4-tier rating system (Skip, Decent, Excellent, Peak), single-rating rewatch rule, notes, quotes, and badges.
+- [[User Profiles]] — Custom display names, profile avatars, segmented stats, and interactive activity bars.
 - [[Favorites and Top Picks]] — Top Picks 4-poster showcase, favorite toggling, and filtering.
-- [[Calendar View]] — Monthly calendar layout, poster date thumbnails, and overflow count badges.
-- [[Movie Wall]] — Pure edge-to-edge poster collection showcase, category filtering, and zero-lag rendering.
-- [[Sharing and Snapshots]] — High-res 1080px canvas review cards, collection snapshots, and native sharing.
+- [[Calendar View]] — Three-mode calendar (Monthly poster grid, Yearly 3×4 heatmap, All-Time archive & streak).
+- [[Movie Wall]] — Pure edge-to-edge poster collection showcase, 3-stage fallback, and zero-lag rendering.
+- [[Sharing and Snapshots]] — High-res 1080px canvas review cards, collection snapshots, Worker `notaint=1`, and native sharing.
 
 ---
 
 ## 03 - Frontend
-- [[Application Shell]] — Main HTML structure, sticky header, dynamic blur transitions, and safe areas.
-- [[Navigation System]] — Floating bottom dock, animated capsule indicator, and center Add FAB.
+- [[Application Shell]] — `#launchSplash` boot reveal, sticky header seam guard (`overflow-x: clip` + `ResizeObserver`), dynamic blur, and safe areas.
+- [[Navigation System]] — Floating bottom dock, `animateBoundSpringPill()` (`k=240, c=16.2`), squircle `+` FAB, and `210ms` directional `switchAppPage()`.
 - **Pages**:
   - [[Diary Log Page]] — Main diary view, month headers with count badges, Letterboxd rows.
   - [[Watchlist Page]] — Watchlist layout, touch drag handles, and upcoming release cards.
@@ -82,7 +82,7 @@ This index catalogs every technical note, architectural decision, component spec
   - [[Franchise Collection Overlay]] — Franchise movie timeline overlay and collection navigation.
   - [[Universal Search Overlay]] — Full-screen search input, instant results, and collection highlights.
   - [[Movie Wall Overlay]] — Full-screen poster mosaic overlay, category filters, and snapshot actions.
-  - [[Settings and About Modal]] — Backup/restore tools, ATOMYN support links, and attribution.
+  - [[Settings and About Modal]] — `#settingsSheet` `2×2` SVG tile grid, backup/restore, APK updater, ATOMYN support, and legible attribution.
   - [[Toast and Feedback System]] — Lightweight toast alerts and cloud sync flash indicators.
   - [[Rating and Status Controls]] — Touch-friendly rating slider and media-aware status pickers.
 - [[Styling and Design Tokens]] — CSS architecture, `:root` design tokens, responsive breakpoints, and animations.

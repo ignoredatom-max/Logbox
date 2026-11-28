@@ -1,38 +1,40 @@
 # 🧠 Logger Context — Durable Project Knowledge
 
 > **Tag**: `#context` `#architecture` `#overview`
+> **Last Updated**: November 2026 (`v2.1.8` / `versionCode 7`)
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[PROJECT-MAP]], [[Technology Stack]], [[System Architecture]]
 
 ---
 
 ## 1. Project Purpose & Background
 
-**Logger** (internal repository name: `Project-FlickShelft`) is an independent personal media diary Progressive Web App created by **ATOMYN** (Aditya Kachare).
+**Logger** (internal repository name: `Project-FlickShelft`, Android package ID: `com.atomyn.logger`) is an independent personal media diary Web PWA + Native Android application created by **ATOMYN** (Aditya Kachare).
 
-It gives movie, television, and video game enthusiasts a beautiful, friction-free way to:
-- Log titles they have experienced, accompanied by custom ratings, status flags, and personal notes.
-- Organize a drag-and-drop Watchlist with countdown cards for upcoming releases.
-- Relive past entertainment through an edge-to-edge poster **[[Movie Wall]]** and a chronological **[[Calendar View]]**.
-- Share aesthetic snapshot review cards and collection pictures with friends on social media.
-- Showcase their taste through custom **[[User Profiles]]** and **[[Favorites and Top Picks]]**, which can be publicly shared via `?u=<uid>` URL parameters.
+It gives movie, television, and video game enthusiasts a fast, opinionated, noise-free way to:
+- Log films, TV series (with per-season tracking), and video games using a crisp **4-tier emotive rating scale** (`skip`, `decent`, `excellent`, `peak`) paired with the **Single-Rating Rewatch Rule** (one canonical rating & review on the first experience; subsequent rewatches carry a `Rewatched` badge and link back to the original review).
+- Organize a drag-and-drop Watchlist with upcoming release countdown cards and one-swipe log/delete gestures.
+- Explore consumption history across **Calendar Monthly** (poster tiles), **Calendar Yearly** (3×4 interactive weekday heatmap), and **Calendar All-Time** (multi-year archive, media ratio bars, streaks, and timeline) views.
+- Showcase their complete logged library as an edge-to-edge **[[Movie Wall]]** and export high-resolution 1080px Share Cards & collection mosaic snapshots.
+- Publish read-only public diaries via `?u=<uid>` URL links without exposing write controls or requiring visitors to sign in.
 
 ---
 
-## 2. Technology Stack & Key Choices
+## 2. Technology Stack & Architectural Mapping
 
-| Subsystem | Technology Choice | Rationale | Note Link |
+| Subsystem | Technology Choice | Rationale & Production Reality | Deep Note |
 |---|---|---|---|
-| **Frontend Runtime** | Vanilla ES6+ HTML / CSS / JS | Zero build latency, zero bundler bloat, ultra-fast editing, standalone file portability | [[Frontend Architecture]] |
-| **Authentication** | Firebase Authentication (Google OAuth) | Zero backend authentication overhead, seamless single-sign-on across devices | [[Firebase Authentication]] |
-| **Primary Database** | Google Cloud Firestore (NoSQL) | Real-time multi-device sync, per-user document isolation, offline persistence | [[Firestore Database]] |
-| **Local Cache** | Web Storage API (`localStorage`) | Sub-millisecond instant app boot before network or Firebase auth resolves | [[Local Storage Schemas]] |
-| **API Proxy** | Cloudflare Workers (`worker/src/index.js`) | Edge proxying to bypass ISP DNS blocking on Indian mobile networks, secret protection, CORS termination | [[Cloudflare Worker Proxy]] |
-| **Film & TV Data** | TMDB API v3 | Rich movie/TV metadata, cast, high-res posters, release certifications | [[TMDB Integration]] |
-| **Video Game Data** | IGDB API v4 via Twitch OAuth | Industry-standard comprehensive video game database; replaces legacy RAWG | [[IGDB Integration]] |
-| **Image Generation** | HTML5 `<canvas>` + `html2canvas` | Instant on-device client generation of shareable cards and collection posters | [[Sharing and Snapshots]] |
-| **Hosting & CI/CD** | GitHub Pages + GitHub Actions | Unified workflow serving Web PWA at `/` and signed F-Droid repo at `/fdroid/repo`, plus auto-pruned GitHub Releases | [[Deployment Workflows]] |
-| **Android Packaging** | Capacitor 8 (`com.atomyn.logger`) | Offline-bundled APK wrapping single `index.html` with native Google Auth, filesystem share, WindowInsets safe areas, and 90-144Hz ARR | [[Android APK and F-Droid]] |
-| **Local Dev Server** | Custom Node.js HTTP Server (`server.js`) | Zero-dependency local dev server supporting LAN sharing and TMDB/IGDB proxying | [[Local Development Server]] |
+| **Frontend Runtime** | Vanilla HTML5 / CSS3 / ES6+ Modules (`../index.html`, `17,457` lines) | Zero build tooling, zero framework churn, instant direct edits, trivial bundling into Capacitor `www/` | [[Frontend Architecture]] |
+| **Offline Shell & SDK Cache** | Service Worker (`../sw.js`, `SW_CACHE = 'logger-cache-v218'`) | Caches Firebase `10.12.0` ES modules + `html2canvas` `1.4.1` Cache-First for instant offline cold starts while keeping Web PWA HTML Network-First; bypasses `https://localhost` in APK | [[PWA Configuration]] |
+| **Authentication** | Firebase Auth (`signInWithPopup` on Web; `@capacitor-firebase/authentication` + `signInWithCredential` in APK) | Seamless Google Sign-In on both Web PWA and Android WebView (`disallowed_useragent` bypass via native Credential Manager) | [[Firebase Authentication]] |
+| **Primary Database** | Google Cloud Firestore with `persistentLocalCache` (IndexedDB multi-tab -> single-tab fallback) | Offline-capable per-user cloud sync (`users/{uid}/entries` and `users/{uid}/meta/*`) paired with diff-checked `Promise.all([loadUserProfile(), fsLoad()])` | [[Firestore Database]] |
+| **Local Instant Boot Cache** | `localStorage` (`lgr_last_uid`, `lgr_cache_<uid>`, `lgr_name_<uid>`, etc.) | Sub-millisecond synchronous render on boot (`bootCacheRead()`) before Firebase SDK resolves auth | [[Local Storage Schemas]] |
+| **API Proxy** | Cloudflare Workers (`../worker/src/index.js`, `734` lines) | Bypasses ISP DNS blocks on TMDB/IGDB (critical on Indian mobile networks), hides API keys, handles Twitch OAuth tokens, and provides CORS-safe `/api/image` | [[Cloudflare Worker Proxy]] |
+| **Film & TV Data** | TMDB API v3 via Worker | Search, credits, cast, watch providers, regional certifications (`US`/`IN`/`GB` etc.), collections | [[TMDB Integration]] |
+| **Video Game Data** | IGDB API v4 (Twitch Client Credentials) + legacy RAWG shape translation | Comprehensive modern game metadata, acronym search (`gta`, `rdr2`, `gow`), PEGI/ESRB mapping | [[IGDB Integration]] |
+| **Motion & Physics** | Custom `requestAnimationFrame` spring solver (`animateBoundSpringPill`) + WAAPI (`switchAppPage`) | Silky underdamped glide (`k=240, c=16.2`) with `tanh()` edge compression + directional `210ms` tab transitions (`fill: 'none'`) safe for `position: sticky` | [[Navigation System]] |
+| **Android Native Shell** | Capacitor 8 (`com.atomyn.logger`, SDK 36) + custom `MainActivity.java` (`194` lines) | Native Google Auth, Filesystem/Share/Clipboard/App-Back, `WindowInsetsCompat` padding, `90–144Hz` ARR (`enableHighRefreshRate`), programmatic `FirebaseApp` fallback, and `LoggerNativeBridge.hideKeyboard()` | [[Android APK and F-Droid]] |
+| **CI/CD & Distribution** | GitHub Pages (`pages-and-fdroid.yml`) + GitHub Releases (`prune-releases.yml` + `release-apk.ps1`) | Single GitHub Pages deployment serves Web PWA at `/` AND signed F-Droid repo at `/fdroid/repo`, alongside Obtainium and In-App Updater | [[Deployment Workflows]] |
+| **Local Dev Server** | Zero-dependency Node.js HTTP server (`../server.js`, port `8080`) | Serves root static files + forwards `/api/*` locally and prints LAN URLs | [[Local Development Server]] |
 
 ---
 
@@ -40,90 +42,64 @@ It gives movie, television, and video game enthusiasts a beautiful, friction-fre
 
 ```mermaid
 graph TD
-    User["📱 User (Browser / Mobile PWA)"]
-    
-    subgraph Frontend["Client: index.html (Vanilla SPA)"]
-        UI["UI Layer: Pages, Modals, Overlays"]
-        State["State Manager: DATA, WL, Cache"]
-        Router["Tab Switching & URL Params (?u=UID)"]
+    User["📱 User (Web Browser PWA / Android APK WebView)"]
+
+    subgraph Client["index.html (17,457 lines) + sw.js (logger-cache-v218)"]
+        Splash["Launch Splash (#launchSplash 820ms min) + warmAppAssetsInBackground()"]
+        UI["Pages, Modals, Calendar (Month/Year/All-Time), Movie Wall, Settings 2x2"]
+        Motion["animateBoundSpringPill() + switchAppPage() + dismissKeyboardUnified()"]
+        State["Global State (DATA, WL, _tabDirty, bootCacheRead)"]
+        Bridge["Capacitor Bridges (IS_NATIVE_APP + LoggerNativeBridge)"]
     end
 
-    subgraph Storage["Persistent Data"]
-        LocalCache["localStorage (lgr_cache_UID, logger-wl)"]
-        Firestore["Cloud Firestore (users/{uid}/entries)"]
-        Auth["Firebase Auth (Google OAuth)"]
+    subgraph NativeAndroid["Android Native Layer (MainActivity.java)"]
+        Insets["WindowInsetsCompat (systemBars | displayCutout | ime)"]
+        Refresh["enableHighRefreshRate() (Display.Mode + API 35 ARR)"]
+        IME["LoggerNativeBridge.hideKeyboard() (IMM + WindowInsetsController)"]
+        FBInit["ensureFirebaseInitialized() + Google Credential Manager"]
     end
 
-    subgraph Backend["Edge & API Proxies"]
-        CF["Cloudflare Worker (logger-proxy)"]
-        LocalServer["Local Dev Server: server.js (Port 8080)"]
+    subgraph Persistence["Storage & Auth"]
+        LS["localStorage (lgr_last_uid, lgr_cache_UID, logger-wl)"]
+        IDB["Firestore IndexedDB persistentLocalCache"]
+        Cloud["Cloud Firestore (users/{uid}/entries & meta/*)"]
     end
 
-    subgraph ExternalAPIs["Upstream Media Providers"]
-        TMDB["TMDB API (Movies & Series)"]
-        IGDB["IGDB API (Twitch OAuth Client Credentials)"]
+    subgraph Edge["API Proxies"]
+        Worker["Cloudflare Worker (logger-proxy.ignoredatom.workers.dev)"]
+        Local["server.js (:8080, non-native localhost/LAN only)"]
     end
 
-    User --> UI
+    User --> Splash --> UI
+    UI <--> Motion
     UI <--> State
-    State <--> LocalCache
-    State <--> Firestore
-    UI <--> Auth
-    
-    State -- "Production API Calls" --> CF
-    State -- "Localhost API Calls" --> LocalServer
-    
-    CF --> TMDB
-    CF --> IGDB
-    LocalServer --> TMDB
-    LocalServer --> CF
+    UI <--> Bridge
+    Bridge <--> NativeAndroid
+    State <--> LS
+    State <--> IDB <--> Cloud
+    State -- "Production Web + ALL APK Calls" --> Worker
+    State -- "Desktop/Mobile Localhost Browser" --> Local
+    Worker -->|"TMDB + IGDB + /api/image"| UI
 ```
 
 ---
 
-## 4. Key Architectural Decisions & Constraints
+## 4. Critical Architectural Constraints & Hard-Won Invariants
 
-1. **Single-File Principle (`../index.html`)**:
-   - The entire client application is encapsulated in a single file: `index.html`.
-   - Do not break the frontend into separate JS/CSS files unless explicitly requested by the creator.
-   - See [[ADR-001 Single-File Frontend Architecture]].
-2. **Dynamic API Routing (`API_BASE`)**:
-   - The app dynamically checks `!IS_NATIVE_APP` plus hostname. In a local browser on `localhost`, `127.0.0.1`, or LAN IPs, `API_BASE` is empty (`""`), routing to `server.js:8080`.
-   - In production (GitHub Pages) **and inside the Capacitor Android APK (`IS_NATIVE_APP === true`, even though WebView origin is `https://localhost`)**, `API_BASE` points to `https://logger-proxy.ignoredatom.workers.dev`.
-   - Direct frontend calls to TMDB or IGDB are strictly forbidden; all requests must flow through `API_BASE`.
-3. **Multi-Tier Instant-Boot Caching**:
-   - On startup, `bootCacheRead()` checks `localStorage.getItem('lgr_cache_' + uid)` and loads entries into the DOM immediately.
-   - Firestore listeners then initialize in the background, updating the UI silently without blocking modals.
-   - See [[ADR-005 Client-Side Multi-Tier Caching for Instant Boot]].
-4. **Permanent Owner UID**:
-   - `OWNER_UID = 'kFMRmHi4hzakOaQFx7ccanUsIbl1'` is the permanent Firebase UID for Aditya.
-   - When a visitor opens the app without being logged in or without a query string, this fallback provides a sample diary experience.
-5. **No CSS Transform on Scroll Ancestors**:
-   - Ancestors of sticky elements (e.g. `.page.on`) must NEVER have active CSS `transform` properties, as this creates a transformed containing block that breaks `position: sticky`.
-
----
-
-## 5. Media Taxonomy & Rating Scale
-
-### Media Types
-- **`movie`**: Feature films, documentaries, shorts (sourced from TMDB).
-- **`series`**: Television shows, anime, miniseries with season tracking (sourced from TMDB).
-- **`game`**: Video games across PC, consoles, and handhelds (sourced from IGDB).
-
-### 4-Tier Rating System
-Logger rejects traditional 10-star systems in favor of four emotive, color-coded tiers:
-1. `skip` (Red `#ff453a`) — Unenjoyable or not recommended.
-2. `decent` (Teal `#00b4d8`) — Solid, entertaining, worth watching/playing. (Legacy `mediocre` automatically migrated here).
-3. `excellent` (Green `#00c566`) — High quality, highly recommended.
-4. `peak` (Purple `#bf5af2`) — Masterpiece, personal all-time favorite.
-
-See [[Ratings and Reviews]] for implementation details.
-
----
-
-## 6. Known Development Constraints
-
-- **Cloudflare Worker Deployments**: Changes to `worker/src/index.js` require running `C:\Program Files\nodejs\npm.cmd run deploy` inside `worker/`. Pushing to GitHub Pages does NOT deploy worker changes.
-- **Gitignored Secrets & Keystores**: `worker/.dev.vars`, `android/logger-release.jks`, `android/keystore.properties`, `fdroid/repo-keystore.p12`, and `fdroid/config.yml` are strictly excluded from version control and must never be committed.
-- **Android APK Sync**: Updating `index.html` does NOT automatically update existing installed APKs — follow [[How to Release Changes]] (`npm run apk:publish`) to bump `versionCode`/`versionName`/`NATIVE_APP_VERSION`, rebuild, push tag, and update GitHub Releases + `/fdroid/repo`.
-- **Single Threaded Event Loop**: Since all frontend components share a global execution context, global namespace pollution must be avoided by scoping helper functions or naming them with distinctive prefixes.
+1. **Single-File Client Architecture**: All HTML, CSS, and client JS stay in `index.html`.
+2. **`API_BASE` `!IS_NATIVE_APP` Check**: Inside Capacitor Android, WebView serves from `https://localhost`. Because `IS_NATIVE_APP` is `true`, `API_BASE` skips the `localhost -> ''` local-dev shortcut and forces `https://logger-proxy.ignoredatom.workers.dev`. Breaking this condition breaks all search, metadata, and `/api/image` fallbacks in the Android APK.
+3. **Sticky Positioning Safety (`overflow-x: clip` + WAAPI `fill: 'none'`)**:
+   - `body` sets `overflow-x: hidden; overflow-x: clip;` so horizontal slide transitions never clip `position: sticky` headers and never create horizontal page scrollbars.
+   - `.page.on` has NO permanent CSS `transform`. `switchAppPage()` runs `nextPageEl.animate(..., { fill: 'none' })` so `transform` disappears immediately after `210ms`.
+   - `#logStickyHeader` (`z-index: 860`) overlaps `.month-header` (`top: calc(var(--sticky-top, 96px) - 1px)`) synchronously updated by `syncStickyTopNow()` + `ResizeObserver`.
+4. **Movie Wall CORS / Lazy Exemption & 3-Stage Fallback**:
+   - Visible Movie Wall `<img class="wall-item-img">` tiles must **NOT** carry `crossorigin="anonymous"` (avoids HTTP cache CORS poisoning with Diary/Watchlist non-CORS poster fetches) and must **NOT** carry `loading="lazy"` (eliminates intermittent blank poster tiles).
+   - Failures cascade through `onWallPosterError(img)` -> raw `data-raw-poster` -> Worker `/api/image` -> `.wall-item-ph` SVG placeholder; canvas export (`shareMovieWall()`) uses a separate `notaint=1` query + `crossOrigin = 'anonymous'`.
+5. **Android IME Dismissal Ordering**:
+   - Closing a modal/search overlay calls `dismissKeyboardUnified(el)` (clears `_searchFocusTimer`, blurs descendant inputs & `activeElement`, calls `navigator.virtualKeyboard?.hide()`, calls `window.LoggerNativeBridge?.hideKeyboard()`) **BEFORE** adding `inert` or hiding the container, because blurring an already-`inert` element fails silently in Chromium WebView and leaves Android IME open.
+6. **Upstream TMDB Certification Boundary (No Unbacked Nudity Pill)**:
+   - Investigation during `v2.1.8` verified across live `/api/movie/:id` and `/api/tv/:id` responses that TMDB only supplies regional age ratings (`R`, `TV-MA`, `UA`, etc.) and inconsistent community keywords (often omitting `"nudity"` on titles like *Oppenheimer*, *Game of Thrones*, or *The Boys*). Logger deliberately displays regional age ratings and genres **only**, never fabricating an unreliable "Nude Scenes / Family Friendly" badge.
+7. **Dual-Platform Release Mandate & Secrets**:
+   - `"update it"` ALWAYS deploys to **both** Web PWA (`origin/main` -> GitHub Pages) and signed Android APK (`npm run apk:publish` -> GitHub Release + `/fdroid/repo`).
+   - `worker/src/index.js` requires a separate `cd worker && npm.cmd run deploy`.
+   - Keystores (`*.jks`, `*.p12`, `keystore.properties`) and `.dev.vars` are strictly gitignored.
