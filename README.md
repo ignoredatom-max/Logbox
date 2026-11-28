@@ -25,6 +25,11 @@ A personal media diary PWA to track movies, series and games you've watched or p
 2. Open the `.apk` file on your Android device and tap **Install** *(allow "Install unknown apps" if prompted)*
 3. Sign in with Google to sync your diary, watchlist, and favourites via Firebase
 
+**Auto-updates via Obtainium (recommended):**
+1. Install [Obtainium](https://github.com/ImranR98/Obtainium/releases/latest) on Android
+2. Tap **Add App** and paste: `https://github.com/ignoredatom-max/Project-FlickShelft`
+3. Tap **Add** — Obtainium automatically tracks GitHub Releases and installs updates in place without piling up old APKs
+
 ### Or Install as a Web App (PWA)
 1. Open the GitHub Pages link in Chrome or Brave
 2. Tap the 3-dot menu → Add to Home Screen
