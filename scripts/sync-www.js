@@ -3,7 +3,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const WWW = path.join(ROOT, 'www');
-const FILES = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo.png'];
+const FILES = ['index.html', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png', 'logo.png'];
 
 fs.mkdirSync(WWW, { recursive: true });
 for (const file of FILES) {

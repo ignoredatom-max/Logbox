@@ -25,9 +25,15 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.cdnfonts.com/css/sf-pro-display" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/sf-pro-display" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.cdnfonts.com/css/sf-pro-display" rel="stylesheet"></noscript>
 <!-- Native system typography stack (Zero external font latency, zero cookie-cutter fonts) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script>
+if ('serviceWorker' in navigator) {
+  try { navigator.serviceWorker.register('./sw.js').catch(function(){}); } catch(_) {}
+}
+</script>
 <script>
 (function(){
   try {
@@ -541,11 +547,7 @@ body::before{
 
 /* ── PAGES ───────────────────────────────────── */
 .page{display:none;padding-bottom:110px;min-height:100vh}
-.page.on{display:block;animation:pageFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;}
-@keyframes pageFadeIn{
-  from{opacity:0;}
-  to{opacity:1;}
-}
+.page.on{display:block;}
 
 /* ── STICKY HEADERS (DYNAMIC GLASS BLUR) ─────── */
 .sticky-header{
@@ -585,16 +587,9 @@ body::before{
 }
 
 /* ── POSTER SMOOTH FADE-IN & PLACEHOLDER SHIMMER ─ */
-.row-thumb img,
-.wl-poster img,
-.diary-search-thumb img,
 .deep-poster,
-.profile-card img,
-.fav-card img,
-.upcoming-poster,
-.info-poster,
-.coll-thumb img {
-  animation:posterFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+.info-poster {
+  animation:posterFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes posterFadeIn{
   from{opacity:0;transform:scale(0.965);}
@@ -987,7 +982,7 @@ body::before{
   backdrop-filter:blur(16px);
   -webkit-backdrop-filter:blur(16px);
   border-bottom:1px solid var(--border2);
-  position:sticky;top:var(--sticky-top, 96px);z-index:50;
+  position:sticky;top:calc(var(--sticky-top, 96px) - 1px);z-index:50;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -2075,14 +2070,9 @@ body.wl-dragging-active{
 @keyframes pulse{0%,100%{opacity:0.4}50%{opacity:0.7}}
 @keyframes popIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:none}}
 
-/* Page transition */
-.page.on{animation:fadeIn 0.22s ease}
-
-/* Stagger rows */
-.row{animation:fadeUp 0.3s ease both}
-.wl-card{animation:fadeUp 0.3s ease both}
-.fav-card{animation:fadeUp 0.3s ease both}
-.no-anim .row,.no-anim .wl-card,.no-anim .fav-card,.no-anim .upcoming-card,.no-anim .fav-card{animation:none!important;}
+/* Instant zero-delay page transition & card paint */
+.page.on{animation:none;opacity:1;}
+.row,.wl-card,.fav-card,.upcoming-card,.profile-card,.no-anim .row,.no-anim .wl-card,.no-anim .fav-card,.no-anim .upcoming-card,.no-anim .profile-card{animation:none!important;}
 
 /* ── SHARE BUTTON ─────────────────────────────── */
 .btn-share{
@@ -4986,6 +4976,10 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   grid-template-columns:repeat(3, 1fr);
   gap:8px;
 }
+.pub-cards-grid > *,
+.pub-favs-grid > *{
+  min-width:0;
+}
 @media (min-width: 480px){
   .pub-cards-grid{
     grid-template-columns:repeat(4, 1fr);
@@ -5029,6 +5023,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   position:relative;
   aspect-ratio:2/3;
   width:100%;
+  min-width:0;
   border-radius:8px;
   overflow:hidden;
   background:#101115;
@@ -6069,7 +6064,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
         </button>
         <button class="profile-share-btn" id="profilePreviewBtn" style="display:none;background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12)" onclick="openMyPublicProfilePreview()">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:-1px">
-            <path d="M1 12s4-8 11-8 11 8 11 8 -4 8 -11 8 -11 -8z"></path>
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
             <circle cx="12" cy="12" r="3"></circle>
           </svg>Preview Public Profile
         </button>
@@ -6724,7 +6719,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.1.5 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.1.6 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -6993,7 +6988,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 import { initializeApp }                          from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged }
                                                    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch }
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, persistentSingleTabManager, doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch }
                                                    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -7006,7 +7001,20 @@ const firebaseConfig = {
 };
 const fbApp  = initializeApp(firebaseConfig);
 const auth   = getAuth(fbApp);
-const db_fs  = getFirestore(fbApp);
+let db_fs;
+try {
+  db_fs = initializeFirestore(fbApp, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+  });
+} catch (_fsMultiErr) {
+  try {
+    db_fs = initializeFirestore(fbApp, {
+      localCache: persistentLocalCache({ tabManager: persistentSingleTabManager() })
+    });
+  } catch (_fsSingleErr) {
+    db_fs = getFirestore(fbApp);
+  }
+}
 
 const IS_NATIVE_APP = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 const PUBLIC_APP_BASE = 'https://ignoredatom-max.github.io/Project-FlickShelft/';
@@ -7072,6 +7080,7 @@ async function performGoogleSignIn(){
 }
 
 async function signOutUnified(){
+  setLastUid('');
   await signOut(auth);
   if(IS_NATIVE_APP){
     try { await getNativePlugin('FirebaseAuthentication')?.signOut?.(); } catch(_){}
@@ -7157,7 +7166,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.1.5';
+const NATIVE_APP_VERSION = '2.1.6';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest';
 
@@ -7317,12 +7326,43 @@ const fsSaveWL = fsWLSave;
 // ── LOAD all data from Firestore ─────────────────────────
 // ── LOCAL CACHE ───────────────────────────────────────────
 const CACHE_KEY = 'lgr_cache';
-function cacheKey(){ return currentUser ? `lgr_cache_${currentUser.uid}` : (PUBLIC_UID ? `lgr_cache_${PUBLIC_UID}` : CACHE_KEY); }
-function cacheWrite(entries){ try{ localStorage.setItem(cacheKey(), JSON.stringify(entries)); }catch(e){} }
+const LAST_UID_KEY = 'lgr_last_uid';
+function getLastUid(){ try{ return localStorage.getItem(LAST_UID_KEY) || ''; }catch(e){ return ''; } }
+function setLastUid(uid){ try{ if(uid) localStorage.setItem(LAST_UID_KEY, uid); else localStorage.removeItem(LAST_UID_KEY); }catch(e){} }
+
+const _tabDirty = { log: true, watchlist: true, wl: true, upcoming: true, favs: true, calendar: true, profile: true };
+function markTabsDirty(...tabs){
+  const list = tabs.length ? tabs : ['log', 'watchlist', 'favs', 'calendar', 'profile'];
+  list.forEach(t => {
+    if(t === 'watchlist'){
+      _tabDirty.watchlist = true;
+      _tabDirty.wl = true;
+      _tabDirty.upcoming = true;
+    } else if(t in _tabDirty){
+      _tabDirty[t] = true;
+    }
+  });
+}
+function renderAllTabs(){
+  if(typeof renderLog === 'function') renderLog();
+  if(typeof renderWL === 'function') renderWL();
+  if(typeof renderUpcoming === 'function') renderUpcoming();
+  if(typeof renderFavs === 'function') renderFavs();
+  if(typeof renderCalendar === 'function') renderCalendar();
+  if(typeof renderProfile === 'function') renderProfile();
+}
+
+function cacheKey(){
+  const uid = currentUser?.uid || PUBLIC_UID || getLastUid();
+  return uid ? `lgr_cache_${uid}` : CACHE_KEY;
+}
+function cacheWrite(entries){
+  try{ localStorage.setItem(cacheKey(), JSON.stringify(entries)); }catch(e){}
+  markTabsDirty('log', 'favs', 'calendar', 'profile');
+}
 function cacheRead(){
   try{
-    // Try UID-specific cache first, fall back to generic
-    const uid = currentUser?.uid || PUBLIC_UID;
+    const uid = currentUser?.uid || PUBLIC_UID || getLastUid();
     if(uid){
       const v = localStorage.getItem(`lgr_cache_${uid}`);
       if(v) return JSON.parse(v);
@@ -7334,32 +7374,60 @@ function cacheRead(){
 
 async function fsLoad(){
   if(!currentUser) return;
-  // 1. Show cached data instantly
+  const uid = currentUser.uid;
+  const prevDataJson = JSON.stringify(DATA || []);
+  const prevWl = getWL();
+  const prevWlJson = JSON.stringify(prevWl || []);
+
+  // 1. Hydrate from UID cache immediately only if not already rendered identically at boot
   const cached = cacheRead();
-  if(cached && cached.length){
+  if(cached && cached.length && JSON.stringify(cached) !== prevDataJson){
     DATA = cached;
+    window.DATA = DATA;
     const mRes = migrateRatings(DATA);
     if(mRes.changed) cacheWrite(DATA);
-    renderLog(); renderFavs(); renderWL();
+    renderAllTabs();
   }
-  // 2. Sync from Firestore silently in background
+
+  // 2. Sync from Firestore in background without redundant DOM rebuilds when cache matches
   try{
-    const snap = await getDocs(colEntries());
-    DATA = snap.docs.map(d => d.data());
-    const mRes = migrateRatings(DATA);
-    cacheWrite(DATA);
-    if(mRes.changed && currentUser && mRes.migrated.length > 0){
-      mRes.migrated.forEach(entry => {
-        try {
-          setDoc(doc(db_fs, `users/${currentUser.uid}/entries/${entry.id}`), entry);
-        } catch(e){}
-      });
+    const [snap, wlSnap] = await Promise.all([getDocs(colEntries()), getDoc(docWL())]);
+    if(!currentUser || currentUser.uid !== uid) return;
+
+    const currentSnapshotJson = JSON.stringify(DATA || []);
+    const remoteEntries = snap && snap.docs ? snap.docs.map(d => d.data()) : [];
+    const allowEmptyOverwrite = !(snap && snap.metadata && snap.metadata.fromCache && remoteEntries.length === 0 && DATA.length > 0);
+
+    let dataChanged = false;
+    if(allowEmptyOverwrite){
+      const mRes = migrateRatings(remoteEntries);
+      const nextDataJson = JSON.stringify(remoteEntries);
+      if(nextDataJson !== currentSnapshotJson){
+        DATA = remoteEntries;
+        window.DATA = DATA;
+        cacheWrite(DATA);
+        dataChanged = true;
+      }
+      if(mRes.changed && currentUser && mRes.migrated.length > 0){
+        mRes.migrated.forEach(entry => {
+          try {
+            setDoc(doc(db_fs, `users/${currentUser.uid}/entries/${entry.id}`), entry);
+          } catch(e){}
+        });
+      }
     }
-    const wlSnap = await getDoc(docWL());
+
+    let wlChanged = false;
     if(wlSnap && wlSnap.exists()){
       const remoteItems = wlSnap.data()?.items || wlSnap.data()?.watchlist || [];
       if(Array.isArray(remoteItems) && remoteItems.length > 0){
-        saveWL(remoteItems);
+        const nextWlJson = JSON.stringify(remoteItems);
+        if(nextWlJson !== JSON.stringify(getWL() || [])){
+          try { localStorage.setItem('logger-wl', nextWlJson); } catch(e){}
+          try { localStorage.setItem(`lgr_${uid}_wl`, nextWlJson); } catch(e){}
+          markTabsDirty('watchlist', 'profile');
+          wlChanged = true;
+        }
       } else {
         const local = getWL();
         if(local && local.length) await fsWLSave(local);
@@ -7368,7 +7436,10 @@ async function fsLoad(){
       const local = getWL();
       if(local && local.length) await fsWLSave(local);
     }
-    renderLog(); renderFavs(); renderWL();
+
+    if(dataChanged || wlChanged){
+      renderAllTabs();
+    }
     flashCloud();
     hydrateMissingMediaArtwork();
   } catch(e){ console.error('Sync failed', e); }
@@ -7435,22 +7506,24 @@ onAuthStateChanged(auth, async user=>{
   currentUser = user;
   updateAuthUI();
   if(PUBLIC_UID){
-    // If viewing public profile and logged in user is the owner, update preview state
     if(user && user.uid === PUBLIC_UID){
       renderPublicProfile(PUBLIC_UID);
     }
     return;
   }
   if(user){
+    setLastUid(user.uid);
     hideTutorial();
     setReadOnly(false);
-    await loadUserProfile();
-    await fsLoad();
+    updateHeaderAvatar(getPfp(), getDisplayName());
+    await Promise.all([loadUserProfile(), fsLoad()]);
   } else {
+    setLastUid('');
     updateHeaderAvatar('', 'A');
     setReadOnly(false);
     DATA = [];
-    renderLog();
+    window.DATA = DATA;
+    renderAllTabs();
     if(new URLSearchParams(window.location.search).get('guest') === '1' || new URLSearchParams(window.location.search).get('dev') === '1'){
       hideTutorial();
     } else {
@@ -7653,6 +7726,7 @@ migrateAllLocalCaches();
 function getWL(){ return JSON.parse(localStorage.getItem('logger-wl')||'[]'); }
 function saveWL(a){
   localStorage.setItem('logger-wl', JSON.stringify(a));
+  markTabsDirty('watchlist', 'profile');
   fsWLSave(a); // mirror to Firestore
 }
 
@@ -7989,6 +8063,7 @@ function shouldDisplayInLog(entry, allData){
 
 // ── RENDER LOG ──────────────────────────────────────────
 function renderLog(){
+  _tabDirty.log = false;
   updateStickyTop();
   const container=document.getElementById('list');
   // Disable row animations after first render to avoid flash on Firestore sync
@@ -8037,7 +8112,7 @@ function renderRow(e,i){
   const typeIco=`<span class="row-type-ico">${icon}</span>`;
   const noteIco=(!isRewatch && e.notes && e.notes.trim())?`<span class="note-icon">ᯓ</span>`:'';
   const fav=e.fav?`<button class="row-fav-inline on" onclick="toggleFav(${e.id},event)" aria-label="Toggle Favourite">${renderFavHeartSvg(true, 11)}</button>`:'';
-  return `<div class="row ${e.type}" style="animation-delay:${Math.min(i*0.03,0.4)}s" onclick="event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})">
+  return `<div class="row ${e.type}" onclick="event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})">
     <div class="row-day">${day}</div>
     ${thumb}
     <div class="row-info">
@@ -8096,6 +8171,7 @@ function toggleDeepTopPick(id){
 // ── RENDER FAVS ─────────────────────────────────────────
 let favFilter='all';
 function renderFavs(){
+  _tabDirty.favs = false;
   // Update subtitle based on whose diary
   const sub = document.getElementById('favsSub');
   if(sub){
@@ -8119,7 +8195,7 @@ function renderFavs(){
       ? `<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`
       : (isRewatch ? `<span class="pill pill-rewatched">${getPillLabel('rewatched',e.type,e)}</span>` : '');
     const thumb=renderPosterHtml(e.poster, e.title, e.type, 'fav-thumb', 'fav-ph');
-    return `<div class="fav-card ${e.type}" style="animation-delay:${i*0.04}s" onclick="event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})">
+    return `<div class="fav-card ${e.type}" onclick="event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})">
       ${thumb}
       <div class="fav-info">
         <div class="fav-title">${e.title}</div>
@@ -8179,7 +8255,7 @@ function renderWatchlistCardHtml(item, targetIdx, relIdx = 0){
     sub = [item.year, item.genre].filter(Boolean).join(' · ');
   }
 
-  return `<div class="wl-card ${item.type}" data-id="${encodeURIComponent(itemId)}" data-wl-idx="${targetIdx}" style="animation-delay:${relIdx*0.04}s;cursor:pointer" onclick="openWatchlistItem('${encodeURIComponent(itemId)}', event)">
+  return `<div class="wl-card ${item.type}" data-id="${encodeURIComponent(itemId)}" data-wl-idx="${targetIdx}" style="cursor:pointer" onclick="openWatchlistItem('${encodeURIComponent(itemId)}', event)">
     <div class="wl-swipe-action wl-swipe-action-left" aria-hidden="true">
       <div class="wl-swipe-pill wl-swipe-log">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -8237,6 +8313,8 @@ function updateWlCounter(totalCount, filter){
 }
 
 function renderWL(){
+  _tabDirty.wl = false;
+  _tabDirty.watchlist = !!_tabDirty.upcoming;
   const wl = getWL();
   const el = document.getElementById('wl-list');
   if(!el) return;
@@ -8859,6 +8937,7 @@ let calMonth = new Date().getMonth(); // 0-11
 let calSelectedDate = new Date().toISOString().slice(0, 10);
 
 function renderCalendar(){
+  _tabDirty.calendar = false;
   const calGrid = document.getElementById('calendarGrid');
   const monthLabel = document.getElementById('calCurrentMonthLabel');
   if(!calGrid || !monthLabel) return;
@@ -9234,27 +9313,35 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
     const page = document.getElementById('page-'+p);
     if(!page) return;
     page.classList.add('on');
-    requestAnimationFrame(() => updateAllSegIndicators(true));
+    updateAllSegIndicators(true);
     // Reset scroll to top when switching tabs (profile handles its own)
     document.querySelector('.nav').classList.remove('hidden');
     if(p !== 'profile'){ window.scrollTo(0,0); page.scrollTop=0; }
     if(p==='log'){
-      filter='all';
-      document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'));
-      renderLog();
+      if(filter !== 'all'){
+        filter='all';
+        document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'));
+        _tabDirty.log = true;
+      }
+      if(_tabDirty.log) renderLog();
     }
-    if(p==='watchlist'){renderWL();renderUpcoming();}
-    if(p==='calendar'){renderCalendar();}
-    if(p==='favs')renderFavs();
+    if(p==='watchlist'){
+      if(_tabDirty.watchlist || _tabDirty.wl || _tabDirty.upcoming){
+        renderWL();
+        renderUpcoming();
+      }
+    }
+    if(p==='calendar' && _tabDirty.calendar){ renderCalendar(); }
+    if(p==='favs' && _tabDirty.favs){ renderFavs(); }
     if(p==='profile'){
-      // Hide mini header and kill observer before scroll reset
       const mini = document.getElementById('profileMiniHeader');
       if(mini) mini.classList.remove('visible');
       if(window._profileObserver){ window._profileObserver.disconnect(); window._profileObserver=null; }
       clearTimeout(window._profileObserverTimer);
       window.scrollTo(0,0);
       page.scrollTop=0;
-      renderProfile();
+      if(_tabDirty.profile) renderProfile();
+      else if(typeof attachProfileMiniHeaderObserver === 'function') attachProfileMiniHeaderObserver();
       if(!currentUser && PUBLIC_UID && !getPfp() && !getPicks().length){
         loadPublicProfile(PUBLIC_UID).then(()=>renderProfile());
       }
@@ -10619,24 +10706,44 @@ function roundRect(ctx, x, y, w, h, r){
 }
 
 // Boot — show cache instantly, Firebase syncs in background
-function updateStickyTop(){
-  requestAnimationFrame(()=>{
-    const wrapper = document.getElementById('logStickyHeader') 
-      || document.querySelector('#page-log .sticky-header') 
-      || document.querySelector('#page-log > div[style*="sticky"]');
-    if(wrapper && wrapper.offsetHeight > 0){
-      const h = wrapper.offsetHeight;
+let _stickyResizeObserverBound = false;
+function syncStickyTopNow(){
+  const wrapper = document.getElementById('logStickyHeader')
+    || document.querySelector('#page-log .sticky-header')
+    || document.querySelector('#page-log > div[style*="sticky"]');
+  if(wrapper){
+    const rectH = wrapper.getBoundingClientRect().height;
+    const h = Math.floor(rectH || wrapper.offsetHeight || 0);
+    if(h > 0){
       document.documentElement.style.setProperty('--sticky-top', h + 'px');
       document.documentElement.style.setProperty('--sticky-header-height', h + 'px');
     }
-  });
+    if(!_stickyResizeObserverBound && typeof ResizeObserver === 'function'){
+      _stickyResizeObserverBound = true;
+      new ResizeObserver(() => syncStickyTopNow()).observe(wrapper);
+    }
+  }
 }
+function updateStickyTop(){
+  syncStickyTopNow();
+  requestAnimationFrame(syncStickyTopNow);
+}
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(syncStickyTopNow).catch(()=>{});
+}
+window.addEventListener('resize', syncStickyTopNow, { passive: true });
 // Try to find any cached data (uid-specific keys) before Firebase fires
 function bootCacheRead(){
   try{
-    // Try generic key first
+    const lastUid = getLastUid();
+    if(lastUid){
+      const exact = localStorage.getItem(`lgr_cache_${lastUid}`);
+      if(exact){
+        const parsed = JSON.parse(exact);
+        if(Array.isArray(parsed)) return parsed;
+      }
+    }
     const generic = localStorage.getItem(CACHE_KEY);
-    // Also scan for any lgr_cache_ keys
     let best = null, bestLen = 0;
     for(let i=0;i<localStorage.length;i++){
       const k = localStorage.key(i);
@@ -10652,9 +10759,12 @@ function bootCacheRead(){
 if(!PUBLIC_UID){
   const _bootCache = bootCacheRead();
   DATA = _bootCache || [];
+  window.DATA = DATA;
   const mRes = migrateRatings(DATA);
   if(mRes.changed) cacheWrite(DATA);
   setStatusOpts();
+  if(getLastUid()){ hideTutorial(); }
+  updateHeaderAvatar(getPfp(), getDisplayName());
   renderLog();
   updateStickyTop();
   renderUpcoming();
@@ -10684,7 +10794,7 @@ function renderStats(){
 let editingPicks = false;
 
 function profileKey(k){
-  const uid = currentUser ? currentUser.uid : (PUBLIC_UID || OWNER_UID);
+  const uid = currentUser ? currentUser.uid : (PUBLIC_UID || getLastUid() || OWNER_UID);
   return `lgr_${uid}_${k}`;
 }
 function getPicks(){ 
@@ -10699,6 +10809,7 @@ function savePicks(entries){
   // Always save as full entry objects, strictly cap at 6
   const toSave = (entries || []).slice(0, 6).map(e=> typeof e==='object' ? e : DATA.find(x=>x.id===e)||getPickExtras().find(x=>x.id===e)).filter(Boolean).slice(0, 6);
   localStorage.setItem(profileKey('picks'), JSON.stringify(toSave));
+  markTabsDirty('profile');
   if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{picks:toSave},{merge:true});
 }
 
@@ -10748,18 +10859,21 @@ function removePickById(id){
 function getPfp(){ return localStorage.getItem(profileKey('pfp'))||''; }
 function savePfp(url){
   localStorage.setItem(profileKey('pfp'), url);
+  markTabsDirty('profile');
   updateHeaderAvatar(url, getDisplayName());
   if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{pfp:url},{merge:true});
 }
 function getCustomName(){ return localStorage.getItem(profileKey('name'))||''; }
 function saveCustomName(n){
   localStorage.setItem(profileKey('name'), n);
+  markTabsDirty('profile');
   if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{displayName:n},{merge:true});
 }
 function getPickExtras(){ try{ return JSON.parse(localStorage.getItem(profileKey('extras'))||'[]'); }catch(e){ return []; } }
 function savePickExtras(arr){
   try{
     localStorage.setItem(profileKey('extras'), JSON.stringify(arr));
+    markTabsDirty('profile');
     if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{extras:arr},{merge:true});
   }catch(e){}
 }
@@ -10775,7 +10889,8 @@ function updateHeaderAvatar(pfp, name){
   const navImg = document.getElementById('navAvatarImg');
   const navPh  = document.getElementById('navAvatarPh');
   if(pfp && navImg){
-    navImg.src=pfp; navImg.style.display='block';
+    if(navImg.src !== pfp) navImg.src = pfp;
+    navImg.style.display='block';
     if(navPh) navPh.style.display='none';
   } else {
     if(navImg) navImg.style.display='none';
@@ -10786,17 +10901,28 @@ function updateHeaderAvatar(pfp, name){
 // Load profile data from Firestore for signed-in user
 async function loadUserProfile(){
   if(!currentUser) return;
+  let profileChanged = false;
   try{
     const snap = await getDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`));
     if(snap.exists()){
       const d = snap.data();
-      if(d.pfp){ localStorage.setItem(profileKey('pfp'), d.pfp); }
-      if(d.picks){ localStorage.setItem(profileKey('picks'), JSON.stringify(Array.isArray(d.picks) ? d.picks.slice(0, 6) : [])); }
-      if(d.displayName){ localStorage.setItem(profileKey('name'), d.displayName); }
-      if(d.extras){ localStorage.setItem(profileKey('extras'), JSON.stringify(d.extras)); }
+      if(d.pfp && localStorage.getItem(profileKey('pfp')) !== d.pfp){ localStorage.setItem(profileKey('pfp'), d.pfp); profileChanged = true; }
+      if(d.picks){
+        const nextPicks = JSON.stringify(Array.isArray(d.picks) ? d.picks.slice(0, 6) : []);
+        if(localStorage.getItem(profileKey('picks')) !== nextPicks){ localStorage.setItem(profileKey('picks'), nextPicks); profileChanged = true; }
+      }
+      if(d.displayName && localStorage.getItem(profileKey('name')) !== d.displayName){ localStorage.setItem(profileKey('name'), d.displayName); profileChanged = true; }
+      if(d.extras){
+        const nextExtras = JSON.stringify(d.extras);
+        if(localStorage.getItem(profileKey('extras')) !== nextExtras){ localStorage.setItem(profileKey('extras'), nextExtras); profileChanged = true; }
+      }
     }
   }catch(e){}
   updateHeaderAvatar(getPfp(), getDisplayName());
+  if(profileChanged){
+    markTabsDirty('profile');
+    if(typeof renderProfile === 'function') renderProfile();
+  }
 }
 
 // Load profile data for a public UID (visitor viewing someone's ?u= link)
@@ -10819,13 +10945,32 @@ async function loadPublicProfile(uid){
   }catch(e){}
 }
 
+function attachProfileMiniHeaderObserver(){
+  const profilePage = document.getElementById('page-profile');
+  const bigHeader = document.getElementById('profileHeaderBlock');
+  const miniHeader = document.getElementById('profileMiniHeader');
+  if(!bigHeader || !miniHeader) return;
+  miniHeader.classList.remove('visible');
+  if(window._profileObserver){ window._profileObserver.disconnect(); window._profileObserver = null; }
+  clearTimeout(window._profileObserverTimer);
+  if(!profilePage || !profilePage.classList.contains('on')) return;
+  window._profileObserverTimer = setTimeout(()=>{
+    if(!profilePage.classList.contains('on')) return;
+    window._profileObserver = new IntersectionObserver(([entry])=>{
+      miniHeader.classList.toggle('visible', !entry.isIntersecting);
+    }, { threshold: 0, rootMargin: '-10px 0px 0px 0px' });
+    window._profileObserver.observe(bigHeader);
+  }, 120);
+}
+
 function renderProfile(){
+  _tabDirty.profile = false;
   const pfp  = getPfp();
   const name = getDisplayName();
   const pfpImg = document.getElementById('profilePfp');
   const pfpPh  = document.getElementById('profilePfpPh');
 
-  if(pfp){ pfpImg.src=pfp; pfpImg.style.display='block'; pfpPh.style.display='none'; }
+  if(pfp){ if(pfpImg.src !== pfp) pfpImg.src=pfp; pfpImg.style.display='block'; pfpPh.style.display='none'; }
   else{ pfpImg.style.display='none'; pfpPh.style.display='flex'; pfpPh.textContent=name[0].toUpperCase(); }
 
   // Populate mini sticky header
@@ -10833,25 +10978,10 @@ function renderProfile(){
   const miniPh  = document.getElementById('profileMiniPh');
   const miniName = document.getElementById('profileMiniName');
   if(miniName) miniName.textContent = name;
-  if(pfp && miniPfp){ miniPfp.src=pfp; miniPfp.style.display='block'; miniPh.style.display='none'; }
+  if(pfp && miniPfp){ if(miniPfp.src !== pfp) miniPfp.src=pfp; miniPfp.style.display='block'; miniPh.style.display='none'; }
   else if(miniPh){ miniPfp.style.display='none'; miniPh.style.display='flex'; miniPh.textContent=name[0].toUpperCase(); }
 
-  // IntersectionObserver — show mini header when big header scrolls out
-  const bigHeader = document.getElementById('profileHeaderBlock');
-  const miniHeader = document.getElementById('profileMiniHeader');
-  if(bigHeader && miniHeader){
-    // Always hide mini header immediately when profile renders
-    miniHeader.classList.remove('visible');
-    if(window._profileObserver) window._profileObserver.disconnect();
-    // Delay observer so it doesn't fire on initial render
-    clearTimeout(window._profileObserverTimer);
-    window._profileObserverTimer = setTimeout(()=>{
-      window._profileObserver = new IntersectionObserver(([entry])=>{
-        miniHeader.classList.toggle('visible', !entry.isIntersecting);
-      }, { threshold: 0, rootMargin: '-10px 0px 0px 0px' });
-      window._profileObserver.observe(bigHeader);
-    }, 300);
-  }
+  attachProfileMiniHeaderObserver();
 
   document.getElementById('profileName').textContent = name;
   updateHeaderAvatar(pfp, name);
@@ -11039,14 +11169,6 @@ function renderProfile(){
   }
 
   document.getElementById('profileStats').innerHTML = html;
-
-  // Smooth number count-up ticker animation
-  document.querySelectorAll('#profileStats .pstat-val').forEach(el => {
-    const target = parseInt(el.textContent, 10);
-    if(!isNaN(target) && target > 0){
-      animateStatCountUp(el, target, 450);
-    }
-  });
 }
 
 function animateStatCountUp(el, targetVal, duration = 420){
@@ -11079,7 +11201,7 @@ function profileCard(e, removable){
     ? `<img src="${e.poster}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">`
     : `<div class="profile-card-ph" style="background:var(--bg4);display:flex;align-items:center;justify-content:center;">${getMediaSvgIcon(e.type)}</div>`;
   const removeBtn = removable ? `<button class="profile-card-remove" onclick="removePick(${e.id},event)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>` : '';
-  return `<div class="profile-card ${e.type}" style="animation-delay:${Math.random()*0.2}s" onclick="profileCardClick(${e.id})">
+  return `<div class="profile-card ${e.type}" onclick="profileCardClick(${e.id})">
     ${poster}
     <div class="profile-card-overlay"></div>
     <div class="profile-card-type-bar"></div>
@@ -11257,6 +11379,8 @@ function renderUpcoming(){
   const section = document.getElementById('upcomingSection');
   const grid    = document.getElementById('upcomingGrid');
   if(!section || !grid) return;
+  _tabDirty.upcoming = false;
+  _tabDirty.watchlist = !!_tabDirty.wl;
   if(!upcoming.length){ section.style.display='none'; return; }
   section.style.display='block';
 
@@ -11268,7 +11392,7 @@ function renderUpcoming(){
     const lblDisplay = days===1?'day away':days===0?'today':'days away';
     const poster = renderPosterHtml(item.poster, item.title, item.type, 'upcoming-poster', 'upcoming-poster-ph');
     const genre = item.genre?`<div class="upcoming-genre">${item.genre.split(',')[0]}</div>`:'';
-    return `<div class="upcoming-card ${item.type}" style="animation-delay:${i*0.05}s;cursor:pointer" onclick="openWatchlistItem(${wlIdx>=0?wlIdx:i}, event)">
+    return `<div class="upcoming-card ${item.type}" style="cursor:pointer" onclick="openWatchlistItem(${wlIdx>=0?wlIdx:i}, event)">
       <div class="upcoming-poster-wrap">
         ${poster}
         <div class="upcoming-type-bar"></div>
@@ -12572,22 +12696,19 @@ function handlePublicCardClick(encodedItem){
 
 function pubPosterCard(item, badgeText){
   const title = item.title || item.name || 'Untitled';
+  const safeTitle = title.replace(/"/g, '&quot;');
   const year = item.year || '';
   const type = item.type || item.mediaType || 'movie';
-  const icon = getMediaSvgIcon(type);
   const encoded = encodeItemForClick(item);
-
-  // Reuse Logger's existing poster renderer and error fallback system
-  const safeTitleParam = (title || '').replace(/"/g, '&quot;').replace(/'/g, "\'");
   const typeClass = type === 'tv' ? 'series' : type;
 
   const posterBackdrop = (item.poster && type === 'game')
-    ? `<div class="pub-poster-backdrop" style="background-image:url('${item.poster}')"></div>`
+    ? `<div class="pub-poster-backdrop" style="background-image:url('${item.poster.replace(/'/g, "%27")}')"></div>`
     : '';
 
   const posterHtml = item.poster
-    ? `${posterBackdrop}<img src="${item.poster}" alt="${title}" loading="lazy" class="pub-poster-img" onerror="if(typeof onPosterError==='function'){onPosterError(this,'${type}','${safeTitleParam}','pub-poster-ph');}else{this.onerror=null;this.parentElement.innerHTML='<div class=\\\'pub-poster-ph\\\'>${icon}</div>';}">`
-    : `<div class="pub-poster-ph ph-${typeClass}" data-type="${type}" title="${safeTitleParam}">${icon}</div>`;
+    ? `${posterBackdrop}${renderPosterHtml(item.poster, title, typeClass, 'pub-poster-img', 'pub-poster-ph')}`
+    : renderPosterHtml('', title, typeClass, 'pub-poster-img', 'pub-poster-ph');
 
   const rKey = getEntryRatingKey(item);
   const rClass = rKey && RATING_CLASS ? (RATING_CLASS[rKey] || '') : '';
@@ -12602,7 +12723,7 @@ function pubPosterCard(item, badgeText){
     : year;
 
   return `
-    <div class="pub-poster-card ${typeClass}" onclick="handlePublicCardClick('${encoded}')" role="button" tabindex="0" title="${title} (${year || type})">
+    <div class="pub-poster-card ${typeClass}" onclick="handlePublicCardClick('${encoded}')" role="button" tabindex="0" title="${safeTitle} (${year || type})">
       ${posterHtml}
       <div class="pub-poster-overlay"></div>
       <div class="pub-poster-type-bar"></div>
@@ -12624,7 +12745,7 @@ function pubDiaryRow(entry){
   const title = entry.title || entry.name || 'Untitled';
   const year = entry.year || '';
   const type = entry.type || 'movie';
-  const icon = getMediaSvgIcon(type);
+  const typeClass = type === 'tv' ? 'series' : type;
   const encoded = encodeItemForClick(entry);
   const isRewatch = isRewatchedEntry(entry);
   const rKey = getEntryRatingKey(entry);
@@ -12634,11 +12755,7 @@ function pubDiaryRow(entry){
   const statusPillHtml = isRewatch ? `<span class="pill ${pillCls[sKey] || 'pill-rewatched'}">${getPillLabel(sKey, type, entry)}</span>` : '';
   const dateStr = formatLogDate(entry.id);
 
-  const posterHtml = entry.poster
-    ? `<img src="${entry.poster}" alt="${title}" loading="lazy" class="pub-diary-thumb" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'pub-diary-ph\\'>${icon}</div>'">`
-    : `<div class="pub-diary-ph">${icon}</div>`;
-
-  const typeClass = type === 'tv' ? 'series' : type;
+  const posterHtml = renderPosterHtml(entry.poster, title, typeClass, 'pub-diary-thumb', 'pub-diary-ph');
 
   return `
     <div class="pub-diary-row ${typeClass}" onclick="handlePublicCardClick('${encoded}')" role="button" tabindex="0">
@@ -16230,6 +16347,9 @@ window.openMovieWall = openMovieWall;
 window.closeMovieWall = closeMovieWall;
 window.renderMovieWall = renderMovieWall;
 window.shareMovieWall = shareMovieWall;
+if (!PUBLIC_UID) {
+  renderAllTabs();
+}
 </script>
 </body>
 </html>

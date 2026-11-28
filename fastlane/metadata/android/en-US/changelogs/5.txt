@@ -1,0 +1,5 @@
+Logger v2.1.6:
+- Removed 1px hairline seam between sticky Diary header and month group headers
+- Offline-first Firestore persistence + service worker SDK caching + instant boot hydration across all tabs
+- Zero-delay tab switching (eliminated poster/row fade-in stagger and skipped redundant DOM rebuilds)
+- Fixed overlapping/oversized posters and broken row markup on shared Public Profiles (?u=UID)

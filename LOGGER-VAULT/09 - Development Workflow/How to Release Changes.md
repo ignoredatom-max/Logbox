@@ -3,7 +3,12 @@
 > **Tag**: `#workflow` `#release` `#deployment` `#android`
 > **Related Notes**: [[Deployment Workflows]], [[Android APK and F-Droid]], [[CURRENT-STATE]], [[CHANGELOG]]
 
-## 1. Web-Only Frontend Update
+> [!IMPORTANT]
+> **Permanent Dual-Platform Release Rule**: Whenever the user asks for **"the update"** (or asks to ship changes to Logger), ALWAYS deploy to **both**:
+> 1. **Web PWA** (`origin/main` -> GitHub Pages via `.github/workflows/pages-and-fdroid.yml`)
+> 2. **Signed Android APK (`com.atomyn.logger`)** via version bump + `C:\Program Files\nodejs\npm.cmd run apk:publish` (GitHub Release + Custom F-Droid `/fdroid/repo` + Obtainium).
+
+## 1. Web-Only Frontend Update (Explicit Web-Only Request)
 1. Verify JS syntax in `index.html` using Node `vm.Script`.
 2. Commit and push to `origin/main`:
    ```powershell

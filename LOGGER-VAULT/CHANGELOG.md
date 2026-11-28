@@ -9,6 +9,13 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Web PWA & Android APK `v2.1.6` (Zero-Delay Tabs, Offline Cold-Boot Cache, 1px Sticky Seam Fix & Public Profile Repair)
+- **Removed 1px Sticky Header / Month Seam (`index.html`)**: Tucked `.month-header` sticky position (`top: calc(var(--sticky-top, 96px) - 1px)`) behind `#logStickyHeader` (`z-index: 860`) and replaced delayed integer `offsetHeight` reads with synchronous `Math.floor(getBoundingClientRect().height)` + `ResizeObserver` (`syncStickyTopNow()`).
+- **Offline-First Cold Boot & Background Cloud Sync (`index.html`, `sw.js`)**: Enabled Firestore `persistentLocalCache` (`initializeFirestore` with `persistentMultipleTabManager` / fallback), added `sw.js` (`Cache-First` for Firebase `10.12.0` & `html2canvas` SDKs; `Network-First` shell on Web PWA), non-blocking font loading + `defer` on `html2canvas`, `lgr_last_uid` cold hydration + parallel `Promise.all([loadUserProfile(), fsLoad()])` diff-checked sync, and pre-rendered all 5 tabs on boot.
+- **Instant Zero-Delay Tab Switching (`index.html`)**: Removed `pageFadeIn`/`fadeIn`/`fadeUp`/`posterFadeIn` delays and per-card inline `animation-delay` stagger on rows/watchlist/favourites/upcoming/profile cards, removed the 450ms profile counter ticker delay, and added `_tabDirty` dirty-flag tracking so clicking bottom nav tabs paints instantaneously without rebuilding unchanged DOM.
+- **Fixed Public Profile (`?u=<uid>`) Overlapping & Oversized Posters (`index.html`)**: Replaced inline `onerror="..."` SVG markup strings (`getMediaSvgIcon` containing unescaped `"`) in `pubPosterCard()` and `pubDiaryRow()` with `renderPosterHtml()` and added CSS Grid `min-width: 0` containment.
+- **Dual-Platform Release Policy**: Documented across `AGENTS.md`, `AI-START-HERE.md`, and `How to Release Changes.md` that `"the update"` always deploys to both the Web PWA and Android APK.
+
 ### November 2026 — Android APK `v2.1.5` (High Refresh Rate 90Hz/120Hz/144Hz Support)
 - **Native Peak Refresh Rate**: Updated `MainActivity.java` (`enableHighRefreshRate()`) to select the highest `Display.Mode` refresh rate matching native resolution (`preferredDisplayModeId`) and set Android 15+ `REQUESTED_FRAME_RATE_CATEGORY_HIGH` on the `WebView`, with `android:hardwareAccelerated="true"` explicitly enabled in `AndroidManifest.xml`.
 - **120fps WebView Polish (`index.html`)**: Eliminated redundant per-scroll `.sticky-header` DOM queries/toggles, added `will-change: transform, opacity` on `.nav` and `.deep-backdrop`, and switched hero parallax to `translate3d`.

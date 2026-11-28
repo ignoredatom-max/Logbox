@@ -85,6 +85,8 @@ When asked to work on a task, **do not read the entire vault at once**. Follow t
    - Use `loading="lazy"` and `decoding="async"` on media posters.
 5. **Update This Vault When Changing Code**:
    - When you introduce, modify, or remove an architectural pattern, feature, API route, or component, update the corresponding vault notes.
+6. **Always Release to BOTH Web PWA & Android APK**:
+   - Whenever the user asks to apply or push **"the update"** (or releases app changes), ALWAYS deploy to **both** the GitHub Pages Web PWA (`main`) and a newly version-bumped signed Android APK release (`npm run apk:publish` + verified `/fdroid/repo`). See `[[How to Release Changes]]`.
 
 ---
 

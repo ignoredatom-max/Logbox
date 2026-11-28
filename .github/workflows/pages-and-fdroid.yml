@@ -35,7 +35,7 @@ jobs:
       - name: Stage Web PWA static files
         run: |
           mkdir -p _site/fdroid
-          cp index.html manifest.json icon-192.png icon-512.png logo.png _site/
+          cp index.html manifest.json sw.js icon-192.png icon-512.png logo.png _site/
           touch _site/.nojekyll
 
       - name: Build signed F-Droid repo from latest GitHub Release APK

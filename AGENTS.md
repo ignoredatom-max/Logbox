@@ -148,6 +148,11 @@ Contains all CSS, HTML pages/modals/overlays, Firebase SDK imports, app state/re
 
 ## Development, Build & Release Workflows
 
+### Dual-Platform Release Rule (CRITICAL)
+Whenever the user asks to apply or publish **"the update"** (or requests a production fix/feature release), **ALWAYS ship updates to BOTH platforms**:
+1. **Web PWA** (`origin/main` -> GitHub Pages via `.github/workflows/pages-and-fdroid.yml`), including `sw.js` / `index.html`.
+2. **Android APK (`com.atomyn.logger`)** — bump `versionCode` + `versionName`, sync `www/`, build & verify the signed APK, publish the GitHub Release, and verify the custom F-Droid repo (`/fdroid/repo/index-v2.json`).
+
 ### Local Development
 ```powershell
 node server.js            # Local Web + API dev server at http://localhost:8080
@@ -155,7 +160,7 @@ node server.js            # Local Web + API dev server at http://localhost:8080
 
 > **Windows PowerShell Note**: Execution policy blocks `.ps1` npm wrappers (`npm.ps1`). Always invoke `C:\Program Files\nodejs\npm.cmd` and `C:\Program Files\nodejs\npx.cmd`.
 
-### Deploying Frontend Web Updates Only
+### Deploying Frontend Web Changes Only (Emergency / Explicit Web-Only Request)
 1. Verify JS syntax in `index.html` via Node `vm.Script`.
 2. Push changes to `origin/main` — `.github/workflows/pages-and-fdroid.yml` automatically deploys Web PWA + preserves `/fdroid/repo`.
 
@@ -165,8 +170,8 @@ cd worker
 C:\Program Files\nodejs\npm.cmd run deploy    # runs wrangler deploy
 ```
 
-### Publishing an Android APK Update (`vX.Y.Z`)
-Whenever `index.html` or `android/` changes and users need an APK update:
+### Publishing an Android APK + Web Update (`vX.Y.Z`)
+Whenever `index.html`, `sw.js`, or `android/` changes (and on every **"the update"** request):
 1. **Bump version numbers in 5 places**:
    - `android/app/build.gradle`: increment `versionCode` (+1) and `versionName` (`"X.Y.Z"`)
    - `package.json`: `"version": "X.Y.Z"`
@@ -179,7 +184,7 @@ Whenever `index.html` or `android/` changes and users need an APK update:
    C:\Program Files\nodejs\npm.cmd run apk:publish
    ```
    (`scripts/release-apk.ps1` sets `JAVA_HOME`/`ANDROID_HOME`, runs `sync-www.js` + `npx cap sync android` + `gradlew.bat assembleRelease`, cleans old `dist/*.apk`, verifies signature via `apksigner`, commits, tags `vX.Y.Z`, pushes `main` + tag, creates GitHub Release `vX.Y.Z` `--latest`, and prunes superseded GitHub Releases).
-4. **Verify Live CI**: Confirm `.github/workflows/pages-and-fdroid.yml` succeeds and `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo/index-v2.json` serves the new version.
+4. **Verify Live CI**: Confirm `.github/workflows/pages-and-fdroid.yml` succeeds (deploying BOTH Web PWA and `/fdroid/repo`), and verify `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo/index-v2.json` serves the new `versionCode`.
 
 ---
 
@@ -212,4 +217,4 @@ Whenever `index.html` or `android/` changes and users need an APK update:
 
 ---
 
-ATOMYN — Logger v2.1.5 (`com.atomyn.logger`)
+ATOMYN — Logger v2.1.6 (`com.atomyn.logger`)
