@@ -1,2 +1,2 @@
+- Switched Android touch feedback from coarse motor vibrations to hardware-calibrated waveforms (`SEGMENT_TICK`, `SEGMENT_FREQUENT_TICK`, `CONTEXT_CLICK`, `TOGGLE_ON`/`OFF`, `CONFIRM`, `REJECT`) across tabs, filters, cards, modals, Movie Wall, and rating scrubbing
 - Eliminated grey system launch icon splash on Android 12+ by styling AppTheme.NoActionBarLaunch (values & values-v31) cleanly in #0d0d0f with @drawable/launch_transparent and setting Capacitor WebView backgroundColor to #0d0d0f
-- Seamless single-stage transition from cold Android app launch directly into Logger's animated #launchSplash reveal

@@ -19,7 +19,9 @@
    - Native Android calls `enableHighRefreshRate()` (`preferredDisplayModeId` + Android 15+ `REQUESTED_FRAME_RATE_CATEGORY_HIGH`); frontend avoids scroll-frame layout reads and uses `translate3d` / GPU-composited `opacity`/`transform`.
 5. **High-Density Letterboxd Rows & Native SVG Aesthetics**:
    - Zero emojis across UI chrome; crisp single-weight inline SVGs everywhere (`getMediaSvgIcon`, `renderFavHeartSvg`, Settings `2×2` tiles, close `×`, ISO certification codes).
-6. **Tactile Feedback & Spring Press**:
-   - Subtle `navigator.vibrate(6..8)` pulses on tab selection, watchlist swipes, Movie Wall taps, and rating bar drags, paired with `scale(0.92–0.985)` press states.
+6. **Hardware-Calibrated Micro-Haptics (`haptic(style)` + `initGlobalUiHaptics()`, `v2.1.9`)**:
+   - Replaces raw timed motor buzzes (`navigator.vibrate(14)` / `[14, 40, 18]`) with a centralized `22ms`-debounced `haptic(style)` router (`tick`, `scrub`, `tap`, `soft`, `toggleOn`, `toggleOff`, `confirm`, `reject`).
+   - On Android APK (`IS_NATIVE_APP`), routes directly to `LoggerNativeBridge.triggerHaptic(style)` -> `View.performHapticFeedback()` (`SEGMENT_TICK`, `SEGMENT_FREQUENT_TICK` / `TEXT_HANDLE_MOVE`, `TOGGLE_ON/OFF`, `CONFIRM`, `REJECT`, `CONTEXT_CLICK`, `CLOCK_TICK`) without ever calling coarse `Vibrator.vibrate()`.
+   - A global delegated `click` listener (`initGlobalUiHaptics()`, skipped during scrolling and `[data-haptic="none"]`) ensures every tab, segmented pill, card, calendar cell, button, modal action, and close control delivers subtle tactile feedback.
 7. **Keyboard-Proof Modal Positioning**:
    - Floating Add/Edit card anchors near top safe-area (`calc(32px + env(safe-area-inset-top))`) while `MainActivity.configureSystemWindow()` merges `ime()` insets smoothly with `SOFT_INPUT_ADJUST_RESIZE`.

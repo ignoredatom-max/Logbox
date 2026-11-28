@@ -308,6 +308,7 @@ body::before{
   stroke-width:2.5;
   display:block;
 }
+.seg-btn:active,.cal-nav-btn:active,.cal-today-pill:active,.icon-btn:active,.sort-btn:active,.btn-save:active,.btn-cancel:active,.btn-del:active{transform:scale(0.95);transition:transform 0.12s cubic-bezier(.32,1,.23,1);}
 
 /* ── CALENDAR ────────────────────────────────── */
 /* ── CALENDAR ────────────────────────────────── */
@@ -7476,6 +7477,51 @@ function getNativePlugin(name){
   return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null;
 }
 
+let _lastHapticAt = 0;
+/**
+ * Dispatches crisp, low-latency hardware haptic waveforms on Android via LoggerNativeBridge
+ * (avoiding buzzy motor vibrations) and tiny micro-taps on touch Web browsers.
+ */
+function haptic(style = 'tick'){
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  if(now - _lastHapticAt < 22) return;
+  _lastHapticAt = now;
+  try {
+    if(IS_NATIVE_APP && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.triggerHaptic === 'function'){
+      window.LoggerNativeBridge.triggerHaptic(style);
+      return;
+    }
+  } catch(_){}
+  try {
+    if(!IS_NATIVE_APP && navigator.vibrate && window.matchMedia && window.matchMedia('(pointer: coarse)').matches){
+      const ms = (style === 'confirm' || style === 'reject') ? 4 : (style === 'tap' || style === 'toggleOn' || style === 'toggleOff' ? 3 : 2);
+      navigator.vibrate(ms);
+    }
+  } catch(_){}
+}
+window.haptic = haptic;
+
+(function initGlobalUiHaptics(){
+  if(window.__loggerGlobalHapticsBound) return;
+  window.__loggerGlobalHapticsBound = true;
+  document.addEventListener('click', (e) => {
+    const target = e.target && e.target.closest
+      ? e.target.closest('button, a.sheet-attr-card, [role="button"], .row, .wl-card, .fav-card, .upcoming-card, .pick-card, .deep-cast-card, .deep-sim-card, .coll-movie-row, .search-item, .cal-day:not(.cal-empty), .cal-year-tile, .cal-all-year-card, .cal-all-m-cell, .wall-item, .type-dd-opt')
+      : null;
+    if(!target) return;
+    if(target.hasAttribute('disabled') || target.closest('[data-haptic="none"]') || target.dataset.haptic === 'none') return;
+    if(e.target.closest('input, textarea, select')) return;
+
+    if(target.matches('.nav-add-btn, .btn-save, .share-dl-btn, .wall-share-btn, .modal-wl-btn')){
+      haptic('tap');
+    } else if(target.matches('.close-btn, .sheet-close-btn, .wall-close, .deep-close, .coll-close, .btn-cancel')){
+      haptic('soft');
+    } else {
+      haptic('tick');
+    }
+  }, { passive: true });
+})();
+
 function blobToBase64(blob){
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -8583,7 +8629,7 @@ async function toggleFav(id,ev){
   if(ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
   const e=DATA.find(x=>x.id===id);if(!e)return;
   e.fav=!e.fav;
-  if(navigator.vibrate){ try { navigator.vibrate(e.fav ? [8, 25, 12] : 8); } catch(err){} }
+  haptic(e.fav ? 'toggleOn' : 'toggleOff');
   await fsSave(e);
   renderLog();renderFavs();
   if(document.getElementById('page-profile')?.classList.contains('on')) renderProfile();
@@ -8593,6 +8639,7 @@ async function toggleFav(id,ev){
 async function delEntry(id,ev){
   if(ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
   if(!confirm('Delete this entry?')) return;
+  haptic('reject');
   closeDeepCard();
   await fsDelete(id);
   renderLog();renderFavs();
@@ -8607,6 +8654,7 @@ function toggleDeepTopPick(id){
   const picks = getPicks();
   const existingIdx = picks.findIndex(x => x.id === id || (cleanTitle(x.title) === cleanTitle(entry.title) && x.type === entry.type));
   if(existingIdx >= 0){
+    haptic('toggleOff');
     picks.splice(existingIdx, 1);
     savePicks(picks);
     toast('Removed from Top Picks', 'neutral');
@@ -8615,6 +8663,7 @@ function toggleDeepTopPick(id){
       toast('Maximum 6 picks allowed', 'neutral');
       return;
     }
+    haptic('toggleOn');
     picks.push(entry);
     savePicks(picks);
     toast('Added to Top Picks', 'success');
@@ -8665,7 +8714,7 @@ function renderFavs(){
 // Wire fav filter tabs
 document.querySelectorAll('[data-ff]').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    if(navigator.vibrate){ try { navigator.vibrate(6); } catch(err){} }
+    haptic('tick');
     document.querySelectorAll('[data-ff]').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');favFilter=btn.dataset.ff;renderFavs();
     updateSegIndicator(btn.closest('.seg'));
@@ -8827,9 +8876,7 @@ function initWatchlistDrag(e, handle){
   _wlIsDragging = true;
   document.body.classList.add('wl-dragging-active');
 
-  if(navigator.vibrate){
-    try { navigator.vibrate(14); } catch(err){}
-  }
+  haptic('tap');
 
   const cardRect = card.getBoundingClientRect();
   const grabOffsetY = e.clientY - cardRect.top;
@@ -8898,12 +8945,12 @@ function initWatchlistDrag(e, handle){
       if(insertAfter){
         if(placeholder.previousElementSibling !== targetSibling){
           container.insertBefore(placeholder, targetSibling.nextSibling);
-          if(navigator.vibrate){ try { navigator.vibrate(6); } catch(err){} }
+          haptic('scrub');
         }
       } else {
         if(placeholder.nextElementSibling !== targetSibling){
           container.insertBefore(placeholder, targetSibling);
-          if(navigator.vibrate){ try { navigator.vibrate(6); } catch(err){} }
+          haptic('scrub');
         }
       }
     }
@@ -9140,7 +9187,7 @@ function undoWatchlistRemoval(item, originalIdx){
     }
   }
 
-  if(navigator.vibrate){ try { navigator.vibrate(12); } catch(err){} }
+  haptic('confirm');
   toast('Restored to Watchlist', 'watchlist', 2200);
 }
 window.undoWatchlistRemoval = undoWatchlistRemoval;
@@ -9274,7 +9321,7 @@ function onWlSwipePointerMove(e){
         if(ratio >= 1){
           if(!_wlSwipeActionLeftPill.classList.contains('is-active')){
             _wlSwipeActionLeftPill.classList.add('is-active');
-            if(navigator.vibrate){ try { navigator.vibrate(10); } catch(err){} }
+            haptic('scrub');
           }
         } else {
           _wlSwipeActionLeftPill.classList.remove('is-active');
@@ -9292,7 +9339,7 @@ function onWlSwipePointerMove(e){
         if(ratio >= 1){
           if(!_wlSwipeActionRightPill.classList.contains('is-active')){
             _wlSwipeActionRightPill.classList.add('is-active');
-            if(navigator.vibrate){ try { navigator.vibrate(10); } catch(err){} }
+            haptic('scrub');
           }
         } else {
           _wlSwipeActionRightPill.classList.remove('is-active');
@@ -9336,7 +9383,7 @@ function onWlSwipePointerUp(e){
 
   if(dx >= _wlSwipeThreshold){
     // Swiped RIGHT past threshold -> Log It!
-    if(navigator.vibrate){ try { navigator.vibrate(16); } catch(err){} }
+    haptic('confirm');
     content.style.transition = 'transform 0.25s cubic-bezier(.32,1,.23,1)';
     content.style.transform = 'translateX(0)';
     if(_wlSwipeActionLeftPill) _wlSwipeActionLeftPill.classList.remove('is-active');
@@ -9346,7 +9393,7 @@ function onWlSwipePointerUp(e){
     }, 130);
   } else if(dx <= -_wlSwipeThreshold){
     // Swiped LEFT past threshold -> Remove!
-    if(navigator.vibrate){ try { navigator.vibrate([14, 40, 18]); } catch(err){} }
+    haptic('reject');
     content.style.transition = 'transform 0.2s ease-out';
     content.style.transform = 'translateX(-105%)';
 
@@ -10187,7 +10234,7 @@ window.addEventListener('load', () => {
 // ── FILTER/SORT ─────────────────────────────────────────
 document.querySelectorAll('#page-log .seg-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    if(navigator.vibrate){ try { navigator.vibrate(6); } catch(err){} }
+    haptic('tick');
     document.querySelectorAll('#page-log .seg-btn').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');filter=btn.dataset.f;_initialRenderDone=false;renderLog();
     updateSegIndicator(btn.closest('.seg'));
@@ -10198,7 +10245,7 @@ document.getElementById('sortSel').addEventListener('change',e=>{sortBy=e.target
 // Wire watchlist filter tabs
 document.querySelectorAll('[data-wlf]').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    if(navigator.vibrate){ try { navigator.vibrate(6); } catch(err){} }
+    haptic('tick');
     document.querySelectorAll('[data-wlf]').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');
     wlFilter = btn.dataset.wlf || 'all';
@@ -10255,7 +10302,7 @@ function navigateToHome(){
 
 document.querySelectorAll('.nav-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    if(navigator.vibrate){ try { navigator.vibrate(8); } catch(err){} }
+    haptic('tick');
     document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');
     updateNavIndicator(btn);
@@ -10348,6 +10395,7 @@ if(navAddBtn){
 document.getElementById('modalWlBtn')?.addEventListener('click', () => {
   const title = (mTitle || searchInp.value).trim();
   if(!title){
+    haptic('reject');
     searchInp.style.boxShadow = '0 0 0 2px var(--red)';
     setTimeout(() => searchInp.style.boxShadow = '', 900);
     searchInp.focus({ preventScroll: true });
@@ -10373,6 +10421,7 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
   };
   wl.unshift(item);
   saveWL(wl);
+  haptic('confirm');
   closeModal();
   renderWL();
   renderUpcoming();
@@ -10382,7 +10431,7 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
 // Calendar View Mode Switcher & Controls
 document.querySelectorAll('#calViewSeg [data-calv]').forEach(btn => {
   btn.addEventListener('click', () => {
-    if(navigator.vibrate){ try { navigator.vibrate(6); } catch(_){} }
+    haptic('tick');
     setCalViewMode(btn.dataset.calv || 'month');
   });
 });
@@ -11149,7 +11198,7 @@ function initRatingBar(){
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       const rVal = +btn.dataset.r;
-      if(navigator.vibrate){ try { navigator.vibrate(6); } catch(err){} }
+      haptic('tick');
       updateSlider(rVal, false);
     });
   });
@@ -11169,7 +11218,7 @@ function initRatingBar(){
     try { bar.setPointerCapture(e.pointerId); } catch(err){}
     const idx = getRatingFromPointer(e);
     if(idx !== null && idx !== mRating){
-      if(navigator.vibrate){ try { navigator.vibrate(6); } catch(err){} }
+      haptic('scrub');
       updateSlider(idx, false);
     }
   });
@@ -11178,7 +11227,7 @@ function initRatingBar(){
     if(!isDraggingRating) return;
     const idx = getRatingFromPointer(e);
     if(idx !== null && idx !== mRating){
-      if(navigator.vibrate){ try { navigator.vibrate(6); } catch(err){} }
+      haptic('scrub');
       updateSlider(idx, false);
     }
   });
@@ -11195,7 +11244,7 @@ function initRatingBar(){
 
 // Fav
 document.getElementById('favBtn').addEventListener('click',()=>{
-  mFav=!mFav;document.getElementById('favBtn').classList.toggle('on',mFav);
+  mFav=!mFav;document.getElementById('favBtn').classList.toggle('on',mFav);haptic(mFav ? 'toggleOn' : 'toggleOff');
 });
 
 // Modal
@@ -11335,6 +11384,7 @@ document.getElementById('confirmDeleteBtn')?.addEventListener('click', async () 
   const conf = document.getElementById('confirmOverlay');
   if(conf) conf.style.display = 'none';
   if(!editId) return;
+  haptic('reject');
   const idToDelete = editId;
   closeModal();
   await fsDelete(idToDelete);
@@ -11349,7 +11399,8 @@ document.getElementById('confirmDeleteBtn')?.addEventListener('click', async () 
 // Save
 document.getElementById('saveBtn').addEventListener('click',async()=>{
   const title=(mTitle||searchInp.value).trim();
-  if(!title){searchInp.style.boxShadow='0 0 0 2px var(--red)';setTimeout(()=>searchInp.style.boxShadow='',900);searchInp.focus({ preventScroll: true });return;}
+  if(!title){haptic('reject');searchInp.style.boxShadow='0 0 0 2px var(--red)';setTimeout(()=>searchInp.style.boxShadow='',900);searchInp.focus({ preventScroll: true });return;}
+  haptic('confirm');
   const statusVal = document.getElementById('fStatus').value;
   const isGameStarted = (mType==='game' && (statusVal==='started' || statusVal==='playing'));
 
@@ -17050,9 +17101,7 @@ function renderMovieWall(){
 
     el.addEventListener('click', () => {
       hideWallTooltip();
-      if(window.navigator && typeof navigator.vibrate === 'function'){
-        try { navigator.vibrate(8); } catch(e){}
-      }
+      haptic('tap');
       if(entry && typeof openDeepCard === 'function'){
         openDeepCard(entry);
       }

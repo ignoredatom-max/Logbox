@@ -9,7 +9,8 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
-### November 2026 — Web PWA & Android APK `v2.1.9` (Seamless `#0d0d0f` Cold Launch Handoff)
+### November 2026 — Web PWA & Android APK `v2.1.9` (Seamless `#0d0d0f` Cold Launch Handoff & Hardware Micro-Haptics)
+- **Hardware-Calibrated Micro-Haptics (`MainActivity.java`, `index.html`)**: Replaced all legacy timed `navigator.vibrate(...)` buzzes across the UI with `haptic(style)` (`22ms` debounced) + `initGlobalUiHaptics()` global tap delegation. Inside Android APKs, calls `LoggerNativeBridge.triggerHaptic(style)` -> `View.performHapticFeedback()` waveforms (`SEGMENT_TICK`, `SEGMENT_FREQUENT_TICK` / `TEXT_HANDLE_MOVE`, `TOGGLE_ON/OFF`, `CONFIRM`, `REJECT`, `CONTEXT_CLICK`, `CLOCK_TICK`) instead of motor buzzes.
 - **Eliminated Grey Android 12+ StartingWindow Double-Splash (`values/styles.xml`, `values-v31/styles.xml`, `values/colors.xml`, `drawable/launch_transparent.xml`, `capacitor.config.json`, `MainActivity.java`)**: Fixed `AppTheme.NoActionBarLaunch` (`Theme.SplashScreen`) missing Android 12+ overrides (`windowSplashScreenBackground = #0d0d0f`, `windowSplashScreenAnimatedIcon = @drawable/launch_transparent`, `windowSplashScreenAnimationDuration = 0`, `postSplashScreenTheme = @style/AppTheme.NoActionBar`, `isLightTheme = false`, `android:background = @null`) and set Capacitor `backgroundColor: "#0d0d0f"` + `webView.setBackgroundColor(darkBg)` so the APK opens cleanly into pitch `#0d0d0f` straight into WebView's single `#launchSplash` animation.
 
 ### November 2026 — Web PWA & Android APK `v2.1.8` (Smooth Glide, Calendar Yearly/All-Time, Movie Wall Fix, IME Dismissal, Settings Redesign & Launch Splash)
