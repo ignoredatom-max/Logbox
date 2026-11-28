@@ -9,6 +9,9 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Web PWA & Android APK `v2.1.7` (Elastic Edge-Compressing Spring Pill Indicators)
+- **Bounded Spring Physics Across All Sliding Pills (`index.html`)**: Replaced unconstrained CSS `cubic-bezier(0.34, 1.56, 0.64, 1)` overshoot on `#navIndicator` (bottom navigation dock), `.seg-indicator` (Diary/Watchlist/Favourites filter bars), and `#ratingIndicator` (modal rating selector) with a shared high-refresh-rate spring solver (`animateBoundSpringPill()`) plus `overflow: hidden` track containment. Preserves lively middle-to-middle spring bounce while cushioning overshoot past either edge into smooth width compression inside the track boundary so pills never slide outside the bar.
+
 ### November 2026 — Web PWA & Android APK `v2.1.6` (Zero-Delay Tabs, Offline Cold-Boot Cache, 1px Sticky Seam Fix & Public Profile Repair)
 - **Removed 1px Sticky Header / Month Seam (`index.html`)**: Tucked `.month-header` sticky position (`top: calc(var(--sticky-top, 96px) - 1px)`) behind `#logStickyHeader` (`z-index: 860`) and replaced delayed integer `offsetHeight` reads with synchronous `Math.floor(getBoundingClientRect().height)` + `ResizeObserver` (`syncStickyTopNow()`).
 - **Offline-First Cold Boot & Background Cloud Sync (`index.html`, `sw.js`)**: Enabled Firestore `persistentLocalCache` (`initializeFirestore` with `persistentMultipleTabManager` / fallback), added `sw.js` (`Cache-First` for Firebase `10.12.0` & `html2canvas` SDKs; `Network-First` shell on Web PWA), non-blocking font loading + `defer` on `html2canvas`, `lgr_last_uid` cold hydration + parallel `Promise.all([loadUserProfile(), fsLoad()])` diff-checked sync, and pre-rendered all 5 tabs on boot.

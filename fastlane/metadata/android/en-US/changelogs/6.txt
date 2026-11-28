@@ -1,0 +1,3 @@
+Logger v2.1.7:
+- Upgraded all sliding pill indicators (bottom nav bar, filter segments, and modal rating bar) to a bounded elastic spring solver with edge compression
+- Edge transitions now compress cushioned inside the track boundary instead of overshooting outside the button area
