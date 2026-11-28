@@ -65,10 +65,11 @@ $relExit = $LASTEXITCODE
 Remove-Item $notesFile -ErrorAction SilentlyContinue
 if ($relExit -ne 0) { exit $relExit }
 
-$oldTags = & $gh release list --repo 'ignoredatom-max/Project-FlickShelft' --limit 50 --json tagName,createdAt,isDraft | ConvertFrom-Json |
-  Where-Object { -not $_.isDraft -and $_.tagName -ne $tag } |
-  Select-Object -ExpandProperty tagName
-foreach ($old in $oldTags) {
-  Write-Host "Pruning superseded release $old..."
-  & $gh release delete $old --repo 'ignoredatom-max/Project-FlickShelft' --yes
+$relsJson = & $gh release list --repo 'ignoredatom-max/Project-FlickShelft' --limit 50 --json tagName,createdAt,isDraft
+$rels = $relsJson | ConvertFrom-Json
+foreach ($r in $rels) {
+  if (-not $r.isDraft -and $r.tagName -ne $tag) {
+    Write-Output "Pruning superseded release $($r.tagName)..."
+    & $gh release delete $r.tagName --repo 'ignoredatom-max/Project-FlickShelft' --yes
+  }
 }

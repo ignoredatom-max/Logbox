@@ -1,0 +1,31 @@
+name: Prune Old Releases & Refresh F-Droid Repo
+
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  prune-and-refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-prune superseded GitHub Releases (keep latest 1)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OLD_TAGS=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt,isDraft \
+            | jq -r '[.[] | select(.isDraft == false)] | sort_by(.createdAt) | reverse | .[1:][] | .tagName')
+          for TAG in $OLD_TAGS; do
+            echo "Pruning superseded release: $TAG"
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes
+          done
+
+      - name: Trigger GitHub Pages & F-Droid repo rebuild on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run pages-and-fdroid.yml --repo "$GITHUB_REPOSITORY" --ref main

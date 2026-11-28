@@ -1,14 +1,12 @@
-name: Deploy Pages, F-Droid Repo & Prune Old Releases
+name: Deploy Pages & F-Droid Repo
 
 on:
   push:
     branches: [ main ]
-  release:
-    types: [ published, deleted ]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -26,18 +24,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Auto-prune superseded GitHub Releases (keep latest 1)
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          OLD_TAGS=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt,isDraft \
-            | jq -r '[.[] | select(.isDraft == false)] | sort_by(.createdAt) | reverse | .[1:][] | .tagName')
-          for TAG in $OLD_TAGS; do
-            echo "Pruning superseded release: $TAG"
-            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes
-          done
 
       - name: Setup Android tools and fdroidserver
         run: |
@@ -65,10 +51,10 @@ jobs:
             exit 1
           fi
 
-          mkdir -p fdroid_work/repo fdroid_work/metadata/com.atomyn.logger
+          mkdir -p fdroid_work/repo/icons fdroid_work/metadata/com.atomyn.logger
           cp fdroid/metadata/com.atomyn.logger.yml fdroid_work/metadata/com.atomyn.logger.yml
           cp -r fastlane/metadata/android/* fdroid_work/metadata/com.atomyn.logger/
-          cp icon-512.png fdroid_work/repo/icon.png
+          cp icon-512.png fdroid_work/repo/icons/icon.png
 
           LATEST_TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 20 --json tagName,createdAt,isDraft \
             | jq -r '[.[] | select(.isDraft == false)] | sort_by(.createdAt) | reverse | .[0].tagName // empty')
