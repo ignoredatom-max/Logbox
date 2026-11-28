@@ -1,0 +1,7 @@
+Logger v2.1.8:
+- Smoother gliding spring pill indicators + squircle bottom + FAB button + directional page transitions
+- Immediate Android keyboard dismissal on closing log/search dialogs (VirtualKeyboard hide + native IME bridge)
+- Fixed randomly missing TMDB/IGDB posters on Movie Wall & exposed global poster error fallback
+- Added Yearly heatmap grid and All-Time multi-year archive views to Calendar
+- Compact dark-readable Settings sheet with SVG icons & bright TMDB/IGDB attribution
+- Smooth ~1s launch logo splash backing real background tab & poster warm-up

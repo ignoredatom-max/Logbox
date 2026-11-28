@@ -1,6 +1,6 @@
 {
   "name": "logger-pwa",
-  "version": "2.1.7",
+  "version": "2.1.8",
   "description": "Logger — Personal Media Diary by ATOMYN",
   "private": true,
   "scripts": {

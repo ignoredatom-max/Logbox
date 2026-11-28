@@ -9,6 +9,8 @@ import android.view.Display;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
+import android.webkit.JavascriptInterface;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -24,6 +26,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         configureSystemWindow();
         enableHighRefreshRate();
+        setupNativeImeBridge();
     }
 
     @Override
@@ -144,6 +147,48 @@ public class MainActivity extends BridgeActivity {
                 return WindowInsetsCompat.CONSUMED;
             });
             ViewCompat.requestApplyInsets(contentView);
+        }
+    }
+
+    /**
+     * Exposes a lightweight native IME dismissal bridge so closing overlays hides the
+     * Android software keyboard immediately even when WebView focus/VirtualKeyboard lags.
+     */
+    private void setupNativeImeBridge() {
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().addJavascriptInterface(new Object() {
+                    @JavascriptInterface
+                    public void hideKeyboard() {
+                        runOnUiThread(() -> hideSoftKeyboardNative());
+                    }
+                }, "LoggerNativeBridge");
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void hideSoftKeyboardNative() {
+        Window window = getWindow();
+        if (window == null) {
+            return;
+        }
+        View decorView = window.getDecorView();
+        View webView = (getBridge() != null) ? getBridge().getWebView() : null;
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            View focused = getCurrentFocus();
+            if (focused != null) {
+                imm.hideSoftInputFromWindow(focused.getWindowToken(), 0);
+            }
+            if (webView != null) {
+                imm.hideSoftInputFromWindow(webView.getWindowToken(), 0);
+            }
+            imm.hideSoftInputFromWindow(decorView.getWindowToken(), 0);
+        }
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, decorView);
+        if (controller != null) {
+            controller.hide(WindowInsetsCompat.Type.ime());
         }
     }
 }
