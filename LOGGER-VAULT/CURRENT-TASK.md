@@ -2,7 +2,7 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: November 2026
-> **Current Production Version**: **Web PWA + Android APK `v2.1.8` (`versionCode 7`)**
+> **Current Production Version**: **`Logger v2.1.9` (`versionCode 8`)** (local signed APK built & ready; push/release gated by `ignoredatom-max` GitHub account `404`/`401` status)
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---

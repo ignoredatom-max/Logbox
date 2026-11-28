@@ -1,6 +1,6 @@
 # 📊 Current State — Verified Project Status
 
-> **Status Date**: November 2026 (`Logger v2.1.8` / `versionCode 7`)
+> **Status Date**: November 2026 (`Logger v2.1.9` / `versionCode 8`)
 > **Tag**: `#status` `#project-state`
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-TASK]], [[Feature Inventory]], [[Known Issues]]
 
@@ -43,8 +43,9 @@ This document records the **verified ground-truth state** of the Logger Web PWA,
 
 ---
 
-## 3. Chronology of Recent Shipped Milestones (`v2.1.6` – `v2.1.8`)
+## 3. Chronology of Recent Shipped Milestones (`v2.1.6` – `v2.1.9`)
 
+- **`v2.1.9` (`versionCode 8`, local signed APK built)**: Fixed Android 12+ grey StartingWindow double-splash (`values/styles.xml`, `values-v31/styles.xml`, `launch_transparent.xml`, `capacitor.config.json` `"backgroundColor": "#0d0d0f"`, `webView.setBackgroundColor(darkBg)`) so cold launch enters pitch `#0d0d0f` straight into `#launchSplash`.
 - **`v2.1.8` (`versionCode 7`, `5bb24ac`)**: Smooth gliding springs (`k=240, c=16.2`), `20px` squircle `+` button, `210ms` directional WAAPI page transitions, `body overflow-x: clip`, `LoggerNativeBridge.hideKeyboard()` native IME dismissal, Movie Wall CORS/lazy fix + `onWallPosterError()` + `window.onPosterError`, Calendar `Year` (`3×4` heatmap) & `All Time` archive views, compact `2×2` SVG Settings sheet with legible TMDB/IGDB cards, `#launchSplash` logo reveal + background `48`-poster warm-up.
 - **`v2.1.7` (`versionCode 6`)**: Initial `animateBoundSpringPill()` edge-compressing spring solver eliminating pill overshoot past dock/segment boundaries.
 - **`v2.1.6` (`versionCode 5`)**: Zero-delay tab switching (`_tabDirty`), `sw.js` CDN caching, Firestore `persistentLocalCache`, `0px` sticky header/month seam (`-1px` tuck + `ResizeObserver`), and Public Profile overlapping poster grid fix (`renderPosterHtml()`).

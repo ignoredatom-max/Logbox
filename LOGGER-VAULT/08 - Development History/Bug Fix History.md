@@ -4,7 +4,10 @@
 > **Updated For**: `v2.1.8`
 > **Related Notes**: [[CHANGELOG]], [[Lessons Learned]]
 
-1. **Movie Wall Intermittent Blank Posters & Module Handler Bug (`v2.1.8`)**:
+1. **Android 12+ Grey System StartingWindow & Double-Splash (`v2.1.9`)**:
+   - *Cause*: `AppTheme.NoActionBarLaunch` inherited `Theme.SplashScreen` (`DayNight` background) with only `android:background="@drawable/splash"`, omitting `windowSplashScreenBackground` / `values-v31` overrides and WebView `backgroundColor`. Android 12+ showed a grey OS starting window + static `@mipmap/ic_launcher` squircle before WebView mounted `#launchSplash`.
+   - *Fix*: Added `values/colors.xml` (`logger_bg = #0D0D0F`), `drawable/launch_transparent.xml`, `values-v31/styles.xml`, explicit `Theme.SplashScreen` dark overrides (`windowSplashScreenBackground`, `windowSplashScreenAnimatedIcon`, `postSplashScreenTheme`, `isLightTheme = false`, `android:background = @null`), `capacitor.config.json` `"backgroundColor": "#0d0d0f"`, and `webView.setBackgroundColor(darkBg)` in `MainActivity.java`.
+2. **Movie Wall Intermittent Blank Posters & Module Handler Bug (`v2.1.8`)**:
    - *Cause*: (a) Visible Movie Wall `<img>` tiles carried `crossorigin="anonymous"` on identical TMDB/IGDB URLs already cached non-CORS by Diary/Watchlist, poisoning HTTP cache reads in Chromium/WebView; (b) `loading="lazy"` inside tiny dense CSS grid cells skipped image intersection/decoding; (c) immediate `openMovieWall()` + `rAF` double-render wiped live `<img>` nodes mid-fetch; (d) `onPosterError` was unexposed on `window` inside ES `<script type="module">`.
    - *Fix*: Removed `crossorigin` & `loading="lazy"` on visible Wall tiles, added `_renderedWallSig` layout-only reuse, implemented 3-stage `onWallPosterError()` cascade + `.wall-item-ph-icon svg` sizing + Canvas `notaint=1`, and exported `window.onPosterError`.
 2. **Sticky Headers Broken During Horizontal Transitions (`v2.1.8`) & `1px` Seam (`v2.1.6`)**:

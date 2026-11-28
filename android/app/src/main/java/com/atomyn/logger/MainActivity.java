@@ -126,6 +126,9 @@ public class MainActivity extends BridgeActivity {
         int darkBg = Color.parseColor("#0d0d0f");
         WindowCompat.setDecorFitsSystemWindows(window, false);
         window.getDecorView().setBackgroundColor(darkBg);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setBackgroundColor(darkBg);
+        }
         window.setStatusBarColor(darkBg);
         window.setNavigationBarColor(darkBg);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);

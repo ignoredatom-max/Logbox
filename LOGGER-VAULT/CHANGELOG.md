@@ -9,6 +9,9 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Web PWA & Android APK `v2.1.9` (Seamless `#0d0d0f` Cold Launch Handoff)
+- **Eliminated Grey Android 12+ StartingWindow Double-Splash (`values/styles.xml`, `values-v31/styles.xml`, `values/colors.xml`, `drawable/launch_transparent.xml`, `capacitor.config.json`, `MainActivity.java`)**: Fixed `AppTheme.NoActionBarLaunch` (`Theme.SplashScreen`) missing Android 12+ overrides (`windowSplashScreenBackground = #0d0d0f`, `windowSplashScreenAnimatedIcon = @drawable/launch_transparent`, `windowSplashScreenAnimationDuration = 0`, `postSplashScreenTheme = @style/AppTheme.NoActionBar`, `isLightTheme = false`, `android:background = @null`) and set Capacitor `backgroundColor: "#0d0d0f"` + `webView.setBackgroundColor(darkBg)` so the APK opens cleanly into pitch `#0d0d0f` straight into WebView's single `#launchSplash` animation.
+
 ### November 2026 — Web PWA & Android APK `v2.1.8` (Smooth Glide, Calendar Yearly/All-Time, Movie Wall Fix, IME Dismissal, Settings Redesign & Launch Splash)
 - **Spring Glide, Squircle FAB & Page Transitions (`index.html`)**: Tuned `animateBoundSpringPill()` (`stiffness = 240, damping = 16.2`) for silky gliding motion while preserving strict edge-compressing bounds; converted `#navAddBtn` (`64×64`) to an iOS-style `20px` squircle; added `switchAppPage()` directional `210ms` page transitions (`fill: 'none'` + `body overflow-x: clip` preserving sticky headers).
 - **Android IME Keyboard Dismissal (`index.html`, `MainActivity.java`)**: Added `dismissKeyboardUnified()` calling `.blur()` before `inert`, `navigator.virtualKeyboard.hide()`, cancellable focus timers, and native `LoggerNativeBridge.hideKeyboard()` (`InputMethodManager` + `WindowInsetsControllerCompat`) on closing modals/search/sheets.

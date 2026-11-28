@@ -1,0 +1,2 @@
+- Eliminated grey system launch icon splash on Android 12+ by styling AppTheme.NoActionBarLaunch (values & values-v31) cleanly in #0d0d0f with @drawable/launch_transparent and setting Capacitor WebView backgroundColor to #0d0d0f
+- Seamless single-stage transition from cold Android app launch directly into Logger's animated #launchSplash reveal
