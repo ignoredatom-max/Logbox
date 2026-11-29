@@ -1,0 +1,3 @@
+- New Entry dialog now closes in one Android back swipe even when the keyboard is open.
+- Fixed the + button keeping a lighter hover background after closing the dialog via Android back gesture.
+- Redesigned Public Profile: borderless header, evenly distributed tabs, 5-in-a-row Top Picks, 4-card Favourites preview with View More, full-width Diary/Recent rows with inset dividers, spring-animated Diary filter bar, full interactive Stats, and "User Logged Entry" deep card header.

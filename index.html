@@ -284,9 +284,11 @@ button, input, select, textarea{font-family:var(--font-sans)}
   outline:none;
   -webkit-tap-highlight-color:transparent;
 }
-.nav-add-btn:hover{
-  background:rgba(42,44,48,0.96);
-  border-color:rgba(255,255,255,0.22);
+@media (hover: hover) and (pointer: fine){
+  .nav-add-btn:hover{
+    background:rgba(42,44,48,0.96);
+    border-color:rgba(255,255,255,0.22);
+  }
 }
 .nav-add-btn:active{
   transform:scale(0.92);
@@ -5109,19 +5111,19 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   position:sticky;
   top:0;
   z-index:95;
-  background:rgba(13, 13, 15, 0.88);
-  backdrop-filter:blur(24px);
-  -webkit-backdrop-filter:blur(24px);
-  border-bottom:1px solid var(--border);
+  background:#111318;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border-bottom:1px solid rgba(255,255,255,0.06);
   display:flex;
   align-items:center;
   justify-content:space-between;
   padding:12px 18px;
-  margin:0 -16px 20px;
+  margin:0 -16px 14px;
 }
 @media (min-width: 768px){
   .pub-topbar{
-    margin:0 -24px 26px;
+    margin:0 -24px 18px;
     padding:14px 28px;
   }
 }
@@ -5175,21 +5177,21 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   transform:scale(0.96);
 }
 
-/* Public Hero Header */
+/* Public Hero Header (borderless flat layout) */
 .pub-hero{
-  background:linear-gradient(180deg, var(--bg2) 0%, rgba(21, 21, 24, 0.4) 100%);
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:32px 18px 28px;
-  margin-bottom:16px;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  padding:18px 8px 16px;
+  margin-bottom:6px;
   position:relative;
   overflow:visible;
-  box-shadow:0 8px 30px rgba(0,0,0,0.3);
+  box-shadow:none;
   text-align:center;
 }
 @media (min-width: 640px){
   .pub-hero{
-    padding:40px 28px 32px;
+    padding:24px 16px 20px;
   }
 }
 .pub-hero-inner{
@@ -5342,14 +5344,15 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   font-size:11px;
 }
 
-/* Navigation Tabs (Letterboxd Style) */
+/* Navigation Tabs (evenly distributed 4-column bar) */
 .pub-tabs-bar{
-  display:flex;
-  gap:4px;
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:0;
+  width:100%;
   border-bottom:1px solid var(--border);
-  margin-bottom:22px;
-  overflow-x:auto;
-  scrollbar-width:none;
+  margin-bottom:18px;
+  overflow:visible;
 }
 .pub-tabs-bar::-webkit-scrollbar{ display:none; }
 .pub-tab-btn{
@@ -5359,10 +5362,15 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   font-family:var(--font-sans);
   font-size:13px;
   font-weight:600;
-  padding:10px 14px;
+  padding:12px 6px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
   cursor:pointer;
   position:relative;
   white-space:nowrap;
+  min-width:0;
   transition:color 0.15s;
 }
 .pub-tab-btn:hover{
@@ -5376,8 +5384,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   content:'';
   position:absolute;
   bottom:-1px;
-  left:10px;
-  right:10px;
+  left:16%;
+  right:16%;
   height:2px;
   background:var(--text);
   border-radius:2px;
@@ -5480,52 +5488,103 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   opacity:0.8;
 }
 
-/* ── Poster Grids (Responsive Breakpoints) ── */
+/* ── Poster Grids (Top 5 Row, 4-Col Favourites Row & Full Favourites) ── */
 .pub-cards-grid{
   display:grid;
-  grid-template-columns:repeat(3, 1fr);
+  grid-template-columns:repeat(4, minmax(0, 1fr));
   gap:8px;
 }
 .pub-cards-grid > *,
-.pub-favs-grid > *{
+.pub-favs-grid > *,
+.pub-favs-row-grid > *{
   min-width:0;
 }
-@media (min-width: 480px){
+@media (min-width: 640px){
   .pub-cards-grid{
-    grid-template-columns:repeat(4, 1fr);
     gap:10px;
   }
 }
 @media (min-width: 720px){
   .pub-cards-grid{
-    grid-template-columns:repeat(5, 1fr);
+    grid-template-columns:repeat(5, minmax(0, 1fr));
     gap:12px;
   }
 }
 @media (min-width: 880px){
   .pub-cards-grid{
-    grid-template-columns:repeat(6, 1fr);
+    grid-template-columns:repeat(6, minmax(0, 1fr));
     gap:12px;
   }
 }
 
-/* Top 6 Picks Showcase Grid */
-.pub-favs-grid{
+/* 4-up Favourites Row on Overview */
+.pub-favs-row-grid{
   display:grid;
-  grid-template-columns:repeat(3, 1fr);
+  grid-template-columns:repeat(4, minmax(0, 1fr));
   gap:8px;
 }
-@media (min-width: 480px){
-  .pub-favs-grid{
-    grid-template-columns:repeat(3, 1fr);
+@media (min-width: 640px){
+  .pub-favs-row-grid{
     gap:10px;
   }
 }
-@media (min-width: 720px){
+.pub-favs-row-grid .pub-card-top-tag{ display:none; }
+.pub-favs-row-grid .pub-poster-content{ padding:6px 6px 5px; }
+.pub-favs-row-grid .pub-poster-title{ font-size:10px; line-height:1.2; margin-bottom:2px; -webkit-line-clamp:2; }
+.pub-favs-row-grid .pub-type-badge{ display:none; }
+
+/* Top 5 Picks Showcase — all 5 fit cleanly in ONE row */
+.pub-favs-grid{
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:6px;
+}
+@media (min-width: 640px){
   .pub-favs-grid{
-    grid-template-columns:repeat(6, 1fr);
-    gap:12px;
+    gap:10px;
   }
+}
+.pub-favs-grid .pub-poster-card{ border-radius:8px; }
+.pub-favs-grid .pub-card-top-tag{ display:none; }
+.pub-favs-grid .pub-poster-content{ padding:6px 5px 5px; }
+.pub-favs-grid .pub-poster-title{ font-size:9.5px; line-height:1.2; margin-bottom:2px; -webkit-line-clamp:2; }
+.pub-favs-grid .pub-type-badge,
+.pub-favs-grid .pub-date-badge{ display:none; }
+.pub-favs-grid .pub-rating-badge{
+  font-size:7.5px;
+  padding:0;
+  background:transparent !important;
+  border-radius:0;
+  font-weight:700;
+  letter-spacing:0.1px;
+  line-height:1.1;
+}
+.pub-favs-grid .pub-rating-badge.r-skip{ color:var(--red) !important; }
+.pub-favs-grid .pub-rating-badge.r-decent,
+.pub-favs-grid .pub-rating-badge.r-mediocre{ color:var(--teal) !important; }
+.pub-favs-grid .pub-rating-badge.r-excellent{ color:var(--green) !important; }
+.pub-favs-grid .pub-rating-badge.r-peak{ color:var(--purple) !important; }
+
+.pub-diary-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:2px 0 10px;
+}
+.pub-diary-bleed{
+  margin:0 -16px;
+}
+@media (min-width: 768px){
+  .pub-diary-bleed{
+    margin:0 -24px;
+  }
+}
+#page-public-profile .row{ cursor:pointer; }
+#page-public-profile .row-fav-inline{ display:inline-flex !important; pointer-events:none; }
+#page-public-profile .month-header{ position:sticky; top:56px; z-index:45; }
+@media (min-width: 768px){
+  #page-public-profile .month-header{ top:60px; }
 }
 
 /* ── Individual Poster Card (Controlled 2:3 Frame) ── */
@@ -6752,7 +6811,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <!-- TABS BAR -->
     <nav class="pub-tabs-bar" id="pubTabsBar">
       <button class="pub-tab-btn on" data-pubtab="overview" onclick="switchPublicTab('overview')">Overview</button>
-      <button class="pub-tab-btn" data-pubtab="diary" onclick="switchPublicTab('diary')">Diary / Log</button>
+      <button class="pub-tab-btn" data-pubtab="diary" onclick="switchPublicTab('diary')">Diary</button>
       <button class="pub-tab-btn" data-pubtab="favs" onclick="switchPublicTab('favs')">Favourites</button>
       <button class="pub-tab-btn" data-pubtab="stats" onclick="switchPublicTab('stats')">Stats</button>
     </nav>
@@ -6975,7 +7034,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
           <div class="deep-sec deep-personal-sec" id="deepPersonalSec">
             <div class="deep-sec-hdr" style="color:rgba(255,255,255,0.68)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-              <span>Your Logger Entry</span>
+              <span id="deepPersonalHdr">Your Logger Entry</span>
             </div>
             <div id="deepPersonalContent"></div>
           </div>
@@ -7291,7 +7350,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico" style="color:var(--green);background:rgba(0,197,102,0.12);border-color:rgba(0,197,102,0.25)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.4 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.5 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -7770,7 +7829,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.4';
+const NATIVE_APP_VERSION = '2.2.5';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest';
 
@@ -11045,7 +11104,29 @@ document.addEventListener('click', (e) => {
 
 let _searchFocusTimer = null;
 
+let _lastModalNonInputTouchMs = 0;
+let _lastProgrammaticImeHideMs = 0;
+
+document.addEventListener('pointerdown', (ev) => {
+  if(!isOverlayVisible('overlay', 'class')) return;
+  const target = ev.target;
+  if(target && typeof target.closest === 'function'){
+    if(target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  }
+  _lastModalNonInputTouchMs = performance.now();
+}, { capture: true, passive: true });
+
+window.__onNativeImeHidden = function(){
+  if(!isOverlayVisible('overlay', 'class')) return;
+  if(document.visibilityState !== 'visible') return;
+  const now = performance.now();
+  if(now - _lastProgrammaticImeHideMs < 900) return;
+  if(now - _lastModalNonInputTouchMs < 900) return;
+  if(typeof closeModal === 'function') closeModal();
+};
+
 function dismissKeyboardUnified(containerEl = null){
+  _lastProgrammaticImeHideMs = performance.now();
   if(_searchFocusTimer){
     clearTimeout(_searchFocusTimer);
     _searchFocusTimer = null;
@@ -11304,7 +11385,10 @@ function cancelModalMorphAnims(restoreFab = true){
   overlay.classList.remove('is-morphing');
   if(restoreFab){
     const fab = document.getElementById('navAddBtn');
-    if(fab) fab.style.opacity = '';
+    if(fab){
+      fab.style.opacity = '';
+      if(typeof fab.blur === 'function') try { fab.blur(); } catch(_){}
+    }
   }
 }
 
@@ -11332,6 +11416,8 @@ function getModalFabGeometry(){
 
 function openModal(entry,prefill){
   if(_searchFocusTimer){ clearTimeout(_searchFocusTimer); _searchFocusTimer = null; }
+  _lastModalNonInputTouchMs = 0;
+  _lastProgrammaticImeHideMs = 0;
   cancelModalMorphAnims(true);
 
   // Read FAB coordinates cleanly before any DOM writes avoid extra forced reflow
@@ -12248,170 +12334,167 @@ function renderProfile(){
     ? recent.map(e=>profileCard(e,false)).join('')
     : '<div style="color:var(--text3);font-size:12px;padding:8px 0">Nothing logged yet</div>';
 
-  const movies = DATA.filter(x=>x.type==='movie').length;
-  const series = DATA.filter(x=>x.type==='series').length;
-  const games  = DATA.filter(x=>x.type==='game').length;
-  const statsTotal = DATA.length;
-  const statsTotalDenom = statsTotal || 1;
-  const statsFavs  = favCount;
-  const skips      = DATA.filter(x=>!isRewatchedEntry(x)&&x.rating==='skip').length;
-  const excellent  = DATA.filter(x=>!isRewatchedEntry(x)&&x.rating==='excellent').length;
-  const decent     = DATA.filter(x=>!isRewatchedEntry(x)&&(x.rating==='decent'||x.rating==='mediocre')).length;
+  document.getElementById('profileStats').innerHTML = buildDetailedStatsHtml(DATA, '');
+}
 
-  // Genres
+function buildDetailedStatsHtml(sourceEntries, prefix = ''){
+  const entries = Array.isArray(sourceEntries) ? sourceEntries : [];
+  const movies = entries.filter(x => (x.type || 'movie') === 'movie' || x.type === 'film').length;
+  const series = entries.filter(x => x.type === 'series' || x.type === 'tv').length;
+  const games  = entries.filter(x => x.type === 'game').length;
+  const statsTotal = entries.length;
+  const statsFavs  = entries.filter(x => x.fav).length;
+  const peaks      = entries.filter(x => !isRewatchedEntry(x) && x.rating === 'peak').length;
+  const skips      = entries.filter(x => !isRewatchedEntry(x) && x.rating === 'skip').length;
+  const excellent  = entries.filter(x => !isRewatchedEntry(x) && x.rating === 'excellent').length;
+  const decent     = entries.filter(x => !isRewatchedEntry(x) && (x.rating === 'decent' || x.rating === 'mediocre')).length;
+
   const genres = {};
-  DATA.forEach(e=>{ if(e.genre) e.genre.split(',').forEach(g=>{ const t=g.trim(); if(t) genres[t]=(genres[t]||0)+1; }); });
-  const topGenres = Object.entries(genres).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  entries.forEach(e => { if(e.genre) e.genre.split(',').forEach(g => { const t = g.trim(); if(t) genres[t] = (genres[t] || 0) + 1; }); });
+  const topGenres = Object.entries(genres).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
-  // Donut chart SVG for type breakdown (Films / Series / Games colours only)
-  function donutSlice(cx,cy,r,innerR,startAngle,endAngle,color){
-    if(endAngle-startAngle >= Math.PI*2) endAngle = startAngle + Math.PI*2 - 0.001;
-    const x1=cx+r*Math.cos(startAngle), y1=cy+r*Math.sin(startAngle);
-    const x2=cx+r*Math.cos(endAngle),   y2=cy+r*Math.sin(endAngle);
-    const x3=cx+innerR*Math.cos(endAngle), y3=cy+innerR*Math.sin(endAngle);
-    const x4=cx+innerR*Math.cos(startAngle), y4=cy+innerR*Math.sin(startAngle);
-    const large=endAngle-startAngle>Math.PI?1:0;
+  function donutSlice(cx, cy, r, innerR, startAngle, endAngle, color){
+    if(endAngle - startAngle >= Math.PI * 2) endAngle = startAngle + Math.PI * 2 - 0.001;
+    const x1 = cx + r * Math.cos(startAngle), y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle),   y2 = cy + r * Math.sin(endAngle);
+    const x3 = cx + innerR * Math.cos(endAngle), y3 = cy + innerR * Math.sin(endAngle);
+    const x4 = cx + innerR * Math.cos(startAngle), y4 = cy + innerR * Math.sin(startAngle);
+    const large = endAngle - startAngle > Math.PI ? 1 : 0;
     return `<path d="M${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} L${x3},${y3} A${innerR},${innerR} 0 ${large},0 ${x4},${y4} Z" fill="${color}"/>`;
   }
 
   let donutSVG = '';
-  const typeData = [{v:movies,c:'var(--red)'},{v:series,c:'var(--teal)'},{v:games,c:'var(--green)'}];
-  const totalTypes = movies+series+games;
+  const typeData = [{v: movies, c: 'var(--red)'}, {v: series, c: 'var(--teal)'}, {v: games, c: 'var(--green)'}];
+  const totalTypes = movies + series + games;
   if(!totalTypes){
     donutSVG = '<circle cx="50" cy="50" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="16"></circle>';
   } else {
-    let angle = -Math.PI/2;
-    typeData.forEach(({v,c})=>{
-      const sweep = (v/totalTypes)*Math.PI*2;
-      if(sweep>0) donutSVG += donutSlice(50,50,40,24,angle,angle+sweep,c);
+    let angle = -Math.PI / 2;
+    typeData.forEach(({v, c}) => {
+      const sweep = (v / totalTypes) * Math.PI * 2;
+      if(sweep > 0) donutSVG += donutSlice(50, 50, 40, 24, angle, angle + sweep, c);
       angle += sweep;
     });
   }
 
-  // Rating bar chart (Rating colours strictly)
   const ratingData = [
-    {l:'Peak',v:peaks,c:'var(--purple)'},
-    {l:'Excellent',v:excellent,c:'var(--green)'},
-    {l:'Decent',v:decent,c:'var(--teal)'},
-    {l:'Skip',v:skips,c:'var(--red)'},
+    {l: 'Peak', v: peaks, c: 'var(--purple)'},
+    {l: 'Excellent', v: excellent, c: 'var(--green)'},
+    {l: 'Decent', v: decent, c: 'var(--teal)'},
+    {l: 'Skip', v: skips, c: 'var(--red)'},
   ];
-  const maxRating = Math.max(...ratingData.map(r=>r.v),1);
+  const maxRating = Math.max(...ratingData.map(r => r.v), 1);
 
-  // Row 1 — monochrome tabular summary cards with type dots
   let html = '<div class="pstat-row">'
-    + '<div class="pstat-big"><div class="pstat-val">'+movies+'</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--red)"></i>Films</div></div>'
-    + '<div class="pstat-big"><div class="pstat-val">'+series+'</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--teal)"></i>Series</div></div>'
-    + '<div class="pstat-big"><div class="pstat-val">'+games+'</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--green)"></i>Games</div></div>'
-    + '<div class="pstat-big"><div class="pstat-val">'+statsFavs+'</div><div class="pstat-lbl">Favs</div></div>'
+    + '<div class="pstat-big"><div class="pstat-val">' + movies + '</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--red)"></i>Films</div></div>'
+    + '<div class="pstat-big"><div class="pstat-val">' + series + '</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--teal)"></i>Series</div></div>'
+    + '<div class="pstat-big"><div class="pstat-val">' + games + '</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--green)"></i>Games</div></div>'
+    + '<div class="pstat-big"><div class="pstat-val">' + statsFavs + '</div><div class="pstat-lbl">Favs</div></div>'
     + '</div>';
 
-  // Row 2: Type breakdown donut + Rating distribution bars
   let ratingBars = '';
   ratingData.forEach(function(r){
     ratingBars += '<div style="display:flex;align-items:center;gap:6px">'
-      + '<div style="font-size:10px;color:var(--text3);width:50px;text-align:right;flex-shrink:0">'+r.l+'</div>'
+      + '<div style="font-size:10px;color:var(--text3);width:50px;text-align:right;flex-shrink:0">' + r.l + '</div>'
       + '<div style="flex:1;background:rgba(255,255,255,0.06);border-radius:4px;height:10px;overflow:hidden">'
-      + '<div style="height:100%;border-radius:4px;background:'+r.c+';width:'+Math.round((r.v/maxRating)*100)+'%;opacity:0.9;"></div></div>'
-      + '<div style="font-size:10.5px;font-family:var(--font-mono);color:var(--text2);width:18px;text-align:right;flex-shrink:0;font-weight:600">'+r.v+'</div>'
+      + '<div style="height:100%;border-radius:4px;background:' + r.c + ';width:' + Math.round((r.v / maxRating) * 100) + '%;opacity:0.9;"></div></div>'
+      + '<div style="font-size:10.5px;font-family:var(--font-mono);color:var(--text2);width:18px;text-align:right;flex-shrink:0;font-weight:600">' + r.v + '</div>'
       + '</div>';
   });
 
   html += '<div class="pstat-row2">'
     + '<div class="pstat-card"><div class="pstat-card-title">Breakdown</div>'
     + '<div style="display:flex;align-items:center;gap:10px">'
-    + '<svg width="78" height="78" viewBox="0 0 100 100" style="flex-shrink:0">'+donutSVG
-    + '<text x="50" y="55" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text)">'+statsTotal+'</text></svg>'
+    + '<svg width="78" height="78" viewBox="0 0 100 100" style="flex-shrink:0">' + donutSVG
+    + '<text x="50" y="55" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text)">' + statsTotal + '</text></svg>'
     + '<div style="display:flex;flex-direction:column;gap:7px;font-size:10.5px;flex:1;min-width:0">'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--red)"></i>Films</span> <b style="color:var(--text);font-family:var(--font-mono)">'+movies+'</b></div>'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--teal)"></i>Series</span> <b style="color:var(--text);font-family:var(--font-mono)">'+series+'</b></div>'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--green)"></i>Games</span> <b style="color:var(--text);font-family:var(--font-mono)">'+games+'</b></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--red)"></i>Films</span> <b style="color:var(--text);font-family:var(--font-mono)">' + movies + '</b></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--teal)"></i>Series</span> <b style="color:var(--text);font-family:var(--font-mono)">' + series + '</b></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--green)"></i>Games</span> <b style="color:var(--text);font-family:var(--font-mono)">' + games + '</b></div>'
     + '</div></div></div>'
     + '<div class="pstat-card"><div class="pstat-card-title">Ratings</div>'
-    + '<div style="display:flex;flex-direction:column;gap:7px">'+ratingBars+'</div></div>'
+    + '<div style="display:flex;flex-direction:column;gap:7px">' + ratingBars + '</div></div>'
     + '</div>';
 
-  // Row 3: activity card with interactive range selector & breakdown
-  html += renderActivityGraphHtml(profileActivityRange);
+  const st = getActivityGraphState(prefix, entries);
+  html += renderActivityGraphHtml(st.range, prefix, entries);
 
-  // Row 4: top genres — coloured bars
-  const genreColours = ['var(--purple)','var(--blue)','var(--teal)','var(--green)','var(--orange)'];
   if(topGenres.length){
     let genreRows = '';
     topGenres.forEach(function(g, i){
       genreRows += '<div style="display:flex;align-items:center;gap:8px">'
-        + '<div style="font-size:10px;color:var(--text2);width:14px;text-align:center;flex-shrink:0">'+(i+1)+'</div>'
+        + '<div style="font-size:10px;color:var(--text2);width:14px;text-align:center;flex-shrink:0">' + (i + 1) + '</div>'
         + '<div style="flex:1;background:var(--bg4);border-radius:3px;height:6px;overflow:hidden">'
-        + '<div style="height:100%;border-radius:3px;background:#fff;opacity:'+(0.9 - i*0.15)+';width:'+Math.round((g[1]/topGenres[0][1])*100)+'%;"></div></div>'
-        + '<div style="font-size:11px;color:#fff;min-width:80px">'+g[0]+'</div>'
-        + '<div style="font-size:10px;color:var(--text2)">'+g[1]+'</div>'
+        + '<div style="height:100%;border-radius:3px;background:#fff;opacity:' + (0.9 - i * 0.15) + ';width:' + Math.round((g[1] / topGenres[0][1]) * 100) + '%;"></div></div>'
+        + '<div style="font-size:11px;color:#fff;min-width:80px">' + g[0] + '</div>'
+        + '<div style="font-size:10px;color:var(--text2)">' + g[1] + '</div>'
         + '</div>';
     });
     html += '<div class="pstat-card" style="margin:0"><div class="pstat-card-title">Top genres</div>'
-      + '<div style="display:flex;flex-direction:column;gap:8px">'+genreRows+'</div></div>';
+      + '<div style="display:flex;flex-direction:column;gap:8px">' + genreRows + '</div></div>';
   }
 
-  // ── BEST OF ──────────────────────────────────────────
-  // Best day
   const dayMap = {};
-  DATA.forEach(function(e){
+  entries.forEach(function(e){
     const d = new Date(e.id);
-    const key = d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-    dayMap[key] = (dayMap[key]||0) + 1;
+    if(isNaN(d.getTime())) return;
+    const key = d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+    dayMap[key] = (dayMap[key] || 0) + 1;
   });
-  const bestDay = Object.entries(dayMap).sort((a,b)=>b[1]-a[1])[0];
+  const bestDay = Object.entries(dayMap).sort((a, b) => b[1] - a[1])[0];
 
-  // Best week (Mon-Sun)
   const weekMap = {};
-  DATA.forEach(function(e){
+  entries.forEach(function(e){
     const d = new Date(e.id);
+    if(isNaN(d.getTime())) return;
     const day = d.getDay();
-    const mon = new Date(d); mon.setDate(d.getDate() - ((day+6)%7));
-    const key = mon.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-    weekMap[key] = (weekMap[key]||0) + 1;
+    const mon = new Date(d); mon.setDate(d.getDate() - ((day + 6) % 7));
+    const key = mon.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+    weekMap[key] = (weekMap[key] || 0) + 1;
   });
-  const bestWeek = Object.entries(weekMap).sort((a,b)=>b[1]-a[1])[0];
+  const bestWeek = Object.entries(weekMap).sort((a, b) => b[1] - a[1])[0];
 
-  // Best month
   const monthMap = {};
-  DATA.forEach(function(e){
+  entries.forEach(function(e){
     const d = new Date(e.id);
-    const key = d.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-    monthMap[key] = (monthMap[key]||0) + 1;
+    if(isNaN(d.getTime())) return;
+    const key = d.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
+    monthMap[key] = (monthMap[key] || 0) + 1;
   });
-  const bestMonth = Object.entries(monthMap).sort((a,b)=>b[1]-a[1])[0];
+  const bestMonth = Object.entries(monthMap).sort((a, b) => b[1] - a[1])[0];
 
-  // Best year
   const yearMap = {};
-  DATA.forEach(function(e){
-    const y = new Date(e.id).getFullYear();
-    yearMap[y] = (yearMap[y]||0) + 1;
+  entries.forEach(function(e){
+    const d = new Date(e.id);
+    if(isNaN(d.getTime())) return;
+    const y = d.getFullYear();
+    yearMap[y] = (yearMap[y] || 0) + 1;
   });
-  const bestYear = Object.entries(yearMap).sort((a,b)=>b[1]-a[1])[0];
+  const bestYear = Object.entries(yearMap).sort((a, b) => b[1] - a[1])[0];
 
   if(bestDay){
     const bestItems = [
-      {l:'Best day',   v:bestDay[1],   t:bestDay[0]},
-      {l:'Best week',  v:bestWeek[1],  t:'w/c '+bestWeek[0]},
-      {l:'Best month', v:bestMonth[1], t:bestMonth[0]},
-      {l:'Best year',  v:bestYear[1],  t:bestYear[0]},
+      {l: 'Best day',   v: bestDay[1],   t: bestDay[0]},
+      {l: 'Best week',  v: bestWeek[1],  t: 'w/c ' + bestWeek[0]},
+      {l: 'Best month', v: bestMonth[1], t: bestMonth[0]},
+      {l: 'Best year',  v: bestYear[1],  t: bestYear[0]},
     ];
     let bestRows = '';
-    bestItems.forEach(function(item){
-      bestRows += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">'
+    bestItems.forEach(function(item, idx){
+      const borderStyle = idx === bestItems.length - 1 ? 'border-bottom:none' : 'border-bottom:1px solid var(--border)';
+      bestRows += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;' + borderStyle + '">'
         + '<div>'
-        + '<div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px">'+item.l+'</div>'
-        + '<div style="font-size:12px;color:var(--text2)">'+item.t+'</div>'
+        + '<div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px">' + item.l + '</div>'
+        + '<div style="font-size:12px;color:var(--text2)">' + item.t + '</div>'
         + '</div>'
-        + '<div style="font-size:22px;font-weight:800;color:#fff">'+item.v+'</div>'
+        + '<div style="font-size:22px;font-weight:800;color:#fff">' + item.v + '</div>'
         + '</div>';
     });
-    // Remove last border
-    bestRows = bestRows.replace(/border-bottom:[^"]+"\s*}\s*<\/div>\s*<\/div>\s*<\/div>$/, function(m){ return m.replace('border-bottom:1px solid var(--border)','border-bottom:none'); });
     html += '<div class="pstat-card" style="margin:0"><div class="pstat-card-title">Best of</div>'
-      + '<div style="display:flex;flex-direction:column">'+bestRows+'</div></div>';
+      + '<div style="display:flex;flex-direction:column">' + bestRows + '</div></div>';
   }
 
-  document.getElementById('profileStats').innerHTML = html;
+  return html;
 }
 
 function animateStatCountUp(el, targetVal, duration = 420){
@@ -13532,8 +13615,24 @@ window.addEventListener('scroll', ()=>{
 // ── PROFILE ACTIVITY GRAPH LOGIC ────────────────────────
 let profileActivityRange = '6m'; // '6m' | '12m' | 'all'
 let profileSelectedMonthKey = null;
+const _activityStateByPrefix = {};
 
-function getActivityMonthData(rangeKey){
+function getActivityGraphState(prefix = '', sourceEntries = null){
+  const p = prefix || '';
+  if(!_activityStateByPrefix[p]){
+    _activityStateByPrefix[p] = {
+      range: p === '' ? profileActivityRange : '6m',
+      selectedMonthKey: p === '' ? profileSelectedMonthKey : null,
+      entries: Array.isArray(sourceEntries) ? sourceEntries : DATA
+    };
+  } else if(Array.isArray(sourceEntries)){
+    _activityStateByPrefix[p].entries = sourceEntries;
+  }
+  return _activityStateByPrefix[p];
+}
+
+function getActivityMonthData(rangeKey, sourceEntries = DATA){
+  const list = Array.isArray(sourceEntries) ? sourceEntries : DATA;
   const now = new Date();
   const monthList = [];
 
@@ -13548,9 +13647,8 @@ function getActivityMonthData(rangeKey){
       monthList.push(d);
     }
   } else if(rangeKey === 'all'){
-    // Find earliest entry timestamp in DATA
     let earliestTime = now.getTime();
-    DATA.forEach(e => {
+    list.forEach(e => {
       const dt = new Date(e.id);
       if(!isNaN(dt.getTime()) && dt.getTime() < earliestTime){
         earliestTime = dt.getTime();
@@ -13559,12 +13657,11 @@ function getActivityMonthData(rangeKey){
     const earliestDate = new Date(earliestTime);
     let cur = new Date(earliestDate.getFullYear(), earliestDate.getMonth(), 1);
     const end = new Date(now.getFullYear(), now.getMonth(), 1);
-    
+
     while(cur <= end){
       monthList.push(new Date(cur));
       cur.setMonth(cur.getMonth() + 1);
     }
-    // Ensure at least 6 months if history is short
     while(monthList.length < 6){
       const first = monthList[0];
       const prev = new Date(first.getFullYear(), first.getMonth() - 1, 1);
@@ -13572,21 +13669,20 @@ function getActivityMonthData(rangeKey){
     }
   }
 
-  // Pre-calculate month statistics
   return monthList.map(d => {
     const y = d.getFullYear();
     const m = d.getMonth();
     const key = `${y}-${String(m + 1).padStart(2, '0')}`;
     const shortLbl = d.toLocaleString('default', { month: 'short' });
     const fullLbl = d.toLocaleString('default', { month: 'long', year: 'numeric' });
-    
-    const entries = DATA.filter(e => {
+
+    const entries = list.filter(e => {
       const ed = new Date(e.id);
       return !isNaN(ed.getTime()) && ed.getFullYear() === y && ed.getMonth() === m;
     });
 
-    const films = entries.filter(e => e.type === 'movie').length;
-    const series = entries.filter(e => e.type === 'series').length;
+    const films = entries.filter(e => (e.type || 'movie') === 'movie' || e.type === 'film').length;
+    const series = entries.filter(e => e.type === 'series' || e.type === 'tv').length;
     const games = entries.filter(e => e.type === 'game').length;
     const count = entries.length;
 
@@ -13594,44 +13690,49 @@ function getActivityMonthData(rangeKey){
   });
 }
 
-function renderActivityGraphHtml(rangeKey){
-  const months = getActivityMonthData(rangeKey);
+function formatActivityBreakdownHtml(activeMonth){
+  if(!activeMonth) return '';
+  if(activeMonth.count > 0){
+    return `
+      <div class="act-breakdown-title">
+        <span>${activeMonth.fullLbl}</span>
+        <span class="act-breakdown-count">${activeMonth.count} ${activeMonth.count === 1 ? 'entry' : 'entries'}</span>
+      </div>
+      <div class="act-breakdown-tags">
+        ${activeMonth.films > 0 ? `<span class="act-tag act-tag-film">Films ${activeMonth.films}</span>` : ''}
+        ${activeMonth.series > 0 ? `<span class="act-tag act-tag-series">Series ${activeMonth.series}</span>` : ''}
+        ${activeMonth.games > 0 ? `<span class="act-tag act-tag-game">Games ${activeMonth.games}</span>` : ''}
+      </div>
+    `;
+  }
+  return `
+    <div class="act-breakdown-title">
+      <span>${activeMonth.fullLbl}</span>
+      <span style="color:var(--text3);font-weight:600">0 entries logged</span>
+    </div>
+    <div class="act-breakdown-tags">
+      <span style="font-size:9px;color:var(--text3)">Tap any bar for month details</span>
+    </div>
+  `;
+}
+
+function renderActivityGraphHtml(rangeKey, prefix = '', sourceEntries = null){
+  const p = prefix || '';
+  const st = getActivityGraphState(p, sourceEntries);
+  const months = getActivityMonthData(rangeKey, st.entries);
   const maxMonth = Math.max(...months.map(m => m.count), 1);
   const isScrollable = rangeKey === 'all' && months.length > 12;
 
-  // Selected or default active month
-  let activeMonth = months.find(m => m.key === profileSelectedMonthKey);
+  let activeMonth = months.find(m => m.key === st.selectedMonthKey);
   if(!activeMonth){
-    // Default to the latest month with entries, or the current month
     activeMonth = [...months].reverse().find(m => m.count > 0) || months[months.length - 1];
   }
 
-  let breakdownHtml = '';
-  if(activeMonth){
-    if(activeMonth.count > 0){
-      breakdownHtml = `
-        <div class="act-breakdown-title">
-          <span>${activeMonth.fullLbl}</span>
-          <span class="act-breakdown-count">${activeMonth.count} ${activeMonth.count === 1 ? 'entry' : 'entries'}</span>
-        </div>
-        <div class="act-breakdown-tags">
-          ${activeMonth.films > 0 ? `<span class="act-tag act-tag-film">Films ${activeMonth.films}</span>` : ''}
-          ${activeMonth.series > 0 ? `<span class="act-tag act-tag-series">Series ${activeMonth.series}</span>` : ''}
-          ${activeMonth.games > 0 ? `<span class="act-tag act-tag-game">Games ${activeMonth.games}</span>` : ''}
-        </div>
-      `;
-    } else {
-      breakdownHtml = `
-        <div class="act-breakdown-title">
-          <span>${activeMonth.fullLbl}</span>
-          <span style="color:var(--text3);font-weight:600">0 entries logged</span>
-        </div>
-        <div class="act-breakdown-tags">
-          <span style="font-size:9px;color:var(--text3)">Tap any bar for month details</span>
-        </div>
-      `;
-    }
-  }
+  const breakdownHtml = formatActivityBreakdownHtml(activeMonth);
+  const cardId = p ? `${p}_profileActivityCard` : 'profileActivityCard';
+  const breakdownId = p ? `${p}_actBreakdown` : 'actBreakdown';
+  const scrollWrapId = p ? `${p}_actScrollWrap` : 'actScrollWrap';
+  const safeP = p.replace(/'/g, "\\'");
 
   let actBars = '';
   months.forEach(function(m, idx){
@@ -13640,15 +13741,14 @@ function renderActivityGraphHtml(rangeKey){
     const lbl = m.count > 0 ? `<div class="act-bar-count-badge">${m.count}</div>` : '';
     const opacity = m.count > 0 ? (0.45 + 0.55 * (m.count / maxMonth)) : 0.15;
     const colStyle = isScrollable ? 'min-width:34px;flex:1 0 auto;' : 'flex:1;';
-    
-    // For All Time, display month label and small year if Jan or start of array
+
     let displayLbl = m.shortLbl;
     if(rangeKey === 'all' && (m.m === 0 || idx === 0)){
       displayLbl = `${m.shortLbl} '${String(m.y).slice(2)}`;
     }
 
     actBars += `
-      <div class="act-bar-col ${isSelected ? 'selected' : ''}" style="${colStyle}" onclick="selectActivityMonth('${m.key}')" onmouseenter="hoverActivityMonth('${m.key}')" title="${m.fullLbl}: ${m.count} entries">
+      <div class="act-bar-col ${isSelected ? 'selected' : ''}" style="${colStyle}" onclick="selectActivityMonth('${m.key}','${safeP}')" onmouseenter="hoverActivityMonth('${m.key}','${safeP}')" title="${m.fullLbl}: ${m.count} entries">
         <div class="act-bar-track">
           <div class="act-bar-fill" style="height:${h}%;opacity:${opacity};">
             ${lbl}
@@ -13666,19 +13766,19 @@ function renderActivityGraphHtml(rangeKey){
   };
 
   return `
-    <div class="pstat-card" style="margin:0" id="profileActivityCard">
+    <div class="pstat-card" style="margin:0" id="${cardId}">
       <div class="act-header-row">
-        <div class="pstat-card-title" style="margin-bottom:0;cursor:pointer" onclick="toggleNextActivityRange()">Activity — ${rangeLabels[rangeKey]}</div>
+        <div class="pstat-card-title" style="margin-bottom:0;cursor:pointer" onclick="toggleNextActivityRange('${safeP}')">Activity — ${rangeLabels[rangeKey]}</div>
         <div class="act-range-selector">
-          <button class="act-range-btn ${rangeKey === '6m' ? 'on' : ''}" onclick="setActivityRange('6m', event)">6M</button>
-          <button class="act-range-btn ${rangeKey === '12m' ? 'on' : ''}" onclick="setActivityRange('12m', event)">12M</button>
-          <button class="act-range-btn ${rangeKey === 'all' ? 'on' : ''}" onclick="setActivityRange('all', event)">All Time</button>
+          <button class="act-range-btn ${rangeKey === '6m' ? 'on' : ''}" onclick="setActivityRange('6m', event, '${safeP}')">6M</button>
+          <button class="act-range-btn ${rangeKey === '12m' ? 'on' : ''}" onclick="setActivityRange('12m', event, '${safeP}')">12M</button>
+          <button class="act-range-btn ${rangeKey === 'all' ? 'on' : ''}" onclick="setActivityRange('all', event, '${safeP}')">All Time</button>
         </div>
       </div>
-      <div class="act-breakdown-banner" id="actBreakdown">
+      <div class="act-breakdown-banner" id="${breakdownId}">
         ${breakdownHtml}
       </div>
-      <div class="act-scroll-wrap" id="actScrollWrap">
+      <div class="act-scroll-wrap" id="${scrollWrapId}">
         <div class="act-bars-container">
           ${actBars}
         </div>
@@ -13687,72 +13787,72 @@ function renderActivityGraphHtml(rangeKey){
   `;
 }
 
-function setActivityRange(range, ev){
+function setActivityRange(range, ev, prefix = ''){
   if(ev) ev.stopPropagation();
-  profileActivityRange = range;
-  profileSelectedMonthKey = null;
-  const card = document.getElementById('profileActivityCard');
+  const p = prefix || '';
+  const st = getActivityGraphState(p);
+  st.range = range;
+  st.selectedMonthKey = null;
+  if(p === ''){
+    profileActivityRange = range;
+    profileSelectedMonthKey = null;
+  }
+  const cardId = p ? `${p}_profileActivityCard` : 'profileActivityCard';
+  const scrollWrapId = p ? `${p}_actScrollWrap` : 'actScrollWrap';
+  const card = document.getElementById(cardId);
   if(card){
-    card.outerHTML = renderActivityGraphHtml(profileActivityRange);
+    card.outerHTML = renderActivityGraphHtml(range, p, st.entries);
     if(range === 'all'){
-      // Scroll to the end (latest months) automatically
-      const wrap = document.getElementById('actScrollWrap');
+      const wrap = document.getElementById(scrollWrapId);
       if(wrap) wrap.scrollLeft = wrap.scrollWidth;
     }
   }
 }
 
-function toggleNextActivityRange(){
+function toggleNextActivityRange(prefix = ''){
+  const p = prefix || '';
+  const st = getActivityGraphState(p);
   const ranges = ['6m', '12m', 'all'];
-  const nextIdx = (ranges.indexOf(profileActivityRange) + 1) % ranges.length;
-  setActivityRange(ranges[nextIdx]);
+  const nextIdx = (ranges.indexOf(st.range) + 1) % ranges.length;
+  setActivityRange(ranges[nextIdx], null, p);
 }
 
-function selectActivityMonth(key){
-  profileSelectedMonthKey = key;
-  const card = document.getElementById('profileActivityCard');
+function selectActivityMonth(key, prefix = ''){
+  const p = prefix || '';
+  const st = getActivityGraphState(p);
+  st.selectedMonthKey = key;
+  if(p === '') profileSelectedMonthKey = key;
+  const cardId = p ? `${p}_profileActivityCard` : 'profileActivityCard';
+  const scrollWrapId = p ? `${p}_actScrollWrap` : 'actScrollWrap';
+  const card = document.getElementById(cardId);
   if(card){
-    const wrap = document.getElementById('actScrollWrap');
+    const wrap = document.getElementById(scrollWrapId);
     const prevScroll = wrap ? wrap.scrollLeft : 0;
-    card.outerHTML = renderActivityGraphHtml(profileActivityRange);
-    const newWrap = document.getElementById('actScrollWrap');
+    card.outerHTML = renderActivityGraphHtml(st.range, p, st.entries);
+    const newWrap = document.getElementById(scrollWrapId);
     if(newWrap) newWrap.scrollLeft = prevScroll;
   }
 }
 
-function hoverActivityMonth(key){
-  profileSelectedMonthKey = key;
-  const months = getActivityMonthData(profileActivityRange);
+function hoverActivityMonth(key, prefix = ''){
+  const p = prefix || '';
+  const st = getActivityGraphState(p);
+  st.selectedMonthKey = key;
+  if(p === '') profileSelectedMonthKey = key;
+  const months = getActivityMonthData(st.range, st.entries);
   const activeMonth = months.find(m => m.key === key);
-  const banner = document.getElementById('actBreakdown');
+  const breakdownId = p ? `${p}_actBreakdown` : 'actBreakdown';
+  const cardId = p ? `${p}_profileActivityCard` : 'profileActivityCard';
+  const banner = document.getElementById(breakdownId);
   if(banner && activeMonth){
-    if(activeMonth.count > 0){
-      banner.innerHTML = `
-        <div class="act-breakdown-title">
-          <span>${activeMonth.fullLbl}</span>
-          <span class="act-breakdown-count">${activeMonth.count} ${activeMonth.count === 1 ? 'entry' : 'entries'}</span>
-        </div>
-        <div class="act-breakdown-tags">
-          ${activeMonth.films > 0 ? `<span class="act-tag act-tag-film">Films ${activeMonth.films}</span>` : ''}
-          ${activeMonth.series > 0 ? `<span class="act-tag act-tag-series">Series ${activeMonth.series}</span>` : ''}
-          ${activeMonth.games > 0 ? `<span class="act-tag act-tag-game">Games ${activeMonth.games}</span>` : ''}
-        </div>
-      `;
-    } else {
-      banner.innerHTML = `
-        <div class="act-breakdown-title">
-          <span>${activeMonth.fullLbl}</span>
-          <span style="color:var(--text3);font-weight:600">0 entries logged</span>
-        </div>
-        <div class="act-breakdown-tags">
-          <span style="font-size:9px;color:var(--text3)">Tap any bar for month details</span>
-        </div>
-      `;
-    }
+    banner.innerHTML = formatActivityBreakdownHtml(activeMonth);
   }
-  document.querySelectorAll('.act-bar-col').forEach(col => {
-    col.classList.toggle('selected', col.getAttribute('onclick')?.includes(key));
-  });
+  const card = document.getElementById(cardId);
+  if(card){
+    card.querySelectorAll('.act-bar-col').forEach(col => {
+      col.classList.toggle('selected', col.getAttribute('onclick')?.includes(key));
+    });
+  }
 }
 
 // ── PUBLIC / SHARED PROFILE EXPERIENCE ───────────────────
@@ -13924,6 +14024,9 @@ function switchPublicTab(tabId){
     const content = document.getElementById(`pubTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
     if(content) content.classList.toggle('active', t === tabId);
   });
+  if(tabId === 'diary'){
+    requestAnimationFrame(() => updateSegIndicator(document.getElementById('pubDiaryTypeSeg'), true));
+  }
 }
 
 function encodeItemForClick(item){
@@ -14014,42 +14117,36 @@ function pubPosterCard(item, badgeText){
 }
 
 
-function pubDiaryRow(entry){
+function pubDiaryRow(entry, hideSep = false){
   const title = entry.title || entry.name || 'Untitled';
-  const year = entry.year || '';
-  const type = entry.type || 'movie';
-  const typeClass = type === 'tv' ? 'series' : type;
+  const rawType = (entry.type || 'movie').toLowerCase();
+  const rowType = rawType === 'tv' ? 'series' : (rawType === 'film' ? 'movie' : rawType);
   const encoded = encodeItemForClick(entry);
+  const icon = getTypeIcon(rowType);
+  const dt = new Date(entry.id);
+  const day = isNaN(dt.getTime()) ? '' : dt.getDate();
+  const thumb = renderPosterHtml(entry.poster, title, rowType, 'row-thumb', 'row-thumb-ph');
   const isRewatch = isRewatchedEntry(entry);
   const rKey = getEntryRatingKey(entry);
-  const rClass = rKey ? (RATING_CLASS[rKey] || '') : '';
-  const rLabel = rKey ? (RATING_LABELS[rKey] || '') : '';
   const sKey = isRewatch ? 'rewatched' : (entry.status || 'done');
-  const statusPillHtml = isRewatch ? `<span class="pill ${pillCls[sKey] || 'pill-rewatched'}">${getPillLabel(sKey, type, entry)}</span>` : '';
-  const dateStr = formatLogDate(entry.id);
-
-  const posterHtml = renderPosterHtml(entry.poster, title, typeClass, 'pub-diary-thumb', 'pub-diary-ph');
-
-  return `
-    <div class="pub-diary-row ${typeClass}" onclick="handlePublicCardClick('${encoded}')" role="button" tabindex="0">
-      ${posterHtml}
-      <div class="pub-diary-info">
-        <div class="pub-diary-title-wrap">
-          <span class="pub-diary-title">${title}</span>
-          ${year ? `<span class="pub-diary-year">(${year})</span>` : ''}
-        </div>
-        <div class="pub-diary-meta">
-          ${rLabel ? `<span class="pub-rating-badge ${rClass}">${rLabel}</span>` : ''}
-          ${statusPillHtml}
-          ${entry.fav ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="var(--red,#ff4d42)" stroke="none" style="display:inline-block;vertical-align:-1px"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' : ''}
-          <span class="pub-diary-date">${dateStr}</span>
-        </div>
-        ${!isRewatch && entry.notes && entry.notes.trim() ? `
-          <div class="pub-diary-notes">${entry.notes.trim()}</div>
-        ` : ''}
-      </div>
+  const statusTxt = isRewatch ? 'Rewatched' : ((rowType === 'game' && (sKey === 'started' || sKey === 'playing')) ? 'Started' : ((sKey !== 'done') ? getPillLabel(sKey, rowType, entry) : ''));
+  const rBadge = rKey ? `<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>` : (statusTxt ? `<span class="row-status-label">${statusTxt}</span>` : '');
+  const typeIco = `<span class="row-type-ico">${icon}</span>`;
+  const seasonTag = (rowType === 'series' && Number(entry.lastSeason) > 0) ? ` S${Number(entry.lastSeason)}` : '';
+  const displayTitle = `${title}${seasonTag}`;
+  const noteIco = (!isRewatch && entry.notes && entry.notes.trim())
+    ? `<span class="note-icon" aria-label="Has review"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="6.5" x2="10.5" y2="6.5"></line><line x1="2" y1="9.5" x2="14" y2="9.5"></line><line x1="2" y1="12.5" x2="8.5" y2="12.5"></line></svg></span>`
+    : '';
+  const fav = entry.fav ? `<span class="row-fav-inline on" style="pointer-events:none" aria-label="Favourite">${renderFavHeartSvg(true, 11)}</span>` : '';
+  return `<div class="row ${rowType}" onclick="handlePublicCardClick('${encoded}')" role="button" tabindex="0">
+    <div class="row-day">${day}</div>
+    ${thumb}
+    <div class="row-info">
+      <div class="row-title-wrap"><span class="row-title">${displayTitle}</span>${entry.year ? `<span class="row-year">${entry.year}</span>` : ''}</div>
+      <div class="row-meta">${typeIco}${rBadge}${fav}${noteIco}</div>
     </div>
-  `;
+    ${hideSep ? '' : '<div class="row-sep"></div>'}
+  </div>`;
 }
 
 
@@ -14059,12 +14156,12 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
 
   const actualPicks = Array.isArray(_legacyPicks) ? _legacyPicks : (picks || []);
   const topPicks = (actualPicks || []).slice(0, 5);
-  const topFavs = (favs || []).slice(0, 6);
+  const topFavs = (favs || []).slice(0, 4);
   const recentLogs = [...entries].sort((a,b) => (b.id||0) - (a.id||0)).slice(0, 6);
 
   let html = '';
 
-  // 1. Top 5 Picks Showcase (Letterboxd-style Top Picks)
+  // 1. Top 5 Picks Showcase (all 5 fit cleanly in 1 horizontal row)
   html += `
     <section class="pub-sec" id="pubSecTopPicks">
       <div class="pub-sec-header">
@@ -14083,7 +14180,7 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
     </section>
   `;
 
-  // 2. Favourites Showcase
+  // 2. Favourites Showcase (4 in 1 row + View More button)
   html += `
     <section class="pub-sec" id="pubSecFavs">
       <div class="pub-sec-header">
@@ -14091,10 +14188,10 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
           <div class="pub-sec-title">Favourites</div>
           ${favs.length ? `<span class="pub-sec-subtitle">${favs.length} total</span>` : ''}
         </div>
-        <button class="pub-sec-more" onclick="switchPublicTab('favs')">See all (${favs.length}) ›</button>
+        ${favs.length ? `<button class="pub-sec-more" onclick="switchPublicTab('favs')">View More ›</button>` : ''}
       </div>
       ${topFavs.length ? `
-        <div class="pub-cards-grid">
+        <div class="pub-favs-row-grid">
           ${topFavs.map(item => pubPosterCard(item, 'Favourite')).join('')}
         </div>
       ` : `
@@ -14103,7 +14200,7 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
     </section>
   `;
 
-  // 3. Recent Activity — compact diary rows
+  // 3. Recent Activity — identical full-width editorial rows + inset separators
   html += `
     <section class="pub-sec">
       <div class="pub-sec-header">
@@ -14114,8 +14211,8 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
         <button class="pub-sec-more" onclick="switchPublicTab('diary')">View diary ›</button>
       </div>
       ${recentLogs.length ? `
-        <div class="pub-diary-list">
-          ${recentLogs.map(pubDiaryRow).join('')}
+        <div class="pub-diary-bleed">
+          ${recentLogs.map((e, idx) => pubDiaryRow(e, idx === recentLogs.length - 1)).join('')}
         </div>
       ` : `
         <div class="pub-empty-card">No media logged yet.</div>
@@ -14128,10 +14225,43 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
 
 function setPubDiaryFilter(filterType){
   _pubDiaryFilter = filterType;
-  document.querySelectorAll('.pub-filter-btn').forEach(b => {
-    b.classList.toggle('active', b.getAttribute('data-filter') === filterType);
-  });
+  const seg = document.getElementById('pubDiaryTypeSeg');
+  if(seg){
+    seg.querySelectorAll('.seg-btn').forEach(b => {
+      b.classList.toggle('on', b.getAttribute('data-filter') === filterType);
+    });
+    updateSegIndicator(seg, false);
+  }
   renderPublicDiary(DATA || []);
+}
+
+function buildPublicDiaryListHtml(filtered){
+  if(!filtered.length){
+    return `<div style="padding:0 16px"><div class="pub-empty-card">No entries found for this category.</div></div>`;
+  }
+  const monthGroups = {};
+  const monthOrder = [];
+  filtered.forEach(entry => {
+    const dt = new Date(entry.id);
+    const key = isNaN(dt.getTime())
+      ? 'Undated'
+      : dt.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    if(!monthGroups[key]){
+      monthGroups[key] = [];
+      monthOrder.push(key);
+    }
+    monthGroups[key].push(entry);
+  });
+
+  return monthOrder.map(monthLbl => {
+    const items = monthGroups[monthLbl];
+    return `
+      <div class="month-group">
+        <div class="month-header">${monthLbl}<span style="margin-left:auto;font-weight:500">${items.length}</span></div>
+        ${items.map((e, idx) => pubDiaryRow(e, idx === items.length - 1)).join('')}
+      </div>
+    `;
+  }).join('');
 }
 
 function renderPublicDiary(entries){
@@ -14147,25 +14277,42 @@ function renderPublicDiary(entries){
     return true;
   }).sort((a,b) => (b.id||0) - (a.id||0));
 
-  let filterBarHtml = `
-    <div class="pub-filter-bar">
-      <button class="pub-filter-btn ${_pubDiaryFilter==='all'?'active':''}" data-filter="all" onclick="setPubDiaryFilter('all')">All (${entries.length})</button>
-      <button class="pub-filter-btn ${_pubDiaryFilter==='movie'?'active':''}" data-filter="movie" onclick="setPubDiaryFilter('movie')">Films</button>
-      <button class="pub-filter-btn ${_pubDiaryFilter==='series'?'active':''}" data-filter="series" onclick="setPubDiaryFilter('series')">Series</button>
-      <button class="pub-filter-btn ${_pubDiaryFilter==='game'?'active':''}" data-filter="game" onclick="setPubDiaryFilter('game')">Games</button>
-    </div>
-  `;
+  let listWrap = document.getElementById('pubDiaryListWrap');
+  let seg = document.getElementById('pubDiaryTypeSeg');
+  let countLbl = document.getElementById('pubDiaryCountLabel');
 
-  if(!filtered.length){
-    container.innerHTML = filterBarHtml + `<div class="pub-empty-card">No entries found for this category.</div>`;
-    return;
+  if(!listWrap || !seg){
+    container.innerHTML = `
+      <div class="pub-diary-toolbar">
+        <div class="seg" id="pubDiaryTypeSeg" role="group" aria-label="Filter diary media type">
+          <div class="seg-indicator" aria-hidden="true"></div>
+          <button class="seg-btn ${_pubDiaryFilter==='all'?'on':''}" data-filter="all" onclick="setPubDiaryFilter('all')">All</button>
+          <button class="seg-btn ${_pubDiaryFilter==='movie'?'on':''}" data-filter="movie" onclick="setPubDiaryFilter('movie')">Film</button>
+          <button class="seg-btn ${_pubDiaryFilter==='series'?'on':''}" data-filter="series" onclick="setPubDiaryFilter('series')">Series</button>
+          <button class="seg-btn ${_pubDiaryFilter==='game'?'on':''}" data-filter="game" onclick="setPubDiaryFilter('game')">Game</button>
+        </div>
+        <span class="wl-count-label" id="pubDiaryCountLabel"></span>
+      </div>
+      <div class="pub-diary-bleed" id="pubDiaryListWrap"></div>
+    `;
+    listWrap = document.getElementById('pubDiaryListWrap');
+    seg = document.getElementById('pubDiaryTypeSeg');
+    countLbl = document.getElementById('pubDiaryCountLabel');
+    if(_pubActiveTab === 'diary'){
+      requestAnimationFrame(() => updateSegIndicator(seg, true));
+    }
+  } else {
+    seg.querySelectorAll('.seg-btn').forEach(b => {
+      b.classList.toggle('on', b.getAttribute('data-filter') === _pubDiaryFilter);
+    });
   }
 
-  container.innerHTML = filterBarHtml + `
-    <div class="pub-diary-list">
-      ${filtered.map(pubDiaryRow).join('')}
-    </div>
-  `;
+  if(countLbl){
+    countLbl.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
+  }
+  if(listWrap){
+    listWrap.innerHTML = buildPublicDiaryListHtml(filtered);
+  }
 }
 
 function renderPublicFavs(favs){
@@ -14194,67 +14341,7 @@ function renderPublicStats(entries){
   const container = document.getElementById('pubTabStats');
   if(!container) return;
 
-  const total = entries.length;
-  const films = entries.filter(x => (x.type || 'movie') === 'movie' || x.type === 'film').length;
-  const series = entries.filter(x => x.type === 'tv' || x.type === 'series').length;
-  const games = entries.filter(x => x.type === 'game').length;
-  const favCount = entries.filter(x => x.fav).length;
-
-  const rCounts = { peak: 0, excellent: 0, decent: 0, skip: 0 };
-  entries.forEach(x => {
-    if(isRewatchedEntry(x)) return;
-    const r = (x.rating === 'mediocre') ? 'decent' : x.rating;
-    if(rCounts[r] !== undefined) rCounts[r]++;
-  });
-
-  container.innerHTML = `
-    <div class="pub-stats-container">
-      <div class="pub-sec-title" style="margin-bottom:14px">Media Breakdown</div>
-      <div class="pub-stats-grid">
-        <div class="pub-stat-box">
-          <div class="pub-stat-box-num">${total}</div>
-          <div class="pub-stat-box-lbl">Total Logged</div>
-        </div>
-        <div class="pub-stat-box">
-          <div class="pub-stat-box-num">${films}</div>
-          <div class="pub-stat-box-lbl">Movies</div>
-        </div>
-        <div class="pub-stat-box">
-          <div class="pub-stat-box-num">${series}</div>
-          <div class="pub-stat-box-lbl">TV Series</div>
-        </div>
-        <div class="pub-stat-box">
-          <div class="pub-stat-box-num">${games}</div>
-          <div class="pub-stat-box-lbl">Games</div>
-        </div>
-        <div class="pub-stat-box">
-          <div class="pub-stat-box-num">${favCount}</div>
-          <div class="pub-stat-box-lbl">Favourites</div>
-        </div>
-        <div class="pub-stat-box">
-          <div class="pub-stat-box-num">${rCounts.peak}</div>
-          <div class="pub-stat-box-lbl">Peak Ratings</div>
-        </div>
-      </div>
-
-      <div class="pub-sec-title" style="margin-top:24px;margin-bottom:14px">Rating Distribution</div>
-      <div class="pub-rating-dist">
-        ${['peak', 'excellent', 'decent', 'skip'].map(r => {
-          const count = rCounts[r] || 0;
-          const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-          return `
-            <div class="pub-dist-row">
-              <span class="pub-dist-label ${RATING_CLASS[r] || ''}">${RATING_LABELS[r]}</span>
-              <div class="pub-dist-bar-track">
-                <div class="pub-dist-bar-fill ${RATING_CLASS[r] || ''}" style="width:${pct}%"></div>
-              </div>
-              <span class="pub-dist-count">${count} (${pct}%)</span>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    </div>
-  `;
+  container.innerHTML = `<div class="profile-stats" style="padding:0">${buildDetailedStatsHtml(entries, 'pub')}</div>`;
 }
 
 function openMyPublicProfilePreview(){
@@ -16382,6 +16469,10 @@ function renderDeepPersonalSection(item, deepData){
   const readonly = document.body.classList.contains('readonly');
   const allWL = readonly ? getPubWatchlist(_pubActiveUid || PUBLIC_UID) : (getWL() || []);
   const activeName = (readonly && typeof getPubDisplayName === 'function') ? getPubDisplayName() : getDisplayName();
+  const personalHdr = document.getElementById('deepPersonalHdr');
+  if(personalHdr){
+    personalHdr.textContent = readonly ? 'User Logged Entry' : 'Your Logger Entry';
+  }
 
   const itemTitle = (item.title || item.name || deepData?.title || deepData?.name || '').toLowerCase().trim();
   const itemType = item.type || item.mediaType || 'movie';
@@ -16416,7 +16507,8 @@ function renderDeepPersonalSection(item, deepData){
     const sKey = isRewatch ? 'rewatched' : (loggedEntry.status || 'done');
     const sLabel = getPillLabel(sKey, loggedEntry.type, loggedEntry);
     const favBadge = loggedEntry.fav ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);margin-left:6px"><svg viewBox="0 0 24 24" width="12" height="12" fill="var(--red,#ff4d42)" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>Favourite</span>' : '';
-    const isTopPick = getPicks().some(x => x.id === loggedEntry.id || (cleanTitle(x.title) === cleanTitle(loggedEntry.title) && x.type === loggedEntry.type));
+    const activePicksList = readonly ? getPubPicks(_pubActiveUid || PUBLIC_UID) : getPicks();
+    const isTopPick = activePicksList.some(x => x.id === loggedEntry.id || (cleanTitle(x.title) === cleanTitle(loggedEntry.title) && x.type === loggedEntry.type));
     const topPickBadge = isTopPick ? '<span style="font-size:12px;color:var(--accent);margin-left:6px">Top Pick</span>' : '';
 
     // Duration / dates for games & ongoing media

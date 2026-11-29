@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable;
 import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.Display;
 import android.view.View;
 import android.view.Window;
@@ -31,6 +32,8 @@ public class MainActivity extends BridgeActivity {
     private final int appBgColor = Color.parseColor("#191C20");
     private int statusBarColor = Color.parseColor("#111318");
     private int statusBarHeightPx = 0;
+    private boolean lastImeVisible = false;
+    private long lastProgrammaticImeHideAtMs = 0L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -225,10 +228,22 @@ public class MainActivity extends BridgeActivity {
                 );
                 Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
                 boolean imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
+                boolean imeWasVisible = lastImeVisible;
+                lastImeVisible = imeVisible;
                 int bottom = imeVisible ? Math.max(bars.bottom, ime.bottom) : bars.bottom;
                 statusBarHeightPx = bars.top;
                 v.setPadding(bars.left, bars.top, bars.right, bottom);
                 v.invalidate();
+                if (imeWasVisible && !imeVisible && hasWindowFocus()
+                        && (SystemClock.uptimeMillis() - lastProgrammaticImeHideAtMs) > 450L) {
+                    WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;
+                    if (webView != null) {
+                        webView.post(() -> webView.evaluateJavascript(
+                            "if(window.__onNativeImeHidden)window.__onNativeImeHidden();",
+                            null
+                        ));
+                    }
+                }
                 return WindowInsetsCompat.CONSUMED;
             });
             ViewCompat.requestApplyInsets(contentView);
@@ -277,6 +292,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void hideSoftKeyboardNative() {
+        lastProgrammaticImeHideAtMs = SystemClock.uptimeMillis();
         Window window = getWindow();
         if (window == null) {
             return;
