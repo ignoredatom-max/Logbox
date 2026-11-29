@@ -1,7 +1,12 @@
 package com.atomyn.logger;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.drawable.Drawable;
 import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +28,9 @@ import java.util.List;
 
 public class MainActivity extends BridgeActivity {
     private boolean displayModeApplied = false;
+    private final int appBgColor = Color.parseColor("#191C20");
+    private int statusBarColor = Color.parseColor("#111318");
+    private int statusBarHeightPx = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,7 +71,7 @@ public class MainActivity extends BridgeActivity {
             if (webView == null) {
                 return;
             }
-            webView.setBackgroundColor(Color.parseColor("#0d0d0f"));
+            webView.setBackgroundColor(appBgColor);
             webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
             WebSettings settings = webView.getSettings();
             if (settings != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -169,14 +177,13 @@ public class MainActivity extends BridgeActivity {
         if (window == null) {
             return;
         }
-        int darkBg = Color.parseColor("#0d0d0f");
         WindowCompat.setDecorFitsSystemWindows(window, false);
-        window.getDecorView().setBackgroundColor(darkBg);
+        window.getDecorView().setBackgroundColor(appBgColor);
         if (getBridge() != null && getBridge().getWebView() != null) {
-            getBridge().getWebView().setBackgroundColor(darkBg);
+            getBridge().getWebView().setBackgroundColor(appBgColor);
         }
-        window.setStatusBarColor(darkBg);
-        window.setNavigationBarColor(darkBg);
+        window.setStatusBarColor(statusBarColor);
+        window.setNavigationBarColor(appBgColor);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
         if (controller != null) {
@@ -185,6 +192,33 @@ public class MainActivity extends BridgeActivity {
         }
         View contentView = findViewById(android.R.id.content);
         if (contentView != null) {
+            contentView.setBackground(new Drawable() {
+                private final Paint paint = new Paint();
+
+                @Override
+                public void draw(Canvas canvas) {
+                    int w = getBounds().width();
+                    int h = getBounds().height();
+                    paint.setColor(appBgColor);
+                    canvas.drawRect(0, 0, w, h, paint);
+                    if (statusBarHeightPx > 0) {
+                        paint.setColor(statusBarColor);
+                        canvas.drawRect(0, 0, w, statusBarHeightPx, paint);
+                    }
+                }
+
+                @Override
+                public void setAlpha(int alpha) {}
+
+                @Override
+                public void setColorFilter(ColorFilter colorFilter) {}
+
+                @Override
+                @SuppressWarnings("deprecation")
+                public int getOpacity() {
+                    return PixelFormat.OPAQUE;
+                }
+            });
             ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, windowInsets) -> {
                 Insets bars = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
@@ -192,15 +226,36 @@ public class MainActivity extends BridgeActivity {
                 Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
                 boolean imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
                 int bottom = imeVisible ? Math.max(bars.bottom, ime.bottom) : bars.bottom;
+                statusBarHeightPx = bars.top;
                 v.setPadding(bars.left, bars.top, bars.right, bottom);
+                v.invalidate();
                 return WindowInsetsCompat.CONSUMED;
             });
             ViewCompat.requestApplyInsets(contentView);
         }
     }
 
+    @SuppressWarnings("deprecation")
+    private void applyStatusBarColor(String hexColor) {
+        if (hexColor == null || hexColor.isEmpty()) {
+            return;
+        }
+        try {
+            statusBarColor = Color.parseColor(hexColor);
+            Window window = getWindow();
+            if (window != null) {
+                window.setStatusBarColor(statusBarColor);
+            }
+            View contentView = findViewById(android.R.id.content);
+            if (contentView != null) {
+                contentView.invalidate();
+            }
+        } catch (IllegalArgumentException ignored) {
+        }
+    }
+
     /**
-     * Exposes native Android bridge for immediate IME dismissal.
+     * Exposes native Android bridges for IME dismissal and dynamic status bar color matching.
      */
     private void setupNativeImeBridge() {
         try {
@@ -209,6 +264,11 @@ public class MainActivity extends BridgeActivity {
                     @JavascriptInterface
                     public void hideKeyboard() {
                         runOnUiThread(() -> hideSoftKeyboardNative());
+                    }
+
+                    @JavascriptInterface
+                    public void setStatusBarColor(String hexColor) {
+                        runOnUiThread(() -> applyStatusBarColor(hexColor));
                     }
                 }, "LoggerNativeBridge");
             }

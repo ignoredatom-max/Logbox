@@ -2,31 +2,29 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: November 2026
-> **Current Production Version**: **`Logger v2.2.2` (`versionCode 11`)**
+> **Current Production Version**: **`Logger v2.2.3` (`versionCode 12`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logger v2.2.2` (`versionCode 11`)** is **implemented, verified locally in Chromium (`0` console errors), and ready for dual-platform release**:
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Project-FlickShelft/` with Service Worker `logger-cache-v222`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logger-v2.2.2.apk`, `versionCode 11`) published on [GitHub Releases](https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.2` dark slate `#191C20`/`#111318` theme, pure-GPU FAB morph, Media Wall poster zoom, single-chip age rating, and Android Recents resume persistence.
+All planned work for **`Logger v2.2.3` (`versionCode 12`)** is **implemented and ready for dual-platform release**:
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Project-FlickShelft/` with Service Worker `logger-cache-v223`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logger-v2.2.3.apk`, `versionCode 12`) published on [GitHub Releases](https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.3` Android `#111318`/`#191C20` system bar integration and dynamic overlay bar sync.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.2`)
-1. **Dark Slate Surface Hierarchy & Scroll Shadow**: `#191C20` background, solid `#111318` non-blurred headers and opaque nav dock/FAB, `#23272D` `.month-header` separators casting `.is-stuck` scroll shadow below stuck dates (`updateStuckMonthHeaders()`), and restored vibrant accents.
-2. **Pure-GPU `+` Morph & Empty-Space Log Sheet**: Compositor-only `#modalMorphSurface` expanding from `#navAddBtn` into the lowered `#overlay` sheet, closing both dialog & keyboard when clicking empty space above or below.
-3. **Calendar, Watchlist, Profile, Media Wall & Deep Card**: Seamless Calendar header with top-right `#calTodayBtn`, restored `130px` Upcoming cards, `78×78px` spacious Profile header, Calendar-matched Media Wall header with `#wallSeg` white spring filter + poster-only morph zoom (`#wallZoomWrap`), and single primary `#deepAgeChip` below `#deepTitle` without multi-country `#deepAgeSec`.
-4. **Android Recents Resume Fix (`MainActivity.java`)**: One-time `preferredDisplayModeId` (`displayModeApplied`), `setOffscreenPreRaster(true)`, `RENDERER_PRIORITY_IMPORTANT`, and `postInvalidateOnAnimation()` on resume.
+## 2. Key Changes Inside Current Baseline (`v2.2.3`)
+1. **Seamless Android Status Bar (`#111318`) & Gesture Bar (`#191C20`)**: `MainActivity.configureSystemWindow()` renders `#111318` behind the top status bar inset (compatible with both Android <=14 `setStatusBarColor` and Android 15/16 edge-to-edge) and `#191C20` behind the bottom navigation gesture bar, alongside updated `colors.xml`, `capacitor.config.json`, and `manifest.json`.
+2. **Dynamic Overlay Status Bar Sync (`syncSystemBarColor()`)**: `LoggerNativeBridge.setStatusBarColor(hex)` switches the top bar cleanly to `#191C20` while `#overlay` or `#deepOverlay` is open and restores `#111318` on close.
 
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 12`** and **`v2.2.3`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/12.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 13`** and **`v2.2.4`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/13.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.

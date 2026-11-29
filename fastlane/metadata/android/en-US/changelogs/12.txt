@@ -1,0 +1,4 @@
+- Matched Android native status bar (#111318) seamlessly with app headers across all Android versions including Android 15/16 edge-to-edge
+- Matched Android navigation gesture bar, window background, and splash colors to #191C20 app background
+- Added dynamic status bar color syncing (#191C20) when opening full-screen Log Entry and Deep Info Card overlays
+- Synced PWA manifest theme_color (#111318) and background_color (#191C20)

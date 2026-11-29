@@ -9,6 +9,10 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Web PWA & Android APK `v2.2.3` (Seamless Android Status Bar `#111318` & Gesture Bar `#191C20` Integration)
+- **Native Android System Bar Color Matching (`MainActivity.java`, `colors.xml`, `capacitor.config.json`)**: Updated `configureSystemWindow()` with a dual-zone `contentView` background drawable (paints `#111318` behind the top `bars.top` status-bar inset even on Android 15/16 edge-to-edge and `#191C20` across app/bottom navigation insets), updated `setStatusBarColor` / `setNavigationBarColor` / `WebView` / `logger_bg` / `capacitor.config.json` accordingly, and synced `manifest.json` (`theme_color: #111318`, `background_color: #191C20`).
+- **Dynamic Overlay Status Bar Sync (`MainActivity.java`, `index.html`)**: Exposed `LoggerNativeBridge.setStatusBarColor(hex)` and `syncSystemBarColor(hex)` so opening `#overlay` or `#deepOverlay` switches the status bar smoothly to `#191C20` and restores `#111318` on close.
+
 ### November 2026 — Web PWA & Android APK `v2.2.2` (Dark Slate Chrome, Pure-GPU FAB Morph, Seamless Calendar/Media Wall & Recents Resume Fix)
 - **Dark Slate Surfaces & Scroll Shadow Polish (`index.html`)**: Updated app canvas to `#191C20` (`--bg2: #20242A`, `--bg3: #272C33`, `--bg4: #313740`), solid `#111318` non-blurred headers & opaque bottom nav/FAB, and `#23272D` `.month-header` separators; moved Diary scroll shadow from `#logStickyHeader` onto `.month-header.is-stuck` (`updateStuckMonthHeaders()`).
 - **Pure-GPU `+` Button Morph & Lower Log Modal (`index.html`)**: Added compositor-only `#modalMorphSurface` + `#modalMorphTint` squircle expansion from `#navAddBtn` into the lower-positioned borderless `#overlay` Log sheet (`padding-top: 58px`), with empty-space click dismissal closing both the modal and keyboard cleanly.

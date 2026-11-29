@@ -2,7 +2,7 @@
   "appId": "com.atomyn.logger",
   "appName": "Logger",
   "webDir": "www",
-  "backgroundColor": "#0d0d0f",
+  "backgroundColor": "#191C20",
   "server": {
     "androidScheme": "https"
   },

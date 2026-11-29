@@ -4,8 +4,8 @@
   "description": "Your personal media diary",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f0f0f",
-  "theme_color": "#0f0f0f",
+  "background_color": "#191C20",
+  "theme_color": "#111318",
   "orientation": "portrait",
   "icons": [
     {
