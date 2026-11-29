@@ -1,0 +1,4 @@
+- Balanced middleground row spacing (66px rows, 35x52px posters) across both Diary and Watchlist lists
+- Increased top clearance and vertical spacing inside the edge-to-edge Log Entry modal
+- Removed UI haptics across web and native Android
+- Fixed Log Entry search input keyboard opening and focus handling on Android

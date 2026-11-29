@@ -6,7 +6,6 @@ import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Display;
-import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -127,10 +126,8 @@ public class MainActivity extends BridgeActivity {
         int darkBg = Color.parseColor("#0d0d0f");
         WindowCompat.setDecorFitsSystemWindows(window, false);
         window.getDecorView().setBackgroundColor(darkBg);
-        window.getDecorView().setHapticFeedbackEnabled(true);
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().setBackgroundColor(darkBg);
-            getBridge().getWebView().setHapticFeedbackEnabled(true);
         }
         window.setStatusBarColor(darkBg);
         window.setNavigationBarColor(darkBg);
@@ -157,87 +154,20 @@ public class MainActivity extends BridgeActivity {
     }
 
     /**
-     * Exposes native Android bridges for immediate IME dismissal and crisp hardware waveform
-     * haptics (replacing legacy motor buzzes with OS-calibrated HapticFeedbackConstants).
+     * Exposes native Android bridge for immediate IME dismissal.
      */
     private void setupNativeImeBridge() {
         try {
             if (getBridge() != null && getBridge().getWebView() != null) {
-                getBridge().getWebView().setHapticFeedbackEnabled(true);
                 getBridge().getWebView().addJavascriptInterface(new Object() {
                     @JavascriptInterface
                     public void hideKeyboard() {
                         runOnUiThread(() -> hideSoftKeyboardNative());
                     }
-
-                    @JavascriptInterface
-                    public void triggerHaptic(String style) {
-                        runOnUiThread(() -> performNativeHaptic(style));
-                    }
                 }, "LoggerNativeBridge");
             }
         } catch (Throwable ignored) {
         }
-    }
-
-    private void performNativeHaptic(String style) {
-        Window window = getWindow();
-        if (window == null) {
-            return;
-        }
-        View webView = (getBridge() != null) ? getBridge().getWebView() : null;
-        View target = (webView != null) ? webView : window.getDecorView();
-        if (target == null) {
-            return;
-        }
-        target.setHapticFeedbackEnabled(true);
-
-        int constant;
-        String kind = (style == null) ? "tick" : style;
-        switch (kind) {
-            case "scrub":
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    constant = HapticFeedbackConstants.SEGMENT_FREQUENT_TICK;
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                    constant = HapticFeedbackConstants.TEXT_HANDLE_MOVE;
-                } else {
-                    constant = HapticFeedbackConstants.CLOCK_TICK;
-                }
-                break;
-            case "toggleOn":
-                constant = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-                    ? HapticFeedbackConstants.TOGGLE_ON
-                    : HapticFeedbackConstants.CONTEXT_CLICK;
-                break;
-            case "toggleOff":
-                constant = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-                    ? HapticFeedbackConstants.TOGGLE_OFF
-                    : HapticFeedbackConstants.CLOCK_TICK;
-                break;
-            case "confirm":
-                constant = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
-                    ? HapticFeedbackConstants.CONFIRM
-                    : HapticFeedbackConstants.CONTEXT_CLICK;
-                break;
-            case "reject":
-                constant = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
-                    ? HapticFeedbackConstants.REJECT
-                    : HapticFeedbackConstants.CONTEXT_CLICK;
-                break;
-            case "tap":
-                constant = HapticFeedbackConstants.CONTEXT_CLICK;
-                break;
-            case "soft":
-                constant = HapticFeedbackConstants.CLOCK_TICK;
-                break;
-            case "tick":
-            default:
-                constant = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-                    ? HapticFeedbackConstants.SEGMENT_TICK
-                    : HapticFeedbackConstants.CLOCK_TICK;
-                break;
-        }
-        target.performHapticFeedback(constant, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
     }
 
     private void hideSoftKeyboardNative() {

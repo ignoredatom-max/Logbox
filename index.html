@@ -1238,10 +1238,10 @@ body::before{
   text-transform:none;
 }
 
-/* ── ROW — Letterboxd exact layout ───────────── */
+/* ── ROW — Balanced middleground spacing ──────── */
 .row{
   display:flex;align-items:center;
-  padding:5px 0 5px 12px;   /* compact vertical rhythm */
+  padding:7px 0 7px 12px;   /* balanced vertical rhythm */
   border-bottom:none;
   position:relative;
   cursor:pointer;
@@ -1251,7 +1251,7 @@ body::before{
 }
 .row-sep{
   position:absolute;
-  left:103px;
+  left:105px;
   right:0;
   bottom:0;
   height:1px;
@@ -1272,7 +1272,7 @@ body::before{
 /* RIGHT colour bar (type indicator) */
 .row::before{
   content:'';position:absolute;
-  right:0;top:6px;bottom:6px;
+  right:0;top:7px;bottom:7px;
   width:3px;border-radius:2px 0 0 2px;
 }
 .row.movie::before  {background:var(--red);}
@@ -1281,11 +1281,11 @@ body::before{
 
 /* Date box — tight like Letterboxd, no background fill, thin font */
 .row-day{
-  width:38px;height:44px;
+  width:39px;height:46px;
   background:transparent;
   border-radius:6px;
   display:flex;align-items:center;justify-content:center;
-  font-size:17px;font-weight:300;
+  font-size:17.5px;font-weight:300;
   color:var(--text3);
   flex-shrink:0;
   letter-spacing:-0.4px;
@@ -1293,20 +1293,20 @@ body::before{
   border:1px solid rgba(255,255,255,0.12);
 }
 
-/* Poster — exact Letterboxd proportions */
+/* Poster — balanced middleground proportions */
 .row-thumb{
-  width:34px;height:50px;
+  width:35px;height:52px;
   object-fit:cover;border-radius:4px;
   background:var(--bg3);flex-shrink:0;display:block;
-  margin-left:9px;
+  margin-left:10px;
   box-shadow:0 2px 8px rgba(0,0,0,0.4);
 }
 .row-thumb-ph{
-  width:34px;height:50px;
+  width:35px;height:52px;
   background:linear-gradient(145deg, rgba(34, 34, 42, 0.95), rgba(18, 18, 22, 0.98));
   border:1px solid rgba(255, 255, 255, 0.08);border-radius:4px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  flex-shrink:0;margin-left:9px;box-shadow:0 2px 8px rgba(0,0,0,0.4);
+  flex-shrink:0;margin-left:10px;box-shadow:0 2px 8px rgba(0,0,0,0.4);
   box-sizing:border-box;overflow:hidden;
 }
 
@@ -1375,7 +1375,7 @@ body::before{
   text-decoration:none;
 }
 .row-year{font-size:13px;color:var(--text3);font-weight:400;margin-left:6px}
-.row-meta{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
+.row-meta{display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap}
 
 /* Rating badges */
 .rating-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;letter-spacing:0.3px}
@@ -1729,9 +1729,9 @@ body::before{
 }
 .modal-handle{display:none;}
 .modal-inner{
-  padding:calc(18px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  padding:calc(34px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
 }
-.modal-title-row{display:flex;align-items:center;gap:4px;margin-bottom:16px}
+.modal-title-row{display:flex;align-items:center;gap:4px;margin-bottom:20px}
 .modal-title{font-size:20px;font-weight:800;letter-spacing:-0.5px;flex:1;min-width:0}
 .modal-fav-btn{
   width:32px;height:32px;border-radius:8px;
@@ -1812,6 +1812,10 @@ body::before{
 .date-input:focus{border-color:var(--border2)}
 .lbl{font-size:11px;font-weight:700;color:var(--text3);margin-bottom:6px;display:block;letter-spacing:0.4px;text-transform:uppercase}
 .field{margin-bottom:12px}
+.modal .field{margin-bottom:15px}
+.modal .modal-side-row{margin-bottom:15px}
+.modal .modal-side-row .field{margin-bottom:0}
+.modal .actions{margin-top:26px}
 
 /* ── SEARCH & TYPE DROPDOWN ROW ── */
 .type-search-row{
@@ -2199,7 +2203,7 @@ textarea.inp.review-inp:focus{
 }
 .wl-row-sep{
   position:absolute;
-  left:56px;
+  left:57px;
   right:0;
   bottom:0;
   height:1px;
@@ -2209,7 +2213,7 @@ textarea.inp.review-inp:focus{
 }
 .wl-card-content{
   display:flex;align-items:center;gap:0;
-  padding:5px 10px 5px 12px;width:100%;box-sizing:border-box;
+  padding:7px 10px 7px 12px;width:100%;box-sizing:border-box;
   background:var(--bg);
   position:relative;z-index:2;
   border-radius:0;
@@ -2218,7 +2222,7 @@ textarea.inp.review-inp:focus{
   will-change:transform;
 }
 .wl-card-content::before{
-  content:'';position:absolute;right:0;top:6px;bottom:6px;width:3px;
+  content:'';position:absolute;right:0;top:7px;bottom:7px;width:3px;
   border-radius:2px 0 0 2px;
   pointer-events:none;
 }
@@ -2274,8 +2278,8 @@ textarea.inp.review-inp:focus{
   margin-bottom:0;
   box-sizing:border-box;
 }
-.wl-thumb{width:34px;height:50px;object-fit:cover;border-radius:4px;background:var(--bg3);flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:block;}
-.wl-ph{width:34px;height:50px;background:var(--bg3);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
+.wl-thumb{width:35px;height:52px;object-fit:cover;border-radius:4px;background:var(--bg3);flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:block;}
+.wl-ph{width:35px;height:52px;background:var(--bg3);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
 .wl-info{flex:1;min-width:0;padding:0 8px 0 10px;}
 .wl-title{font-size:15px;font-weight:700;white-space:nowrap;letter-spacing:-0.3px;cursor:pointer;line-height:1.2;display:inline;color:var(--text);}
 .wl-title:hover{color:var(--text);}
@@ -7340,7 +7344,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico" style="color:var(--green);background:rgba(0,197,102,0.12);border-color:rgba(0,197,102,0.25)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.0 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.1 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -7436,7 +7440,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             </div>
           </div>
           <div class="search-box" id="searchBox">
-            <input class="search-inp" id="searchInp" type="text" inputmode="search" placeholder="Start typing…" autocomplete="off" virtualkeyboardpolicy="manual">
+            <input class="search-inp" id="searchInp" type="text" inputmode="search" placeholder="Start typing…" autocomplete="off">
             <div class="spin" id="spin"></div>
             <div class="dropdown" id="dropdown"></div>
           </div>
@@ -7660,51 +7664,6 @@ function getNativePlugin(name){
   return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null;
 }
 
-let _lastHapticAt = 0;
-/**
- * Dispatches crisp, low-latency hardware haptic waveforms on Android via LoggerNativeBridge
- * (avoiding buzzy motor vibrations) and tiny micro-taps on touch Web browsers.
- */
-function haptic(style = 'tick'){
-  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-  if(now - _lastHapticAt < 22) return;
-  _lastHapticAt = now;
-  try {
-    if(IS_NATIVE_APP && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.triggerHaptic === 'function'){
-      window.LoggerNativeBridge.triggerHaptic(style);
-      return;
-    }
-  } catch(_){}
-  try {
-    if(!IS_NATIVE_APP && navigator.vibrate && window.matchMedia && window.matchMedia('(pointer: coarse)').matches){
-      const ms = (style === 'confirm' || style === 'reject') ? 4 : (style === 'tap' || style === 'toggleOn' || style === 'toggleOff' ? 3 : 2);
-      navigator.vibrate(ms);
-    }
-  } catch(_){}
-}
-window.haptic = haptic;
-
-(function initGlobalUiHaptics(){
-  if(window.__loggerGlobalHapticsBound) return;
-  window.__loggerGlobalHapticsBound = true;
-  document.addEventListener('click', (e) => {
-    const target = e.target && e.target.closest
-      ? e.target.closest('button, a.sheet-attr-card, [role="button"], .row, .wl-card, .fav-card, .upcoming-card, .pick-card, .deep-cast-card, .deep-sim-card, .coll-movie-row, .search-item, .cal-day:not(.cal-empty), .cal-year-tile, .cal-all-year-card, .cal-all-m-cell, .wall-item, .type-dd-opt')
-      : null;
-    if(!target) return;
-    if(target.hasAttribute('disabled') || target.closest('[data-haptic="none"]') || target.dataset.haptic === 'none') return;
-    if(e.target.closest('input, textarea, select')) return;
-
-    if(target.matches('.nav-add-btn, .btn-save, .share-dl-btn, .wall-share-btn, .modal-wl-btn')){
-      haptic('tap');
-    } else if(target.matches('.close-btn, .sheet-close-btn, .wall-close, .deep-close, .coll-close, .btn-cancel')){
-      haptic('soft');
-    } else {
-      haptic('tick');
-    }
-  }, { passive: true });
-})();
-
 function blobToBase64(blob){
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -7850,7 +7809,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.0';
+const NATIVE_APP_VERSION = '2.2.1';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest';
 
@@ -8818,7 +8777,6 @@ async function toggleFav(id,ev){
   if(ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
   const e=DATA.find(x=>x.id===id);if(!e)return;
   e.fav=!e.fav;
-  haptic(e.fav ? 'toggleOn' : 'toggleOff');
   await fsSave(e);
   renderLog();renderFavs();
   if(document.getElementById('page-profile')?.classList.contains('on')) renderProfile();
@@ -8828,7 +8786,6 @@ async function toggleFav(id,ev){
 async function delEntry(id,ev){
   if(ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
   if(!confirm('Delete this entry?')) return;
-  haptic('reject');
   closeDeepCard();
   await fsDelete(id);
   renderLog();renderFavs();
@@ -8843,7 +8800,6 @@ function toggleDeepTopPick(id){
   const picks = getPicks();
   const existingIdx = picks.findIndex(x => x.id === id || (cleanTitle(x.title) === cleanTitle(entry.title) && x.type === entry.type));
   if(existingIdx >= 0){
-    haptic('toggleOff');
     picks.splice(existingIdx, 1);
     savePicks(picks);
     toast('Removed from Top Picks', 'neutral');
@@ -8852,7 +8808,6 @@ function toggleDeepTopPick(id){
       toast('Maximum 5 picks allowed', 'neutral');
       return;
     }
-    haptic('toggleOn');
     picks.push(entry);
     savePicks(picks);
     toast('Added to Top Picks', 'success');
@@ -8903,7 +8858,6 @@ function renderFavs(){
 // Wire fav filter tabs
 document.querySelectorAll('[data-ff]').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    haptic('tick');
     document.querySelectorAll('[data-ff]').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');favFilter=btn.dataset.ff;renderFavs();
     updateSegIndicator(btn.closest('.seg'));
@@ -9068,7 +9022,6 @@ function initWatchlistDrag(e, handle){
   _wlIsDragging = true;
   document.body.classList.add('wl-dragging-active');
 
-  haptic('tap');
 
   const cardRect = card.getBoundingClientRect();
   const grabOffsetY = e.clientY - cardRect.top;
@@ -9137,12 +9090,10 @@ function initWatchlistDrag(e, handle){
       if(insertAfter){
         if(placeholder.previousElementSibling !== targetSibling){
           container.insertBefore(placeholder, targetSibling.nextSibling);
-          haptic('scrub');
         }
       } else {
         if(placeholder.nextElementSibling !== targetSibling){
           container.insertBefore(placeholder, targetSibling);
-          haptic('scrub');
         }
       }
     }
@@ -9379,7 +9330,6 @@ function undoWatchlistRemoval(item, originalIdx){
     }
   }
 
-  haptic('confirm');
   toast('Restored to Watchlist', 'watchlist', 2200);
 }
 window.undoWatchlistRemoval = undoWatchlistRemoval;
@@ -9526,7 +9476,6 @@ function onWlSwipePointerMove(e){
         if(ratio >= 1){
           if(!_wlSwipeActionLeftPill.classList.contains('is-active')){
             _wlSwipeActionLeftPill.classList.add('is-active');
-            haptic('scrub');
           }
         } else {
           _wlSwipeActionLeftPill.classList.remove('is-active');
@@ -9546,7 +9495,6 @@ function onWlSwipePointerMove(e){
         if(ratio >= 1){
           if(!_wlSwipeActionRightPill.classList.contains('is-active')){
             _wlSwipeActionRightPill.classList.add('is-active');
-            haptic('scrub');
           }
         } else {
           _wlSwipeActionRightPill.classList.remove('is-active');
@@ -9601,7 +9549,6 @@ function onWlSwipePointerUp(e){
 
   if(dx >= _wlSwipeThreshold){
     // Swiped RIGHT past threshold -> Log It!
-    haptic('confirm');
     content.style.transition = 'transform 0.25s cubic-bezier(.32,1,.23,1)';
     content.style.transform = 'translateX(0)';
     if(_wlSwipeActionLeftPill) _wlSwipeActionLeftPill.classList.remove('is-active');
@@ -9612,7 +9559,6 @@ function onWlSwipePointerUp(e){
     }, 130);
   } else if(dx <= -_wlSwipeThreshold){
     // Swiped LEFT past threshold -> Remove!
-    haptic('reject');
     content.style.transition = 'transform 0.2s ease-out';
     content.style.transform = 'translateX(-105%)';
 
@@ -9774,7 +9720,6 @@ function stepCalendarMonth(delta, animate = true){
   calMonth += step;
   if(calMonth > 11){ calMonth = 0; calYear++; }
   else if(calMonth < 0){ calMonth = 11; calYear--; }
-  haptic('tick');
   renderCalendar();
   if(animate) animateCalMonthTransition(step);
 }
@@ -10312,7 +10257,6 @@ window.addEventListener('load', () => {
 // ── FILTER/SORT ─────────────────────────────────────────
 document.querySelectorAll('#page-log .seg-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    haptic('tick');
     document.querySelectorAll('#page-log .seg-btn').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');filter=btn.dataset.f;_initialRenderDone=false;renderLog();
     updateSegIndicator(btn.closest('.seg'));
@@ -10323,7 +10267,6 @@ document.getElementById('sortSel').addEventListener('change',e=>{sortBy=e.target
 // Wire watchlist filter tabs
 document.querySelectorAll('[data-wlf]').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    haptic('tick');
     document.querySelectorAll('[data-wlf]').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');
     wlFilter = btn.dataset.wlf || 'all';
@@ -10380,7 +10323,6 @@ function navigateToHome(){
 
 document.querySelectorAll('.nav-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    haptic('tick');
     document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');
     updateNavIndicator(btn);
@@ -10473,7 +10415,6 @@ if(navAddBtn){
 document.getElementById('modalWlBtn')?.addEventListener('click', () => {
   const title = (mTitle || searchInp.value).trim();
   if(!title){
-    haptic('reject');
     searchInp.style.boxShadow = '0 0 0 2px var(--red)';
     setTimeout(() => searchInp.style.boxShadow = '', 900);
     searchInp.focus({ preventScroll: true });
@@ -10499,7 +10440,6 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
   };
   wl.unshift(item);
   saveWL(wl);
-  haptic('confirm');
   closeModal();
   renderWL();
   renderUpcoming();
@@ -11104,9 +11044,11 @@ document.addEventListener('click', (e) => {
   const inp = document.getElementById(id);
   if(inp){
     inp.addEventListener('focus', () => {
-      if(id === 'searchInp') closeTypeDropdown();
-      const ov = document.getElementById('overlay');
-      if(ov) ov.scrollTop = 0;
+      if(id === 'searchInp'){
+        closeTypeDropdown();
+        const ov = document.getElementById('overlay');
+        if(ov) ov.scrollTop = 0;
+      }
     });
   }
 });
@@ -11142,9 +11084,10 @@ function triggerSearchFocus(){
   if(!searchInp) return;
   if(overlay && (!overlay.classList.contains('show') || overlay.hasAttribute('inert'))) return;
   try {
-    searchInp.focus();
-    searchInp.click();
-    if('virtualKeyboard' in navigator){
+    if(document.activeElement !== searchInp){
+      searchInp.focus({ preventScroll: true });
+    }
+    if('virtualKeyboard' in navigator && typeof navigator.virtualKeyboard.show === 'function'){
       navigator.virtualKeyboard.show();
     }
   } catch(e){}
@@ -11307,7 +11250,6 @@ function initRatingBar(){
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       const rVal = +btn.dataset.r;
-      haptic('tick');
       updateSlider(rVal, false);
     });
   });
@@ -11327,7 +11269,6 @@ function initRatingBar(){
     try { bar.setPointerCapture(e.pointerId); } catch(err){}
     const idx = getRatingFromPointer(e);
     if(idx !== null && idx !== mRating){
-      haptic('scrub');
       updateSlider(idx, false);
     }
   });
@@ -11336,7 +11277,6 @@ function initRatingBar(){
     if(!isDraggingRating) return;
     const idx = getRatingFromPointer(e);
     if(idx !== null && idx !== mRating){
-      haptic('scrub');
       updateSlider(idx, false);
     }
   });
@@ -11353,7 +11293,7 @@ function initRatingBar(){
 
 // Fav
 document.getElementById('favBtn').addEventListener('click',()=>{
-  mFav=!mFav;document.getElementById('favBtn').classList.toggle('on',mFav);haptic(mFav ? 'toggleOn' : 'toggleOff');
+  mFav=!mFav;document.getElementById('favBtn').classList.toggle('on',mFav);
 });
 
 // Modal
@@ -11361,11 +11301,13 @@ const overlay=document.getElementById('overlay');
 function openModal(entry,prefill){
   overlay.removeAttribute('inert');
   overlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  void overlay.offsetHeight;
   if(!entry && !prefill && searchInp){
     searchInp.value = '';
     triggerSearchFocus();
     if(_searchFocusTimer) clearTimeout(_searchFocusTimer);
-    _searchFocusTimer = setTimeout(triggerSearchFocus, 50);
+    _searchFocusTimer = setTimeout(triggerSearchFocus, 60);
   }
   editId=entry?entry.id:null;
   mType=entry?entry.type:(prefill?prefill.type:'movie');
@@ -11493,7 +11435,6 @@ document.getElementById('confirmDeleteBtn')?.addEventListener('click', async () 
   const conf = document.getElementById('confirmOverlay');
   if(conf) conf.style.display = 'none';
   if(!editId) return;
-  haptic('reject');
   const idToDelete = editId;
   closeModal();
   await fsDelete(idToDelete);
@@ -11508,8 +11449,7 @@ document.getElementById('confirmDeleteBtn')?.addEventListener('click', async () 
 // Save
 document.getElementById('saveBtn').addEventListener('click',async()=>{
   const title=(mTitle||searchInp.value).trim();
-  if(!title){haptic('reject');searchInp.style.boxShadow='0 0 0 2px var(--red)';setTimeout(()=>searchInp.style.boxShadow='',900);searchInp.focus({ preventScroll: true });return;}
-  haptic('confirm');
+  if(!title){searchInp.style.boxShadow='0 0 0 2px var(--red)';setTimeout(()=>searchInp.style.boxShadow='',900);searchInp.focus({ preventScroll: true });return;}
   const statusVal = document.getElementById('fStatus').value;
   const isGameStarted = (mType==='game' && (statusVal==='started' || statusVal==='playing'));
 
@@ -17180,7 +17120,6 @@ function renderMovieWall(){
 
     el.addEventListener('click', () => {
       hideWallTooltip();
-      haptic('tap');
       if(entry && typeof openDeepCard === 'function'){
         openDeepCard(entry);
       }
