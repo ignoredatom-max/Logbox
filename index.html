@@ -1184,27 +1184,27 @@ button, input, select, textarea{font-family:var(--font-sans)}
   }
 }
 
-/* Favourites Back Button */
+/* Favourites Back Button (icon-only, borderless) */
 .favs-back-btn{
-  background:var(--bg2);
-  border:1px solid var(--border);
-  color:var(--text2);
-  border-radius:12px;
-  padding:6px 12px 6px 8px;
+  background:transparent;
+  border:none;
+  color:rgba(255,255,255,0.78);
+  border-radius:8px;
+  padding:0;
   cursor:pointer;
-  font-family:var(--font-sans);
-  font-size:11.5px;
-  font-weight:600;
-  display:flex;
+  display:inline-flex;
   align-items:center;
-  gap:4px;
-  transition:all 0.15s ease;
+  justify-content:center;
+  transition:color 0.15s ease, transform 0.15s ease;
+  width:32px;
   height:32px;
 }
+.favs-back-btn:hover{
+  color:#ffffff;
+}
 .favs-back-btn:active{
-  background:var(--bg3);
-  color:var(--text);
-  transform:scale(0.96);
+  color:#ffffff;
+  transform:scale(0.9);
 }
 .add-btn{
   background:var(--blue);color:#fff;border:none;padding:8px 18px;border-radius:14px;
@@ -1257,7 +1257,7 @@ button, input, select, textarea{font-family:var(--font-sans)}
 }
 .row-sep{
   position:absolute;
-  left:105px;
+  left:112px;
   right:0;
   bottom:0;
   height:1px;
@@ -1285,16 +1285,19 @@ button, input, select, textarea{font-family:var(--font-sans)}
 .row.series::before {background:var(--teal);}
 .row.game::before   {background:var(--green);}
 
-/* Date box — tight like Letterboxd, no background fill, thin font */
+/* Date box — square proportions (46x46), no background fill, thin font */
 .row-day{
-  width:39px;height:46px;
+  width:46px;height:46px;
   background:transparent;
-  border-radius:6px;
+  border-radius:7px;
+  padding:0 4px;
+  box-sizing:border-box;
   display:flex;align-items:center;justify-content:center;
   font-size:17.5px;font-weight:300;
   color:var(--text3);
   flex-shrink:0;
   letter-spacing:-0.4px;
+  line-height:1;
   font-variant-numeric:tabular-nums;
   border:1px solid rgba(255,255,255,0.12);
 }
@@ -1763,6 +1766,14 @@ button, input, select, textarea{font-family:var(--font-sans)}
 }
 .modal-title-row{display:flex;align-items:center;gap:4px;margin-bottom:20px}
 .modal-title{font-size:20px;font-weight:800;letter-spacing:-0.5px;flex:1;min-width:0}
+.modal-bottom-tools{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+  margin-top:16px;
+  padding-top:2px;
+}
 .modal-fav-btn{
   width:32px;height:32px;border-radius:8px;
   background:transparent;border:none;
@@ -2347,24 +2358,46 @@ body.wl-dragging-active{
   -webkit-user-select:none!important;
 }
 
-/* ── FAVOURITES ──────────────────────────────── */
-.fav-list-inner{padding:8px 16px}
+/* ── FAVOURITES (FLAT WATCHLIST / DIARY LIST STYLE) ── */
+.fav-list-inner{padding:0}
 .fav-card{
-  display:flex;align-items:center;gap:12px;
-  padding:12px;margin-bottom:8px;
-  background:var(--bg2);border-radius:14px;border:1px solid var(--border);
+  display:flex;align-items:center;gap:0;
+  padding:7px 10px 7px 12px;margin-bottom:0;
+  background:var(--bg);border-radius:0;border:none;
   animation:fadeUp 0.25s ease both;
   position:relative;overflow:hidden;
+  cursor:pointer;
+  transition:background 0.15s;
 }
-.fav-card::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;}
+.fav-card:active{background:var(--bg2)}
+.fav-card:active .row-title-wrap::after{background:linear-gradient(to right,transparent,var(--bg2));}
+.fav-card::before{content:'';position:absolute;right:0;top:7px;bottom:7px;width:3px;border-radius:2px 0 0 2px;pointer-events:none;}
 .fav-card.movie::before {background:var(--red);}
 .fav-card.series::before{background:var(--teal);}
 .fav-card.game::before  {background:var(--green);}
-.fav-thumb{width:44px;height:64px;object-fit:cover;border-radius:7px;background:var(--bg3);flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
-.fav-ph{width:44px;height:64px;background:var(--bg3);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-.fav-info{flex:1;min-width:0}
-.fav-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fav-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.fav-thumb{width:35px;height:52px;object-fit:cover;border-radius:4px;background:var(--bg3);flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:block;}
+.fav-ph{width:35px;height:52px;background:var(--bg3);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
+.fav-info{flex:1;min-width:0;padding:0 8px 0 10px}
+.fav-title{font-size:15px;font-weight:700;letter-spacing:-0.3px;white-space:nowrap;line-height:1.2;display:inline;color:var(--text)}
+.fav-card .rating-badge{
+  background:transparent !important;
+  border:none;
+  padding:0;
+  border-radius:0;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:0.15px;
+}
+.fav-row-sep{
+  position:absolute;
+  left:57px;
+  right:0;
+  bottom:0;
+  height:1px;
+  background:rgba(255,255,255,0.07);
+  pointer-events:none;
+}
+.fav-sub{font-size:11.5px;color:var(--text3)}
 
 /* ── SETTINGS SHEET ──────────────────────────── */
 .sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0);z-index:998;transition:background 0.3s;backdrop-filter:blur(0px);transition:all 0.3s}
@@ -6573,8 +6606,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
         <div class="header-sub" id="favsSub">Top rated titles</div>
       </div>
       <button class="favs-back-btn" onclick="document.getElementById('profileNavBtn').click()" aria-label="Back to Profile" title="Back to Profile">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        <span>Profile</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
     </div>
     <div class="toolbar" style="padding-top:2px;position:relative">
@@ -7350,7 +7382,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico" style="color:var(--green);background:rgba(0,197,102,0.12);border-color:rgba(0,197,102,0.25)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.5 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.6 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -7387,29 +7419,6 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="modal-inner">
       <div class="modal-title-row">
         <div class="modal-title" id="modalTitle">New Entry</div>
-        <button class="modal-date-btn" id="dateBtn" title="Change log date" aria-label="Change log date">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-        </button>
-        <button class="modal-fav-btn" id="favBtn" title="Favourite entry" aria-label="Favourite entry">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-          </svg>
-        </button>
-        <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Close modal" title="Close">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-      <div class="date-row" id="dateRow">
-        <div>
-          <div class="date-hint">Log date (rare)</div>
-          <div class="date-hint" id="dateRowSub">Defaults to today</div>
-        </div>
-        <input class="date-input" id="dateInp" type="date">
       </div>
       <div class="field">
         <div class="type-search-row">
@@ -7506,6 +7515,31 @@ body:not(.readonly) .profile-name{cursor:pointer;}
       <button class="btn-share" id="shareBtn" style="display:none"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>Share Card</button>
       <div class="modal-destructive-wrap" id="deleteEntryWrap" style="display:none">
         <button class="btn-delete-entry" id="deleteEntryBtn" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Remove from List</button>
+      </div>
+      <div class="date-row" id="dateRow" style="margin:12px 0 0">
+        <div>
+          <div class="date-hint">Log date (rare)</div>
+          <div class="date-hint" id="dateRowSub">Defaults to today</div>
+        </div>
+        <input class="date-input" id="dateInp" type="date">
+      </div>
+      <div class="modal-bottom-tools" id="modalBottomTools">
+        <button class="modal-date-btn" id="dateBtn" title="Change log date" aria-label="Change log date">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </button>
+        <button class="modal-fav-btn" id="favBtn" title="Favourite entry" aria-label="Favourite entry">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+        <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Close modal" title="Close">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -7829,7 +7863,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.5';
+const NATIVE_APP_VERSION = '2.2.6';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest';
 
@@ -8859,18 +8893,23 @@ function renderFavs(){
   el.innerHTML=favs.map((e,i)=>{
     const rKey=getEntryRatingKey(e);
     const isRewatch=isRewatchedEntry(e);
-    const badgeHtml=rKey
-      ? `<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`
-      : (isRewatch ? `<span class="pill pill-rewatched">${getPillLabel('rewatched',e.type,e)}</span>` : '');
+    const sKey=isRewatch?'rewatched':(e.status||'done');
+    const statusTxt=isRewatch?'Rewatched':((e.type==='game'&&(sKey==='started'||sKey==='playing'))?'Started':((sKey!=='done')?getPillLabel(sKey,e.type,e):''));
+    const rBadge=rKey?`<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`:(statusTxt?`<span class="row-status-label">${statusTxt}</span>`:'');
+    const typeIco=`<span class="row-type-ico">${getTypeIcon(e.type)}</span>`;
+    const seasonTag=(e.type==='series' && Number(e.lastSeason)>0)?` S${Number(e.lastSeason)}`:'';
+    const displayTitle=`${e.title}${seasonTag}`;
+    const noteIco=(!isRewatch && e.notes && e.notes.trim())?`<span class="note-icon" aria-label="Has review"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="6.5" x2="10.5" y2="6.5"></line><line x1="2" y1="9.5" x2="14" y2="9.5"></line><line x1="2" y1="12.5" x2="8.5" y2="12.5"></line></svg></span>`:'';
     const thumb=renderPosterHtml(e.poster, e.title, e.type, 'fav-thumb', 'fav-ph');
+    const hideSep=(i===favs.length-1);
     return `<div class="fav-card ${e.type}" onclick="event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})">
       ${thumb}
       <div class="fav-info">
-        <div class="fav-title">${e.title}</div>
-        <div class="fav-sub">${[e.year,e.genre].filter(Boolean).join(' · ')||'-'}</div>
-        ${badgeHtml ? `<div style="margin-top:5px">${badgeHtml}</div>` : ''}
+        <div class="row-title-wrap"><span class="fav-title">${displayTitle}</span>${e.year?`<span class="row-year">${e.year}</span>`:''}</div>
+        <div class="row-meta">${typeIco}${rBadge}${noteIco}</div>
       </div>
-      <button class="row-fav on" onclick="toggleFav(${e.id},event)" aria-label="Remove from Favourites">${renderFavHeartSvg(true, 18)}</button>
+      <button class="row-fav on" style="margin-right:4px" onclick="toggleFav(${e.id},event)" aria-label="Remove from Favourites">${renderFavHeartSvg(true, 16)}</button>
+      ${hideSep?'':'<div class="fav-row-sep"></div>'}
     </div>`;
   }).join('')+FOOTER;
 }
@@ -14156,7 +14195,16 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
 
   const actualPicks = Array.isArray(_legacyPicks) ? _legacyPicks : (picks || []);
   const topPicks = (actualPicks || []).slice(0, 5);
-  const topFavs = (favs || []).slice(0, 4);
+  const normPubType = (t) => {
+    const k = String(t || 'movie').toLowerCase();
+    return k === 'tv' ? 'series' : (k === 'film' ? 'movie' : k);
+  };
+  const isInTopPicks = (item) => topPicks.some(p =>
+    (item.id && p.id && item.id === p.id) ||
+    (cleanTitle(p.title || p.name) === cleanTitle(item.title || item.name) &&
+     normPubType(p.type || p.mediaType) === normPubType(item.type || item.mediaType))
+  );
+  const topFavs = (favs || []).filter(item => !isInTopPicks(item)).slice(0, 4);
   const recentLogs = [...entries].sort((a,b) => (b.id||0) - (a.id||0)).slice(0, 6);
 
   let html = '';
@@ -14194,9 +14242,11 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
         <div class="pub-favs-row-grid">
           ${topFavs.map(item => pubPosterCard(item, 'Favourite')).join('')}
         </div>
+      ` : (favs.length ? `
+        <div class="pub-empty-card">All saved favourites are featured in Top 5 Picks above.</div>
       ` : `
         <div class="pub-empty-card">No favourites selected yet.</div>
-      `}
+      `)}
     </section>
   `;
 

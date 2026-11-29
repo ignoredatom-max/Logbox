@@ -9,6 +9,12 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Web PWA & Android APK `v2.2.6` (Bottom-Right Modal Controls, Square Date Boxes, Flat Favourites & Deduplicated Public Overview)
+- **Bottom-Right Add/Edit Modal Tools (`index.html`)**: Moved `#dateBtn`, `#favBtn`, `#modalCloseBtn`, and expandable `#dateRow` from `.modal-title-row` into `.modal-bottom-tools` at the bottom-right of `#overlay`.
+- **Square Diary Date Boxes (`index.html`)**: Widened `.row-day` from `39×46px` to `46×46px` (`box-sizing: border-box`, symmetric horizontal padding) and shifted `.row-sep` from `105px` to `112px`.
+- **Flat Favourites List & Icon-Only Back Button (`index.html`)**: Converted `.fav-card` / `#fav-list` (`renderFavs()`) to the flat edge-to-edge Watchlist/Diary row design (`35×52px` poster, `left: 57px` `.fav-row-sep`, label-only ratings, `S1` tags, 4-line review SVG) and made `.favs-back-btn` transparent borderless icon-only.
+- **Public Profile Deduplication (`index.html`)**: Filtered `topPicks` out of Overview's 4-card `topFavs` showcase inside `renderPublicOverview()` so Top 5 Picks never repeat right below in Favourites.
+
 ### November 2026 — Web PWA & Android APK `v2.2.5` (Single-Back Modal Dismiss, FAB Hover Fix & Public Profile Overhaul)
 - **Single-Back Dialog Dismissal with Open IME (`MainActivity.java`, `index.html`)**: Tracked non-programmatic IME visibility dismissal transitions in `configureSystemWindow()` -> `window.__onNativeImeHidden()`, guarded by recent non-input pointerdowns inside `#overlay`, so a single Android back swipe closes both the auto-opened keyboard and `#overlay` cleanly.
 - **Sticky `:hover` Fix on `+` Button (`index.html`)**: Scoped `.nav-add-btn:hover` inside `@media (hover: hover) and (pointer: fine)` and blurred `#navAddBtn` inside `cancelModalMorphAnims()` / `openModal()` so closing `#overlay` via Android back gesture always restores `#111318`.

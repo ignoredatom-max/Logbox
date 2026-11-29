@@ -1,0 +1,4 @@
+- Moved the calendar, favourite, and close action buttons to the bottom-right of the Add/Edit Entry dialog box.
+- Made Diary date boxes square (46x46px) with balanced internal padding and aligned inset row dividers (112px).
+- Restyled Favourites into the flat Watchlist/Diary list style with a borderless icon-only top-right back button.
+- Deduplicated Public Profile Overview favourites so titles shown in Top 5 Picks are excluded from the 4-card Favourites preview row.

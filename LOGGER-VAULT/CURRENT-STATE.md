@@ -1,6 +1,6 @@
 # 📊 Current State — Verified Project Status
 
-> **Status Date**: November 2026 (`Logger v2.2.5` / `versionCode 14`)
+> **Status Date**: November 2026 (`Logger v2.2.6` / `versionCode 15`)
 > **Tag**: `#status` `#project-state`
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-TASK]], [[Feature Inventory]], [[Known Issues]]
 
@@ -10,7 +10,7 @@ This document records the **verified ground-truth state** of the Logger Web PWA,
 
 ## 1. Verified Feature Status
 
-### ✅ Fully Implemented (`v2.2.5`)
+### ✅ Fully Implemented (`v2.2.6`)
 
 | Feature | Description | Primary Implementation |
 |---|---|---|
@@ -28,7 +28,7 @@ This document records the **verified ground-truth state** of the Logger Web PWA,
 | **Deep Media Info Card & Franchise Timeline** | Parallax hero backdrop, cast carousel, regional certifications (`US`/`GB`/`IN`/`JP`), IGDB game ratings, watch providers, exact identity matcher (`pickBestMediaMatch()`, self-healing IDs), and TMDB Franchise timeline sheet (`#collOverlay`) | `index.html` `openDeepCard()`, `openCollectionOverlay()`, `pickBestMediaMatch()` |
 | **Universal Search** | `280ms` debounced parallel search across TMDB movies/TV/collections, IGDB games (with acronym expansion), and local Diary entries | `index.html` `openDiarySearch()`, `closeDiarySearch()` |
 | **Compact SVG Settings Sheet** | `#settingsSheet` features Google Auth card, `2×2` SVG tile grid (`Refresh Data`, `Support`, `Download Backup`, `Restore Backup`), APK conditional `#checkUpdateBtn`, and high-contrast `var(--text)` TMDB/IGDB links | `index.html` `#settingsSheet`, `openSheet()`, `window.closeSheet` |
-| **Offline-First Storage & Service Worker** | `sw.js` (`logger-cache-v225`) caches Firebase `10.12.0` + `html2canvas` `1.4.1` Cache-First; Firestore uses `persistentLocalCache` (IndexedDB); `bootCacheRead()` + `lgr_last_uid` hydrate synchronously | `sw.js`, `index.html` `initializeFirestore()`, `bootCacheRead()`, `fsLoad()` |
+| **Offline-First Storage & Service Worker** | `sw.js` (`logger-cache-v226`) caches Firebase `10.12.0` + `html2canvas` `1.4.1` Cache-First; Firestore uses `persistentLocalCache` (IndexedDB); `bootCacheRead()` + `lgr_last_uid` hydrate synchronously | `sw.js`, `index.html` `initializeFirestore()`, `bootCacheRead()`, `fsLoad()` |
 | **Android APK (`com.atomyn.logger`) & Auto-Updates** | Signed release APK built cleanly with JDK 21 + Capacitor 8 + SDK 36; includes `WindowInsetsCompat` padding, `90–144Hz` ARR (`enableHighRefreshRate()`), native Google Sign-In/Clipboard/Share/Back bridges, Obtainium compatibility, custom GitHub Pages F-Droid repo (`/fdroid/repo`), and auto-pruning GitHub Releases | `android/`, `scripts/release-apk.ps1`, `.github/workflows/pages-and-fdroid.yml` |
 
 ---
