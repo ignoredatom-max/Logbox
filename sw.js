@@ -1,4 +1,4 @@
-const SW_CACHE = 'logger-cache-v219';
+const SW_CACHE = 'logger-cache-v220';
 const SHELL_ASSETS = [
   './',
   './index.html',

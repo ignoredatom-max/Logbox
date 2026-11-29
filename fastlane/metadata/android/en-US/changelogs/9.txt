@@ -1,0 +1,5 @@
+- Minimalist Editorial UI Overhaul: removed toolbar button outlines, moved Settings & Favourites heart into Profile header, and added monospace counters across Films/Series/Games
+- Redesigned Diary & Watchlist rows with compact Letterboxd rhythm, thin no-fill date boxes, label-only rating tags, inline series seasons (S1/S2), monochrome Rewatched/Started labels, and pure green Log It swipe reveal
+- Redesigned Deep Info Card with borderless sections divided by inset lines, India-only streaming OTT providers, colored rating hero, and 3:4 vertical squircle Cast portraits
+- Rebuilt Calendar into a full-screen one-swipe monthly view with faint adjacent-month spillover dates, day entries sheet, and any-year month picker
+- Redesigned Profile (identity header, editable bio, 5-pick single-row shelf, monochrome stats) and edge-to-edge borderless Log Entry modal

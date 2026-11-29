@@ -88,6 +88,7 @@ html.is-public-profile #page-public-profile.on {
   --sticky-top:96px;
   --sticky-header-height:96px;
   --font-sans:system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --font-mono:ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 html{background:var(--bg)}
 body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -308,481 +309,485 @@ body::before{
   stroke-width:2.5;
   display:block;
 }
-.seg-btn:active,.cal-nav-btn:active,.cal-today-pill:active,.icon-btn:active,.sort-btn:active,.btn-save:active,.btn-cancel:active,.btn-del:active{transform:scale(0.95);transition:transform 0.12s cubic-bezier(.32,1,.23,1);}
+.seg-btn:active,.cal-today-icon-btn:active,.cal-picker-cell:active,.icon-btn:active,.sort-btn:active,.btn-save:active,.btn-cancel:active,.btn-del:active{transform:scale(0.95);transition:transform 0.12s cubic-bezier(.32,1,.23,1);}
 
-/* ── CALENDAR ────────────────────────────────── */
-/* ── CALENDAR ────────────────────────────────── */
-.cal-toolbar{
-  padding:8px 14px 10px;
-  display:flex;align-items:center;justify-content:space-between;
-  border-bottom:1px solid rgba(255, 255, 255, 0.08);
-  gap:10px;
+/* ── CALENDAR (FULL SCREEN VERTICAL SCROLL) ──── */
+#page-calendar.on{
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  min-height:100dvh;
+  padding-bottom:0;
+  overflow:hidden;
+  background:var(--bg);
 }
-.cal-nav-btn{
-  background:rgba(255, 255, 255, 0.06);
-  border:1px solid rgba(255, 255, 255, 0.12);
-  color:#ffffff;
-  border-radius:50%;
+.cal-topbar{
+  flex-shrink:0;
+  padding:8px 16px 6px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:var(--bg);
+}
+.cal-month-trigger{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background:transparent;
+  border:none;
+  color:var(--text2);
+  cursor:pointer;
+  padding:2px 0;
+  font-family:var(--font-sans);
+  line-height:1;
+  transition:opacity 0.15s ease, transform 0.14s ease;
+}
+.cal-month-trigger:active{transform:scale(0.96);opacity:0.78;}
+.cal-month-name{
+  font-size:14.5px;
+  font-weight:600;
+  letter-spacing:-0.1px;
+  color:rgba(255,255,255,0.68);
+  line-height:1;
+}
+.cal-year-name{
+  font-size:14.5px;
+  font-weight:400;
+  color:rgba(255,255,255,0.42);
+  letter-spacing:0;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.cal-month-caret{
+  color:rgba(255,255,255,0.48);
+  display:block;
+  flex-shrink:0;
+  transition:transform 0.18s ease;
+}
+.cal-today-icon-btn{
+  background:transparent;
+  border:none;
+  color:var(--text2);
   width:34px;
   height:34px;
-  display:flex;
+  display:inline-flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  transition:all 0.15s ease;
   padding:0;
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
+  border-radius:10px;
+  transition:color 0.15s ease, background 0.15s ease, transform 0.14s ease;
 }
-.cal-nav-btn:hover{
-  background:rgba(255, 255, 255, 0.12);
-  border-color:rgba(255, 255, 255, 0.22);
-  transform:scale(1.04);
+.cal-today-icon-btn:hover{
+  color:var(--text);
+  background:rgba(255,255,255,0.06);
 }
-.cal-nav-btn:active{
-  background:rgba(255, 255, 255, 0.08);
-  transform:scale(0.92);
+.cal-today-box{
+  position:relative;
+  width:22px;
+  height:22px;
+  border:1.6px solid currentColor;
+  border-radius:5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
 }
-.cal-month-wrap{
-  display:flex;align-items:center;gap:8px;
+.cal-today-box::before,
+.cal-today-box::after{
+  content:'';
+  position:absolute;
+  top:-4px;
+  width:1.6px;
+  height:4px;
+  background:currentColor;
+  border-radius:1px;
 }
-.cal-month-label{
-  font-size:14px;font-weight:700;color:var(--text);letter-spacing:-0.2px;
-}
-.cal-today-pill{
-  background:rgba(255, 255, 255, 0.08);
-  border:1px solid rgba(255, 255, 255, 0.14);
-  color:#ffffff;
-  border-radius:999px;
-  padding:3px 9px;
-  font-size:10.5px;
-  font-weight:600;
-  cursor:pointer;
-  transition:all 0.15s ease;
-  letter-spacing:0.2px;
-}
-.cal-today-pill:hover{
-  background:rgba(255, 255, 255, 0.14);
-  border-color:rgba(255, 255, 255, 0.25);
-}
-.cal-today-pill:active{
-  transform:scale(0.94);
-  background:rgba(255, 255, 255, 0.1);
-}
-.cal-card{
-  background:rgba(22, 22, 26, 0.75);
-  border:1px solid rgba(255, 255, 255, 0.08);
-  border-radius:18px;
-  padding:12px 10px;
-  box-sizing:border-box;
-  backdrop-filter:blur(20px);
-  -webkit-backdrop-filter:blur(20px);
-  box-shadow:0 8px 30px rgba(0, 0, 0, 0.28);
-}
-.cal-weekdays{
+.cal-today-box::before{left:5px;}
+.cal-today-box::after{right:5px;}
+.cal-weekdays-bar{
+  flex-shrink:0;
   display:grid;
-  grid-template-columns:repeat(7,1fr);
-  gap:4px;
-  margin-bottom:6px;
-  border-bottom:1px solid rgba(255, 255, 255, 0.08);
-  padding-bottom:8px;
+  grid-template-columns:repeat(7, 1fr);
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  background:var(--bg);
 }
 .cal-weekday{
   text-align:center;
-  font-size:10px;
-  font-weight:700;
-  color:rgba(255, 255, 255, 0.38);
-  text-transform:uppercase;
-  letter-spacing:0.8px;
+  font-size:11px;
+  font-weight:500;
+  color:rgba(255,255,255,0.46);
+  letter-spacing:0.2px;
+  padding:6px 0 8px;
   line-height:1;
-  padding:2px 0;
+}
+.cal-scroll-area{
+  position:relative;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  padding-bottom:84px;
+  box-sizing:border-box;
+}
+#calMonthsStack{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  will-change:transform, opacity;
+}
+.cal-month-section{
+  width:100%;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
 }
 .cal-days-grid{
+  flex:1;
+  min-height:0;
   display:grid;
-  grid-template-columns:repeat(7,1fr);
-  gap:4px;
+  grid-template-columns:repeat(7, 1fr);
+  gap:0;
+  width:100%;
 }
 .cal-day{
-  height:56px;
+  min-height:0;
+  height:100%;
   box-sizing:border-box;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:flex-start;
-  border-radius:10px;
-  border:1px solid transparent;
-  background:transparent;
+  border-top:1px solid rgba(255,255,255,0.06);
+  border-right:1px solid rgba(255,255,255,0.06);
+  background:var(--bg);
   color:var(--text);
   cursor:pointer;
   position:relative;
-  padding:4px 2px 2px;
-  transition:background 0.15s ease, border-color 0.15s ease;
+  padding:6px 2px 4px;
+  gap:4px;
+  transition:background 0.14s ease;
 }
-.cal-day:hover{
-  background:rgba(255, 255, 255, 0.05);
+.cal-day:nth-child(7n){
+  border-right:none;
+}
+.cal-day:active{
+  background:rgba(255,255,255,0.05);
 }
 .cal-day.cal-empty{
   pointer-events:none;
   cursor:default;
+  background:var(--bg);
 }
-.cal-day.today{
-  border-color:transparent;
+.cal-day.cal-other-month .cal-day-num{
+  color:rgba(255,255,255,0.22);
+  font-weight:400;
 }
-.cal-day.today .cal-day-num{
-  color:#ffffff;
-  font-weight:700;
+.cal-day.cal-other-month .cal-media-wrap{
+  opacity:0.42;
 }
-.cal-day.today::after{
-  content:'';
-  position:absolute;
-  top:5px;
-  right:5px;
-  width:4px;
-  height:4px;
-  border-radius:50%;
-  background:rgba(255, 255, 255, 0.85);
-}
-.cal-day.selected{
-  background:rgba(255, 255, 255, 0.14);
-  border-radius:10px;
-  border-color:transparent;
-  box-shadow:inset 0 0 0 1.5px #ffffff, 0 3px 12px rgba(0, 0, 0, 0.4);
-  z-index:2;
-}
-.cal-day.selected .cal-day-num{
-  color:#ffffff;
-  font-weight:800;
+.cal-day.cal-other-month.has-media .cal-day-num{
+  color:rgba(255,255,255,0.34);
 }
 .cal-day-num{
-  font-size:11.5px;
+  font-size:12.5px;
   font-weight:500;
-  color:rgba(255, 255, 255, 0.45);
-  line-height:1;
+  color:rgba(255,255,255,0.78);
+  line-height:1.35;
   flex-shrink:0;
-  margin-bottom:3px;
-  transition:color 0.15s ease;
+  font-variant-numeric:tabular-nums;
+}
+.cal-day.today .cal-day-num{
+  background:#ffffff;
+  color:#0d0d0f;
+  font-weight:700;
+  border-radius:999px;
+  padding:1px 8px;
 }
 .cal-day.has-media .cal-day-num{
-  color:rgba(255, 255, 255, 0.75);
+  color:#ffffff;
   font-weight:600;
+}
+.cal-day.has-media.today .cal-day-num{
+  color:#0d0d0f;
 }
 .cal-media-wrap{
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
   justify-content:center;
   gap:2px;
-  height:28px;
   width:100%;
 }
 .cal-poster-thumb{
-  width:18px;
-  height:26px;
+  width:32px;
+  height:48px;
   border-radius:4px;
   object-fit:cover;
-  background:var(--bg4);
-  border:0.5px solid rgba(255,255,255,0.18);
-  box-shadow:0 1px 3px rgba(0,0,0,0.35);
+  background:var(--bg3);
+  border:0.5px solid rgba(255,255,255,0.16);
+  box-shadow:0 2px 6px rgba(0,0,0,0.42);
   flex-shrink:0;
   display:block;
 }
+.cal-media-wrap.is-multi .cal-poster-thumb,
+.cal-media-wrap.is-multi .cal-poster-ph{
+  width:21px;
+  height:31px;
+  border-radius:3px;
+}
 .cal-poster-ph{
-  width:18px;
-  height:26px;
+  width:32px;
+  height:48px;
   border-radius:4px;
-  background:var(--bg4);
+  background:var(--bg3);
   border:0.5px solid rgba(255,255,255,0.1);
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:9px;
+  font-size:10px;
   flex-shrink:0;
 }
 .cal-more-badge{
-  font-size:8px;
+  font-family:var(--font-mono);
+  font-size:9px;
   font-weight:700;
-  color:#ffffff;
-  background:rgba(255,255,255,0.16);
-  border:0.5px solid rgba(255,255,255,0.22);
+  color:rgba(255,255,255,0.88);
+  background:rgba(255,255,255,0.12);
   border-radius:4px;
-  padding:2px 3px;
-  line-height:1;
-  box-shadow:0 1px 3px rgba(0,0,0,0.3);
+  padding:1px 4px;
+  line-height:1.2;
   flex-shrink:0;
-  align-self:center;
 }
-.cal-day-header{
-  font-size:11px;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:1px;
-  color:var(--text3);
-  margin-bottom:10px;
-  padding:0 2px;
+
+/* ── DAY ENTRIES POPUP OVERLAY ───────────────── */
+.cal-day-overlay{
+  position:fixed;
+  inset:0;
+  z-index:920;
+  background:rgba(0,0,0,0.68);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
 }
-.cal-header-row{
+.cal-day-overlay.show{display:flex;}
+@media (min-width:600px){
+  .cal-day-overlay{align-items:center;padding:20px;}
+}
+.cal-day-sheet{
+  width:100%;
+  max-width:480px;
+  max-height:78dvh;
+  background:var(--bg);
+  border:1px solid rgba(255,255,255,0.11);
+  border-radius:20px 20px 0 0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.72);
+  animation:sheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width:600px){
+  .cal-day-sheet{border-radius:20px;}
+}
+@keyframes sheetUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.cal-day-sheet-hdr{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
+  padding:14px 16px 12px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  flex-shrink:0;
 }
-.cal-view-seg .seg-btn{
-  padding:0 10px;
-  font-size:11px;
-}
-.cal-nav-btn.is-hidden{
-  visibility:hidden;
-  pointer-events:none;
-}
-
-/* Yearly Calendar View */
-.cal-summary-row{
-  display:grid;
-  grid-template-columns:repeat(3, 1fr);
-  gap:8px;
-  margin-bottom:10px;
-}
-.cal-stat-box{
-  background:rgba(255,255,255,0.035);
-  border:1px solid rgba(255,255,255,0.07);
-  border-radius:12px;
-  padding:9px 10px;
-  text-align:center;
-}
-.cal-stat-val{
-  font-size:17px;
-  font-weight:800;
+.cal-day-sheet-title{
+  font-size:15px;
+  font-weight:700;
   color:var(--text);
-  letter-spacing:-0.3px;
-  font-variant-numeric:tabular-nums;
+  letter-spacing:-0.2px;
 }
-.cal-stat-lbl{
-  font-size:10px;
-  font-weight:600;
+.cal-day-sheet-sub{
+  font-size:11.5px;
   color:var(--text3);
-  text-transform:uppercase;
-  letter-spacing:0.6px;
   margin-top:2px;
 }
-.cal-type-legend{
-  display:flex;
+.cal-day-sheet-close{
+  background:transparent;
+  border:none;
+  color:rgba(255,255,255,0.72);
+  width:32px;
+  height:32px;
+  display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:12px;
-  flex-wrap:wrap;
-  padding:2px 4px 10px;
-  font-size:11px;
-  color:var(--text3);
+  cursor:pointer;
+  padding:0;
 }
-.cal-type-chip{
+.cal-day-sheet-close:hover{color:#ffffff;}
+.cal-day-sheet-body{
+  overflow-y:auto;
+  flex:1;
+  min-height:0;
+  padding:4px 0 18px;
+}
+
+/* ── MONTH & ANY-YEAR PICKER OVERLAY ─────────── */
+.cal-picker-overlay{
+  position:fixed;
+  inset:0;
+  z-index:930;
+  background:rgba(0,0,0,0.68);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+.cal-picker-overlay.show{display:flex;}
+.cal-picker-card{
+  width:100%;
+  max-width:340px;
+  background:var(--bg2);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:20px;
+  padding:16px;
+  box-shadow:0 24px 64px rgba(0,0,0,0.72);
+  animation:sheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cal-picker-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:14px;
+}
+.cal-picker-step{
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.06);
+  border:none;
+  color:var(--text);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.cal-picker-step:hover{background:rgba(255,255,255,0.12);}
+.cal-picker-year-btn{
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.1);
+  color:var(--text);
+  border-radius:10px;
+  padding:6px 14px;
+  font-size:15px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
   display:inline-flex;
   align-items:center;
   gap:5px;
-  font-variant-numeric:tabular-nums;
 }
-.cal-type-dot{
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  display:inline-block;
-}
-.cal-year-grid{
+.cal-picker-grid{
   display:grid;
   grid-template-columns:repeat(3, 1fr);
   gap:8px;
 }
-@media (min-width:600px){
-  .cal-year-grid{
-    grid-template-columns:repeat(4, 1fr);
-    gap:10px;
-  }
-}
-.cal-year-tile{
-  background:rgba(255,255,255,0.03);
+.cal-picker-cell{
+  position:relative;
+  background:rgba(255,255,255,0.04);
   border:1px solid rgba(255,255,255,0.07);
   border-radius:12px;
-  padding:8px 7px 7px;
+  padding:11px 6px;
+  color:var(--text2);
+  font-size:13px;
+  font-weight:600;
   cursor:pointer;
-  transition:background 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
-  text-align:left;
+  text-align:center;
+  transition:background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+.cal-picker-cell:hover{background:rgba(255,255,255,0.1);color:#ffffff;}
+.cal-picker-cell.is-active{
+  background:#ffffff;
+  color:#0d0d0f;
+  border-color:#ffffff;
+  font-weight:700;
+}
+.cal-picker-cell.has-logs::after{
+  content:'';
+  position:absolute;
+  bottom:4px;
+  left:50%;
+  transform:translateX(-50%);
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.55);
+}
+.cal-picker-cell.is-active.has-logs::after{
+  background:#0d0d0f;
+}
+.cal-picker-jump-row{
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px solid rgba(255,255,255,0.08);
+}
+.cal-picker-year-inp{
+  flex:1;
   min-width:0;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px;
+  padding:7px 10px;
+  color:var(--text);
+  font-size:13px;
+  font-family:var(--font-mono);
+  outline:none;
 }
-.cal-year-tile:hover{
-  background:rgba(255,255,255,0.07);
-  border-color:rgba(255,255,255,0.16);
+.cal-picker-year-go{
+  background:rgba(255,255,255,0.12);
+  border:none;
+  border-radius:10px;
+  padding:7px 14px;
+  color:#ffffff;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
 }
-.cal-year-tile:active{
-  transform:scale(0.96);
-}
-.cal-year-tile.is-current{
-  border-color:rgba(255,255,255,0.28);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.08);
-}
-.cal-year-tile.has-logs{
-  background:rgba(255,255,255,0.045);
-}
-.cal-year-tile-hdr{
+
+/* ── PROFILE FAVOURITES ICON SHORTCUT ─────────── */
+.profile-favs-row{
+  padding:2px 16px 10px;
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  margin-bottom:6px;
 }
-.cal-year-m-name{
-  font-size:10.5px;
-  font-weight:700;
-  letter-spacing:0.6px;
-  text-transform:uppercase;
-  color:var(--text2);
-}
-.cal-year-m-cnt{
-  font-size:10px;
-  font-weight:700;
-  padding:1px 6px;
-  border-radius:999px;
-  background:rgba(255,255,255,0.08);
-  color:var(--text);
-  font-variant-numeric:tabular-nums;
-}
-.cal-year-m-cnt.is-empty{
+.profile-favs-icon-btn{
   background:transparent;
-  color:var(--text4);
-}
-.cal-mini-days{
-  display:grid;
-  grid-template-columns:repeat(7, 1fr);
-  gap:2px;
-}
-.cal-mini-dot{
-  aspect-ratio:1 / 1;
-  border-radius:2px;
-  background:rgba(255,255,255,0.055);
-}
-.cal-mini-dot.is-empty{
-  background:transparent;
-}
-.cal-mini-dot.movie{ background:var(--red); opacity:0.88; }
-.cal-mini-dot.series{ background:var(--teal); opacity:0.9; }
-.cal-mini-dot.game{ background:var(--green); opacity:0.9; }
-.cal-mini-dot.mixed{ background:#ffffff; opacity:0.95; }
-.cal-mini-dot.heavy{ box-shadow:0 0 4px rgba(255,255,255,0.45); opacity:1; }
-
-/* All Time Archive View */
-.cal-all-years-list{
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-}
-.cal-all-year-card{
-  background:rgba(255,255,255,0.035);
-  border:1px solid rgba(255,255,255,0.08);
-  border-radius:14px;
-  padding:11px 11px 10px;
+  border:none;
+  padding:4px 2px;
   cursor:pointer;
-  transition:background 0.15s ease, border-color 0.15s ease;
+  color:var(--pink);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform 0.16s ease, opacity 0.15s ease;
 }
-.cal-all-year-card:hover{
-  background:rgba(255,255,255,0.06);
-  border-color:rgba(255,255,255,0.16);
-}
-.cal-all-year-top{
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:7px;
-}
-.cal-all-year-title{
-  font-size:17px;
-  font-weight:800;
-  color:var(--text);
-  letter-spacing:-0.3px;
-}
-.cal-all-year-meta{
-  font-size:11px;
-  font-weight:600;
-  color:var(--text3);
-  font-variant-numeric:tabular-nums;
-}
-.cal-all-ratio-bar{
-  height:4px;
-  border-radius:999px;
-  background:rgba(255,255,255,0.06);
-  overflow:hidden;
-  display:flex;
-  margin-bottom:9px;
-}
-.cal-all-ratio-seg{ height:100%; }
-.cal-all-months-strip{
-  display:grid;
-  grid-template-columns:repeat(12, 1fr);
-  gap:3px;
-}
-.cal-all-m-cell{
-  min-width:0;
-  border-radius:6px;
-  background:rgba(255,255,255,0.045);
-  border:1px solid rgba(255,255,255,0.05);
-  padding:5px 1px;
-  text-align:center;
-  cursor:pointer;
-  transition:transform 0.12s ease, border-color 0.15s ease;
-}
-.cal-all-m-cell:active{ transform:scale(0.92); }
-.cal-all-m-cell.active{
-  background:rgba(255,255,255,0.12);
-  border-color:rgba(255,255,255,0.22);
-}
-.cal-all-m-cell.peak{
-  background:rgba(191,90,242,0.22);
-  border-color:rgba(191,90,242,0.45);
-}
-.cal-all-m-lbl{
-  font-size:8.5px;
-  font-weight:700;
-  color:var(--text3);
-  text-transform:uppercase;
-  line-height:1;
-}
-.cal-all-m-num{
-  font-size:10.5px;
-  font-weight:800;
-  color:var(--text);
-  margin-top:3px;
-  line-height:1;
-  font-variant-numeric:tabular-nums;
-}
-.cal-all-m-cell:not(.active) .cal-all-m-num{
-  color:var(--text4);
-  font-weight:600;
-}
-
-/* ── PROFILE FAVOURITES SHORTCUT ──────────────── */
-.profile-favs-card{
-  margin:0 14px;
-  display:flex;align-items:center;justify-content:space-between;
-  background:var(--bg2);border:1px solid var(--border);
-  border-radius:14px;padding:12px 14px;
-  cursor:pointer;
-  transition:background 0.18s,transform 0.15s,box-shadow 0.15s;
-}
-.profile-favs-card:hover{background:var(--bg3);}
-.profile-favs-card:active{transform:scale(0.98);}
-.profile-favs-icon-box{
-  width:36px;height:36px;border-radius:10px;
-  background:rgba(255,45,85,0.12);
-  border:1px solid rgba(255,45,85,0.25);
-  display:flex;align-items:center;justify-content:center;
-  font-size:18px;
-}
-.profile-favs-title{
-  font-size:14px;font-weight:700;color:var(--text);
-}
-.profile-favs-subtitle{
-  font-size:11px;color:var(--text3);margin-top:1px;
-}
-.profile-favs-arrow{
-  color:var(--text3);font-size:18px;line-height:1;font-weight:600;
-}
+.profile-favs-icon-btn:hover{opacity:0.85;}
+.profile-favs-icon-btn:active{transform:scale(1.22);}
 
 /* ── PAGES ───────────────────────────────────── */
 .page{display:none;padding-bottom:110px;min-height:100vh}
@@ -971,19 +976,21 @@ body::before{
   align-items:flex-end;
 }
 .count-num{
-  font-size:18px;
+  font-family:var(--font-mono);
+  font-size:17.5px;
   font-weight:700;
-  letter-spacing:-0.5px;
+  letter-spacing:-0.6px;
   line-height:1;
   font-variant-numeric:tabular-nums;
   transition:all 0.3s;
 }
 .count-label{
+  font-family:var(--font-mono);
   font-size:9px;
   color:var(--text3);
-  margin-top:2px;
+  margin-top:3px;
   font-weight:600;
-  letter-spacing:0.5px;
+  letter-spacing:0.4px;
   text-transform:uppercase;
   display:inline-flex;
   align-items:center;
@@ -1084,44 +1091,40 @@ body::before{
   flex-shrink:0;
 }
 .tool-btn{
-  width:36px;
-  height:36px;
-  border-radius:50%;
-  background:rgba(255,255,255,0.06);
-  border:1px solid rgba(255,255,255,0.1);
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:transparent;
+  border:none;
   color:var(--text2);
   display:inline-flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
   position:relative;
-  transition:all 0.18s ease;
+  transition:color 0.18s ease, transform 0.16s ease;
   flex-shrink:0;
   padding:0;
   outline:none;
   box-sizing:border-box;
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
+  box-shadow:none;
 }
 .tool-btn svg{
-  color:var(--text2);
+  color:rgba(255,255,255,0.78);
   transition:color 0.18s ease, transform 0.18s ease;
   pointer-events:none;
 }
 .tool-btn:hover{
-  background:rgba(255,255,255,0.12);
-  border-color:rgba(255,255,255,0.2);
+  background:transparent;
   color:var(--text);
-  transform:translateY(-1px);
-  box-shadow:0 2px 8px rgba(0,0,0,0.25);
 }
 .tool-btn:hover svg{
-  color:var(--text);
-  transform:scale(1.06);
+  color:#ffffff;
+  transform:scale(1.08);
 }
 .tool-btn:active{
-  background:rgba(255,255,255,0.08);
-  transform:scale(0.92);
+  background:transparent;
+  transform:scale(0.9);
 }
 .tool-btn.sort-wrap{
   overflow:hidden;
@@ -1150,9 +1153,8 @@ body::before{
   }
   .seg-btn{ padding:0 9px; font-size:11px; }
   .tool-btn{
-    width:34px;
-    height:34px;
-    border-radius:50%;
+    width:32px;
+    height:32px;
   }
   .tool-btn svg{
     width:15px;
@@ -1169,9 +1171,8 @@ body::before{
   }
   .seg-btn{ padding:0 7px; font-size:10.5px; }
   .tool-btn{
-    width:31px;
-    height:31px;
-    border-radius:50%;
+    width:30px;
+    height:30px;
   }
   .tool-btn svg{
     width:14px;
@@ -1240,13 +1241,22 @@ body::before{
 /* ── ROW — Letterboxd exact layout ───────────── */
 .row{
   display:flex;align-items:center;
-  padding:9px 0 9px 12px;   /* left pad only */
-  border-bottom:1px solid var(--border);
+  padding:5px 0 5px 12px;   /* compact vertical rhythm */
+  border-bottom:none;
   position:relative;
   cursor:pointer;
   background:var(--bg);
   transition:background 0.15s;
   overflow:hidden;
+}
+.row-sep{
+  position:absolute;
+  left:103px;
+  right:0;
+  bottom:0;
+  height:1px;
+  background:rgba(255,255,255,0.07);
+  pointer-events:none;
 }
 .row:active{background:var(--bg2)}
 
@@ -1262,40 +1272,41 @@ body::before{
 /* RIGHT colour bar (type indicator) */
 .row::before{
   content:'';position:absolute;
-  right:0;top:8px;bottom:8px;
+  right:0;top:6px;bottom:6px;
   width:3px;border-radius:2px 0 0 2px;
 }
 .row.movie::before  {background:var(--red);}
 .row.series::before {background:var(--teal);}
 .row.game::before   {background:var(--green);}
 
-/* Date box — tight like Letterboxd */
+/* Date box — tight like Letterboxd, no background fill, thin font */
 .row-day{
   width:38px;height:44px;
-  background:var(--bg3);
+  background:transparent;
   border-radius:6px;
   display:flex;align-items:center;justify-content:center;
-  font-size:18px;font-weight:700;
-  color:var(--text2);
+  font-size:17px;font-weight:300;
+  color:var(--text3);
   flex-shrink:0;
-  letter-spacing:-1px;
-  border:1px solid var(--border);
+  letter-spacing:-0.4px;
+  font-variant-numeric:tabular-nums;
+  border:1px solid rgba(255,255,255,0.12);
 }
 
 /* Poster — exact Letterboxd proportions */
 .row-thumb{
-  width:36px;height:54px;
+  width:34px;height:50px;
   object-fit:cover;border-radius:4px;
   background:var(--bg3);flex-shrink:0;display:block;
-  margin-left:10px;
+  margin-left:9px;
   box-shadow:0 2px 8px rgba(0,0,0,0.4);
 }
 .row-thumb-ph{
-  width:36px;height:54px;
+  width:34px;height:50px;
   background:linear-gradient(145deg, rgba(34, 34, 42, 0.95), rgba(18, 18, 22, 0.98));
   border:1px solid rgba(255, 255, 255, 0.08);border-radius:4px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  flex-shrink:0;margin-left:10px;box-shadow:0 2px 8px rgba(0,0,0,0.4);
+  flex-shrink:0;margin-left:9px;box-shadow:0 2px 8px rgba(0,0,0,0.4);
   box-sizing:border-box;overflow:hidden;
 }
 
@@ -1364,10 +1375,29 @@ body::before{
   text-decoration:none;
 }
 .row-year{font-size:13px;color:var(--text3);font-weight:400;margin-left:6px}
-.row-meta{display:flex;align-items:center;gap:5px;margin-top:5px;flex-wrap:wrap}
+.row-meta{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
 
 /* Rating badges */
 .rating-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;letter-spacing:0.3px}
+.row .rating-badge{
+  background:transparent !important;
+  border:none;
+  padding:0;
+  border-radius:0;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:0.15px;
+}
+.row-status-label{
+  font-size:11.5px;
+  font-weight:600;
+  color:rgba(255,255,255,0.58);
+  letter-spacing:0.15px;
+  background:transparent;
+  border:none;
+  padding:0;
+  line-height:1.1;
+}
 .r-skip     {background:rgba(255,69,58,0.15);  color:var(--red)}
 .r-mediocre {background:rgba(255,159,10,0.15); color:var(--orange)}
 .r-decent   {background:rgba(0,180,216,0.15);  color:var(--teal)}
@@ -1385,7 +1415,16 @@ body::before{
 .pill-dropped {background:rgba(255,55,95,0.14);color:var(--pink)}
 .pill-rewatched{background:rgba(88,86,214,0.18);color:#7b79e8}
 
-.note-icon{font-size:11px;color:var(--text3);line-height:1}
+.note-icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--text3);
+  opacity:0.78;
+  line-height:1;
+  flex-shrink:0;
+  vertical-align:middle;
+}
 .row-type-ico{
   display:inline-flex;
   align-items:center;
@@ -1650,98 +1689,101 @@ body::before{
 .toast-icon.toast-cloud{background:rgba(0,180,216,0.2);color:#00b4d8;}
 .toast-icon.toast-link{background:rgba(191,90,242,0.2);color:#bf5af2;}
 
-/* ── MODAL ───────────────────────────────────── */
+/* ── MODAL (EDGE-TO-EDGE FULL SHEET, BORDERLESS ICONS) ── */
 .overlay{
-  display:flex;position:fixed;top:0;left:0;right:0;bottom:0;
-  width:100%;height:100%;height:100lvh;
+  display:flex;position:fixed;inset:0;
+  width:100%;height:100%;height:100dvh;
   background:rgba(0,0,0,0);
   z-index:999;
-  align-items:flex-start;
+  align-items:stretch;
   justify-content:center;
-  padding:0 12px calc(32px + env(safe-area-inset-bottom, 0px));
-  transition:background 0.25s ease, opacity 0.2s ease;
+  padding:0;
+  transition:background 0.22s ease, opacity 0.2s ease;
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   box-sizing:border-box;
   opacity:0;
   pointer-events:none;
 }
-.overlay.show{display:flex;opacity:1;pointer-events:auto;background:rgba(0,0,0,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+.overlay.show{display:flex;opacity:1;pointer-events:auto;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;}
 .modal{
-  background:var(--bg2);
-  border:1px solid rgba(255,255,255,0.12);
-  border-radius:28px;
+  background:var(--bg);
+  border:none;
+  border-radius:0;
   padding:0;
-  width:calc(100% - 12px);
-  max-width:500px;
-  max-height:calc(100lvh - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-  overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
-  animation:modalCardPop 0.26s cubic-bezier(.32,1,.23,1);
-  box-shadow:0 24px 64px rgba(0,0,0,0.75), 0 1px 0 rgba(255,255,255,0.08) inset;
+  width:100%;
+  max-width:540px;
+  min-height:100%;
+  overflow-y:visible;
+  animation:modalCardPop 0.22s cubic-bezier(.32,1,.23,1);
+  box-shadow:none;
   overscroll-behavior:contain;
   box-sizing:border-box;
   position:relative;
-  margin:calc(32px + env(safe-area-inset-top, 0px)) auto 0;
+  margin:0 auto;
   flex-shrink:0;
 }
 @keyframes modalCardPop{
-  from{transform:scale(0.95) translateY(-8px);opacity:0}
-  to{transform:scale(1) translateY(0);opacity:1}
+  from{transform:translateY(12px);opacity:0}
+  to{transform:translateY(0);opacity:1}
 }
 .modal-handle{display:none;}
-.modal-inner{padding:20px 18px 22px}
-.modal-title-row{display:flex;align-items:center;margin-bottom:16px}
-.modal-title{font-size:20px;font-weight:800;letter-spacing:-0.5px;flex:1}
+.modal-inner{
+  padding:calc(18px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+}
+.modal-title-row{display:flex;align-items:center;gap:4px;margin-bottom:16px}
+.modal-title{font-size:20px;font-weight:800;letter-spacing:-0.5px;flex:1;min-width:0}
 .modal-fav-btn{
-  width:34px;height:34px;border-radius:50%;
-  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);
+  width:32px;height:32px;border-radius:8px;
+  background:transparent;border:none;
   display:inline-flex;align-items:center;justify-content:center;
-  cursor:pointer;padding:0;color:rgba(255,255,255,0.45);
-  transition:all 0.18s ease;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  cursor:pointer;padding:0;color:rgba(255,255,255,0.52);
+  transition:color 0.16s ease, transform 0.14s ease;
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
 }
 .modal-fav-btn svg{
-  width:16px;height:16px;display:block;
+  width:17px;height:17px;display:block;
   stroke:currentColor;fill:none;
   transition:all 0.18s ease;
 }
 .modal-fav-btn:hover{
-  background:rgba(255,255,255,0.1);
-  color:rgba(255,255,255,0.8);
+  background:transparent;
+  color:#ffffff;
 }
 .modal-fav-btn.on{
-  background:rgba(255,255,255,0.18);
-  border-color:rgba(255,255,255,0.3);
-  color:#ffffff;
-  transform:scale(1.04);
+  background:transparent;
+  border:none;
+  color:var(--pink);
+  transform:scale(1.06);
 }
 .modal-fav-btn.on svg{
-  fill:#ffffff;
-  stroke:#ffffff;
+  fill:var(--pink);
+  stroke:var(--pink);
 }
-.modal-fav-btn:active{transform:scale(0.92)}
+.modal-fav-btn:active{transform:scale(0.9)}
 .modal-date-btn{
-  width:34px;height:34px;border-radius:50%;
-  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);
+  width:32px;height:32px;border-radius:8px;
+  background:transparent;border:none;
   display:inline-flex;align-items:center;justify-content:center;
-  cursor:pointer;padding:0;color:rgba(255,255,255,0.45);
-  margin-right:6px;transition:all 0.18s ease;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  cursor:pointer;padding:0;color:rgba(255,255,255,0.52);
+  transition:color 0.16s ease, transform 0.14s ease;
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
 }
 .modal-date-btn svg{
-  width:16px;height:16px;display:block;
+  width:17px;height:17px;display:block;
   stroke:currentColor;fill:none;
   transition:all 0.18s ease;
 }
 .modal-date-btn:hover{
-  background:rgba(255,255,255,0.1);
-  color:rgba(255,255,255,0.8);
+  background:transparent;
+  color:#ffffff;
 }
 .modal-date-btn.on{
   color:#ffffff;
-  background:rgba(255,255,255,0.18);
-  border-color:rgba(255,255,255,0.3);
+  background:transparent;
+  border:none;
 }
-.modal-date-btn:active{transform:scale(0.92)}
+.modal-date-btn:active{transform:scale(0.9)}
 .date-row{
   display:none;
   align-items:center;
@@ -2142,34 +2184,42 @@ textarea.inp.review-inp:focus{
   white-space:nowrap;
   user-select:none;
 }
-/* Watchlist rows — movie-card style */
-.wl-list-inner{padding:6px 14px}
+/* Watchlist rows — flat Diary list style (without date box), preserving swipe & drag */
+.wl-list-inner{padding:0}
 .wl-card{
   display:block;
-  padding:0;margin-bottom:6px;
-  background:var(--bg2);border-radius:14px;
-  border:1px solid var(--border);
+  padding:0;margin-bottom:0;
+  background:var(--bg);border-radius:0;
+  border:none;
   animation:fadeUp 0.25s ease both;
   position:relative;overflow:hidden;
-  transition:transform 0.18s cubic-bezier(.32,1,.23,1), box-shadow 0.18s ease, border-color 0.18s ease;
+  transition:transform 0.18s cubic-bezier(.32,1,.23,1), box-shadow 0.18s ease;
   user-select:none;-webkit-user-select:none;
   touch-action:pan-y;
 }
+.wl-row-sep{
+  position:absolute;
+  left:56px;
+  right:0;
+  bottom:0;
+  height:1px;
+  background:rgba(255,255,255,0.07);
+  pointer-events:none;
+  z-index:3;
+}
 .wl-card-content{
-  display:flex;align-items:center;gap:10px;
-  padding:7px 10px;width:100%;box-sizing:border-box;
-  background:var(--bg2);
+  display:flex;align-items:center;gap:0;
+  padding:5px 10px 5px 12px;width:100%;box-sizing:border-box;
+  background:var(--bg);
   position:relative;z-index:2;
-  border-radius:13px;
+  border-radius:0;
   overflow:hidden;
-  -webkit-mask-image:-webkit-radial-gradient(white, black);
   transform:translateX(0);
   will-change:transform;
-  box-shadow:2px 0 10px rgba(0,0,0,0.22);
 }
 .wl-card-content::before{
-  content:'';position:absolute;right:0;top:0;bottom:0;width:3px;
-  border-top-right-radius:13px;border-bottom-right-radius:13px;
+  content:'';position:absolute;right:0;top:6px;bottom:6px;width:3px;
+  border-radius:2px 0 0 2px;
   pointer-events:none;
 }
 .wl-card.movie .wl-card-content::before {background:var(--red);}
@@ -2183,16 +2233,17 @@ textarea.inp.review-inp:focus{
   z-index:1;pointer-events:none;
   box-sizing:border-box;
   width:100%;
+  opacity:0;
 }
 .wl-swipe-action-left{
   left:0;justify-content:flex-start;
   padding-left:14px;
-  background:linear-gradient(90deg, #10b981 0%, rgba(16,185,129,0.85) 60%, rgba(16,185,129,0.4) 100%);
+  background:linear-gradient(90deg, #00c566 0%, #00c566 65%, rgba(0,197,102,0.45) 100%);
 }
 .wl-swipe-action-right{
   right:0;justify-content:flex-end;
   padding-right:14px;
-  background:linear-gradient(270deg, #ef4444 0%, rgba(239,68,68,0.85) 60%, rgba(239,68,68,0.4) 100%);
+  background:linear-gradient(270deg, #ef4444 0%, #ef4444 65%, rgba(239,68,68,0.45) 100%);
 }
 .wl-swipe-pill{
   display:inline-flex;align-items:center;gap:6px;
@@ -2210,25 +2261,26 @@ textarea.inp.review-inp:focus{
 .wl-card.is-dragging{
   animation:none!important;
   opacity:0.96;
-  border-color:rgba(255,255,255,0.24);
-  box-shadow:0 24px 60px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.18);
-  transform:scale(1.025);
+  background:var(--bg2);
+  box-shadow:0 24px 60px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.16);
+  transform:scale(1.02);
   cursor:grabbing;
 }
 .wl-card-placeholder{
-  border-radius:14px;
-  border:2px dashed rgba(255,255,255,0.16);
-  background:rgba(255,255,255,0.02);
-  margin-bottom:6px;
+  border-radius:0;
+  border-top:1px dashed rgba(255,255,255,0.2);
+  border-bottom:1px dashed rgba(255,255,255,0.2);
+  background:rgba(255,255,255,0.03);
+  margin-bottom:0;
   box-sizing:border-box;
 }
-.wl-thumb{width:36px;height:52px;object-fit:cover;border-radius:7px;background:var(--bg3);flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.35)}
-.wl-ph{width:36px;height:52px;background:var(--bg3);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
-.wl-info{flex:1;min-width:0}
-.wl-title{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.3px;cursor:pointer;line-height:1.25;}
+.wl-thumb{width:34px;height:50px;object-fit:cover;border-radius:4px;background:var(--bg3);flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:block;}
+.wl-ph{width:34px;height:50px;background:var(--bg3);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
+.wl-info{flex:1;min-width:0;padding:0 8px 0 10px;}
+.wl-title{font-size:15px;font-weight:700;white-space:nowrap;letter-spacing:-0.3px;cursor:pointer;line-height:1.2;display:inline;color:var(--text);}
 .wl-title:hover{color:var(--text);}
-.wl-sub{font-size:12px;color:var(--text3);margin-top:2px;line-height:1.2}
-.wl-actions{display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wl-sub{font-size:11.5px;color:var(--text3);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wl-actions{display:flex;align-items:center;justify-content:center;flex-shrink:0;padding-right:4px;}
 .wl-drag-handle{
   width:36px;height:36px;border-radius:10px;
   background:transparent;border:none;
@@ -3419,80 +3471,63 @@ body.readonly .row{cursor:default}
 
 /* ── PROFILE PAGE ────────────────────────────── */
 .profile-header{
-  display:flex;flex-direction:column;align-items:center;
-  padding:8px 16px 16px;text-align:center;gap:8px;
+  display:flex;flex-direction:row;align-items:flex-start;
+  padding:14px 16px 8px;text-align:left;gap:14px;
   position:relative;
 }
-/* Mini sticky header shown when big header scrolls away */
-.profile-mini-header{
-  position:sticky;top:0;z-index:91;
-  background:var(--bg);
-  display:flex;align-items:center;gap:12px;
-  padding:10px 16px;
-  border-bottom:1px solid var(--border);
-  height:56px;
-  transform:translateY(-100%);
-  opacity:0;
-  transition:transform 0.22s ease, opacity 0.22s ease;
-  pointer-events:none;
-  margin-bottom:-56px;
+.profile-info{flex:1;min-width:0;}
+.profile-name-row{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
 }
-.profile-mini-header.visible{
-  transform:translateY(0);
-  opacity:1;
-  pointer-events:auto;
+.profile-corner-actions{
+  display:flex;align-items:center;gap:2px;flex-shrink:0;
 }
-.profile-mini-pfp,.profile-mini-pfp-ph{
-  width:36px;height:36px;border-radius:50%;
-  object-fit:cover;flex-shrink:0;
+.profile-corner-actions .tool-btn{
+  width:28px;height:28px;color:rgba(255,255,255,0.68);
 }
-.profile-mini-pfp-ph{
-  background:var(--bg3);border:2px solid var(--border2);
-  display:flex;align-items:center;justify-content:center;
-  font-size:14px;font-weight:800;color:var(--text2);
-}
-.profile-mini-name{font-size:15px;font-weight:700;color:var(--text);}
-.profile-pfp-wrap{position:relative;}
+.profile-corner-actions .tool-btn:hover{color:#ffffff;}
+.profile-pfp-wrap{position:relative;flex-shrink:0;}
 .profile-pfp,.profile-pfp-ph{
-  width:88px;height:88px;border-radius:50%;
+  width:68px;height:68px;border-radius:50%;
   object-fit:cover;
 }
 .profile-pfp-ph{
-  background:var(--bg3);border:2px solid var(--border2);
+  background:var(--bg3);border:1.5px solid var(--border2);
   display:flex;align-items:center;justify-content:center;
-  font-size:36px;font-weight:800;color:var(--text2);
+  font-size:28px;font-weight:800;color:var(--text2);
 }
-.profile-pfp{border:2px solid var(--border2);}
+.profile-pfp{border:1.5px solid var(--border2);}
 .profile-pfp-edit{
-  position:absolute;bottom:2px;right:2px;
+  position:absolute;bottom:0;right:0;
   background:var(--bg4);border:1px solid var(--border2);
-  border-radius:50%;width:24px;height:24px;
+  border-radius:50%;width:22px;height:22px;
   display:none;align-items:center;justify-content:center;
-  font-size:11px;cursor:pointer;
+  font-size:10px;cursor:pointer;
 }
 body:not(.readonly) .profile-pfp-edit{display:flex;}
-.profile-name{font-size:22px;font-weight:800;color:var(--text);margin-top:4px;}
+.profile-name{font-size:19px;font-weight:800;color:var(--text);line-height:1.2;letter-spacing:-0.3px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 body:not(.readonly) .profile-name{cursor:pointer;}
-body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
-.profile-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.profile-sub{font-size:11.5px;color:var(--text3);margin-top:3px;font-variant-numeric:tabular-nums;}
+.profile-bio{
+  font-size:12px;color:rgba(255,255,255,0.72);margin-top:5px;line-height:1.4;
+  word-break:break-word;cursor:pointer;
+}
+.profile-bio.is-empty{color:var(--text4);}
 .profile-section{padding:0 0 12px;}
 .profile-section-hdr{
   display:flex;align-items:center;justify-content:space-between;
-  padding:7px 16px;
-  background:var(--bg3);
-  border-top:1px solid var(--border2);
-  border-bottom:1px solid var(--border2);
-  margin-bottom:10px;
-}
-.profile-section-hdr-sticky{
-  position:sticky;top:0;z-index:10;
+  padding:12px 16px 8px;
+  background:transparent;
+  border-top:1px solid rgba(255,255,255,0.06);
+  border-bottom:none;
+  margin-bottom:4px;
 }
 .profile-section-title{
-  font-size:10px;font-weight:700;color:var(--text2);
-  text-transform:uppercase;letter-spacing:1.2px;
+  font-size:10.5px;font-weight:700;color:rgba(255,255,255,0.52);
+  text-transform:uppercase;letter-spacing:1.1px;
 }
 .profile-edit-btn{
-  font-size:11px;color:var(--blue);background:none;border:none;
+  font-size:11px;color:var(--text2);background:none;border:none;
   cursor:pointer;font-family:var(--font-sans);font-weight:600;
 }
 .profile-grid{
@@ -3501,14 +3536,29 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   padding:0 14px 10px;
 }
 .profile-grid::-webkit-scrollbar{display:none}
-.profile-grid .profile-card{flex:0 0 calc(33.33% - 10px);}
+.profile-grid .profile-card{flex:0 0 calc(26% - 4px);}
 
-/* top picks uses 3 col grid */
+/* Top Picks — 5 posters max fit in ONE single horizontal row with clean 2-line title */
 #topPicksGrid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
-  overflow:visible;padding:0 14px 10px;
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:6px;
+  overflow:visible;
+  padding:0 14px 12px;
 }
-#topPicksGrid .profile-card{flex:none;}
+#topPicksGrid .profile-card{flex:none;border-radius:8px;}
+#topPicksGrid .profile-card-info{padding:6px 5px 5px;}
+#topPicksGrid .profile-card-title{font-size:9.5px;line-height:1.2;margin-bottom:2px;-webkit-line-clamp:2;}
+#topPicksGrid .profile-card-badge{font-size:7.5px;padding:0;background:transparent !important;border-radius:0;font-weight:700;letter-spacing:0.1px;line-height:1.1;}
+#topPicksGrid .profile-card-badge.r-skip{color:var(--red) !important;}
+#topPicksGrid .profile-card-badge.r-decent,
+#topPicksGrid .profile-card-badge.r-mediocre{color:var(--teal) !important;}
+#topPicksGrid .profile-card-badge.r-excellent{color:var(--green) !important;}
+#topPicksGrid .profile-card-badge.r-peak{color:var(--purple) !important;}
+#topPicksGrid .profile-card-remove{top:3px;left:3px;width:18px;height:18px;}
+#topPicksGrid .profile-card-add{border-radius:7px;border-width:1.5px;font-size:8.5px;gap:2px;}
+#topPicksGrid .profile-card-add-ico{font-size:16px;}
+
 .profile-card{
   border-radius:10px;overflow:hidden;position:relative;
   aspect-ratio:2/3;cursor:pointer;
@@ -3518,64 +3568,72 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 .profile-card-ph{
   width:100%;height:100%;
   display:flex;align-items:center;justify-content:center;
-  font-size:32px;
+  font-size:24px;
 }
 .profile-card-overlay{
   position:absolute;inset:0;
-  background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,transparent 50%);
+  background:linear-gradient(to top,rgba(0,0,0,0.88) 0%,transparent 52%);
 }
 .profile-card-info{
-  position:absolute;bottom:0;left:0;right:0;padding:10px 10px 10px;
+  position:absolute;bottom:0;left:0;right:0;padding:8px 8px 8px;
 }
 .profile-card-title{
-  font-size:11px;font-weight:700;color:#fff;
-  line-height:1.2;margin-bottom:3px;
+  font-size:10.5px;font-weight:700;color:#fff;
+  line-height:1.2;margin-bottom:2px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .profile-card-badge{
-  font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;
+  font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:8px;
   display:inline-block;
 }
 .profile-card-type-bar{
-  position:absolute;top:0;right:0;bottom:0;width:3px;
+  position:absolute;top:0;right:0;bottom:0;width:2.5px;
 }
 .profile-card.movie .profile-card-type-bar{background:var(--red);}
 .profile-card.series .profile-card-type-bar{background:var(--teal);}
 .profile-card.game .profile-card-type-bar{background:var(--green);}
-.profile-card.movie:hover .profile-card-type-bar,.profile-card.movie:active .profile-card-type-bar{}
-.profile-card.series:hover .profile-card-type-bar,.profile-card.series:active .profile-card-type-bar{}
-.profile-card.game:hover .profile-card-type-bar,.profile-card.game:active .profile-card-type-bar{}
 .profile-card-remove{
   position:absolute;top:7px;left:7px;
-  background:rgba(0,0,0,0.6);border:none;color:#fff;
+  background:rgba(0,0,0,0.65);border:none;color:#fff;
   width:22px;height:22px;border-radius:50%;font-size:11px;
   cursor:pointer;display:none;align-items:center;justify-content:center;
 }
 .editing-picks .profile-card-remove{display:flex;}
 .profile-card-add{
-  border-radius:12px;border:2px dashed var(--border2);
+  border-radius:10px;border:1.5px dashed var(--border2);
   aspect-ratio:2/3;display:none;align-items:center;
-  justify-content:center;flex-direction:column;gap:6px;
-  cursor:pointer;color:var(--text3);font-size:11px;
+  justify-content:center;flex-direction:column;gap:4px;
+  cursor:pointer;color:var(--text3);font-size:10px;text-align:center;
 }
 .editing-picks .profile-card-add{display:flex;}
-.profile-card-add-ico{font-size:24px;}
+.profile-card-add-ico{font-size:22px;}
 .profile-divider{height:1px;background:var(--border);margin:0 14px 4px;}
 .profile-stats{display:flex;flex-direction:column;gap:10px;padding:0 14px 4px;}
-.pstat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:12px;overflow:hidden;}
+.pstat-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+}
 .pstat-big{
-  background:var(--bg2);padding:14px 8px;text-align:center;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:12px;
+  padding:11px 6px;
+  text-align:center;
 }
-.pstat-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.pstat-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .pstat-card{
-  background:var(--bg2);border-radius:12px;padding:14px;
-  border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);border-radius:14px;padding:13px;
+  border:1px solid rgba(255,255,255,0.07);
 }
-.pstat-card-title{font-size:9px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
-.pstat-val{font-size:22px;font-weight:800;color:#ffffff;line-height:1;}
-.pstat-lbl{font-size:9px;color:var(--text2);margin-top:5px;text-transform:uppercase;letter-spacing:0.3px;}
+.pstat-card-title{font-size:9.5px;font-weight:700;color:rgba(255,255,255,0.52);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.pstat-val{font-family:var(--font-mono);font-size:20px;font-weight:700;color:#ffffff;line-height:1;font-variant-numeric:tabular-nums;}
+.pstat-lbl{
+  font-family:var(--font-mono);font-size:9px;color:rgba(255,255,255,0.55);margin-top:5px;
+  text-transform:uppercase;letter-spacing:0.4px;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+}
+.pstat-dot{width:5px;height:5px;border-radius:50%;display:inline-block;flex-shrink:0;}
 
-/* ── PROFILE ACTIVITY GRAPH ──────────────────── */
+/* ── PROFILE ACTIVITY GRAPH (MONOCHROMATIC) ──── */
 .act-header-row{
   display:flex;
   align-items:center;
@@ -3586,8 +3644,8 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 }
 .act-range-selector{
   display:inline-flex;
-  background:var(--bg3);
-  border:1px solid var(--border);
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
   border-radius:20px;
   padding:2px;
   gap:2px;
@@ -3609,14 +3667,14 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   color:var(--text);
 }
 .act-range-btn.on{
-  background:var(--blue);
-  color:#ffffff;
+  background:#ffffff;
+  color:#0d0d0f;
   box-shadow:0 1px 4px rgba(0,0,0,0.3);
 }
 
 .act-breakdown-banner{
-  background:var(--bg3);
-  border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
   border-radius:10px;
   padding:7px 10px;
   margin-bottom:12px;
@@ -3637,8 +3695,9 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   gap:6px;
 }
 .act-breakdown-count{
-  color:var(--blue);
-  font-weight:800;
+  color:#ffffff;
+  font-family:var(--font-mono);
+  font-weight:700;
 }
 .act-breakdown-tags{
   display:flex;
@@ -3709,13 +3768,13 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   width:100%;
   max-width:28px;
   border-radius:4px 4px 0 0;
-  background:var(--blue);
+  background:rgba(255,255,255,0.72);
   position:relative;
   transition:all 0.2s cubic-bezier(.32,1,.23,1);
 }
 .act-bar-col:hover .act-bar-fill,
 .act-bar-col.selected .act-bar-fill{
-  background:#3b8aff;
+  background:#ffffff;
   opacity:1 !important;
 }
 .act-bar-count-badge{
@@ -3755,19 +3814,19 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   background:var(--bg3);
   border-top:1px solid var(--border2);
   border-bottom:1px solid var(--border2);
-  margin-bottom:12px;
+  margin-bottom:9px;
 }
 .upcoming-grid{
-  display:flex;gap:10px;
+  display:flex;gap:8px;
   overflow-x:auto;scrollbar-width:none;
-  padding:0 14px 14px;
+  padding:0 14px 10px;
 }
 .upcoming-grid::-webkit-scrollbar{display:none}
 .upcoming-card{
-  border-radius:16px;overflow:hidden;position:relative;
+  border-radius:14px;overflow:hidden;position:relative;
   border:1px solid var(--border);
   animation:fadeUp 0.3s ease both;
-  flex:0 0 130px;
+  flex:0 0 112px;
   background:var(--bg3);
 }
 .upcoming-poster-wrap{
@@ -3776,7 +3835,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 .upcoming-poster{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(0.45);}
 .upcoming-poster-ph{
   width:100%;height:100%;display:flex;align-items:center;
-  justify-content:center;font-size:22px;background:var(--bg4);
+  justify-content:center;font-size:20px;background:var(--bg4);
 }
 .upcoming-type-bar{
   position:absolute;top:0;right:0;bottom:0;width:3px;z-index:2;
@@ -3790,22 +3849,22 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 .upcoming-card.game:hover .upcoming-type-bar,.upcoming-card.game:active .upcoming-type-bar{}
 .upcoming-body{
   position:relative;z-index:1;
-  padding:8px 10px 10px;
-  margin-top:72px;
+  padding:7px 9px 8px;
+  margin-top:56px;
   background:rgba(20,20,20,0.55);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
-  border-radius:0 0 16px 16px;
+  border-radius:0 0 14px 14px;
 }
 .upcoming-title{
-  font-size:11px;font-weight:600;color:var(--text);
-  margin-bottom:6px;
+  font-size:10.5px;font-weight:600;color:var(--text);
+  margin-bottom:4px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  line-height:1.3;
-  height:2.6em;
+  line-height:1.28;
+  height:2.56em;
 }
 .upcoming-countdown-num{
-  font-size:22px;font-weight:800;color:var(--text);line-height:1;
+  font-size:18px;font-weight:800;color:var(--text);line-height:1;
 }
 .upcoming-countdown-lbl{
   font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;
@@ -3947,33 +4006,35 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   }
 }
 
-/* Pinned Close Button (Fixed Top-Right) */
+/* Pinned Close Button (Fixed Top-Right — Icon Only, Zero Box/Outline) */
 .deep-close{
   position:absolute;
   top:14px;
   right:14px;
   z-index:60;
-  width:36px;
-  height:36px;
-  border-radius:50%;
-  background:rgba(18,18,22,0.82);
-  border:1px solid rgba(255,255,255,0.18);
-  color:var(--text);
+  width:34px;
+  height:34px;
+  border-radius:0;
+  background:transparent;
+  border:none;
+  color:rgba(255,255,255,0.92);
   font-size:16px;
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
-  box-shadow:0 4px 16px rgba(0,0,0,0.6);
-  transition:all 0.18s;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  box-shadow:none;
+  filter:drop-shadow(0 1px 4px rgba(0,0,0,0.85));
+  transition:transform 0.18s, color 0.18s, opacity 0.18s;
   padding:0;
   line-height:1;
 }
 .deep-close:hover{
-  background:rgba(255,255,255,0.18);
-  transform:scale(1.05);
+  background:transparent;
+  color:#ffffff;
+  transform:scale(1.08);
 }
 .deep-close:active{
   transform:scale(0.92);
@@ -4078,51 +4139,60 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 
 .deep-chips-row{
   display:flex;
-  gap:6px;
+  gap:11px;
   flex-wrap:wrap;
   align-items:center;
   margin-top:6px;
 }
 .deep-chip{
-  font-size:10.5px;
-  font-weight:700;
-  padding:3px 9px;
-  border-radius:8px;
-  background:var(--bg3);
-  border:1px solid var(--border2);
-  color:var(--text2);
+  font-size:12px;
+  font-weight:600;
+  padding:0;
+  border-radius:0;
+  background:transparent;
+  border:none;
+  color:rgba(255,255,255,0.74);
   display:inline-flex;
   align-items:center;
   gap:4px;
   white-space:nowrap;
   line-height:1.3;
 }
+.deep-chip svg{
+  width:13px;
+  height:13px;
+  color:rgba(255,255,255,0.82);
+}
 .deep-chip.chip-score{
-  background:rgba(255,214,10,0.12);
-  color:var(--yellow);
-  border-color:rgba(255,214,10,0.3);
+  background:transparent;
+  color:rgba(255,255,255,0.88);
+  border:none;
 }
 .deep-chip.chip-age{
-  background:rgba(255,69,58,0.12);
-  color:var(--red);
-  border-color:rgba(255,69,58,0.3);
-  font-weight:800;
+  background:transparent;
+  color:rgba(255,255,255,0.88);
+  border:none;
+  font-weight:700;
 }
-.deep-chip.chip-type-movie{background:rgba(255,69,58,0.14);color:var(--red);border-color:rgba(255,69,58,0.35);}
-.deep-chip.chip-type-series{background:rgba(0,180,216,0.14);color:var(--teal);border-color:rgba(0,180,216,0.35);}
-.deep-chip.chip-type-game{background:rgba(0,197,102,0.14);color:var(--green);border-color:rgba(0,197,102,0.35);}
+.deep-chip.chip-type-movie,
+.deep-chip.chip-type-series,
+.deep-chip.chip-type-game{
+  background:transparent;
+  color:rgba(255,255,255,0.84);
+  border:none;
+}
 
-/* Main Body & Section Containers */
+/* Main Body & Section Containers (Free layout with inset dividers) */
 .deep-body{
-  padding:16px 16px 48px;
+  padding:8px 18px 48px;
   display:flex;
   flex-direction:column;
-  gap:24px;
+  gap:20px;
 }
 @media (min-width: 680px){
   .deep-body{
-    padding:20px 24px 56px;
-    gap:28px;
+    padding:12px 26px 56px;
+    gap:24px;
   }
 }
 .deep-content-container{
@@ -4131,39 +4201,72 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   gap:0;
 }
 .deep-sec{
-  background:var(--bg2);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:16px 18px;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  padding:18px 2px;
   position:relative;
-  overflow:hidden;
-  margin-bottom:20px;
-}
-.deep-sec:last-child{
+  overflow:visible;
   margin-bottom:0;
+}
+.deep-sec.has-top-divider::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:18px;
+  right:18px;
+  height:1px;
+  background:rgba(255,255,255,0.08);
+  pointer-events:none;
 }
 @media (min-width: 680px){
   .deep-sec{
-    padding:20px 24px;
-    margin-bottom:24px;
+    padding:20px 2px;
+    margin-bottom:0;
   }
 }
 .deep-sec-hdr{
   font-size:11px;
   font-weight:800;
-  color:var(--text3);
+  color:rgba(255,255,255,0.62);
   text-transform:uppercase;
-  letter-spacing:1px;
+  letter-spacing:1.05px;
   margin-bottom:12px;
   display:flex;
   align-items:center;
   gap:8px;
 }
 .deep-sec-hdr svg{
-  color:var(--blue);
+  color:rgba(255,255,255,0.88);
   width:15px;
   height:15px;
   flex-shrink:0;
+}
+#deepOverviewSec .deep-sec-hdr svg,
+#deepProvidersSec .deep-sec-hdr svg,
+#deepPersonalSec .deep-sec-hdr svg{
+  color:#ffffff;
+}
+#deepJourneySec .deep-sec-hdr svg,
+#deepAgeSec .deep-sec-hdr svg,
+#deepDetailsSec .deep-sec-hdr svg,
+#deepCastSec .deep-sec-hdr svg{
+  color:rgba(255,255,255,0.74);
+}
+#deepPlatformsSec .deep-sec-hdr svg,
+#deepSeasonsSec .deep-sec-hdr svg,
+#deepFranchiseSec .deep-sec-hdr svg,
+#deepMediaSec .deep-sec-hdr svg,
+#deepWebsitesSec .deep-sec-hdr svg{
+  color:rgba(255,255,255,0.58);
+}
+.deep-sec .deep-chip{
+  padding:5px 10px;
+  border-radius:8px;
+  background:rgba(255,255,255,0.05);
+  border:none;
+  color:rgba(255,255,255,0.82);
+  font-size:11.5px;
 }
 .deep-overview-text{
   font-size:13.5px;
@@ -4182,19 +4285,19 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 .deep-age-item{
   display:flex;
   flex-direction:column;
-  align-items:center;
+  align-items:flex-start;
   justify-content:center;
-  background:var(--bg3);
-  border:1px solid rgba(255,255,255,0.12);
-  border-radius:12px;
-  padding:8px 14px;
-  min-width:76px;
+  background:rgba(255,255,255,0.035);
+  border:none;
+  border-radius:10px;
+  padding:8px 12px;
+  min-width:72px;
   box-sizing:border-box;
 }
 .deep-age-val{
-  font-size:15px;
+  font-size:14.5px;
   font-weight:800;
-  color:var(--yellow);
+  color:#ffffff;
   line-height:1.2;
   letter-spacing:0.4px;
 }
@@ -4237,10 +4340,10 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   gap:10px;
 }
 .deep-kv-item{
-  background:var(--bg3);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:10px 12px;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  padding:4px 2px;
 }
 .deep-kv-lbl{
   font-size:10px;
@@ -4269,26 +4372,27 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 }
 .deep-cast-row::-webkit-scrollbar{display:none}
 .deep-cast-card{
-  flex:0 0 88px;
+  flex:0 0 92px;
   display:flex;
   flex-direction:column;
   align-items:center;
   text-align:center;
 }
 .deep-cast-photo-wrap{
-  width:62px;
-  height:62px;
-  border-radius:50%;
+  width:75px;
+  height:100px;
+  border-radius:16px;
   overflow:hidden;
   background:var(--bg3);
-  border:1px solid var(--border2);
-  margin-bottom:7px;
+  border:none;
+  margin-bottom:8px;
   flex-shrink:0;
 }
 .deep-cast-photo{
   width:100%;
   height:100%;
   object-fit:cover;
+  object-position:center 18%;
   display:block;
 }
 .deep-cast-photo-ph{
@@ -4644,10 +4748,10 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 .deep-season-card{
   display:flex;
   gap:14px;
-  background:var(--bg3);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:12px 14px;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  padding:6px 0;
   align-items:center;
 }
 .deep-season-poster{
@@ -4683,11 +4787,13 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   overflow:hidden;
 }
 
-/* Watch Providers Section */
+/* Watch Providers Section (India OTTs — compact icon strip) */
 .deep-providers-wrap{
   display:flex;
-  flex-direction:column;
-  gap:12px;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  gap:12px 18px;
 }
 .deep-provider-group{
   display:flex;
@@ -4695,29 +4801,30 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   gap:6px;
 }
 .deep-provider-group-title{
-  font-size:10px;
-  font-weight:800;
-  color:var(--text3);
+  font-size:9.5px;
+  font-weight:700;
+  color:rgba(255,255,255,0.52);
   text-transform:uppercase;
   letter-spacing:0.8px;
 }
 .deep-provider-logos{
   display:flex;
-  gap:8px;
+  gap:7px;
   flex-wrap:wrap;
 }
 .deep-provider-logo{
-  width:38px;
-  height:38px;
-  border-radius:10px;
-  border:1px solid var(--border2);
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  border:none;
   object-fit:cover;
+  box-shadow:0 2px 8px rgba(0,0,0,0.35);
 }
 .deep-justwatch-attr{
-  font-size:10px;
-  color:var(--text3);
+  font-size:9.5px;
+  color:rgba(255,255,255,0.42);
   margin-top:8px;
-  text-align:right;
+  text-align:left;
 }
 .deep-justwatch-attr a{
   color:var(--text2);
@@ -4739,7 +4846,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   border-radius:12px;
   overflow:hidden;
   background:var(--bg3);
-  border:1px solid var(--border2);
+  border:none;
   position:relative;
   cursor:pointer;
 }
@@ -4764,10 +4871,84 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   background:rgba(0,0,0,0.65);
 }
 
-/* Personal Logger Box inside Deep Card */
+/* Personal Logger Box inside Deep Card (Borderless + Colored Rating Hero) */
 .deep-personal-sec{
-  background:linear-gradient(135deg, rgba(45,127,249,0.08) 0%, rgba(24,24,28,0.7) 100%);
-  border:1px solid rgba(45,127,249,0.25);
+  background:transparent;
+  border:none;
+  border-radius:0;
+  padding:8px 0 12px;
+  margin:0;
+}
+.deep-personal-hero{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.deep-personal-rating-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.deep-rating-hero{
+  font-size:24px;
+  font-weight:800;
+  letter-spacing:-0.5px;
+  color:#ffffff;
+  background:transparent !important;
+  line-height:1.1;
+}
+.deep-rating-hero.r-skip     { color:var(--red); }
+.deep-rating-hero.r-mediocre { color:var(--orange); }
+.deep-rating-hero.r-decent   { color:var(--teal); }
+.deep-rating-hero.r-excellent{ color:var(--green); }
+.deep-rating-hero.r-peak     { color:var(--purple); }
+.deep-personal-icon-actions{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex-shrink:0;
+}
+.deep-mono-icon-btn{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  background:transparent;
+  border:none;
+  color:rgba(255,255,255,0.72);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  padding:0;
+  transition:color 0.15s ease, transform 0.14s ease, background 0.15s ease;
+}
+.deep-mono-icon-btn:hover{
+  color:#ffffff;
+  background:rgba(255,255,255,0.06);
+}
+.deep-mono-icon-btn:active{
+  transform:scale(0.9);
+}
+.deep-personal-subline{
+  font-size:11.5px;
+  color:rgba(255,255,255,0.52);
+  font-weight:600;
+  margin-top:5px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.deep-personal-review{
+  margin-top:10px;
+  padding-top:0;
+  border-top:none;
+  font-size:13.5px;
+  line-height:1.6;
+  color:rgba(255,255,255,0.88);
+  white-space:pre-line;
 }
 .deep-personal-actions{
   display:flex;
@@ -4792,19 +4973,19 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   white-space:nowrap;
 }
 .deep-action-btn.btn-log{
-  background:var(--blue);
-  color:#fff;
-  box-shadow:0 4px 12px rgba(0,0,0,0.35);
+  background:rgba(255,255,255,0.92);
+  color:#0d0d0f;
+  box-shadow:none;
 }
 .deep-action-btn.btn-wl{
-  background:var(--bg3);
-  color:var(--text);
-  border:1px solid var(--border2);
+  background:rgba(255,255,255,0.07);
+  color:rgba(255,255,255,0.9);
+  border:none;
 }
 .deep-action-btn.btn-fav{
-  background:rgba(255,55,95,0.12);
-  color:var(--pink);
-  border:1px solid rgba(255,55,95,0.3);
+  background:rgba(255,255,255,0.07);
+  color:rgba(255,255,255,0.9);
+  border:none;
 }
 .deep-action-btn:active{
   transform:scale(0.97);
@@ -4845,36 +5026,34 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   100%{background-position:-200% 0}
 }
 
-/* ── MODAL CLOSE BUTTON ────── */
+/* ── MODAL CLOSE BUTTON (BORDERLESS ICON IN TOP ROW) ── */
 .modal-close-btn{
-  position:absolute;
-  top:18px;
-  right:16px;
-  z-index:120;
+  position:static;
   width:32px;
   height:32px;
-  border-radius:50%;
-  background:rgba(255,255,255,0.08);
-  border:1px solid rgba(255,255,255,0.14);
-  color:var(--text);
-  font-size:13px;
-  display:flex;
+  border-radius:8px;
+  background:transparent;
+  border:none;
+  color:rgba(255,255,255,0.68);
+  font-size:16px;
+  display:inline-flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  transition:all 0.15s ease;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  transition:color 0.15s ease, transform 0.15s ease;
   padding:0;
   line-height:1;
-  box-shadow:0 2px 10px rgba(0,0,0,0.4);
+  box-shadow:none;
 }
 .modal-close-btn:hover{
-  background:rgba(255,255,255,0.18);
-  border-color:rgba(255,255,255,0.28);
+  background:transparent;
+  border:none;
+  color:#ffffff;
 }
 .modal-close-btn:active{
-  transform:scale(0.92);
+  transform:scale(0.9);
 }
 
 /* ── PUBLIC PROFILE (Letterboxd-inspired) ────── */
@@ -6318,12 +6497,6 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
             <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
           </svg>
         </button>
-        <button class="tool-btn" id="settingsBtn" type="button" aria-label="Settings" title="Settings">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
         <div class="tool-btn sort-wrap" title="Sort entries" aria-label="Sort entries">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="6" x2="20" y2="6"></line>
@@ -6405,75 +6578,109 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
   <div class="fav-list-inner" id="fav-list"></div>
 </div>
 
-<!-- CALENDAR PAGE -->
+<!-- CALENDAR PAGE (FULL SCREEN SWIPEABLE MONTH VIEW) -->
 <div class="page" id="page-calendar">
-  <div class="sticky-header" style="z-index:91">
-    <div class="header cal-header-row" style="padding-top:14px;padding-bottom:8px;position:relative">
+  <div class="sticky-header" style="z-index:91;flex-shrink:0">
+    <div class="header" style="padding-top:14px;padding-bottom:8px;position:relative">
       <div>
         <div class="logo-wrap">
           <span class="page-header-title">Calendar</span>
         </div>
-        <div class="header-sub" id="calHeaderSub">Your diary timeline by date</div>
+        <div class="header-sub">Your diary timeline by date</div>
       </div>
-      <div class="seg cal-view-seg" id="calViewSeg" role="group" aria-label="Calendar view mode">
-        <div class="seg-indicator" aria-hidden="true"></div>
-        <button class="seg-btn on" type="button" data-calv="month">Month</button>
-        <button class="seg-btn" type="button" data-calv="year">Year</button>
-        <button class="seg-btn" type="button" data-calv="all">All Time</button>
-      </div>
-    </div>
-    <div class="cal-toolbar" id="calToolbar">
-      <button class="cal-nav-btn" id="calPrevMonth" aria-label="Previous" title="Previous">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-      </button>
-      <div class="cal-month-wrap">
-        <span class="cal-month-label" id="calCurrentMonthLabel">August 2026</span>
-        <button class="cal-today-pill" id="calTodayBtn">Today</button>
-      </div>
-      <button class="cal-nav-btn" id="calNextMonth" aria-label="Next" title="Next">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-      </button>
     </div>
   </div>
-  <div class="cal-body" style="padding:8px 14px 16px">
-    <div class="cal-card" id="calMonthCard">
-      <div class="cal-weekdays">
-        <div class="cal-weekday">Sun</div>
-        <div class="cal-weekday">Mon</div>
-        <div class="cal-weekday">Tue</div>
-        <div class="cal-weekday">Wed</div>
-        <div class="cal-weekday">Thu</div>
-        <div class="cal-weekday">Fri</div>
-        <div class="cal-weekday">Sat</div>
-      </div>
-      <div class="cal-days-grid" id="calendarGrid"></div>
-    </div>
-    <div class="cal-card" id="calYearCard" style="display:none"></div>
-    <div class="cal-card" id="calAllCard" style="display:none"></div>
-    <div class="cal-entries-section" style="margin-top:14px">
-      <div class="cal-day-header" id="calendarDayHeader">Entries for today</div>
-      <div class="cal-day-entries" id="calendarDayEntries"></div>
-    </div>
+  <div class="cal-topbar" id="calTopBar">
+    <button class="cal-month-trigger" id="calMonthPickerBtn" type="button" aria-label="Pick month and year">
+      <span class="cal-month-name" id="calCurrentMonthLabel">November</span>
+      <span class="cal-year-name" id="calCurrentYearLabel">2026</span>
+      <svg class="cal-month-caret" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </button>
+    <button class="cal-today-icon-btn" id="calTodayBtn" type="button" aria-label="Jump to today" title="Today">
+      <span class="cal-today-box" id="calTodayBoxNum">29</span>
+    </button>
   </div>
-  <div class="list-footer">
-    <span class="atomyn-signature" onclick="openAbout()" role="button" tabindex="0" aria-label="ATOMYN">ATOMYN</span>
+  <div class="cal-weekdays-bar" id="calWeekdaysBar">
+    <div class="cal-weekday">Sun</div>
+    <div class="cal-weekday">Mon</div>
+    <div class="cal-weekday">Tue</div>
+    <div class="cal-weekday">Wed</div>
+    <div class="cal-weekday">Thu</div>
+    <div class="cal-weekday">Fri</div>
+    <div class="cal-weekday">Sat</div>
+  </div>
+  <div class="cal-scroll-area" id="calScrollArea">
+    <div id="calMonthsStack"></div>
+  </div>
+</div>
+
+<!-- CALENDAR DAY ENTRIES MODAL -->
+<div class="cal-day-overlay" id="calDayOverlay" role="dialog" aria-modal="true" aria-labelledby="calDayModalTitle">
+  <div class="cal-day-sheet">
+    <div class="cal-day-sheet-hdr">
+      <div>
+        <div class="cal-day-sheet-title" id="calDayModalTitle">Entries</div>
+        <div class="cal-day-sheet-sub" id="calDayModalSub"></div>
+      </div>
+      <button class="cal-day-sheet-close" id="calDayCloseBtn" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="cal-day-sheet-body" id="calDayModalBody"></div>
+  </div>
+</div>
+
+<!-- CALENDAR MONTH & ANY-YEAR PICKER MODAL -->
+<div class="cal-picker-overlay" id="calPickerOverlay" role="dialog" aria-modal="true" aria-label="Select month and year">
+  <div class="cal-picker-card">
+    <div class="cal-picker-top">
+      <button class="cal-picker-step" id="calPickerPrevBtn" type="button" aria-label="Previous">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button class="cal-picker-year-btn" id="calPickerYearToggleBtn" type="button">
+        <span id="calPickerYearText">2026</span>
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+      <button class="cal-picker-step" id="calPickerNextBtn" type="button" aria-label="Next">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+    <div class="cal-picker-grid" id="calPickerGrid"></div>
+    <div class="cal-picker-jump-row">
+      <input class="cal-picker-year-inp" id="calPickerYearInput" type="number" min="1900" max="2100" placeholder="Enter any year (e.g. 2019)" inputmode="numeric">
+      <button class="cal-picker-year-go" id="calPickerYearGoBtn" type="button">Go</button>
+    </div>
   </div>
 </div>
 
 <!-- PROFILE PAGE -->
 <div class="page" id="page-profile">
-  <!-- Mini sticky header — appears when scrolling down -->
-  <div class="profile-mini-header" id="profileMiniHeader">
-    <img class="profile-mini-pfp" id="profileMiniPfp" src="" alt="" style="display:none">
-    <div class="profile-mini-pfp-ph" id="profileMiniPh">A</div>
-    <div class="profile-mini-name" id="profileMiniName">Aditya</div>
+  <div class="sticky-header" style="z-index:91">
+    <div class="header" style="padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:relative">
+      <div>
+        <div class="logo-wrap">
+          <span class="page-header-title">Profile</span>
+        </div>
+        <div class="header-sub" id="profileHeaderSub">Personal diary overview</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <button class="profile-favs-icon-btn tool-btn" id="profileFavsShortcut" type="button" onclick="openFavsFromProfile()" aria-label="Favourites" title="Favourites">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--pink)" stroke="none">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+        <button class="tool-btn" id="settingsBtn" type="button" aria-label="Settings" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </div>
   </div>
   <div class="profile-header" id="profileHeaderBlock">
     <div class="profile-pfp-wrap">
       <img class="profile-pfp" id="profilePfp" src="" alt="" style="display:none">
       <div class="profile-pfp-ph" id="profilePfpPh">A</div>
       <label class="profile-pfp-edit" id="profilePfpEdit" title="Change photo">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
           <circle cx="12" cy="13" r="4"></circle>
         </svg>
@@ -6481,55 +6688,40 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
       </label>
     </div>
     <div class="profile-info">
-      <div class="profile-name" id="profileName" onclick="editProfileName()">Aditya</div>
+      <div class="profile-name-row">
+        <div class="profile-name" id="profileName" onclick="editProfileName()">Aditya</div>
+        <div class="profile-corner-actions">
+          <button class="tool-btn" id="profilePreviewBtn" type="button" style="display:none" onclick="openMyPublicProfilePreview()" aria-label="Preview Public Profile" title="Preview Public Profile">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+          <button class="tool-btn" id="profileShareBtn" type="button" style="display:none" aria-label="Copy my link" title="Copy my link">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
       <div class="profile-sub" id="profileSub">—</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;justify-content:center">
-        <button class="profile-share-btn" id="profileShareBtn" style="display:none">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:-1px">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-          </svg>Copy my link
-        </button>
-        <button class="profile-share-btn" id="profilePreviewBtn" style="display:none;background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12)" onclick="openMyPublicProfilePreview()">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:-1px">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>Preview Public Profile
-        </button>
-      </div>
+      <div class="profile-bio is-empty" id="profileBio" onclick="editProfileBio()">Tap to add bio…</div>
     </div>
   </div>
 
-  <!-- FAVOURITES SHORTCUT IN PROFILE -->
-  <div class="profile-section" style="padding-top:4px;padding-bottom:6px">
-    <div class="profile-favs-card" id="profileFavsShortcut" onclick="openFavsFromProfile()">
-      <div style="display:flex;align-items:center;gap:12px">
-        <div class="profile-favs-icon-box">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--pink)" stroke="var(--pink)" stroke-width="1.5">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-          </svg>
-        </div>
-        <div>
-          <div class="profile-favs-title">Favourites</div>
-          <div class="profile-favs-subtitle" id="profileFavsCount">View your saved favourites</div>
-        </div>
-      </div>
-      <div class="profile-favs-arrow">›</div>
-    </div>
-  </div>
-
-  <!-- TOP PICKS -->
+  <!-- TOP PICKS (5 IN ONE LINE) -->
   <div class="profile-section">
-    <div class="profile-section-hdr profile-section-hdr-sticky">
+    <div class="profile-section-hdr">
       <span class="profile-section-title">Top Picks</span>
       <button class="profile-edit-btn" id="editPicksBtn" style="display:none">Edit</button>
     </div>
     <div class="profile-grid" id="topPicksGrid"></div>
   </div>
 
-  <!-- STATS -->
+  <!-- STATS (MONOCHROMATIC + RATING/TYPE COLOURS) -->
   <div class="profile-section">
-    <div class="profile-section-hdr profile-section-hdr-sticky">
+    <div class="profile-section-hdr">
       <span class="profile-section-title">Stats</span>
     </div>
     <div class="profile-stats" id="profileStats"></div>
@@ -6537,7 +6729,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 
   <!-- RECENT ACTIVITY -->
   <div class="profile-section">
-    <div class="profile-section-hdr profile-section-hdr-sticky">
+    <div class="profile-section-hdr">
       <span class="profile-section-title">Recent Activity</span>
     </div>
     <div class="profile-grid" id="recentGrid"></div>
@@ -6776,13 +6968,11 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 <!-- COMPLETE DEEP MEDIA INFO CARD (ENCYCLOPEDIA MODE) -->
 <div class="deep-overlay" id="deepOverlay" style="display:none">
   <div class="deep-sheet" id="deepSheet">
-    <!-- Pinned Close Button (Fixed Top-Right) -->
-    <button class="deep-close" id="deepClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-
     <!-- Scrollable Body -->
     <div class="deep-scroll-body" id="deepScrollBody">
       <!-- HERO & BACKDROP -->
       <div class="deep-hero-wrap" id="deepHeroWrap">
+        <button class="deep-close" id="deepClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         <img class="deep-backdrop" id="deepBackdrop" src="" alt="" style="display:none">
         <div class="deep-backdrop-ph" id="deepBackdropPh"></div>
       </div>
@@ -6819,19 +7009,39 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 
         <!-- REAL DATA SECTIONS (shown when loaded) -->
         <div class="deep-content-container" id="deepContentContainer" style="display:none">
-          
-          <!-- 1. YOUR LOGGER ENTRY (PRIMARY SECTION) -->
+
+          <!-- 1. YOUR LOGGER ENTRY (ABOVE OVERVIEW, BORDERLESS + COLORED RATING) -->
           <div class="deep-sec deep-personal-sec" id="deepPersonalSec">
-            <div class="deep-sec-hdr" style="color:var(--blue)">
+            <div class="deep-sec-hdr" style="color:rgba(255,255,255,0.68)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
               <span>Your Logger Entry</span>
             </div>
             <div id="deepPersonalContent"></div>
           </div>
 
-          <!-- 2. GAME / SERIES JOURNEY TIMELINE -->
+          <!-- 2. OVERVIEW / ABOUT (FREE TEXT) -->
+          <div class="deep-sec" id="deepOverviewSec" style="display:none">
+            <div class="deep-sec-hdr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span id="deepOverviewHdr">Overview</span>
+            </div>
+            <div class="deep-overview-text" id="deepOverviewText"></div>
+            <div class="deep-storyline-text" id="deepStorylineText" style="display:none;margin-top:10px;font-size:12.5px;color:var(--text2);line-height:1.6"></div>
+          </div>
+
+          <!-- 3. WHERE TO WATCH (INDIA STREAMING OTT PROVIDERS ONLY) -->
+          <div class="deep-sec" id="deepProvidersSec" style="display:none">
+            <div class="deep-sec-hdr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+              <span>Where to Watch · IN</span>
+            </div>
+            <div class="deep-providers-wrap" id="deepProvidersWrap"></div>
+            <div class="deep-justwatch-attr">India OTT availability by <a href="https://www.justwatch.com" target="_blank">JustWatch</a> via TMDB</div>
+          </div>
+
+          <!-- 4. GAME / SERIES JOURNEY TIMELINE -->
           <div class="deep-sec info-journey-section" id="deepJourneySec" style="display:none">
-            <div class="deep-sec-hdr" id="deepJourneyHdr" style="color:var(--purple, #bf5af2)">
+            <div class="deep-sec-hdr" id="deepJourneyHdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               <span id="deepJourneyHdrText">Journey</span>
             </div>
@@ -6842,7 +7052,16 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
             </div>
           </div>
 
-          <!-- 3. AGE & CONTENT RATING -->
+          <!-- 5. CAST & CREW (LARGER SQUIRCLE PORTRAITS) -->
+          <div class="deep-sec" id="deepCastSec" style="display:none">
+            <div class="deep-sec-hdr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span id="deepCastHdr">Cast</span>
+            </div>
+            <div class="deep-cast-row" id="deepCastRow"></div>
+          </div>
+
+          <!-- 6. AGE & CONTENT RATING -->
           <div class="deep-sec" id="deepAgeSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>
@@ -6852,17 +7071,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
             <div class="deep-age-desc" id="deepAgeDesc" style="display:none"></div>
           </div>
 
-          <!-- 4. OVERVIEW / ABOUT -->
-          <div class="deep-sec" id="deepOverviewSec" style="display:none">
-            <div class="deep-sec-hdr">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-              <span id="deepOverviewHdr">Overview</span>
-            </div>
-            <div class="deep-overview-text" id="deepOverviewText"></div>
-            <div class="deep-storyline-text" id="deepStorylineText" style="display:none;margin-top:10px;font-size:12.5px;color:var(--text2);line-height:1.6"></div>
-          </div>
-
-          <!-- 5. DETAILS / METADATA GRID -->
+          <!-- 7. DETAILS / METADATA GRID -->
           <div class="deep-sec" id="deepDetailsSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
@@ -6871,7 +7080,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
             <div class="deep-grid" id="deepDetailsGrid"></div>
           </div>
 
-          <!-- 6. PLATFORMS (FOR GAMES) -->
+          <!-- 8. PLATFORMS (FOR GAMES) -->
           <div class="deep-sec" id="deepPlatformsSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"></path></svg>
@@ -6880,16 +7089,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
             <div class="deep-chips-row" id="deepPlatformsList"></div>
           </div>
 
-          <!-- 7. CAST & CREW / CREATORS (SECONDARY METADATA BELOW LOGGED INFO) -->
-          <div class="deep-sec" id="deepCastSec" style="display:none">
-            <div class="deep-sec-hdr">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-              <span id="deepCastHdr">Cast</span>
-            </div>
-            <div class="deep-cast-row" id="deepCastRow"></div>
-          </div>
-
-          <!-- 8. SEASONS & EPISODES (FOR SERIES) -->
+          <!-- 9. SEASONS & EPISODES (FOR SERIES) -->
           <div class="deep-sec" id="deepSeasonsSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
@@ -6898,7 +7098,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
             <div class="deep-seasons-grid" id="deepSeasonsGrid"></div>
           </div>
 
-          <!-- 9. COLLECTION / FRANCHISE / EXPANSIONS -->
+          <!-- 10. COLLECTION / FRANCHISE / EXPANSIONS -->
           <div class="deep-sec" id="deepFranchiseSec" style="display:none">
             <div class="deep-sec-hdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
               <div style="display:flex;align-items:center;gap:6px">
@@ -6906,10 +7106,10 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
                 <span id="deepFranchiseHdr">Franchise &amp; Related</span>
               </div>
               <div style="display:flex;align-items:center;gap:6px">
-                <button id="deepFranchiseWlBtn" style="display:none;padding:3px 9px;font-size:11px;font-weight:700;background:var(--bg3);color:var(--text2);border:1px solid var(--border2);border-radius:8px;cursor:pointer;line-height:1.4">
+                <button id="deepFranchiseWlBtn" style="display:none;padding:3px 9px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.8);border:none;border-radius:8px;cursor:pointer;line-height:1.4">
                   + Watchlist
                 </button>
-              <button id="deepFranchiseBtn" style="display:none;padding:3px 10px;font-size:11px;font-weight:700;background:rgba(45,127,249,0.12);color:var(--blue);border:1px solid rgba(45,127,249,0.25);border-radius:8px;cursor:pointer;line-height:1.4">
+              <button id="deepFranchiseBtn" style="display:none;padding:3px 10px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.08);color:#ffffff;border:none;border-radius:8px;cursor:pointer;line-height:1.4">
                 View Full Collection →
               </button>
             </div>
@@ -6917,23 +7117,13 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
             <div class="deep-cast-row" id="deepFranchiseRow"></div>
           </div>
 
-          <!-- 10. MEDIA GALLERY (VIDEOS & SCREENSHOTS) -->
+          <!-- 11. MEDIA GALLERY (VIDEOS & SCREENSHOTS) -->
           <div class="deep-sec" id="deepMediaSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
               <span>Media &amp; Trailers</span>
             </div>
             <div class="deep-media-gallery" id="deepMediaGallery"></div>
-          </div>
-
-          <!-- 11. WHERE TO WATCH (WATCH PROVIDERS) -->
-          <div class="deep-sec" id="deepProvidersSec" style="display:none">
-            <div class="deep-sec-hdr">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
-              <span>Where to Watch</span>
-            </div>
-            <div class="deep-providers-wrap" id="deepProvidersWrap"></div>
-            <div class="deep-justwatch-attr">Streaming data provided by <a href="https://www.justwatch.com" target="_blank">JustWatch</a> via TMDB</div>
           </div>
 
           <!-- 12. WEBSITES & EXTERNAL LINKS -->
@@ -6943,15 +7133,6 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
               <span>External Links</span>
             </div>
             <div class="deep-chips-row" id="deepWebsitesList"></div>
-          </div>
-
-          <!-- 13. SIMILAR / MORE LIKE THIS -->
-          <div class="deep-sec" id="deepSimilarSec" style="display:none">
-            <div class="deep-sec-hdr">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-              <span>More Like This</span>
-            </div>
-            <div class="deep-cast-row" id="deepSimilarRow"></div>
           </div>
 
         </div>
@@ -7159,7 +7340,7 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
     <div class="sheet-ico" style="color:var(--green);background:rgba(0,197,102,0.12);border-color:rgba(0,197,102,0.25)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.1.9 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.0 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -7191,13 +7372,12 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
 <!-- ADD/EDIT MODAL -->
 <div class="overlay" id="overlay" inert>
   <div class="modal">
-    <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Close modal" title="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     <div class="modal-handle"></div>
     <div class="modal-inner">
-      <div class="modal-title-row" style="padding-right:44px">
+      <div class="modal-title-row">
         <div class="modal-title" id="modalTitle">New Entry</div>
         <button class="modal-date-btn" id="dateBtn" title="Change log date" aria-label="Change log date">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
             <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -7205,9 +7385,12 @@ body:not(.readonly) .profile-name:after{content:'';font-size:12px;opacity:0.4;}
           </svg>
         </button>
         <button class="modal-fav-btn" id="favBtn" title="Favourite entry" aria-label="Favourite entry">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
+        </button>
+        <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Close modal" title="Close">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
       <div class="date-row" id="dateRow">
@@ -7651,6 +7834,8 @@ function initNativeBackHandler(){
     if(isOverlayVisible('deepOverlay', 'either')){ if(typeof closeDeepCard === 'function') closeDeepCard(); return; }
     if(isOverlayVisible('infoOverlay', 'class')){ if(typeof closeInfoCard === 'function') closeInfoCard(); return; }
     if(isOverlayVisible('overlay', 'class')){ if(typeof closeModal === 'function') closeModal(); return; }
+    if(isOverlayVisible('calPickerOverlay', 'class')){ if(typeof closeCalPickerOverlay === 'function') closeCalPickerOverlay(); return; }
+    if(isOverlayVisible('calDayOverlay', 'class')){ if(typeof closeCalDayOverlay === 'function') closeCalDayOverlay(); return; }
     if(isOverlayVisible('settingsSheet', 'class')){ if(typeof closeSheet === 'function') closeSheet(); return; }
     if(isOverlayVisible('movieWallOverlay', 'either')){ if(typeof closeMovieWall === 'function') closeMovieWall(); return; }
     if(isOverlayVisible('diarySearchOverlay', 'either')){ if(typeof closeDiarySearch === 'function') closeDiarySearch(); return; }
@@ -7665,7 +7850,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.1.9';
+const NATIVE_APP_VERSION = '2.2.0';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest';
 
@@ -7793,6 +7978,7 @@ function docWL()     { return doc(db_fs,`users/${currentUser.uid}/meta/watchlist
 
 // ── SAVE entry to Firestore ──────────────────────────────
 async function fsSave(entry){
+  markTabsDirty('log', 'favs', 'calendar', 'profile');
   if(!currentUser) return;
   await setDoc(doc(db_fs,`users/${currentUser.uid}/entries/${entry.id}`), entry);
   cacheWrite(DATA);
@@ -8591,35 +8777,38 @@ function renderLog(){
     let html='',idx=0;
     Object.entries(groups).forEach(([month,entries])=>{
       html+=`<div class="month-header"><span>${month}</span><span class="month-count">${entries.length}</span></div>`;
-      entries.forEach(e=>{html+=renderRow(e,idx++);});
+      entries.forEach((e,eIdx)=>{html+=renderRow(e,idx++,eIdx===entries.length-1);});
     });
     container.innerHTML=html+FOOTER;
   } else {
-    container.innerHTML=list.map((e,i)=>renderRow(e,i)).join('')+FOOTER;
+    container.innerHTML=list.map((e,i)=>renderRow(e,i,i===list.length-1)).join('')+FOOTER;
   }
   refreshStats();
   renderStats();
 }
 
-function renderRow(e,i){
+function renderRow(e,i,hideSep=false){
   const icon=getTypeIcon(e.type);
   const day=new Date(e.id).getDate();
   const thumb=renderPosterHtml(e.poster, e.title, e.type, 'row-thumb', 'row-thumb-ph');
   const isRewatch=isRewatchedEntry(e);
   const rKey=getEntryRatingKey(e);
-  const rBadge=rKey?`<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`:'';
   const sKey=isRewatch?'rewatched':(e.status||'done');
-  const sPill=`<span class="pill ${pillCls[sKey]||'pill-done'}">${getPillLabel(sKey,e.type,e)}</span>`;
+  const statusTxt=isRewatch?'Rewatched':((e.type==='game'&&(sKey==='started'||sKey==='playing'))?'Started':((sKey!=='done')?getPillLabel(sKey,e.type,e):''));
+  const rBadge=rKey?`<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`:(statusTxt?`<span class="row-status-label">${statusTxt}</span>`:'');
   const typeIco=`<span class="row-type-ico">${icon}</span>`;
-  const noteIco=(!isRewatch && e.notes && e.notes.trim())?`<span class="note-icon">ᯓ</span>`:'';
+  const seasonTag=(e.type==='series' && Number(e.lastSeason)>0)?` S${Number(e.lastSeason)}`:'';
+  const displayTitle=`${e.title}${seasonTag}`;
+  const noteIco=(!isRewatch && e.notes && e.notes.trim())?`<span class="note-icon" aria-label="Has review"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="6.5" x2="10.5" y2="6.5"></line><line x1="2" y1="9.5" x2="14" y2="9.5"></line><line x1="2" y1="12.5" x2="8.5" y2="12.5"></line></svg></span>`:'';
   const fav=e.fav?`<button class="row-fav-inline on" onclick="toggleFav(${e.id},event)" aria-label="Toggle Favourite">${renderFavHeartSvg(true, 11)}</button>`:'';
   return `<div class="row ${e.type}" onclick="event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})">
     <div class="row-day">${day}</div>
     ${thumb}
     <div class="row-info">
-      <div class="row-title-wrap"><span class="row-title">${e.title}</span><span class="row-year">${e.year||''}</span></div>
-      <div class="row-meta">${typeIco}${rBadge}${sPill}${fav}${noteIco}</div>
+      <div class="row-title-wrap"><span class="row-title">${displayTitle}</span><span class="row-year">${e.year||''}</span></div>
+      <div class="row-meta">${typeIco}${rBadge}${fav}${noteIco}</div>
     </div>
+    ${hideSep?'':'<div class="row-sep"></div>'}
   </div>`;
 }
 
@@ -8659,8 +8848,8 @@ function toggleDeepTopPick(id){
     savePicks(picks);
     toast('Removed from Top Picks', 'neutral');
   } else {
-    if(picks.length >= 6){
-      toast('Maximum 6 picks allowed', 'neutral');
+    if(picks.length >= 5){
+      toast('Maximum 5 picks allowed', 'neutral');
       return;
     }
     haptic('toggleOn');
@@ -8746,17 +8935,19 @@ function openWatchlistItem(indexOrId, e){
 }
 window.openWatchlistItem = openWatchlistItem;
 
-function renderWatchlistCardHtml(item, targetIdx, relIdx = 0){
+function renderWatchlistCardHtml(item, targetIdx, relIdx = 0, hideSep = false){
   const isColl = item.type === 'collection';
   const thumb = renderPosterHtml(item.poster, item.title, item.type, 'wl-thumb', 'wl-ph');
   const itemId = item.id ? String(item.id) : `${item.title}__${item.type||''}`;
-  
-  let sub = '';
+  const iconType = isColl ? 'collection' : item.type;
+  const typeIco = `<span class="row-type-ico">${getTypeIcon(iconType)}</span>`;
+
+  let subMeta = '';
   if(isColl){
-    const partsText = item.partsCount ? `${item.partsCount} ${item.partsCount === 1 ? 'Film' : 'Films'}` : '';
-    sub = ['Franchise', partsText, item.year].filter(Boolean).join(' · ');
+    const partsText = item.partsCount ? `${item.partsCount} ${item.partsCount === 1 ? 'Film' : 'Films'}` : 'Franchise';
+    subMeta = partsText;
   } else {
-    sub = [item.year, item.genre].filter(Boolean).join(' · ');
+    subMeta = item.genre || '';
   }
 
   return `<div class="wl-card ${item.type}" data-id="${encodeURIComponent(itemId)}" data-wl-idx="${targetIdx}" style="cursor:pointer" onclick="openWatchlistItem('${encodeURIComponent(itemId)}', event)">
@@ -8780,8 +8971,8 @@ function renderWatchlistCardHtml(item, targetIdx, relIdx = 0){
     <div class="wl-card-content">
       ${thumb}
       <div class="wl-info">
-        <div class="wl-title">${item.title}</div>
-        ${sub?`<div class="wl-sub">${sub}</div>`:''}
+        <div class="row-title-wrap"><span class="wl-title">${item.title}</span>${item.year?`<span class="row-year">${item.year}</span>`:''}</div>
+        <div class="row-meta">${typeIco}${subMeta?`<span class="wl-sub">${subMeta}</span>`:''}</div>
       </div>
       <div class="wl-actions">
         <button class="wl-drag-handle" type="button" aria-label="Hold and drag to reorder priority" title="Hold and drag to reorder" onpointerdown="initWatchlistDrag(event, this)">
@@ -8793,6 +8984,7 @@ function renderWatchlistCardHtml(item, targetIdx, relIdx = 0){
         </button>
       </div>
     </div>
+    ${hideSep?'':'<div class="wl-row-sep"></div>'}
   </div>`;
 }
 
@@ -8854,7 +9046,7 @@ function renderWL(){
   el.innerHTML = released.map((item, relIdx) => {
     const i = wl.findIndex(x => (x.id && item.id && x.id === item.id) || (x.title === item.title && x.type === item.type));
     const targetIdx = i >= 0 ? i : relIdx;
-    return renderWatchlistCardHtml(item, targetIdx, relIdx);
+    return renderWatchlistCardHtml(item, targetIdx, relIdx, relIdx === released.length - 1);
   }).join('');
 }
 
@@ -9229,10 +9421,17 @@ let _wlSwipeActionLeftPill = null;
 let _wlSwipeActionRightPill = null;
 
 function resetAllWlCardTransforms(exceptContent = null){
-  document.querySelectorAll('#wl-list .wl-card-content').forEach(c => {
-    if(c !== exceptContent && c.style.transform && c.style.transform !== 'translateX(0px)' && c.style.transform !== 'translateX(0)'){
+  document.querySelectorAll('#wl-list .wl-card').forEach(card => {
+    const c = card.querySelector('.wl-card-content');
+    if(c && c !== exceptContent && c.style.transform && c.style.transform !== 'translateX(0px)' && c.style.transform !== 'translateX(0)'){
       c.style.transition = 'transform 0.22s cubic-bezier(.32,1,.23,1)';
       c.style.transform = 'translateX(0)';
+    }
+    if(!exceptContent || c !== exceptContent){
+      const leftAct = card.querySelector('.wl-swipe-action-left');
+      const rightAct = card.querySelector('.wl-swipe-action-right');
+      if(leftAct) leftAct.style.opacity = '0';
+      if(rightAct) rightAct.style.opacity = '0';
     }
   });
 }
@@ -9311,9 +9510,15 @@ function onWlSwipePointerMove(e){
       tx = tx > 0 ? Math.min(resisted, maxPull) : Math.max(-resisted, -maxPull);
     }
 
+    _wlSwipeContent.style.transition = 'none';
     _wlSwipeContent.style.transform = `translateX(${tx}px)`;
 
+    const leftAction = _wlSwipeCard.querySelector('.wl-swipe-action-left');
+    const rightAction = _wlSwipeCard.querySelector('.wl-swipe-action-right');
+
     if(tx > 0){
+      if(leftAction) leftAction.style.opacity = '1';
+      if(rightAction) rightAction.style.opacity = '0';
       const ratio = Math.min(tx / threshold, 1.25);
       if(_wlSwipeActionLeftPill){
         _wlSwipeActionLeftPill.style.opacity = String(0.4 + 0.6 * Math.min(ratio, 1));
@@ -9331,7 +9536,9 @@ function onWlSwipePointerMove(e){
         _wlSwipeActionRightPill.classList.remove('is-active');
         _wlSwipeActionRightPill.style.opacity = '0';
       }
-    } else {
+    } else if(tx < 0){
+      if(rightAction) rightAction.style.opacity = '1';
+      if(leftAction) leftAction.style.opacity = '0';
       const ratio = Math.min(-tx / threshold, 1.25);
       if(_wlSwipeActionRightPill){
         _wlSwipeActionRightPill.style.opacity = String(0.4 + 0.6 * Math.min(ratio, 1));
@@ -9349,6 +9556,9 @@ function onWlSwipePointerMove(e){
         _wlSwipeActionLeftPill.classList.remove('is-active');
         _wlSwipeActionLeftPill.style.opacity = '0';
       }
+    } else {
+      if(leftAction) leftAction.style.opacity = '0';
+      if(rightAction) rightAction.style.opacity = '0';
     }
   }
 }
@@ -9375,9 +9585,17 @@ function onWlSwipePointerUp(e){
     _wlSuppressClickUntil = Date.now() + 350;
   }
 
+  const hideSwipeActions = () => {
+    const la = card.querySelector('.wl-swipe-action-left');
+    const ra = card.querySelector('.wl-swipe-action-right');
+    if(la) la.style.opacity = '0';
+    if(ra) ra.style.opacity = '0';
+  };
+
   if(!isHorizontal){
     content.style.transition = 'transform 0.22s cubic-bezier(.32,1,.23,1)';
     content.style.transform = 'translateX(0)';
+    setTimeout(hideSwipeActions, 220);
     return;
   }
 
@@ -9387,6 +9605,7 @@ function onWlSwipePointerUp(e){
     content.style.transition = 'transform 0.25s cubic-bezier(.32,1,.23,1)';
     content.style.transform = 'translateX(0)';
     if(_wlSwipeActionLeftPill) _wlSwipeActionLeftPill.classList.remove('is-active');
+    setTimeout(hideSwipeActions, 250);
     setTimeout(() => {
       if(cardId) wlLog(cardId);
       else if(cardIdx >= 0) wlLog(cardIdx);
@@ -9417,6 +9636,7 @@ function onWlSwipePointerUp(e){
     content.style.transform = 'translateX(0)';
     if(_wlSwipeActionLeftPill) _wlSwipeActionLeftPill.classList.remove('is-active');
     if(_wlSwipeActionRightPill) _wlSwipeActionRightPill.classList.remove('is-active');
+    setTimeout(hideSwipeActions, 240);
   }
 }
 
@@ -9433,245 +9653,324 @@ if(document.readyState === 'loading'){
   initWatchlistSwipe();
 }
 
-// ── CALENDAR LOGIC ──────────────────────────────────────
+// ── CALENDAR LOGIC (FULL SCREEN DISCRETE ONE-SWIPE MONTH CAROUSEL) ──
+const CAL_MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CAL_MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth(); // 0-11
-let calSelectedDate = new Date().toISOString().slice(0, 10);
-let calViewMode = 'month'; // 'month' | 'year' | 'all'
+let _calOpenDayStr = null;
+let _calPickerYear = calYear;
+let _calPickerMode = 'months'; // 'months' | 'years'
+let _calPickerDecadeStart = Math.floor(calYear / 12) * 12;
+let _calSwipeBound = false;
+let _calWheelLockUntil = 0;
+let _calDidSwipeUntil = 0;
 
-function syncCalViewSegUI(immediate = false){
-  const seg = document.getElementById('calViewSeg');
-  if(!seg) return;
-  seg.querySelectorAll('[data-calv]').forEach(b => {
-    b.classList.toggle('on', b.dataset.calv === calViewMode);
-  });
-  if(typeof updateSegIndicator === 'function') updateSegIndicator(seg, immediate);
-}
-
-function setCalViewMode(mode, targetYear = null, targetMonth = null){
-  if(mode) calViewMode = mode;
-  if(Number.isInteger(targetYear)) calYear = targetYear;
-  if(Number.isInteger(targetMonth)){
-    calMonth = targetMonth;
-    calSelectedDate = null;
-  }
-  syncCalViewSegUI(false);
-  renderCalendar();
-}
-window.setCalViewMode = setCalViewMode;
-
-function getCalendarVisibleEntries(){
-  return (Array.isArray(DATA) ? DATA : []).filter(entry => shouldDisplayInLog(entry, DATA));
-}
-
-function renderCalendar(){
-  _tabDirty.calendar = false;
-  const calGrid = document.getElementById('calendarGrid');
-  const monthLabel = document.getElementById('calCurrentMonthLabel');
-  const monthCard = document.getElementById('calMonthCard');
-  const yearCard = document.getElementById('calYearCard');
-  const allCard = document.getElementById('calAllCard');
-  const prevBtn = document.getElementById('calPrevMonth');
-  const nextBtn = document.getElementById('calNextMonth');
-  const todayBtn = document.getElementById('calTodayBtn');
-  const subEl = document.getElementById('calHeaderSub');
-  if(!calGrid || !monthLabel) return;
-
-  const seg = document.getElementById('calViewSeg');
-  if(seg){
-    seg.querySelectorAll('[data-calv]').forEach(b => b.classList.toggle('on', b.dataset.calv === calViewMode));
-    const ind = seg.querySelector('.seg-indicator');
-    if(ind && (!ind._springState || !ind.style.opacity || ind.style.opacity === '0')){
-      syncCalViewSegUI(true);
-    }
-  }
-
-  if(monthCard) monthCard.style.display = calViewMode === 'month' ? 'block' : 'none';
-  if(yearCard) yearCard.style.display = calViewMode === 'year' ? 'block' : 'none';
-  if(allCard) allCard.style.display = calViewMode === 'all' ? 'block' : 'none';
-
-  const isAll = calViewMode === 'all';
-  if(prevBtn){
-    prevBtn.classList.toggle('is-hidden', isAll);
-    prevBtn.title = calViewMode === 'year' ? 'Previous year' : 'Previous month';
-  }
-  if(nextBtn){
-    nextBtn.classList.toggle('is-hidden', isAll);
-    nextBtn.title = calViewMode === 'year' ? 'Next year' : 'Next month';
-  }
-  if(todayBtn){
-    todayBtn.style.display = isAll ? 'none' : 'inline-block';
-    todayBtn.textContent = calViewMode === 'year' ? 'This Year' : 'Today';
-  }
-
-  const visibleEntries = getCalendarVisibleEntries();
-
-  if(calViewMode === 'year'){
-    if(subEl) subEl.textContent = `Year at a glance · ${calYear}`;
-    renderCalendarYearView(visibleEntries, yearCard, monthLabel);
-    return;
-  }
-  if(calViewMode === 'all'){
-    if(subEl) subEl.textContent = 'Complete multi-year diary timeline';
-    renderCalendarAllTimeView(visibleEntries, allCard, monthLabel);
-    return;
-  }
-
-  if(subEl) subEl.textContent = 'Your diary timeline by date';
-  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  monthLabel.textContent = `${monthNames[calMonth]} ${calYear}`;
-
-  // Date lookup map: { 'YYYY-MM-DD': [entries] }
+function getCalendarDateMap(){
   const dateMap = {};
-  DATA.filter(entry => shouldDisplayInLog(entry, DATA)).forEach(entry => {
+  (Array.isArray(DATA) ? DATA : []).filter(entry => shouldDisplayInLog(entry, DATA)).forEach(entry => {
     const d = new Date(entry.id);
     if(isNaN(d.getTime())) return;
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     if(!dateMap[key]) dateMap[key] = [];
     dateMap[key].push(entry);
   });
+  Object.values(dateMap).forEach(arr => arr.sort((a, b) => b.id - a.id));
+  return dateMap;
+}
 
-  const firstDayOfWeek = new Date(calYear, calMonth, 1).getDay(); // 0 = Sun
-  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-  const todayStr = new Date().toISOString().slice(0, 10);
+function updateCalTopBar(y, m){
+  const mEl = document.getElementById('calCurrentMonthLabel');
+  const yEl = document.getElementById('calCurrentYearLabel');
+  const todayNumEl = document.getElementById('calTodayBoxNum');
+  if(mEl) mEl.textContent = CAL_MONTH_NAMES[m] || '';
+  if(yEl) yEl.textContent = String(y);
+  if(todayNumEl) todayNumEl.textContent = String(new Date().getDate());
+}
 
+function calBuildDayCellHtml(y, m, d, dateMap, todayStr, isOtherMonth = false){
+  const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const entries = dateMap[dateStr] || [];
+  const isToday = !isOtherMonth && dateStr === todayStr;
+
+  let mediaHtml = '';
+  if(entries.length === 1){
+    const e = entries[0];
+    const thumb = renderPosterHtml(e.poster, e.title, e.type, 'cal-poster-thumb', 'cal-poster-ph');
+    mediaHtml = `<div class="cal-media-wrap">${thumb}</div>`;
+  } else if(entries.length === 2){
+    const t1 = renderPosterHtml(entries[0].poster, entries[0].title, entries[0].type, 'cal-poster-thumb', 'cal-poster-ph');
+    const t2 = renderPosterHtml(entries[1].poster, entries[1].title, entries[1].type, 'cal-poster-thumb', 'cal-poster-ph');
+    mediaHtml = `<div class="cal-media-wrap is-multi">${t1}${t2}</div>`;
+  } else if(entries.length > 2){
+    const t1 = renderPosterHtml(entries[0].poster, entries[0].title, entries[0].type, 'cal-poster-thumb', 'cal-poster-ph');
+    mediaHtml = `<div class="cal-media-wrap is-multi">${t1}<span class="cal-more-badge">+${entries.length - 1}</span></div>`;
+  }
+
+  return `
+    <div class="cal-day ${isToday ? 'today' : ''} ${isOtherMonth ? 'cal-other-month' : ''} ${entries.length > 0 ? 'has-media' : ''}" data-date="${dateStr}" onclick="handleCalDayClick('${dateStr}')">
+      <span class="cal-day-num">${d}</span>
+      ${mediaHtml}
+    </div>
+  `;
+}
+
+function calBuildMonthSectionHtml(y, m, dateMap, todayStr){
+  const firstDayOfWeek = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const weekCount = Math.ceil((firstDayOfWeek + daysInMonth) / 7);
   let gridHtml = '';
 
+  const prevM = m === 0 ? 11 : m - 1;
+  const prevY = m === 0 ? y - 1 : y;
+  const daysInPrevMonth = new Date(prevY, prevM + 1, 0).getDate();
   for(let i = 0; i < firstDayOfWeek; i++){
-    gridHtml += `<div class="cal-day cal-empty"></div>`;
+    const prevD = daysInPrevMonth - firstDayOfWeek + 1 + i;
+    gridHtml += calBuildDayCellHtml(prevY, prevM, prevD, dateMap, todayStr, true);
   }
 
   for(let d = 1; d <= daysInMonth; d++){
-    const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const entries = dateMap[dateStr] || [];
-    const isToday = dateStr === todayStr;
-    const isSelected = dateStr === calSelectedDate;
-
-    let mediaHtml = '';
-    if(entries.length === 1){
-      const e = entries[0];
-      const thumb = renderPosterHtml(e.poster, e.title, e.type, 'cal-poster-thumb', 'cal-poster-ph');
-      mediaHtml = `<div class="cal-media-wrap">${thumb}</div>`;
-    } else if(entries.length === 2){
-      const t1 = renderPosterHtml(entries[0].poster, entries[0].title, entries[0].type, 'cal-poster-thumb', 'cal-poster-ph');
-      const t2 = renderPosterHtml(entries[1].poster, entries[1].title, entries[1].type, 'cal-poster-thumb', 'cal-poster-ph');
-      mediaHtml = `<div class="cal-media-wrap">${t1}${t2}</div>`;
-    } else if(entries.length > 2){
-      const t1 = renderPosterHtml(entries[0].poster, entries[0].title, entries[0].type, 'cal-poster-thumb', 'cal-poster-ph');
-      const extraCount = entries.length - 1;
-      mediaHtml = `<div class="cal-media-wrap">${t1}<span class="cal-more-badge">+${extraCount}</span></div>`;
-    }
-
-    gridHtml += `
-      <div class="cal-day ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${entries.length > 0 ? 'has-media' : ''}" onclick="selectCalendarDate('${dateStr}')">
-        <span class="cal-day-num">${d}</span>
-        ${mediaHtml}
-      </div>
-    `;
+    gridHtml += calBuildDayCellHtml(y, m, d, dateMap, todayStr, false);
   }
 
-  const trailingEmpty = (7 - ((firstDayOfWeek + daysInMonth) % 7)) % 7;
-  for(let i = 0; i < trailingEmpty; i++){
-    gridHtml += `<div class="cal-day cal-empty"></div>`;
+  const nextM = m === 11 ? 0 : m + 1;
+  const nextY = m === 11 ? y + 1 : y;
+  const trailingEmpty = (weekCount * 7) - (firstDayOfWeek + daysInMonth);
+  for(let i = 1; i <= trailingEmpty; i++){
+    gridHtml += calBuildDayCellHtml(nextY, nextM, i, dateMap, todayStr, true);
   }
 
-  calGrid.innerHTML = gridHtml;
-  renderCalendarSelectedEntries(dateMap);
+  return `
+    <section class="cal-month-section" data-year="${y}" data-month="${m}">
+      <div class="cal-days-grid" style="grid-template-rows:repeat(${weekCount}, minmax(0, 1fr))">${gridHtml}</div>
+    </section>
+  `;
 }
 
-function selectCalendarDate(dateStr){
-  if(calSelectedDate === dateStr){
-    calSelectedDate = null;
-  } else {
-    calSelectedDate = dateStr;
-  }
+function handleCalDayClick(dateStr){
+  if(_calDidSwipeUntil && Date.now() < _calDidSwipeUntil) return;
+  openCalendarDayOverlay(dateStr);
+}
+window.handleCalDayClick = handleCalDayClick;
+
+function animateCalMonthTransition(dir){
+  const stack = document.getElementById('calMonthsStack');
+  if(!stack || typeof stack.animate !== 'function') return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dy = (dir >= 0 ? 1 : -1) * 32;
+  try {
+    stack.animate(
+      [
+        { opacity: 0.3, transform: `translate3d(0, ${dy}px, 0)` },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+      ],
+      { duration: 210, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
+    );
+  } catch(_){}
+}
+
+function stepCalendarMonth(delta, animate = true){
+  const step = delta > 0 ? 1 : -1;
+  calMonth += step;
+  if(calMonth > 11){ calMonth = 0; calYear++; }
+  else if(calMonth < 0){ calMonth = 11; calYear--; }
+  haptic('tick');
   renderCalendar();
+  if(animate) animateCalMonthTransition(step);
+}
+window.stepCalendarMonth = stepCalendarMonth;
+
+function initCalSwipeNavigation(){
+  if(_calSwipeBound) return;
+  const scrollArea = document.getElementById('calScrollArea');
+  if(!scrollArea) return;
+  _calSwipeBound = true;
+
+  let startY = 0;
+  let startX = 0;
+  let tracking = false;
+  let swipeLocked = false;
+
+  scrollArea.addEventListener('pointerdown', (e) => {
+    if(e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    tracking = true;
+    swipeLocked = false;
+    startY = e.clientY;
+    startX = e.clientX;
+    const stack = document.getElementById('calMonthsStack');
+    if(stack) stack.style.transition = 'none';
+  }, { passive: true });
+
+  window.addEventListener('pointermove', (e) => {
+    if(!tracking) return;
+    const dy = e.clientY - startY;
+    const dx = e.clientX - startX;
+    if(!swipeLocked && Math.hypot(dx, dy) > 9){
+      if(Math.abs(dy) >= Math.abs(dx)){
+        swipeLocked = true;
+        _calDidSwipeUntil = Date.now() + 360;
+      } else {
+        tracking = false;
+        const stack = document.getElementById('calMonthsStack');
+        if(stack){ stack.style.transform = ''; }
+        return;
+      }
+    }
+    if(swipeLocked){
+      const stack = document.getElementById('calMonthsStack');
+      if(stack){
+        const damped = Math.max(-52, Math.min(52, dy * 0.42));
+        stack.style.transform = `translate3d(0, ${damped}px, 0)`;
+      }
+    }
+  }, { passive: true });
+
+  const finishSwipe = (e) => {
+    if(!tracking) return;
+    tracking = false;
+    const stack = document.getElementById('calMonthsStack');
+    const dy = (e && typeof e.clientY === 'number') ? (e.clientY - startY) : 0;
+    if(stack){
+      stack.style.transition = 'transform 0.16s ease';
+      stack.style.transform = 'translate3d(0, 0, 0)';
+      setTimeout(() => { if(stack) stack.style.transition = ''; stack.style.transform = ''; }, 170);
+    }
+    if(swipeLocked && Math.abs(dy) >= 34){
+      _calDidSwipeUntil = Date.now() + 360;
+      stepCalendarMonth(dy < 0 ? 1 : -1, true);
+    }
+    swipeLocked = false;
+  };
+  window.addEventListener('pointerup', finishSwipe, { passive: true });
+  window.addEventListener('pointercancel', finishSwipe, { passive: true });
+
+  scrollArea.addEventListener('wheel', (e) => {
+    const absY = Math.abs(e.deltaY || 0);
+    if(absY < 16) return;
+    e.preventDefault();
+    const now = Date.now();
+    if(now < _calWheelLockUntil) return;
+    _calWheelLockUntil = now + 380;
+    stepCalendarMonth(e.deltaY > 0 ? 1 : -1, true);
+  }, { passive: false });
 }
 
-function renderCalendarSelectedEntries(dateMap){
-  const dayHeader = document.getElementById('calendarDayHeader');
-  const dayEntries = document.getElementById('calendarDayEntries');
-  if(!dayHeader || !dayEntries) return;
+function renderCalendar(){
+  _tabDirty.calendar = false;
+  initCalSwipeNavigation();
+  const stack = document.getElementById('calMonthsStack');
+  if(!stack) return;
 
-  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const dateMap = getCalendarDateMap();
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-  // Ensure activeSelectedDate belongs to the currently viewed year & month
-  let activeSelectedDate = calSelectedDate;
-  if(activeSelectedDate){
-    const [y, m] = activeSelectedDate.split('-').map(Number);
-    if(y !== calYear || (m - 1) !== calMonth){
-      activeSelectedDate = null;
-      calSelectedDate = null;
-    }
+  stack.innerHTML = calBuildMonthSectionHtml(calYear, calMonth, dateMap, todayStr);
+  updateCalTopBar(calYear, calMonth);
+
+  if(_calOpenDayStr && isOverlayVisible('calDayOverlay', 'class')){
+    openCalendarDayOverlay(_calOpenDayStr);
   }
+}
 
-  if(!activeSelectedDate){
-    // Show entire month overview when no specific date is selected
-    const monthEntries = DATA.filter(entry => {
-      if(!shouldDisplayInLog(entry, DATA)) return false;
-      const dt = new Date(entry.id);
-      return dt.getFullYear() === calYear && dt.getMonth() === calMonth;
-    }).sort((a,b) => b.id - a.id);
-
-    dayHeader.textContent = `${monthNames[calMonth]} ${calYear} (${monthEntries.length} ${monthEntries.length === 1 ? 'entry' : 'entries'})`;
-
-    if(!monthEntries.length){
-      dayEntries.innerHTML = `
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;color:var(--text3)">
-          <div class="empty-ico-svg" style="margin-bottom:8px">
-            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-          </div>
-          <div style="font-size:13px;font-weight:600;color:var(--text2)">No entries logged in ${monthNames[calMonth]} ${calYear}</div>
-          <div style="font-size:11px;margin-top:2px">Tap ＋ in the bottom nav to log an entry</div>
-        </div>
-      `;
-      return;
-    }
-
-    dayEntries.innerHTML = monthEntries.map((e, i) => renderRow(e, i)).join('');
-    return;
+function jumpToCalendarMonth(targetYear, targetMonth, animate = true){
+  const prevIdx = calYear * 12 + calMonth;
+  calYear = targetYear;
+  calMonth = targetMonth;
+  const nextIdx = calYear * 12 + calMonth;
+  renderCalendar();
+  if(animate && prevIdx !== nextIdx){
+    animateCalMonthTransition(nextIdx > prevIdx ? 1 : -1);
   }
+}
 
-  // Show specific selected day entries
-  const [y, m, d] = activeSelectedDate.split('-').map(Number);
-  const selectedDateObj = new Date(y, m - 1, d);
-  const formattedDate = selectedDateObj.toLocaleDateString('en-IN', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
-  });
+function openCalendarDayOverlay(dateStr){
+  _calOpenDayStr = dateStr;
+  const overlay = document.getElementById('calDayOverlay');
+  const titleEl = document.getElementById('calDayModalTitle');
+  const subEl = document.getElementById('calDayModalSub');
+  const bodyEl = document.getElementById('calDayModalBody');
+  if(!overlay || !titleEl || !subEl || !bodyEl) return;
 
-  const entries = (dateMap && dateMap[activeSelectedDate]) || DATA.filter(entry => {
-    if(!shouldDisplayInLog(entry, DATA)) return false;
-    const dt = new Date(entry.id);
-    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}` === activeSelectedDate;
-  });
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const formatted = dt.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const entries = (getCalendarDateMap()[dateStr] || []);
 
-  dayHeader.textContent = `${formattedDate} (${entries.length} ${entries.length === 1 ? 'entry' : 'entries'})`;
+  titleEl.textContent = formatted;
+  subEl.textContent = `${entries.length} ${entries.length === 1 ? 'entry logged' : 'entries logged'}`;
 
   if(!entries.length){
-    dayEntries.innerHTML = `
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;color:var(--text3)">
-        <div class="empty-ico-svg" style="margin-bottom:8px">
-          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-        </div>
-        <div style="font-size:13px;font-weight:600;color:var(--text2)">No entries logged on this date</div>
-        <div style="font-size:11px;margin-top:2px">Tap ＋ in the bottom nav to log an entry</div>
+    bodyEl.innerHTML = `
+      <div style="padding:36px 20px;text-align:center;color:var(--text3)">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px;opacity:0.55">
+          <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <div style="font-size:13.5px;font-weight:600;color:var(--text2)">No entries logged on this date</div>
+        <div style="font-size:11.5px;margin-top:3px">Tap ＋ in the bottom nav to add one</div>
       </div>
     `;
-    return;
+  } else {
+    bodyEl.innerHTML = entries.map((e, i) => renderRow(e, i, i === entries.length - 1)).join('');
   }
-
-  dayEntries.innerHTML = entries.map((e, i) => renderRow(e, i)).join('');
+  overlay.classList.add('show');
 }
+window.openCalendarDayOverlay = openCalendarDayOverlay;
+
+function closeCalDayOverlay(){
+  _calOpenDayStr = null;
+  document.getElementById('calDayOverlay')?.classList.remove('show');
+}
+window.closeCalDayOverlay = closeCalDayOverlay;
+
+function renderCalPickerModal(){
+  const grid = document.getElementById('calPickerGrid');
+  const yrText = document.getElementById('calPickerYearText');
+  const yrInput = document.getElementById('calPickerYearInput');
+  if(!grid || !yrText) return;
+
+  const visibleEntries = (Array.isArray(DATA) ? DATA : []).filter(e => shouldDisplayInLog(e, DATA));
+  if(_calPickerMode === 'years'){
+    const startY = _calPickerDecadeStart;
+    const endY = startY + 11;
+    yrText.textContent = `${startY} – ${endY}`;
+    const yearsWithLogs = new Set(visibleEntries.map(e => new Date(e.id).getFullYear()).filter(n => !isNaN(n)));
+    let html = '';
+    for(let y = startY; y <= endY; y++){
+      html += `<button type="button" class="cal-picker-cell ${y === _calPickerYear ? 'is-active' : ''} ${yearsWithLogs.has(y) ? 'has-logs' : ''}" data-pick-year="${y}">${y}</button>`;
+    }
+    grid.innerHTML = html;
+  } else {
+    yrText.textContent = String(_calPickerYear);
+    const monthsWithLogs = new Set(
+      visibleEntries
+        .map(e => new Date(e.id))
+        .filter(dt => !isNaN(dt.getTime()) && dt.getFullYear() === _calPickerYear)
+        .map(dt => dt.getMonth())
+    );
+    grid.innerHTML = CAL_MONTH_SHORT.map((lbl, m) => `
+      <button type="button" class="cal-picker-cell ${(_calPickerYear === calYear && m === calMonth) ? 'is-active' : ''} ${monthsWithLogs.has(m) ? 'has-logs' : ''}" data-pick-month="${m}">${lbl}</button>
+    `).join('');
+  }
+  if(yrInput) yrInput.value = '';
+}
+
+function openCalPickerOverlay(){
+  _calPickerYear = calYear;
+  _calPickerMode = 'months';
+  _calPickerDecadeStart = Math.floor(calYear / 12) * 12;
+  renderCalPickerModal();
+  document.getElementById('calPickerOverlay')?.classList.add('show');
+}
+window.openCalPickerOverlay = openCalPickerOverlay;
+
+function closeCalPickerOverlay(){
+  document.getElementById('calPickerOverlay')?.classList.remove('show');
+}
+window.closeCalPickerOverlay = closeCalPickerOverlay;
 
 const PAGE_TAB_ORDER = ['log', 'calendar', 'watchlist', 'profile', 'favs'];
 
@@ -9736,227 +10035,6 @@ function computeLongestStreakDays(entries){
     prev = d;
   }
   return { bestStreak: best, activeDays: sorted.length };
-}
-
-function renderCalendarYearView(visibleEntries, yearCard, labelEl){
-  const dayHeader = document.getElementById('calendarDayHeader');
-  const dayEntries = document.getElementById('calendarDayEntries');
-  if(!yearCard) return;
-
-  if(labelEl) labelEl.textContent = String(calYear);
-
-  const monthShort = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const now = new Date();
-  const isCurrentYear = calYear === now.getFullYear();
-  const curMonthIdx = now.getMonth();
-
-  const yearEntries = visibleEntries.filter(e => {
-    const d = new Date(e.id);
-    return !isNaN(d.getTime()) && d.getFullYear() === calYear;
-  }).sort((a, b) => b.id - a.id);
-
-  // Build month -> day -> types map for heatmap tiles
-  const byMonth = Array.from({ length: 12 }, () => ({ list: [], dayTypes: {} }));
-  let films = 0, series = 0, games = 0, favs = 0;
-  yearEntries.forEach(e => {
-    const d = new Date(e.id);
-    const m = d.getMonth();
-    const day = d.getDate();
-    const t = (e.type === 'tv' ? 'series' : (e.type || 'movie'));
-    if(t === 'movie') films++;
-    else if(t === 'series') series++;
-    else if(t === 'game') games++;
-    if(e.fav) favs++;
-
-    byMonth[m].list.push(e);
-    if(!byMonth[m].dayTypes[day]) byMonth[m].dayTypes[day] = [];
-    byMonth[m].dayTypes[day].push(t);
-  });
-
-  const activeMonths = byMonth.filter(x => x.list.length > 0).length;
-  const { activeDays } = computeLongestStreakDays(yearEntries);
-
-  let monthsHtml = '';
-  for(let m = 0; m < 12; m++){
-    const mEntries = byMonth[m].list;
-    const count = mEntries.length;
-    const firstDow = new Date(calYear, m, 1).getDay();
-    const daysInM = new Date(calYear, m + 1, 0).getDate();
-
-    let dotsHtml = '';
-    for(let i = 0; i < firstDow; i++) dotsHtml += '<span class="cal-mini-dot is-empty"></span>';
-    for(let d = 1; d <= daysInM; d++){
-      const types = byMonth[m].dayTypes[d];
-      if(!types || !types.length){
-        dotsHtml += '<span class="cal-mini-dot"></span>';
-      } else {
-        const uniq = [...new Set(types)];
-        const cls = uniq.length > 1 ? 'mixed' : uniq[0];
-        dotsHtml += `<span class="cal-mini-dot ${cls}${types.length > 1 ? ' heavy' : ''}"></span>`;
-      }
-    }
-
-    monthsHtml += `
-      <button type="button" class="cal-year-tile ${count > 0 ? 'has-logs' : ''} ${isCurrentYear && m === curMonthIdx ? 'is-current' : ''}" onclick="setCalViewMode('month', ${calYear}, ${m})" aria-label="Open ${monthNames[m]} ${calYear}">
-        <div class="cal-year-tile-hdr">
-          <span class="cal-year-m-name">${monthShort[m]}</span>
-          <span class="cal-year-m-cnt ${count ? '' : 'is-empty'}">${count}</span>
-        </div>
-        <div class="cal-mini-days">${dotsHtml}</div>
-      </button>
-    `;
-  }
-
-  yearCard.innerHTML = `
-    <div class="cal-summary-row">
-      <div class="cal-stat-box">
-        <div class="cal-stat-val">${yearEntries.length}</div>
-        <div class="cal-stat-lbl">Logged</div>
-      </div>
-      <div class="cal-stat-box">
-        <div class="cal-stat-val">${activeDays}</div>
-        <div class="cal-stat-lbl">Active Days</div>
-      </div>
-      <div class="cal-stat-box">
-        <div class="cal-stat-val">${activeMonths}/12</div>
-        <div class="cal-stat-lbl">Months</div>
-      </div>
-    </div>
-    <div class="cal-type-legend">
-      <span class="cal-type-chip"><i class="cal-type-dot" style="background:var(--red)"></i>${films} Films</span>
-      <span class="cal-type-chip"><i class="cal-type-dot" style="background:var(--teal)"></i>${series} Series</span>
-      <span class="cal-type-chip"><i class="cal-type-dot" style="background:var(--green)"></i>${games} Games</span>
-      ${favs ? `<span class="cal-type-chip"><i class="cal-type-dot" style="background:var(--pink)"></i>${favs} Favs</span>` : ''}
-    </div>
-    <div class="cal-year-grid">${monthsHtml}</div>
-  `;
-
-  if(dayHeader){
-    dayHeader.textContent = `${calYear} Diary (${yearEntries.length} ${yearEntries.length === 1 ? 'entry' : 'entries'})`;
-  }
-  if(dayEntries){
-    if(!yearEntries.length){
-      dayEntries.innerHTML = `
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;color:var(--text3)">
-          <div style="font-size:13px;font-weight:600;color:var(--text2)">No entries logged in ${calYear}</div>
-          <div style="font-size:11px;margin-top:2px">Tap a month above or switch years using arrows</div>
-        </div>
-      `;
-    } else {
-      dayEntries.innerHTML = yearEntries.map((e, i) => renderRow(e, i)).join('');
-    }
-  }
-}
-
-function renderCalendarAllTimeView(visibleEntries, allCard, labelEl){
-  const dayHeader = document.getElementById('calendarDayHeader');
-  const dayEntries = document.getElementById('calendarDayEntries');
-  if(!allCard) return;
-
-  const sorted = [...visibleEntries].filter(e => !isNaN(new Date(e.id).getTime())).sort((a, b) => b.id - a.id);
-  const byYear = {};
-  const nowYear = new Date().getFullYear();
-
-  sorted.forEach(e => {
-    const dt = new Date(e.id);
-    const y = dt.getFullYear();
-    const m = dt.getMonth();
-    const t = e.type === 'tv' ? 'series' : (e.type || 'movie');
-    if(!byYear[y]){
-      byYear[y] = { year: y, list: [], months: Array(12).fill(0), films: 0, series: 0, games: 0 };
-    }
-    byYear[y].list.push(e);
-    byYear[y].months[m]++;
-    if(t === 'movie') byYear[y].films++;
-    else if(t === 'series') byYear[y].series++;
-    else if(t === 'game') byYear[y].games++;
-  });
-
-  const yearNums = Object.keys(byYear).map(Number).sort((a, b) => b - a);
-  if(!yearNums.length) yearNums.push(nowYear);
-
-  const minY = yearNums[yearNums.length - 1];
-  const maxY = yearNums[0];
-  if(labelEl){
-    labelEl.textContent = minY === maxY ? `All Time · ${maxY}` : `${minY} – ${maxY}`;
-  }
-
-  const { bestStreak, activeDays } = computeLongestStreakDays(sorted);
-  const monthLetters = ['J','F','M','A','M','J','J','A','S','O','N','D'];
-
-  let cardsHtml = '';
-  yearNums.forEach(y => {
-    const info = byYear[y] || { year: y, list: [], months: Array(12).fill(0), films: 0, series: 0, games: 0 };
-    const total = info.list.length || 0;
-    const denom = total || 1;
-    const maxM = Math.max(0, ...info.months);
-
-    const monthCells = info.months.map((cnt, mIdx) => {
-      const cls = cnt > 0 ? (cnt === maxM && maxM >= 2 ? 'active peak' : 'active') : '';
-      return `<div class="cal-all-m-cell ${cls}" onclick="event.stopPropagation();setCalViewMode('month', ${y}, ${mIdx})" title="Open month ${mIdx + 1}/${y}">
-        <div class="cal-all-m-lbl">${monthLetters[mIdx]}</div>
-        <div class="cal-all-m-num">${cnt}</div>
-      </div>`;
-    }).join('');
-
-    cardsHtml += `
-      <div class="cal-all-year-card" onclick="setCalViewMode('year', ${y})">
-        <div class="cal-all-year-top">
-          <span class="cal-all-year-title">${y}</span>
-          <span class="cal-all-year-meta">${total} ${total === 1 ? 'entry' : 'entries'} · ${info.films}F · ${info.series}S · ${info.games}G</span>
-        </div>
-        <div class="cal-all-ratio-bar">
-          <div class="cal-all-ratio-seg" style="width:${(info.films/denom)*100}%;background:var(--red)"></div>
-          <div class="cal-all-ratio-seg" style="width:${(info.series/denom)*100}%;background:var(--teal)"></div>
-          <div class="cal-all-ratio-seg" style="width:${(info.games/denom)*100}%;background:var(--green)"></div>
-        </div>
-        <div class="cal-all-months-strip">${monthCells}</div>
-      </div>
-    `;
-  });
-
-  allCard.innerHTML = `
-    <div class="cal-summary-row">
-      <div class="cal-stat-box">
-        <div class="cal-stat-val">${sorted.length}</div>
-        <div class="cal-stat-lbl">Total Logs</div>
-      </div>
-      <div class="cal-stat-box">
-        <div class="cal-stat-val">${activeDays}</div>
-        <div class="cal-stat-lbl">Active Days</div>
-      </div>
-      <div class="cal-stat-box">
-        <div class="cal-stat-val">${bestStreak}d</div>
-        <div class="cal-stat-lbl">Best Streak</div>
-      </div>
-    </div>
-    <div class="cal-all-years-list">${cardsHtml}</div>
-  `;
-
-  if(dayHeader){
-    dayHeader.textContent = `All Time Timeline (${sorted.length} ${sorted.length === 1 ? 'entry' : 'entries'})`;
-  }
-  if(dayEntries){
-    if(!sorted.length){
-      dayEntries.innerHTML = `
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;color:var(--text3)">
-          <div style="font-size:13px;font-weight:600;color:var(--text2)">No entries logged yet</div>
-          <div style="font-size:11px;margin-top:2px">Tap ＋ in the bottom nav to start your timeline</div>
-        </div>
-      `;
-    } else {
-      let feedHtml = '';
-      let idx = 0;
-      yearNums.forEach(y => {
-        const list = (byYear[y] && byYear[y].list) || [];
-        if(!list.length) return;
-        feedHtml += `<div class="cal-day-header" style="margin-top:${idx ? '14px' : '2px'};margin-bottom:6px">${y} · ${list.length}</div>`;
-        list.forEach(e => { feedHtml += renderRow(e, idx++); });
-      });
-      dayEntries.innerHTML = feedHtml;
-    }
-  }
 }
 
 function openFavsFromProfile(){
@@ -10329,7 +10407,7 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
         renderUpcoming();
       }
     }
-    if(p==='calendar' && _tabDirty.calendar){ renderCalendar(); }
+    if(p==='calendar' && (_tabDirty.calendar || !document.getElementById('calMonthsStack')?.children.length)){ renderCalendar(); }
     if(p==='favs' && _tabDirty.favs){ renderFavs(); }
     if(p==='profile'){
       const mini = document.getElementById('profileMiniHeader');
@@ -10428,46 +10506,77 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
   toast('Added to Watchlist', 'watchlist');
 });
 
-// Calendar View Mode Switcher & Controls
-document.querySelectorAll('#calViewSeg [data-calv]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    haptic('tick');
-    setCalViewMode(btn.dataset.calv || 'month');
-  });
-});
-
-document.getElementById('calPrevMonth')?.addEventListener('click', () => {
-  if(calViewMode === 'year'){
-    calYear--;
-  } else if(calViewMode === 'month'){
-    calMonth--;
-    if(calMonth < 0){ calMonth = 11; calYear--; }
-    calSelectedDate = null;
-  }
-  renderCalendar();
-});
-document.getElementById('calNextMonth')?.addEventListener('click', () => {
-  if(calViewMode === 'year'){
-    calYear++;
-  } else if(calViewMode === 'month'){
-    calMonth++;
-    if(calMonth > 11){ calMonth = 0; calYear++; }
-    calSelectedDate = null;
-  }
-  renderCalendar();
-});
+// Calendar Header, Today, Day Sheet & Month/Year Picker Controls
+document.getElementById('calMonthPickerBtn')?.addEventListener('click', openCalPickerOverlay);
 document.getElementById('calTodayBtn')?.addEventListener('click', () => {
   const now = new Date();
-  calYear = now.getFullYear();
-  calMonth = now.getMonth();
-  calSelectedDate = calViewMode === 'month' ? now.toISOString().slice(0, 10) : null;
-  renderCalendar();
+  jumpToCalendarMonth(now.getFullYear(), now.getMonth(), true);
+});
+document.getElementById('calDayCloseBtn')?.addEventListener('click', closeCalDayOverlay);
+document.getElementById('calDayOverlay')?.addEventListener('click', (e) => {
+  if(e.target === document.getElementById('calDayOverlay')) closeCalDayOverlay();
+});
+document.getElementById('calPickerOverlay')?.addEventListener('click', (e) => {
+  if(e.target === document.getElementById('calPickerOverlay')) closeCalPickerOverlay();
+});
+document.getElementById('calPickerPrevBtn')?.addEventListener('click', () => {
+  if(_calPickerMode === 'years') _calPickerDecadeStart -= 12;
+  else _calPickerYear--;
+  renderCalPickerModal();
+});
+document.getElementById('calPickerNextBtn')?.addEventListener('click', () => {
+  if(_calPickerMode === 'years') _calPickerDecadeStart += 12;
+  else _calPickerYear++;
+  renderCalPickerModal();
+});
+document.getElementById('calPickerYearToggleBtn')?.addEventListener('click', () => {
+  if(_calPickerMode === 'months'){
+    _calPickerMode = 'years';
+    _calPickerDecadeStart = Math.floor(_calPickerYear / 12) * 12;
+  } else {
+    _calPickerMode = 'months';
+  }
+  renderCalPickerModal();
+});
+document.getElementById('calPickerGrid')?.addEventListener('click', (e) => {
+  const mBtn = e.target.closest('[data-pick-month]');
+  if(mBtn){
+    const m = parseInt(mBtn.dataset.pickMonth, 10);
+    closeCalPickerOverlay();
+    jumpToCalendarMonth(_calPickerYear, m, false);
+    return;
+  }
+  const yBtn = e.target.closest('[data-pick-year]');
+  if(yBtn){
+    _calPickerYear = parseInt(yBtn.dataset.pickYear, 10);
+    _calPickerMode = 'months';
+    renderCalPickerModal();
+  }
+});
+document.getElementById('calPickerYearGoBtn')?.addEventListener('click', () => {
+  const inp = document.getElementById('calPickerYearInput');
+  const val = parseInt(inp?.value || '', 10);
+  if(isNaN(val) || val < 1900 || val > 2100){
+    toast('Enter a valid year (1900–2100)', 'neutral');
+    return;
+  }
+  _calPickerYear = val;
+  _calPickerMode = 'months';
+  _calPickerDecadeStart = Math.floor(val / 12) * 12;
+  renderCalPickerModal();
+});
+document.getElementById('calPickerYearInput')?.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    document.getElementById('calPickerYearGoBtn')?.click();
+  }
 });
 
 const settingsSheet=document.getElementById('settingsSheet');
 const sheetOverlay=document.getElementById('sheetOverlay');
 function openSheet(){settingsSheet.classList.add('show');sheetOverlay.classList.add('show');}
 function closeSheet(){settingsSheet.classList.remove('show');sheetOverlay.classList.remove('show');}
+window.openSheet = openSheet;
 window.closeSheet = closeSheet;
 document.getElementById('settingsBtn').addEventListener('click',openSheet);
 sheetOverlay.addEventListener('click',closeSheet);
@@ -11847,16 +11956,16 @@ function profileKey(k){
   return `lgr_${uid}_${k}`;
 }
 function getPicks(){ 
-  // Returns array of full entry objects (new format) or IDs (legacy), strictly max 6
+  // Returns array of full entry objects (new format) or IDs (legacy), strictly max 5
   try{
     const raw = JSON.parse(localStorage.getItem(profileKey('picks'))||'[]');
-    if(raw.length && typeof raw[0] === 'object') return raw.slice(0, 6);
-    return raw.map(id=>DATA.find(x=>x.id===id)||getPickExtras().find(x=>x.id===id)).filter(Boolean).slice(0, 6);
+    if(raw.length && typeof raw[0] === 'object') return raw.slice(0, 5);
+    return raw.map(id=>DATA.find(x=>x.id===id)||getPickExtras().find(x=>x.id===id)).filter(Boolean).slice(0, 5);
   }catch(e){ return []; }
 }
 function savePicks(entries){
-  // Always save as full entry objects, strictly cap at 6
-  const toSave = (entries || []).slice(0, 6).map(e=> typeof e==='object' ? e : DATA.find(x=>x.id===e)||getPickExtras().find(x=>x.id===e)).filter(Boolean).slice(0, 6);
+  // Always save as full entry objects, strictly cap at 5
+  const toSave = (entries || []).slice(0, 5).map(e=> typeof e==='object' ? e : DATA.find(x=>x.id===e)||getPickExtras().find(x=>x.id===e)).filter(Boolean).slice(0, 5);
   localStorage.setItem(profileKey('picks'), JSON.stringify(toSave));
   markTabsDirty('profile');
   if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{picks:toSave},{merge:true});
@@ -11865,8 +11974,8 @@ function savePicks(entries){
 function addPick(entry){
   try{
     const picks = getPicks();
-    if(picks.length >= 6){
-      toast('Maximum 6 picks allowed', 'neutral');
+    if(picks.length >= 5){
+      toast('Maximum 5 picks allowed', 'neutral');
       return false;
     }
     const id = entry.id || Date.now();
@@ -11918,6 +12027,12 @@ function saveCustomName(n){
   markTabsDirty('profile');
   if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{displayName:n},{merge:true});
 }
+function getBio(){ return localStorage.getItem(profileKey('bio'))||''; }
+function saveBio(b){
+  localStorage.setItem(profileKey('bio'), b);
+  markTabsDirty('profile');
+  if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{bio:b},{merge:true});
+}
 function getPickExtras(){ try{ return JSON.parse(localStorage.getItem(profileKey('extras'))||'[]'); }catch(e){ return []; } }
 function savePickExtras(arr){
   try{
@@ -11957,10 +12072,11 @@ async function loadUserProfile(){
       const d = snap.data();
       if(d.pfp && localStorage.getItem(profileKey('pfp')) !== d.pfp){ localStorage.setItem(profileKey('pfp'), d.pfp); profileChanged = true; }
       if(d.picks){
-        const nextPicks = JSON.stringify(Array.isArray(d.picks) ? d.picks.slice(0, 6) : []);
+        const nextPicks = JSON.stringify(Array.isArray(d.picks) ? d.picks.slice(0, 5) : []);
         if(localStorage.getItem(profileKey('picks')) !== nextPicks){ localStorage.setItem(profileKey('picks'), nextPicks); profileChanged = true; }
       }
       if(d.displayName && localStorage.getItem(profileKey('name')) !== d.displayName){ localStorage.setItem(profileKey('name'), d.displayName); profileChanged = true; }
+      if(typeof d.bio === 'string' && localStorage.getItem(profileKey('bio')) !== d.bio){ localStorage.setItem(profileKey('bio'), d.bio); profileChanged = true; }
       if(d.extras){
         const nextExtras = JSON.stringify(d.extras);
         if(localStorage.getItem(profileKey('extras')) !== nextExtras){ localStorage.setItem(profileKey('extras'), nextExtras); profileChanged = true; }
@@ -11982,9 +12098,10 @@ async function loadPublicProfile(uid){
       const d = snap.data();
       const key = (k)=>`lgr_${uid}_${k}`;
       if(d.pfp)  localStorage.setItem(key('pfp'), d.pfp);
-      if(Array.isArray(d.picks)) localStorage.setItem(key('picks'), JSON.stringify(d.picks.slice(0, 6)));
+      if(Array.isArray(d.picks)) localStorage.setItem(key('picks'), JSON.stringify(d.picks.slice(0, 5)));
       else if(d.picks) localStorage.setItem(key('picks'), JSON.stringify(d.picks));
       if(d.displayName) localStorage.setItem(key('name'), d.displayName);
+      if(typeof d.bio === 'string') localStorage.setItem(key('bio'), d.bio);
       if(d.extras) localStorage.setItem(key('extras'), JSON.stringify(d.extras));
       const profileWL = d.watchlist || d.items;
       if(Array.isArray(profileWL) && profileWL.length > 0){
@@ -11995,57 +12112,35 @@ async function loadPublicProfile(uid){
 }
 
 function attachProfileMiniHeaderObserver(){
-  const profilePage = document.getElementById('page-profile');
-  const bigHeader = document.getElementById('profileHeaderBlock');
-  const miniHeader = document.getElementById('profileMiniHeader');
-  if(!bigHeader || !miniHeader) return;
-  miniHeader.classList.remove('visible');
   if(window._profileObserver){ window._profileObserver.disconnect(); window._profileObserver = null; }
   clearTimeout(window._profileObserverTimer);
-  if(!profilePage || !profilePage.classList.contains('on')) return;
-  window._profileObserverTimer = setTimeout(()=>{
-    if(!profilePage.classList.contains('on')) return;
-    window._profileObserver = new IntersectionObserver(([entry])=>{
-      miniHeader.classList.toggle('visible', !entry.isIntersecting);
-    }, { threshold: 0, rootMargin: '-10px 0px 0px 0px' });
-    window._profileObserver.observe(bigHeader);
-  }, 120);
 }
 
 function renderProfile(){
   _tabDirty.profile = false;
   const pfp  = getPfp();
   const name = getDisplayName();
+  const bio  = getBio();
   const pfpImg = document.getElementById('profilePfp');
   const pfpPh  = document.getElementById('profilePfpPh');
 
   if(pfp){ if(pfpImg.src !== pfp) pfpImg.src=pfp; pfpImg.style.display='block'; pfpPh.style.display='none'; }
   else{ pfpImg.style.display='none'; pfpPh.style.display='flex'; pfpPh.textContent=name[0].toUpperCase(); }
 
-  // Populate mini sticky header
-  const miniPfp = document.getElementById('profileMiniPfp');
-  const miniPh  = document.getElementById('profileMiniPh');
-  const miniName = document.getElementById('profileMiniName');
-  if(miniName) miniName.textContent = name;
-  if(pfp && miniPfp){ if(miniPfp.src !== pfp) miniPfp.src=pfp; miniPfp.style.display='block'; miniPh.style.display='none'; }
-  else if(miniPh){ miniPfp.style.display='none'; miniPh.style.display='flex'; miniPh.textContent=name[0].toUpperCase(); }
-
-  attachProfileMiniHeaderObserver();
-
   document.getElementById('profileName').textContent = name;
+  const bioEl = document.getElementById('profileBio');
+  if(bioEl){
+    bioEl.textContent = bio || 'Tap to add bio…';
+    bioEl.classList.toggle('is-empty', !bio);
+  }
   updateHeaderAvatar(pfp, name);
   updateProfileShareBtn();
 
   const totalEntries = DATA.length;
   const peaks = DATA.filter(x=>!isRewatchedEntry(x)&&x.rating==='peak').length;
-  document.getElementById('profileSub').textContent =
-    totalEntries ? `${totalEntries} logged · ${peaks} peaks` : 'nothing logged yet';
-
   const favCount = DATA.filter(x=>x.fav).length;
-  const favCountEl = document.getElementById('profileFavsCount');
-  if(favCountEl){
-    favCountEl.textContent = favCount === 1 ? '1 favourite saved' : (favCount > 0 ? `${favCount} favourites saved` : 'Tap the heart on any entry to add favourites');
-  }
+  document.getElementById('profileSub').textContent =
+    totalEntries ? `${totalEntries} logged · ${peaks} peaks · ${favCount} favs` : 'Nothing logged yet';
 
   renderTopPicks();
 
@@ -12058,8 +12153,9 @@ function renderProfile(){
   const movies = DATA.filter(x=>x.type==='movie').length;
   const series = DATA.filter(x=>x.type==='series').length;
   const games  = DATA.filter(x=>x.type==='game').length;
-  const statsTotal = DATA.length || 1;
-  const statsFavs  = DATA.filter(x=>x.fav).length;
+  const statsTotal = DATA.length;
+  const statsTotalDenom = statsTotal || 1;
+  const statsFavs  = favCount;
   const skips      = DATA.filter(x=>!isRewatchedEntry(x)&&x.rating==='skip').length;
   const excellent  = DATA.filter(x=>!isRewatchedEntry(x)&&x.rating==='excellent').length;
   const decent     = DATA.filter(x=>!isRewatchedEntry(x)&&(x.rating==='decent'||x.rating==='mediocre')).length;
@@ -12069,9 +12165,7 @@ function renderProfile(){
   DATA.forEach(e=>{ if(e.genre) e.genre.split(',').forEach(g=>{ const t=g.trim(); if(t) genres[t]=(genres[t]||0)+1; }); });
   const topGenres = Object.entries(genres).sort((a,b)=>b[1]-a[1]).slice(0,5);
 
-
-
-  // Donut chart SVG for type breakdown
+  // Donut chart SVG for type breakdown (Films / Series / Games colours only)
   function donutSlice(cx,cy,r,innerR,startAngle,endAngle,color){
     if(endAngle-startAngle >= Math.PI*2) endAngle = startAngle + Math.PI*2 - 0.001;
     const x1=cx+r*Math.cos(startAngle), y1=cy+r*Math.sin(startAngle);
@@ -12084,15 +12178,19 @@ function renderProfile(){
 
   let donutSVG = '';
   const typeData = [{v:movies,c:'var(--red)'},{v:series,c:'var(--teal)'},{v:games,c:'var(--green)'}];
-  const totalTypes = movies+series+games||1;
-  let angle = -Math.PI/2;
-  typeData.forEach(({v,c})=>{
-    const sweep = (v/totalTypes)*Math.PI*2;
-    if(sweep>0) donutSVG += donutSlice(50,50,40,24,angle,angle+sweep,c);
-    angle += sweep;
-  });
+  const totalTypes = movies+series+games;
+  if(!totalTypes){
+    donutSVG = '<circle cx="50" cy="50" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="16"></circle>';
+  } else {
+    let angle = -Math.PI/2;
+    typeData.forEach(({v,c})=>{
+      const sweep = (v/totalTypes)*Math.PI*2;
+      if(sweep>0) donutSVG += donutSlice(50,50,40,24,angle,angle+sweep,c);
+      angle += sweep;
+    });
+  }
 
-  // Rating bar chart
+  // Rating bar chart (Rating colours strictly)
   const ratingData = [
     {l:'Peak',v:peaks,c:'var(--purple)'},
     {l:'Excellent',v:excellent,c:'var(--green)'},
@@ -12101,36 +12199,34 @@ function renderProfile(){
   ];
   const maxRating = Math.max(...ratingData.map(r=>r.v),1);
 
-  const colours5 = ['var(--text2)','var(--text2)','var(--text2)','var(--text2)','var(--text2)'];
-
-  // Row 1 — muted number row, just white numbers, dim labels
+  // Row 1 — monochrome tabular summary cards with type dots
   let html = '<div class="pstat-row">'
-    + '<div class="pstat-big"><div class="pstat-val" style="color:#fff">'+movies+'</div><div class="pstat-lbl">Films</div></div>'
-    + '<div class="pstat-big"><div class="pstat-val" style="color:#fff">'+series+'</div><div class="pstat-lbl">Series</div></div>'
-    + '<div class="pstat-big"><div class="pstat-val" style="color:#fff">'+games+'</div><div class="pstat-lbl">Games</div></div>'
-    + '<div class="pstat-big"><div class="pstat-val" style="color:#fff">'+statsFavs+'</div><div class="pstat-lbl">Favs</div></div>'
+    + '<div class="pstat-big"><div class="pstat-val">'+movies+'</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--red)"></i>Films</div></div>'
+    + '<div class="pstat-big"><div class="pstat-val">'+series+'</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--teal)"></i>Series</div></div>'
+    + '<div class="pstat-big"><div class="pstat-val">'+games+'</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--green)"></i>Games</div></div>'
+    + '<div class="pstat-big"><div class="pstat-val">'+statsFavs+'</div><div class="pstat-lbl">Favs</div></div>'
     + '</div>';
 
-  // Row 2: donut (muted) + rating bars (single accent colour)
+  // Row 2: Type breakdown donut + Rating distribution bars
   let ratingBars = '';
   ratingData.forEach(function(r){
-    ratingBars += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">'
-      + '<div style="font-size:10px;color:var(--text3);width:54px;text-align:right;flex-shrink:0;letter-spacing:0.2px">'+r.l+'</div>'
-      + '<div style="flex:1;background:var(--bg4);border-radius:6px;height:12px;overflow:hidden">'
-      + '<div style="height:100%;border-radius:6px;background:'+r.c+';width:'+Math.round((r.v/maxRating)*100)+'%;opacity:0.9;"></div></div>'
-      + '<div style="font-size:11px;color:var(--text2);width:22px;text-align:right;flex-shrink:0;font-weight:600">'+r.v+'</div>'
+    ratingBars += '<div style="display:flex;align-items:center;gap:6px">'
+      + '<div style="font-size:10px;color:var(--text3);width:50px;text-align:right;flex-shrink:0">'+r.l+'</div>'
+      + '<div style="flex:1;background:rgba(255,255,255,0.06);border-radius:4px;height:10px;overflow:hidden">'
+      + '<div style="height:100%;border-radius:4px;background:'+r.c+';width:'+Math.round((r.v/maxRating)*100)+'%;opacity:0.9;"></div></div>'
+      + '<div style="font-size:10.5px;font-family:var(--font-mono);color:var(--text2);width:18px;text-align:right;flex-shrink:0;font-weight:600">'+r.v+'</div>'
       + '</div>';
   });
 
   html += '<div class="pstat-row2">'
     + '<div class="pstat-card"><div class="pstat-card-title">Breakdown</div>'
-    + '<div style="display:flex;align-items:center;gap:14px">'
-    + '<svg width="90" height="90" viewBox="0 0 100 100">'+donutSVG
-    + '<text x="50" y="54" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">'+statsTotal+'</text></svg>'
-    + '<div style="display:flex;flex-direction:column;gap:8px;font-size:11px">'
-    + '<div style="display:flex;justify-content:space-between;min-width:70px;color:var(--text2)"><span>Films</span> <b style="color:var(--text)">'+movies+'</b></div>'
-    + '<div style="display:flex;justify-content:space-between;min-width:70px;color:var(--text2)"><span>Series</span> <b style="color:var(--text)">'+series+'</b></div>'
-    + '<div style="display:flex;justify-content:space-between;min-width:70px;color:var(--text2)"><span>Games</span> <b style="color:var(--text)">'+games+'</b></div>'
+    + '<div style="display:flex;align-items:center;gap:10px">'
+    + '<svg width="78" height="78" viewBox="0 0 100 100" style="flex-shrink:0">'+donutSVG
+    + '<text x="50" y="55" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text)">'+statsTotal+'</text></svg>'
+    + '<div style="display:flex;flex-direction:column;gap:7px;font-size:10.5px;flex:1;min-width:0">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--red)"></i>Films</span> <b style="color:var(--text);font-family:var(--font-mono)">'+movies+'</b></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--teal)"></i>Series</span> <b style="color:var(--text);font-family:var(--font-mono)">'+series+'</b></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--green)"></i>Games</span> <b style="color:var(--text);font-family:var(--font-mono)">'+games+'</b></div>'
     + '</div></div></div>'
     + '<div class="pstat-card"><div class="pstat-card-title">Ratings</div>'
     + '<div style="display:flex;flex-direction:column;gap:7px">'+ratingBars+'</div></div>'
@@ -12240,11 +12336,12 @@ function animateStatCountUp(el, targetVal, duration = 420){
 function profileCard(e, removable){
   const rKey = getEntryRatingKey(e);
   const isRewatch = isRewatchedEntry(e);
+  const rCls = rKey ? (RATING_CLASS[rKey] || '') : '';
   const bg   = rKey
     ? {skip:'rgba(255,69,58,0.85)',mediocre:'rgba(255,159,10,0.85)',decent:'rgba(0,180,216,0.85)',excellent:'rgba(0,197,102,0.85)',peak:'rgba(191,90,242,0.85)'}[rKey]
-    : 'rgba(88,86,214,0.88)';
+    : 'rgba(255,255,255,0.22)';
   const badgeHtml = rKey
-    ? `<span class="profile-card-badge" style="background:${bg};color:#fff">${RATING_LABELS[rKey]}</span>`
+    ? `<span class="profile-card-badge ${rCls}" style="background:${bg};color:#fff">${RATING_LABELS[rKey]}</span>`
     : (isRewatch ? `<span class="profile-card-badge" style="background:${bg};color:#fff">Rewatched</span>` : '');
   const poster = e.poster
     ? `<img src="${e.poster}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">`
@@ -12270,9 +12367,9 @@ function renderTopPicks(){
   editBtn.style.display = currentUser ? 'block' : 'none';
   editBtn.textContent = editingPicks ? 'Done' : 'Edit';
 
-  let html = pickEntries.map(e=>profileCard(e, editingPicks)).join('');
+  let html = pickEntries.slice(0, 5).map(e=>profileCard(e, editingPicks)).join('');
 
-  if(editingPicks && pickEntries.length < 6){
+  if(editingPicks && pickEntries.length < 5){
     html += `<div class="profile-card-add" onclick="openPickSelector()">
       <div class="profile-card-add-ico">＋</div>
       <div>Add pick</div>
@@ -12368,7 +12465,7 @@ async function runPickSearch(q, type){
 function addPickFromSearch(r){
   try{
     const picks = getPicks();
-    if(picks.length>=6){ toast('Maximum 6 picks allowed', 'neutral'); return; }
+    if(picks.length>=5){ toast('Maximum 5 picks allowed', 'neutral'); return; }
     const existing = DATA.find(x=>isSameMediaEntry(x, r.title, r.type, r.tmdbId, r.igdbId));
     const pickEntry = existing || { id: Date.now(), tmdbId: r.type!=='game'?validMediaId(r.tmdbId):null, igdbId: r.type==='game'?validMediaId(r.igdbId):null, title:r.title, poster:r.poster||'', year:r.year||'', genre:r.genre||'', type:r.type, rating:'decent', fav:false, notes:'' };
     if(!picks.find(x=>x.id===pickEntry.id)){
@@ -13122,7 +13219,7 @@ function editProfileName(){
   const nameEl = document.getElementById('profileName');
   const input = document.createElement('input');
   input.value = current;
-  input.style.cssText='font-size:20px;font-weight:800;color:var(--text);background:var(--bg3);border:1px solid var(--blue);border-radius:10px;padding:4px 10px;text-align:center;font-family:var(--font-sans);outline:none;width:200px;max-width:80vw;';
+  input.style.cssText='font-size:18px;font-weight:800;color:var(--text);background:var(--bg3);border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:3px 10px;text-align:left;font-family:var(--font-sans);outline:none;width:180px;max-width:65vw;';
   nameEl.replaceWith(input);
   input.focus(); input.select();
   const done = ()=>{
@@ -13133,6 +13230,33 @@ function editProfileName(){
     div.onclick=editProfileName; div.textContent=val;
     input.replaceWith(div);
     if(val!==current){ saveCustomName(val); toast('Name updated', 'success'); }
+  };
+  input.addEventListener('blur', done);
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') input.blur(); if(e.key==='Escape'){input.value=current;input.blur();} });
+}
+
+function editProfileBio(){
+  if(document.body.classList.contains('readonly')) return;
+  const current = getBio();
+  const bioEl = document.getElementById('profileBio');
+  if(!bioEl) return;
+  const input = document.createElement('input');
+  input.value = current;
+  input.placeholder = 'Write a short bio…';
+  input.maxLength = 140;
+  input.style.cssText='font-size:12px;color:var(--text);background:var(--bg3);border:1px solid rgba(255,255,255,0.22);border-radius:8px;padding:4px 8px;text-align:left;font-family:var(--font-sans);outline:none;width:100%;margin-top:4px;';
+  bioEl.replaceWith(input);
+  input.focus();
+  const done = ()=>{
+    const val = input.value.trim();
+    dismissKeyboardUnified(input.parentElement);
+    const div = document.createElement('div');
+    div.className = 'profile-bio' + (val ? '' : ' is-empty');
+    div.id = 'profileBio';
+    div.onclick = editProfileBio;
+    div.textContent = val || 'Tap to add bio…';
+    input.replaceWith(div);
+    if(val !== current){ saveBio(val); toast('Bio updated', 'success'); }
   };
   input.addEventListener('blur', done);
   input.addEventListener('keydown', e=>{ if(e.key==='Enter') input.blur(); if(e.key==='Escape'){input.value=current;input.blur();} });
@@ -13577,13 +13701,13 @@ function getPubPfp(uid){
 function getPubPicks(uid){
   const u = uid || _pubActiveUid || PUBLIC_UID || OWNER_UID;
   if(_pubPreviewActive || (currentUser && currentUser.uid === u) || (!currentUser && u === OWNER_UID && !PUBLIC_UID)){
-    return getPicks().slice(0, 6);
+    return getPicks().slice(0, 5);
   }
   try{
     const raw = JSON.parse(localStorage.getItem(`lgr_${u}_picks`) || '[]');
-    if(raw.length && typeof raw[0] === 'object') return raw.slice(0, 6);
+    if(raw.length && typeof raw[0] === 'object') return raw.slice(0, 5);
     const extras = JSON.parse(localStorage.getItem(`lgr_${u}_extras`) || '[]');
-    return raw.map(id => DATA.find(x => x.id === id) || extras.find(x => x.id === id)).filter(Boolean).slice(0, 6);
+    return raw.map(id => DATA.find(x => x.id === id) || extras.find(x => x.id === id)).filter(Boolean).slice(0, 5);
   }catch(e){ return []; }
 }
 
@@ -13836,19 +13960,19 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
   if(!container) return;
 
   const actualPicks = Array.isArray(_legacyPicks) ? _legacyPicks : (picks || []);
-  const topPicks = (actualPicks || []).slice(0, 6);
+  const topPicks = (actualPicks || []).slice(0, 5);
   const topFavs = (favs || []).slice(0, 6);
   const recentLogs = [...entries].sort((a,b) => (b.id||0) - (a.id||0)).slice(0, 6);
 
   let html = '';
 
-  // 1. Top 6 Picks Showcase (Letterboxd-style Top Picks)
+  // 1. Top 5 Picks Showcase (Letterboxd-style Top Picks)
   html += `
     <section class="pub-sec" id="pubSecTopPicks">
       <div class="pub-sec-header">
         <div class="pub-sec-title-group">
-          <div class="pub-sec-title">Top 6 Picks</div>
-          ${topPicks.length ? `<span class="pub-sec-subtitle">${topPicks.length} of 6</span>` : ''}
+          <div class="pub-sec-title">Top 5 Picks</div>
+          ${topPicks.length ? `<span class="pub-sec-subtitle">${topPicks.length} of 5</span>` : ''}
         </div>
       </div>
       ${topPicks.length ? `
@@ -14817,7 +14941,9 @@ async function openDeepCard(mediaItem){
   document.getElementById('deepTagline').style.display = 'none';
 
   const typeChip = document.getElementById('deepTypeChip');
-  typeChip.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${getMediaSvgIcon(mediaType)} <span>${typeNames[mediaType]||'Film'}</span></span>`;
+  typeChip.innerHTML = getMediaSvgIcon(mediaType);
+  typeChip.title = typeNames[mediaType] || 'Film';
+  typeChip.setAttribute('aria-label', typeNames[mediaType] || 'Film');
   typeChip.className = `deep-chip chip-type-${mediaType}`;
 
   const yearChip = document.getElementById('deepYearChip');
@@ -15147,7 +15273,7 @@ function renderDeepCard(data, initialItem){
   if(score && Number(score) > 0){
     const formattedScore = Number(score) > 10 ? (Number(score)/10).toFixed(1) : Number(score).toFixed(1);
     const count = data.vote_count || data.total_rating_count || data.rating_count;
-    scoreChip.textContent = `${formattedScore}${count ? ` (${count > 1000 ? (count/1000).toFixed(1)+'k' : count})` : ''}`;
+    scoreChip.innerHTML = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>${formattedScore}${count ? ` (${count > 1000 ? (count/1000).toFixed(1)+'k' : count})` : ''}</span>`;
     scoreChip.style.display = 'inline-flex';
   } else {
     scoreChip.style.display = 'none';
@@ -15323,7 +15449,7 @@ function renderDeepCard(data, initialItem){
   if(type === 'game' && data.platforms && data.platforms.length){
     let pContent = data.platforms.map(p => {
       const pName = p.platform ? p.platform.name : (p.name || p);
-      return `<span class="deep-chip" style="background:rgba(0,197,102,0.12);color:var(--green);border-color:rgba(0,197,102,0.3)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px"><rect x="2" y="6" width="20" height="12" rx="6"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line></svg>${pName}</span>`;
+      return `<span class="deep-chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px"><rect x="2" y="6" width="20" height="12" rx="6"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line></svg>${pName}</span>`;
     }).join('');
 
     if(data.release_history && data.release_history.length){
@@ -15420,14 +15546,12 @@ function renderDeepCard(data, initialItem){
       const inWl = isCollectionInWL(coll.id, coll.name);
       if(inWl){
         franchiseWlBtn.textContent = 'In Watchlist';
-        franchiseWlBtn.style.background = 'rgba(0,197,102,0.14)';
-        franchiseWlBtn.style.color = 'var(--green)';
-        franchiseWlBtn.style.borderColor = 'rgba(0,197,102,0.32)';
+        franchiseWlBtn.style.background = 'rgba(255,255,255,0.14)';
+        franchiseWlBtn.style.color = '#ffffff';
       } else {
         franchiseWlBtn.textContent = '+ Watchlist';
-        franchiseWlBtn.style.background = 'var(--bg3)';
-        franchiseWlBtn.style.color = 'var(--text2)';
-        franchiseWlBtn.style.borderColor = 'var(--border2)';
+        franchiseWlBtn.style.background = 'rgba(255,255,255,0.06)';
+        franchiseWlBtn.style.color = 'rgba(255,255,255,0.78)';
       }
       franchiseWlBtn.style.display = 'inline-flex';
     }
@@ -15602,9 +15726,10 @@ function renderDeepCard(data, initialItem){
 
   if((type === 'movie' || type === 'series') && wpObj && wpObj.results){
     const wpResults = wpObj.results;
-    const userCountry = wpResults.US || wpResults.GB || wpResults.IN || wpResults.CA || wpResults.AU || Object.values(wpResults).find(c => c && (c.flatrate || c.rent || c.buy || c.ads || c.free));
+    const userCountry = wpResults.IN || null;
+    const hasStreamOpts = !!(userCountry && ((userCountry.flatrate && userCountry.flatrate.length) || (userCountry.free && userCountry.free.length) || (userCountry.ads && userCountry.ads.length)));
 
-    if(userCountry && (userCountry.flatrate || userCountry.rent || userCountry.buy || userCountry.ads || userCountry.free)){
+    if(hasStreamOpts){
       let pGroupsHtml = '';
       if(userCountry.flatrate && userCountry.flatrate.length){
         pGroupsHtml += `
@@ -15636,26 +15761,6 @@ function renderDeepCard(data, initialItem){
           </div>
         `;
       }
-      if(userCountry.rent && userCountry.rent.length){
-        pGroupsHtml += `
-          <div class="deep-provider-group">
-            <div class="deep-provider-group-title">Rent</div>
-            <div class="deep-provider-logos">
-              ${userCountry.rent.slice(0, 6).map(p => `<img class="deep-provider-logo" src="https://image.tmdb.org/t/p/w92${p.logo_path}" title="${p.provider_name}" alt="${p.provider_name}">`).join('')}
-            </div>
-          </div>
-        `;
-      }
-      if(userCountry.buy && userCountry.buy.length && !userCountry.rent){
-        pGroupsHtml += `
-          <div class="deep-provider-group">
-            <div class="deep-provider-group-title">Buy</div>
-            <div class="deep-provider-logos">
-              ${userCountry.buy.slice(0, 6).map(p => `<img class="deep-provider-logo" src="https://image.tmdb.org/t/p/w92${p.logo_path}" title="${p.provider_name}" alt="${p.provider_name}">`).join('')}
-            </div>
-          </div>
-        `;
-      }
       providersWrap.innerHTML = pGroupsHtml;
       providersSec.style.display = 'block';
     } else {
@@ -15673,7 +15778,7 @@ function renderDeepCard(data, initialItem){
   if(data.homepage) extLinks.push({ name: 'Official Website', url: data.homepage, icon: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path></svg>' });
   if(data.imdb_id || data.external_ids?.imdb_id){
     const imdbId = data.imdb_id || data.external_ids?.imdb_id;
-    extLinks.push({ name: 'IMDb', url: `https://www.imdb.com/title/${imdbId}`, icon: '<svg viewBox="0 0 24 24" width="13" height="13" fill="var(--amber,#f59e0b)" stroke="none" style="display:inline-block;vertical-align:-2px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>' });
+    extLinks.push({ name: 'IMDb', url: `https://www.imdb.com/title/${imdbId}`, icon: '<svg viewBox="0 0 24 24" width="13" height="13" fill="rgba(255,255,255,0.85)" stroke="none" style="display:inline-block;vertical-align:-2px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>' });
   }
   if(data.websites && data.websites.length){
     data.websites.forEach(w => {
@@ -15702,35 +15807,9 @@ function renderDeepCard(data, initialItem){
     websitesSec.style.display = 'none';
   }
 
-  // 12. SIMILAR TITLES
-  const similarSec = document.getElementById('deepSimilarSec');
-  const similarRow = document.getElementById('deepSimilarRow');
-  const simList = (data.similar?.results || data.similar_games || []).slice(0, 8);
-
-  if(simList.length){
-    similarRow.innerHTML = simList.map(sim => {
-      const sTitle = sim.title || sim.name;
-      const sPoster = sim.poster_path
-        ? `https://image.tmdb.org/t/p/w185${sim.poster_path}`
-        : (sim.cover || '');
-      const sYear = sim.year || (sim.release_date ? sim.release_date.slice(0,4) : (sim.first_air_date ? sim.first_air_date.slice(0,4) : ''));
-      return `
-        <div class="deep-cast-card" style="flex:0 0 94px;cursor:pointer" onclick="openDeepCard({ title: '${(sTitle||'').replace(/'/g,"\\'")}', type: '${type}', tmdbId: ${type!=='game'?(sim.id||'null'):'null'}, igdbId: ${type==='game'?(sim.id||'null'):'null'}, year: '${sYear}', poster: '${sPoster}' })">
-          <div class="deep-poster-wrap" style="width:90px;height:130px;margin-bottom:6px">
-            ${sPoster ? `<img src="${sPoster}" class="deep-poster" alt="">` : `<div class="deep-poster-ph">${getMediaSvgIcon("movie")}</div>`}
-          </div>
-          <div class="deep-cast-name">${sTitle}</div>
-          ${sYear ? `<div class="deep-cast-char">${sYear}</div>` : ''}
-        </div>
-      `;
-    }).join('');
-    similarSec.style.display = 'block';
-  } else {
-    similarSec.style.display = 'none';
-  }
-
-  // 13. YOUR LOGGER ENTRY
+  // 12. YOUR LOGGER ENTRY + INSET HORIZONTAL DIVIDERS
   renderDeepPersonalSection(initialItem, data);
+  syncDeepSectionDividers();
 }
 
 function renderDeepCardFallback(item){
@@ -15787,6 +15866,7 @@ function renderDeepCardFallback(item){
   }
 
   renderDeepPersonalSection(item, {});
+  syncDeepSectionDividers();
 }
 
 let _activeCollectionId = null;
@@ -16219,6 +16299,13 @@ async function openCollectionSheet(collectionId, collectionName){
   return openCollectionOverlay(collectionId, collectionName);
 }
 
+function syncDeepSectionDividers(){
+  const secs = [...document.querySelectorAll('#deepContentContainer > .deep-sec')].filter(s => s.style.display !== 'none');
+  secs.forEach((s, idx) => {
+    s.classList.toggle('has-top-divider', idx > 0);
+  });
+}
+
 function jumpToDeepEntry(targetId, fromRewatchId = null){
   const allData = (typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || []);
   const target = allData.find(x => x.id === targetId);
@@ -16302,47 +16389,37 @@ function renderDeepPersonalSection(item, deepData){
       </div>
     ` : '';
 
+    const heroMainText = rLabel || sLabel || 'Logged';
+    const metaParts = [];
+    if(rLabel && sLabel) metaParts.push(sLabel);
+    if(dateLine) metaParts.push(dateLine);
+    const favMonoBadge = loggedEntry.fav ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="rgba(255,255,255,0.78)" stroke="none" aria-label="Favourite"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' : '';
+
     personalContent.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          ${rLabel ? `<div class="info-rating-pill ${rClass}"${!rKey && firstWatch ? ` title="Rated on first watch (${formatLogDate(firstWatch.id)})"` : ''}>${rLabel}</div>` : ''}
-          <div class="pill ${pillCls[sKey] || 'pill-done'}">${sLabel}</div>
-          ${favBadge}
-          ${topPickBadge}
+      <div class="deep-personal-hero">
+        <div class="deep-personal-rating-row">
+          <span class="deep-rating-hero ${rClass}"${!rKey && firstWatch ? ` title="Rated on first watch (${formatLogDate(firstWatch.id)})"` : ''}>${heroMainText}</span>
+          ${!readonly ? `
+          <button type="button" class="deep-mono-icon-btn" onclick="closeDeepCard(); setTimeout(() => openEdit(${loggedEntry.id}), 120)" aria-label="Edit rating & entry" title="Edit">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          </button>
+          ` : ''}
         </div>
-        <div style="font-size:11.5px;color:var(--text3);font-weight:600">${dateLine}</div>
-      </div>
-      ${firstWatchBtnHtml}
-      ${backToRewatchBtnHtml}
-      ${!isRewatch ? (loggedEntry.notes && loggedEntry.notes.trim() ? `
-        <div class="info-review-box" style="margin-bottom:14px">
-          <div class="info-review-lbl">${reviewLabel}</div>
-          <div class="info-review-content">${loggedEntry.notes.trim()}</div>
-        </div>
-      ` : '<div style="font-size:12px;color:var(--text3);margin-bottom:14px;font-style:italic">No review notes added.</div>') : ''}
-      <div class="deep-personal-actions" style="display:flex;gap:10px;flex-wrap:wrap">
         ${!readonly ? `
-        <button class="deep-action-btn btn-log" onclick="closeDeepCard(); setTimeout(() => openEdit(${loggedEntry.id}), 120)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-          ${isRewatch ? 'Edit Entry' : 'Edit Review'}
-        </button>
-        <button class="deep-action-btn btn-share" onclick="closeDeepCard(); setTimeout(() => openShareCard(${loggedEntry.id}), 120)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-          Share Card
-        </button>
-        <button class="deep-action-btn" onclick="toggleDeepTopPick(${loggedEntry.id})">
-          ${isTopPick ? 'In Top Picks' : '+ Add to Top Picks'}
-        </button>
+        <div class="deep-personal-icon-actions">
+          <button type="button" class="deep-mono-icon-btn" onclick="closeDeepCard(); setTimeout(() => openShareCard(${loggedEntry.id}), 120)" aria-label="Share card" title="Share Card">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          </button>
+          <button type="button" class="deep-mono-icon-btn" onclick="delEntry(${loggedEntry.id}, event)" aria-label="Delete entry" title="Delete">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          </button>
+        </div>
         ` : ''}
       </div>
-      ${!readonly ? `
-      <div style="margin-top:14px">
-        <button class="deep-action-btn" style="background:rgba(255,59,48,0.08);border:1px solid rgba(255,59,48,0.22);color:rgba(255,80,70,0.9);font-size:11px;padding:6px 12px"
-          onclick="delEntry(${loggedEntry.id}, event)">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-          Remove from Diary
-        </button>
-      </div>` : ''}
+      ${(metaParts.length || favMonoBadge) ? `<div class="deep-personal-subline"><span>${metaParts.join(' · ')}</span>${favMonoBadge}</div>` : ''}
+      ${firstWatchBtnHtml ? `<div style="margin-top:10px">${firstWatchBtnHtml}</div>` : ''}
+      ${backToRewatchBtnHtml ? `<div style="margin-top:10px">${backToRewatchBtnHtml}</div>` : ''}
+      ${(!isRewatch && loggedEntry.notes && loggedEntry.notes.trim()) ? `<div class="deep-personal-review">${loggedEntry.notes.trim()}</div>` : ''}
     `;
 
     // Render Journey timeline (Game / Series)
@@ -16362,7 +16439,7 @@ function renderDeepPersonalSection(item, deepData){
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           Log to Diary
         </button>
-        <button class="deep-action-btn" style="background:rgba(255,59,48,0.08);border:1px solid rgba(255,59,48,0.22);color:rgba(255,80,70,0.9)"
+        <button class="deep-action-btn btn-wl"
           onclick="if(${realWlIdx}>=0){wlDel(${realWlIdx});closeDeepCard();}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
           Remove from Watchlist
@@ -16773,8 +16850,10 @@ window.openWatchlistItem= openWatchlistItem;
 window.openShareCard    = openShareCard;
 window.profileCardClick = profileCardClick;
 window.editProfileName  = editProfileName;
+window.editProfileBio   = editProfileBio;
 window.openFavsFromProfile = openFavsFromProfile;
-window.selectCalendarDate  = selectCalendarDate;
+window.openCalendarDayOverlay = openCalendarDayOverlay;
+window.jumpToCalendarMonth = jumpToCalendarMonth;
 window.renderProfile    = renderProfile;
 window.renderStats      = renderStats;
 window.setActivityRange    = setActivityRange;

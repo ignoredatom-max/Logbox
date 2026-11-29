@@ -217,4 +217,4 @@ Whenever `index.html`, `sw.js`, or `android/` changes (and on every **"the updat
 
 ---
 
-ATOMYN — Logger v2.1.9 (`com.atomyn.logger`)
+ATOMYN — Logger v2.2.0 (`com.atomyn.logger`)
