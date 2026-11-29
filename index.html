@@ -94,16 +94,6 @@ html{background:var(--bg)}
 body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button, input, select, textarea{font-family:var(--font-sans)}
 
-/* ── BG ───────────────────────────────────────── */
-body::before{
-  content:'';
-  position:fixed;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg, var(--red) 0%, var(--teal) 50%, var(--green) 100%);
-  opacity:0.4;
-  z-index:200;
-  pointer-events:none;
-}
-
 /* ── NAV DOCK (iOS Floating Monochromatic Capsule with Detached FAB) ── */
 .nav{
   position:fixed;
@@ -6291,7 +6281,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   position:fixed;
   inset:0;
   z-index:99999;
-  background:#191C20;
+  background:#111318;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -7301,7 +7291,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico" style="color:var(--green);background:rgba(0,197,102,0.12);border-color:rgba(0,197,102,0.25)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.3 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.4 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -7780,7 +7770,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.3';
+const NATIVE_APP_VERSION = '2.2.4';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest';
 

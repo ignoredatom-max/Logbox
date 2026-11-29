@@ -1,0 +1,2 @@
+- Removed the 1px colourful top line between the Android status bar and tab headers.
+- Matched the startup loading screen and Android cold-start splash background (#111318) to the header background.
