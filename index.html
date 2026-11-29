@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover">
-<meta name="theme-color" content="#14141a">
+<meta name="theme-color" content="#111318">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Logger</title>
@@ -58,10 +58,10 @@ html.is-public-profile #page-public-profile.on {
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#0d0d0f;
-  --bg2:#16161a;
-  --bg3:#1f1f25;
-  --bg4:#2b2b35;
+  --bg:#191C20;
+  --bg2:#20242A;
+  --bg3:#272C33;
+  --bg4:#313740;
   --border:rgba(255,255,255,0.08);
   --border2:rgba(255,255,255,0.14);
   --text:#f5f5f7;
@@ -121,8 +121,8 @@ body::before{
 .nav-scrim{
   position:absolute;
   left:0;right:0;bottom:0;
-  height:calc(125px + env(safe-area-inset-bottom, 0px));
-  background:linear-gradient(to top, rgba(13,13,15,0.65) 0%, rgba(13,13,15,0.35) 45%, rgba(13,13,15,0.10) 75%, transparent 100%);
+  height:calc(112px + env(safe-area-inset-bottom, 0px));
+  background:linear-gradient(to top, rgba(25,28,32,0.48) 0%, rgba(25,28,32,0.18) 48%, transparent 100%);
   pointer-events:none;
   z-index:1;
 }
@@ -142,16 +142,16 @@ body::before{
   flex:1;
   min-width:0;
   height:64px;
-  background:rgba(26,27,30,0.92);
+  background:#111318;
   border:1px solid rgba(255,255,255,0.10);
   border-radius:9999px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   padding:5px 6px;
-  backdrop-filter:blur(30px) saturate(180%) brightness(0.95);
-  -webkit-backdrop-filter:blur(30px) saturate(180%) brightness(0.95);
-  box-shadow:0 10px 32px rgba(0,0,0,0.60), 0 1px 0 rgba(255,255,255,0.06) inset;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  box-shadow:0 10px 32px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset;
   pointer-events:auto;
   gap:3px;
   box-sizing:border-box;
@@ -183,7 +183,7 @@ body::before{
   gap:3px;
   border:none;
   background:transparent!important;
-  color:rgba(255,255,255,0.45);
+  color:rgba(255,255,255,0.62);
   cursor:pointer;
   position:relative;
   z-index:1;
@@ -277,16 +277,16 @@ body::before{
   width:64px;
   height:64px;
   border-radius:20px;
-  background:rgba(26,27,30,0.92);
-  border:1px solid rgba(255,255,255,0.12);
+  background:#111318;
+  border:1px solid rgba(255,255,255,0.10);
   color:#ffffff;
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  backdrop-filter:blur(30px) saturate(180%) brightness(0.95);
-  -webkit-backdrop-filter:blur(30px) saturate(180%) brightness(0.95);
-  box-shadow:0 10px 32px rgba(0,0,0,0.60), 0 1px 0 rgba(255,255,255,0.08) inset;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  box-shadow:0 10px 32px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset;
   transition:transform 0.15s cubic-bezier(.32,1,.23,1), background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   flex-shrink:0;
   padding:0;
@@ -321,14 +321,20 @@ body::before{
   overflow:hidden;
   background:var(--bg);
 }
+#page-calendar .sticky-header{
+  border-bottom:none;
+  background:#111318;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
 .cal-topbar{
   flex-shrink:0;
-  padding:8px 16px 6px;
+  padding:4px 16px 6px;
   display:flex;
   align-items:center;
-  justify-content:space-between;
+  justify-content:flex-start;
   gap:10px;
-  background:var(--bg);
+  background:#111318;
 }
 .cal-month-trigger{
   display:inline-flex;
@@ -413,8 +419,8 @@ body::before{
   flex-shrink:0;
   display:grid;
   grid-template-columns:repeat(7, 1fr);
-  border-bottom:1px solid rgba(255,255,255,0.07);
-  background:var(--bg);
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  background:#111318;
 }
 .cal-weekday{
   text-align:center;
@@ -506,7 +512,7 @@ body::before{
 }
 .cal-day.today .cal-day-num{
   background:#ffffff;
-  color:#0d0d0f;
+  color:#191C20;
   font-weight:700;
   border-radius:999px;
   padding:1px 8px;
@@ -516,7 +522,7 @@ body::before{
   font-weight:600;
 }
 .cal-day.has-media.today .cal-day-num{
-  color:#0d0d0f;
+  color:#191C20;
 }
 .cal-media-wrap{
   display:flex;
@@ -793,21 +799,24 @@ body::before{
 .page{display:none;padding-bottom:110px;min-height:100vh}
 .page.on{display:block;}
 
-/* ── STICKY HEADERS (DYNAMIC GLASS BLUR) ─────── */
+/* ── STICKY HEADERS (SOLID #111318, NO BLUR) ─── */
 .sticky-header{
   position:sticky;
   top:0;
   z-index:860;
-  background:rgba(13,13,15,0.72);
-  backdrop-filter:blur(22px) saturate(190%);
-  -webkit-backdrop-filter:blur(22px) saturate(190%);
-  border-bottom:1px solid var(--border);
-  transition:background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  background:#111318;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  transition:border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .sticky-header.is-scrolled{
-  background:rgba(16,16,20,0.92);
+  background:#111318;
   border-bottom-color:var(--border2);
   box-shadow:0 4px 20px rgba(0,0,0,0.45);
+}
+#page-log .sticky-header.is-scrolled{
+  box-shadow:none;
 }
 
 /* ── ULTRATHIN MODERN SCROLLBARS ─────────────── */
@@ -1054,7 +1063,7 @@ body::before{
   font-weight:500;
   border:none;
   background:transparent!important;
-  color:rgba(255,255,255,0.45);
+  color:rgba(255,255,255,0.62);
   cursor:pointer;
   border-radius:9px;
   transition:color 0.22s ease, transform 0.16s ease;
@@ -1214,19 +1223,24 @@ body::before{
 }
 .add-btn:active{transform:scale(0.96);box-shadow:0 2px 6px rgba(0,0,0,0.3)}
 
-/* ── MONTH HEADER ────────────────────────────── */
+/* ── MONTH HEADER (BRIGHTER SHADE OF #191C20) ── */
 .month-header{
   padding:7px 16px;
   font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
   color:var(--text2);
-  background:rgba(21,21,24,0.92);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--border2);
+  background:#23272D;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border-bottom:1px solid rgba(255,255,255,0.1);
   position:sticky;top:calc(var(--sticky-top, 96px) - 1px);z-index:50;
   display:flex;
   align-items:center;
   justify-content:space-between;
+  transition:box-shadow 0.2s ease;
+}
+.month-header.is-stuck{
+  z-index:60;
+  box-shadow:0 4px 20px rgba(0,0,0,0.48);
 }
 .month-count{
   font-size:10.5px;
@@ -1689,47 +1703,71 @@ body::before{
 .toast-icon.toast-cloud{background:rgba(0,180,216,0.2);color:#00b4d8;}
 .toast-icon.toast-link{background:rgba(191,90,242,0.2);color:#bf5af2;}
 
-/* ── MODAL (EDGE-TO-EDGE FULL SHEET, BORDERLESS ICONS) ── */
+/* ── MODAL (EDGE-TO-EDGE FULL SHEET, BORDERLESS ICONS, PURE-GPU FAB MORPH) ── */
 .overlay{
-  display:flex;position:fixed;inset:0;
-  width:100%;height:100%;height:100dvh;
-  background:rgba(0,0,0,0);
+  display:none;position:fixed;inset:0;
+  width:100%;height:100%;
+  background:var(--bg);
   z-index:999;
-  align-items:stretch;
+  align-items:flex-start;
   justify-content:center;
-  padding:0;
-  transition:background 0.22s ease, opacity 0.2s ease;
+  padding:calc(58px + env(safe-area-inset-top, 0px)) 0 calc(48px + env(safe-area-inset-bottom, 0px));
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   box-sizing:border-box;
-  opacity:0;
+  opacity:1;
   pointer-events:none;
 }
 .overlay.show{display:flex;opacity:1;pointer-events:auto;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;}
-.modal{
+.overlay.is-morphing{background:transparent !important;}
+.modal-morph-surface{
+  position:fixed;
+  left:0;
+  top:0;
+  width:128px;
+  height:128px;
+  border-radius:40px;
   background:var(--bg);
+  transform-origin:center center;
+  pointer-events:none;
+  z-index:0;
+  display:none;
+  contain:strict;
+  will-change:transform, opacity;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.modal-morph-tint{
+  position:absolute;
+  inset:0;
+  border-radius:40px;
+  background:#111318;
+  pointer-events:none;
+  will-change:opacity;
+}
+.modal{
+  background:transparent;
   border:none;
   border-radius:0;
   padding:0;
   width:100%;
   max-width:540px;
-  min-height:100%;
+  min-height:auto;
   overflow-y:visible;
-  animation:modalCardPop 0.22s cubic-bezier(.32,1,.23,1);
   box-shadow:none;
   overscroll-behavior:contain;
   box-sizing:border-box;
   position:relative;
+  z-index:1;
   margin:0 auto;
   flex-shrink:0;
-}
-@keyframes modalCardPop{
-  from{transform:translateY(12px);opacity:0}
-  to{transform:translateY(0);opacity:1}
+  will-change:transform, opacity;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
 }
 .modal-handle{display:none;}
 .modal-inner{
-  padding:calc(34px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  padding:14px 16px 20px;
 }
 .modal-title-row{display:flex;align-items:center;gap:4px;margin-bottom:20px}
 .modal-title{font-size:20px;font-weight:800;letter-spacing:-0.5px;flex:1;min-width:0}
@@ -2948,10 +2986,10 @@ body.readonly .row{cursor:default}
   align-items:center;
   gap:12px;
   padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
-  background:rgba(20,20,23,0.94);
+  background:#111318;
   border-bottom:1px solid rgba(255,255,255,0.08);
-  backdrop-filter:blur(24px) saturate(180%);
-  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
   box-sizing:border-box;
   transform:translateY(-8px);
   opacity:0.7;
@@ -3476,15 +3514,16 @@ body.readonly .row{cursor:default}
 /* ── PROFILE PAGE ────────────────────────────── */
 .profile-header{
   display:flex;flex-direction:row;align-items:flex-start;
-  padding:14px 16px 8px;text-align:left;gap:14px;
+  padding:22px 18px 20px;text-align:left;gap:18px;
   position:relative;
 }
-.profile-info{flex:1;min-width:0;}
+.profile-info{flex:1;min-width:0;padding-top:2px;}
 .profile-name-row{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:6px;
 }
 .profile-corner-actions{
-  display:flex;align-items:center;gap:2px;flex-shrink:0;
+  display:flex;align-items:center;gap:4px;flex-shrink:0;
 }
 .profile-corner-actions .tool-btn{
   width:28px;height:28px;color:rgba(255,255,255,0.68);
@@ -3492,35 +3531,35 @@ body.readonly .row{cursor:default}
 .profile-corner-actions .tool-btn:hover{color:#ffffff;}
 .profile-pfp-wrap{position:relative;flex-shrink:0;}
 .profile-pfp,.profile-pfp-ph{
-  width:68px;height:68px;border-radius:50%;
+  width:78px;height:78px;border-radius:50%;
   object-fit:cover;
 }
 .profile-pfp-ph{
   background:var(--bg3);border:1.5px solid var(--border2);
   display:flex;align-items:center;justify-content:center;
-  font-size:28px;font-weight:800;color:var(--text2);
+  font-size:30px;font-weight:800;color:var(--text2);
 }
 .profile-pfp{border:1.5px solid var(--border2);}
 .profile-pfp-edit{
   position:absolute;bottom:0;right:0;
   background:var(--bg4);border:1px solid var(--border2);
-  border-radius:50%;width:22px;height:22px;
+  border-radius:50%;width:24px;height:24px;
   display:none;align-items:center;justify-content:center;
   font-size:10px;cursor:pointer;
 }
 body:not(.readonly) .profile-pfp-edit{display:flex;}
-.profile-name{font-size:19px;font-weight:800;color:var(--text);line-height:1.2;letter-spacing:-0.3px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.profile-name{font-size:20px;font-weight:800;color:var(--text);line-height:1.2;letter-spacing:-0.35px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 body:not(.readonly) .profile-name{cursor:pointer;}
-.profile-sub{font-size:11.5px;color:var(--text3);margin-top:3px;font-variant-numeric:tabular-nums;}
+.profile-sub{font-size:12.5px;color:var(--text2);margin-top:0;margin-bottom:10px;line-height:1.35;font-variant-numeric:tabular-nums;}
 .profile-bio{
-  font-size:12px;color:rgba(255,255,255,0.72);margin-top:5px;line-height:1.4;
+  font-size:13px;color:rgba(255,255,255,0.78);margin-top:0;line-height:1.5;
   word-break:break-word;cursor:pointer;
 }
 .profile-bio.is-empty{color:var(--text4);}
-.profile-section{padding:0 0 12px;}
+.profile-section{padding:0 0 14px;}
 .profile-section-hdr{
   display:flex;align-items:center;justify-content:space-between;
-  padding:12px 16px 8px;
+  padding:16px 16px 10px;
   background:transparent;
   border-top:1px solid rgba(255,255,255,0.06);
   border-bottom:none;
@@ -3672,7 +3711,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 }
 .act-range-btn.on{
   background:#ffffff;
-  color:#0d0d0f;
+  color:#191C20;
   box-shadow:0 1px 4px rgba(0,0,0,0.3);
 }
 
@@ -3821,16 +3860,16 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   margin-bottom:9px;
 }
 .upcoming-grid{
-  display:flex;gap:8px;
+  display:flex;gap:10px;
   overflow-x:auto;scrollbar-width:none;
-  padding:0 14px 10px;
+  padding:0 14px 14px;
 }
 .upcoming-grid::-webkit-scrollbar{display:none}
 .upcoming-card{
-  border-radius:14px;overflow:hidden;position:relative;
+  border-radius:16px;overflow:hidden;position:relative;
   border:1px solid var(--border);
   animation:fadeUp 0.3s ease both;
-  flex:0 0 112px;
+  flex:0 0 130px;
   background:var(--bg3);
 }
 .upcoming-poster-wrap{
@@ -3839,7 +3878,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .upcoming-poster{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(0.45);}
 .upcoming-poster-ph{
   width:100%;height:100%;display:flex;align-items:center;
-  justify-content:center;font-size:20px;background:var(--bg4);
+  justify-content:center;font-size:22px;background:var(--bg4);
 }
 .upcoming-type-bar{
   position:absolute;top:0;right:0;bottom:0;width:3px;z-index:2;
@@ -3853,22 +3892,22 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .upcoming-card.game:hover .upcoming-type-bar,.upcoming-card.game:active .upcoming-type-bar{}
 .upcoming-body{
   position:relative;z-index:1;
-  padding:7px 9px 8px;
-  margin-top:56px;
+  padding:8px 10px 10px;
+  margin-top:72px;
   background:rgba(20,20,20,0.55);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
-  border-radius:0 0 14px 14px;
+  border-radius:0 0 16px 16px;
 }
 .upcoming-title{
-  font-size:10.5px;font-weight:600;color:var(--text);
-  margin-bottom:4px;
+  font-size:11px;font-weight:600;color:var(--text);
+  margin-bottom:6px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  line-height:1.28;
-  height:2.56em;
+  line-height:1.3;
+  height:2.6em;
 }
 .upcoming-countdown-num{
-  font-size:18px;font-weight:800;color:var(--text);line-height:1;
+  font-size:22px;font-weight:800;color:var(--text);line-height:1;
 }
 .upcoming-countdown-lbl{
   font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;
@@ -5977,7 +6016,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   width:100vw;
   height:100dvh;
   z-index:960;
-  background:radial-gradient(circle at center, #13141a 0%, #08080b 100%);
+  background:#191C20;
   display:none;
   flex-direction:column;
   overflow:hidden;
@@ -5991,133 +6030,32 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   transform:scale(1);
 }
 
-/* Header */
+/* Header (Matches Calendar / Watchlist editorial headers + pure-white spring filter) */
 .wall-header{
   flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
-  background:rgba(10,10,14,0.88);
-  backdrop-filter:blur(24px) saturate(180%);
-  -webkit-backdrop-filter:blur(24px) saturate(180%);
-  border-bottom:1px solid rgba(255,255,255,0.07);
+  padding-top:env(safe-area-inset-top, 0px);
+  background:#111318;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border-bottom:1px solid var(--border);
   z-index:20;
 }
-.wall-header-left{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-width:0;
+.wall-header .header{
+  padding:14px 16px 6px;
 }
-.wall-btn{
-  background:rgba(255,255,255,0.08);
-  border:1px solid rgba(255,255,255,0.12);
-  color:#fff;
-  border-radius:50%;
-  width:36px;
-  height:36px;
+.wall-header-actions{
   display:flex;
   align-items:center;
-  justify-content:center;
-  cursor:pointer;
-  transition:all 0.16s ease;
+  gap:4px;
   flex-shrink:0;
 }
-.wall-btn:hover{
-  background:rgba(255,255,255,0.16);
-  transform:scale(1.05);
+.wall-toolbar{
+  padding:6px 16px 10px;
 }
-.wall-btn:active{
-  transform:scale(0.94);
-}
-.wall-meta{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  min-width:0;
-}
-.wall-title{
-  font-size:16px;
-  font-weight:700;
-  color:var(--text, #f5f5f7);
-  letter-spacing:-0.2px;
-  line-height:1.2;
-  margin:0;
-  white-space:nowrap;
-}
-.wall-badge{
-  font-size:11px;
-  font-weight:600;
-  color:var(--accent, #3b82f6);
-  background:rgba(59,130,246,0.12);
-  border:1px solid rgba(59,130,246,0.22);
-  padding:2px 8px;
-  border-radius:999px;
-  white-space:nowrap;
-}
-
-/* Category Filter Pills */
-.wall-filter-wrap{
-  display:flex;
-  align-items:center;
-  background:rgba(255,255,255,0.05);
-  padding:3px;
-  border-radius:999px;
-  border:1px solid rgba(255,255,255,0.08);
-}
-.wall-pill{
-  background:transparent;
-  border:none;
-  color:var(--text3, #8a8a93);
-  font-family:var(--font-sans);
-  font-size:12px;
-  font-weight:600;
-  padding:4px 11px;
-  border-radius:999px;
-  cursor:pointer;
-  transition:all 0.15s ease;
-  white-space:nowrap;
-}
-.wall-pill:hover{
-  color:#ffffff;
-}
-.wall-pill.on{
-  background:rgba(255,255,255,0.18);
-  color:#ffffff;
-  box-shadow:0 2px 8px rgba(0,0,0,0.3);
-}
-
-/* Share Button */
-.wall-header-right{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex-shrink:0;
-}
-.wall-share-btn{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  background:rgba(255,255,255,0.1);
-  color:#ffffff;
-  border:1px solid rgba(255,255,255,0.18);
-  font-family:var(--font-sans);
-  font-size:12.5px;
-  font-weight:650;
-  padding:6px 13px;
-  border-radius:999px;
-  cursor:pointer;
-  transition:all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.wall-share-btn:hover{
-  background:rgba(255,255,255,0.18);
-  border-color:rgba(255,255,255,0.3);
-  transform:translateY(-1px);
-}
-.wall-share-btn:active{
-  transform:scale(0.95);
+@media(max-width: 480px){
+  .wall-toolbar{
+    padding:4px 12px 8px;
+  }
 }
 
 /* Wall Stage: Single page, one look viewport with ZERO scrollbars */
@@ -6132,7 +6070,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   position:relative;
   overflow:hidden;
   box-sizing:border-box;
-  padding:12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Wall Grid: Perfectly scaled mosaic */
@@ -6157,17 +6095,71 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   box-shadow:0 2px 6px rgba(0,0,0,0.4);
   border:1px solid rgba(255,255,255,0.08);
   cursor:pointer;
-  transition:transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, z-index 0.16s ease;
+  transition:transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, z-index 0.16s ease, opacity 0.12s ease;
   will-change:transform;
+  -webkit-tap-highlight-color:transparent;
 }
 
-.wall-item:hover{
-  transform:scale(var(--wall-hover-scale, 1.25)) translateZ(0);
-  z-index:60;
-  box-shadow:0 12px 28px rgba(0,0,0,0.85), 0 0 0 1.5px rgba(255,255,255,0.45);
+@media (hover: hover) and (pointer: fine){
+  .wall-item:hover{
+    transform:scale(var(--wall-hover-scale, 1.25)) translateZ(0);
+    z-index:60;
+    box-shadow:0 12px 28px rgba(0,0,0,0.85), 0 0 0 1.5px rgba(255,255,255,0.45);
+  }
 }
 .wall-item:active{
-  transform:scale(0.96) translateZ(0);
+  transform:scale(0.95) translateZ(0);
+}
+
+/* Poster Morph Zoom Overlay (Poster Only, Blurred Backdrop) */
+.wall-morph-backdrop{
+  position:absolute;
+  inset:0;
+  z-index:60;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:rgba(6,6,10,0.68);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  opacity:0;
+  transition:opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor:pointer;
+  box-sizing:border-box;
+}
+.wall-morph-backdrop.show{
+  opacity:1;
+}
+.wall-zoom-wrap{
+  width:min(74vw, 310px);
+  max-height:76dvh;
+  aspect-ratio:2 / 3;
+  border-radius:14px;
+  overflow:hidden;
+  background:#121318;
+  box-shadow:0 28px 72px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.14);
+  transform-origin:center center;
+  will-change:transform, opacity;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.wall-zoom-poster{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.wall-zoom-poster-ph{
+  width:100%;
+  height:100%;
+  background:linear-gradient(135deg, #1b1c24 0%, #0e0f14 100%);
+  color:var(--text3);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
 }
 
 .wall-item-img{
@@ -6289,39 +6281,6 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 
 /* Mobile & Tablet Responsive Optimizations */
 @media (max-width: 600px){
-  .wall-header{
-    padding:calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
-    gap:6px;
-    flex-wrap:nowrap;
-  }
-  .wall-header-left{
-    gap:6px;
-  }
-  .wall-btn{
-    width:32px;
-    height:32px;
-  }
-  .wall-title{
-    display:none;
-  }
-  .wall-badge{
-    font-size:10.5px;
-    padding:2px 7px;
-  }
-  .wall-filter-wrap{
-    padding:2px;
-  }
-  .wall-pill{
-    font-size:11px;
-    padding:4px 8px;
-  }
-  .wall-share-btn{
-    padding:5px 8px;
-    font-size:11.5px;
-  }
-  .wall-share-btn-text{
-    display:none;
-  }
   .wall-stage{
     padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
   }
@@ -6332,7 +6291,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   position:fixed;
   inset:0;
   z-index:99999;
-  background:#0d0d0f;
+  background:#191C20;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -6585,24 +6544,24 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 <!-- CALENDAR PAGE (FULL SCREEN SWIPEABLE MONTH VIEW) -->
 <div class="page" id="page-calendar">
   <div class="sticky-header" style="z-index:91;flex-shrink:0">
-    <div class="header" style="padding-top:14px;padding-bottom:8px;position:relative">
+    <div class="header" style="padding:14px 16px 4px;position:relative">
       <div>
         <div class="logo-wrap">
           <span class="page-header-title">Calendar</span>
         </div>
         <div class="header-sub">Your diary timeline by date</div>
       </div>
+      <button class="cal-today-icon-btn" id="calTodayBtn" type="button" aria-label="Jump to today" title="Today">
+        <span class="cal-today-box" id="calTodayBoxNum">29</span>
+      </button>
     </div>
-  </div>
-  <div class="cal-topbar" id="calTopBar">
-    <button class="cal-month-trigger" id="calMonthPickerBtn" type="button" aria-label="Pick month and year">
-      <span class="cal-month-name" id="calCurrentMonthLabel">November</span>
-      <span class="cal-year-name" id="calCurrentYearLabel">2026</span>
-      <svg class="cal-month-caret" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-    </button>
-    <button class="cal-today-icon-btn" id="calTodayBtn" type="button" aria-label="Jump to today" title="Today">
-      <span class="cal-today-box" id="calTodayBoxNum">29</span>
-    </button>
+    <div class="cal-topbar" id="calTopBar">
+      <button class="cal-month-trigger" id="calMonthPickerBtn" type="button" aria-label="Pick month and year">
+        <span class="cal-month-name" id="calCurrentMonthLabel">November</span>
+        <span class="cal-year-name" id="calCurrentYearLabel">2026</span>
+        <svg class="cal-month-caret" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+    </div>
   </div>
   <div class="cal-weekdays-bar" id="calWeekdaysBar">
     <div class="cal-weekday">Sun</div>
@@ -6914,40 +6873,40 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 </div>
 
 <!-- MOVIE WALL / POSTER COLLECTION OVERLAY -->
-<div class="wall-overlay" id="movieWallOverlay" style="display:none" role="dialog" aria-modal="true" aria-label="Movie Wall">
-  <!-- Top Navigation & Controls Bar -->
+<div class="wall-overlay" id="movieWallOverlay" style="display:none" role="dialog" aria-modal="true" aria-label="Media Wall">
+  <!-- Editorial Header + White Spring Filter (matches Calendar / Watchlist) -->
   <header class="wall-header">
-    <div class="wall-header-left">
-      <button class="wall-btn wall-btn-close" id="wallCloseBtn" type="button" aria-label="Close Movie Wall" title="Close (Esc)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-      <div class="wall-meta">
-        <h2 class="wall-title">Movie Wall</h2>
-        <span class="wall-badge" id="wallCountSub">0</span>
+    <div class="header">
+      <div>
+        <div class="logo-wrap">
+          <span class="page-header-title">Media Wall</span>
+        </div>
+        <div class="header-sub">Your visual poster mosaic</div>
+      </div>
+      <div class="wall-header-actions">
+        <button class="tool-btn" id="wallShareBtn" type="button" aria-label="Share Media Wall" title="Share Media Wall">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+        </button>
+        <button class="tool-btn" id="wallCloseBtn" type="button" aria-label="Close Media Wall" title="Close (Esc)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
     </div>
-
-    <!-- Category Filter Tabs -->
-    <div class="wall-filter-wrap" role="tablist" aria-label="Filter media">
-      <button class="wall-pill on" data-wf="all" role="tab" aria-selected="true">All</button>
-      <button class="wall-pill" data-wf="movie" role="tab" aria-selected="false">Films</button>
-      <button class="wall-pill" data-wf="series" role="tab" aria-selected="false">Series</button>
-      <button class="wall-pill" data-wf="game" role="tab" aria-selected="false">Games</button>
-    </div>
-
-    <!-- Action Buttons: Share Collection -->
-    <div class="wall-header-right">
-      <button class="wall-share-btn" id="wallShareBtn" type="button" aria-label="Share Collection Picture" title="Share Collection Picture">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
-          <polyline points="16 6 12 2 8 6"></polyline>
-          <line x1="12" y1="2" x2="12" y2="15"></line>
-        </svg>
-        <span class="wall-share-btn-text">Share</span>
-      </button>
+    <div class="toolbar wall-toolbar">
+      <div class="seg" id="wallSeg" role="tablist" aria-label="Filter media">
+        <div class="seg-indicator" aria-hidden="true"></div>
+        <button class="seg-btn on" data-wf="all" role="tab" aria-selected="true">All</button>
+        <button class="seg-btn" data-wf="movie" role="tab" aria-selected="false">Film</button>
+        <button class="seg-btn" data-wf="series" role="tab" aria-selected="false">Series</button>
+        <button class="seg-btn" data-wf="game" role="tab" aria-selected="false">Game</button>
+      </div>
     </div>
   </header>
 
@@ -6958,16 +6917,24 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <!-- Empty State -->
     <div class="wall-empty" id="wallEmpty" style="display:none">
       <div class="wall-empty-icon"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg></div>
-      <div class="wall-empty-title">Your Movie Wall is empty</div>
+      <div class="wall-empty-title">Your Media Wall is empty</div>
       <div class="wall-empty-sub">Log films, series, or games in your diary to show off your collection!</div>
     </div>
 
-    <!-- Cinematic Tooltip -->
+    <!-- Cinematic Tooltip (Desktop hover only) -->
     <div class="wall-tooltip" id="wallTooltip" style="display:none">
       <div class="wall-tooltip-title" id="wallTooltipTitle"></div>
       <div class="wall-tooltip-meta" id="wallTooltipMeta"></div>
     </div>
   </main>
+
+  <!-- Morph Poster Zoom Overlay -->
+  <div class="wall-morph-backdrop" id="wallMorphBackdrop" aria-hidden="true">
+    <div class="wall-zoom-wrap" id="wallZoomWrap" role="dialog" aria-modal="true" aria-label="Zoomed Poster">
+      <img class="wall-zoom-poster" id="wallZoomPoster" src="" alt="" style="display:none">
+      <div class="wall-zoom-poster-ph" id="wallZoomPosterPh" style="display:none"></div>
+    </div>
+  </div>
 </div>
 <!-- COMPLETE DEEP MEDIA INFO CARD (ENCYCLOPEDIA MODE) -->
 <div class="deep-overlay" id="deepOverlay" style="display:none">
@@ -7065,17 +7032,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             <div class="deep-cast-row" id="deepCastRow"></div>
           </div>
 
-          <!-- 6. AGE & CONTENT RATING -->
-          <div class="deep-sec" id="deepAgeSec" style="display:none">
-            <div class="deep-sec-hdr">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>
-              <span>Age &amp; Content Rating</span>
-            </div>
-            <div class="deep-age-badges-grid" id="deepAgeBadgesGrid"></div>
-            <div class="deep-age-desc" id="deepAgeDesc" style="display:none"></div>
-          </div>
-
-          <!-- 7. DETAILS / METADATA GRID -->
+          <!-- 6. DETAILS / METADATA GRID -->
           <div class="deep-sec" id="deepDetailsSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
@@ -7344,7 +7301,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico" style="color:var(--green);background:rgba(0,197,102,0.12);border-color:rgba(0,197,102,0.25)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.1 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.2 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -7375,6 +7332,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 
 <!-- ADD/EDIT MODAL -->
 <div class="overlay" id="overlay" inert>
+  <div class="modal-morph-surface" id="modalMorphSurface" aria-hidden="true"><div class="modal-morph-tint" id="modalMorphTint"></div></div>
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-inner">
@@ -7796,6 +7754,7 @@ function initNativeBackHandler(){
     if(isOverlayVisible('calPickerOverlay', 'class')){ if(typeof closeCalPickerOverlay === 'function') closeCalPickerOverlay(); return; }
     if(isOverlayVisible('calDayOverlay', 'class')){ if(typeof closeCalDayOverlay === 'function') closeCalDayOverlay(); return; }
     if(isOverlayVisible('settingsSheet', 'class')){ if(typeof closeSheet === 'function') closeSheet(); return; }
+    if(typeof isWallMorphOpen === 'function' && isWallMorphOpen()){ if(typeof closeWallMorphCard === 'function') closeWallMorphCard(); return; }
     if(isOverlayVisible('movieWallOverlay', 'either')){ if(typeof closeMovieWall === 'function') closeMovieWall(); return; }
     if(isOverlayVisible('diarySearchOverlay', 'either')){ if(typeof closeDiarySearch === 'function') closeDiarySearch(); return; }
     if(isOverlayVisible('tutorialOverlay', 'display')){ if(typeof hideTutorial === 'function') hideTutorial(); return; }
@@ -7809,7 +7768,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.1';
+const NATIVE_APP_VERSION = '2.2.2';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest';
 
@@ -10276,14 +10235,43 @@ document.querySelectorAll('[data-wlf]').forEach(btn=>{
   });
 });
 
-// Dynamic Glassmorphism Blur on Scroll for Sticky Headers (only mutates DOM on threshold cross)
+// Sticky Header Shadow + Stuck Month Separator Shadow on Scroll
 let _lastStickyScrolled = null;
+let _lastStuckMonthEl = null;
 const _stickyHeaders = [...document.querySelectorAll('.sticky-header')];
+function updateStuckMonthHeaders(){
+  const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  const logPage = document.getElementById('page-log');
+  if(!logPage || !logPage.classList.contains('on') || scrollY <= 2){
+    if(_lastStuckMonthEl){
+      _lastStuckMonthEl.classList.remove('is-stuck');
+      _lastStuckMonthEl = null;
+    }
+    return;
+  }
+  const hdr = document.getElementById('logStickyHeader');
+  const stickyBottom = hdr ? hdr.getBoundingClientRect().bottom : 96;
+  const headers = document.querySelectorAll('#list .month-header');
+  let stuckEl = null;
+  for(let i = 0; i < headers.length; i++){
+    const top = headers[i].getBoundingClientRect().top;
+    if(top <= stickyBottom + 2) stuckEl = headers[i];
+    else break;
+  }
+  if(stuckEl !== _lastStuckMonthEl){
+    if(_lastStuckMonthEl) _lastStuckMonthEl.classList.remove('is-stuck');
+    if(stuckEl) stuckEl.classList.add('is-stuck');
+    _lastStuckMonthEl = stuckEl;
+  }
+}
 window.addEventListener('scroll', () => {
-  const scrolled = (window.scrollY || document.documentElement.scrollTop) > 10;
-  if(scrolled === _lastStickyScrolled) return;
-  _lastStickyScrolled = scrolled;
-  _stickyHeaders.forEach(h => h.classList.toggle('is-scrolled', scrolled));
+  const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  const scrolled = scrollY > 10;
+  if(scrolled !== _lastStickyScrolled){
+    _lastStickyScrolled = scrolled;
+    _stickyHeaders.forEach(h => h.classList.toggle('is-scrolled', scrolled));
+  }
+  updateStuckMonthHeaders();
 }, { passive: true });
 
 // ── NAV ─────────────────────────────────────────────────
@@ -11298,17 +11286,57 @@ document.getElementById('favBtn').addEventListener('click',()=>{
 
 // Modal
 const overlay=document.getElementById('overlay');
-function openModal(entry,prefill){
-  overlay.removeAttribute('inert');
-  overlay.classList.add('show');
-  document.body.style.overflow = 'hidden';
-  void overlay.offsetHeight;
-  if(!entry && !prefill && searchInp){
-    searchInp.value = '';
-    triggerSearchFocus();
-    if(_searchFocusTimer) clearTimeout(_searchFocusTimer);
-    _searchFocusTimer = setTimeout(triggerSearchFocus, 60);
+let _modalOpenedFromFab = false;
+let _modalSurfaceAnim = null;
+let _modalTintAnim = null;
+let _modalCardAnim = null;
+let _modalCloseTimer = null;
+
+function cancelModalMorphAnims(restoreFab = true){
+  if(_modalCloseTimer){ clearTimeout(_modalCloseTimer); _modalCloseTimer = null; }
+  if(_modalSurfaceAnim){ try { _modalSurfaceAnim.cancel(); } catch(_){} _modalSurfaceAnim = null; }
+  if(_modalTintAnim){ try { _modalTintAnim.cancel(); } catch(_){} _modalTintAnim = null; }
+  if(_modalCardAnim){ try { _modalCardAnim.cancel(); } catch(_){} _modalCardAnim = null; }
+  const surf = document.getElementById('modalMorphSurface');
+  if(surf) surf.style.display = 'none';
+  overlay.classList.remove('is-morphing');
+  if(restoreFab){
+    const fab = document.getElementById('navAddBtn');
+    if(fab) fab.style.opacity = '';
   }
+}
+
+function getModalFabGeometry(){
+  const fab = document.getElementById('navAddBtn');
+  if(!fab) return null;
+  const r = fab.getBoundingClientRect();
+  if(!r || r.width <= 0 || r.height <= 0) return null;
+  const vw = Math.max(1, window.innerWidth || 390);
+  const vh = Math.max(1, window.innerHeight || 844);
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const maxCornerDist = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
+  // 128x128 squircle with 40px radius has min center-to-corner distance ~52px; +1.2 margin clears all corners
+  const endScale = (maxCornerDist / 50) + 1.2;
+  const startScale = r.width / 128;
+  return {
+    fab,
+    x: cx - 64,
+    y: cy - 64,
+    startScale,
+    endScale
+  };
+}
+
+function openModal(entry,prefill){
+  if(_searchFocusTimer){ clearTimeout(_searchFocusTimer); _searchFocusTimer = null; }
+  cancelModalMorphAnims(true);
+
+  // Read FAB coordinates cleanly before any DOM writes avoid extra forced reflow
+  const fabGeom = (!entry && !prefill) ? getModalFabGeometry() : null;
+  _modalOpenedFromFab = !!fabGeom;
+
+  // Prepare modal DOM state before displaying overlay
   editId=entry?entry.id:null;
   mType=entry?entry.type:(prefill?prefill.type:'movie');
   mRating=entry?getRatingIdx(entry.rating):1;if(mRating<0)mRating=1;
@@ -11320,7 +11348,7 @@ function openModal(entry,prefill){
   mTmdbId=entry?validMediaId(entry.tmdbId):(prefill?(validMediaId(prefill.tmdbId)||(prefill.type==='game'?null:validMediaId(prefill.id))):null);
   mIgdbId=entry?validMediaId(entry.igdbId):(prefill?(validMediaId(prefill.igdbId)||(prefill.type==='game'?validMediaId(prefill.id):null)):null);
   mFav=entry?!!entry.fav:false;
-  // Date override (rare)
+
   mDateOverride = '';
   const dateRow = document.getElementById('dateRow');
   const dateBtn = document.getElementById('dateBtn');
@@ -11338,35 +11366,102 @@ function openModal(entry,prefill){
   document.getElementById('modalTitle').textContent=entry?'Edit Entry':'New Entry';
   mSeasons=0; mLastSeason=entry?.lastSeason||0;
   setMediaType(mType, false);
-  if(mTitle) searchInp.value=mTitle;
+  if(searchInp) searchInp.value = mTitle || '';
   document.getElementById('fNotes').value=(entry && !isRewatchedEntry(entry))?(entry.notes||''):'';
   setStatusOpts(entry ? (isRewatchedEntry(entry) ? 'rewatched' : entry.status) : null);
   if(!entry && mTitle) checkDup(mTitle);
-  // Season picker
   if(mType==='series' && mTitle){
     document.getElementById('seasonPicker').innerHTML='<span style="font-size:11px;color:var(--text3)">Fetching seasons…</span>';
     fetchAndRenderSeasons(mTitle, mLastSeason);
   }
   initRatingBar();
   updateStatusDependentFields();
-  updateSlider(mRating, true);
-  requestAnimationFrame(() => updateSlider(mRating, true));
-  setTimeout(() => updateSlider(mRating, true), 50);
-  setTimeout(() => updateSlider(mRating, true), 150);
   document.getElementById('favBtn').classList.toggle('on',mFav);
   closeDD();
   if(mPoster||mTitle){showPreview(mPoster,mTitle,[mYear,mGenre].filter(Boolean).join(' · '));}
   else{hidePreview();if(mTitle&&mTitle.length>=2)runSearch(mTitle);}
-  document.body.style.overflow = 'hidden';
-  const modalEl = overlay.querySelector('.modal');
-  if(modalEl) modalEl.scrollTop = 0;
-  // Show share and remove buttons only for existing logged entries
+
   document.getElementById('shareBtn').style.display = entry && !prefill ? 'block' : 'none';
   const delWrap = document.getElementById('deleteEntryWrap');
   if(delWrap) delWrap.style.display = entry && !prefill ? 'block' : 'none';
-  // Show Add to Watchlist button for new/prefill entries, hide when editing an already logged entry
   const modalWlBtn = document.getElementById('modalWlBtn');
   if(modalWlBtn) modalWlBtn.style.display = entry && !prefill ? 'none' : 'flex';
+
+  const morphSurface = document.getElementById('modalMorphSurface');
+  const morphTint = document.getElementById('modalMorphTint');
+  const modalEl = overlay.querySelector('.modal');
+  const canMorph = !!(fabGeom && morphSurface && modalEl && typeof morphSurface.animate === 'function' && typeof modalEl.animate === 'function');
+
+  overlay.removeAttribute('inert');
+  if(canMorph){
+    fabGeom.fab.style.opacity = '0';
+    overlay.classList.add('is-morphing');
+    morphSurface.style.display = 'block';
+  }
+  overlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  // Single layout pass before slider alignment, focus, and compositor-only animations
+  void overlay.offsetHeight;
+  overlay.scrollTop = 0;
+  if(modalEl) modalEl.scrollTop = 0;
+  updateSlider(mRating, true);
+
+  if(!entry && !prefill && searchInp){
+    triggerSearchFocus();
+  }
+
+  if(canMorph){
+    const pos = `translate3d(${fabGeom.x.toFixed(1)}px, ${fabGeom.y.toFixed(1)}px, 0)`;
+    _modalSurfaceAnim = morphSurface.animate(
+      [
+        { transform: `${pos} scale(${fabGeom.startScale.toFixed(4)})` },
+        { transform: `${pos} scale(${fabGeom.endScale.toFixed(2)})` }
+      ],
+      {
+        duration: 350,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      }
+    );
+    if(morphTint && typeof morphTint.animate === 'function'){
+      _modalTintAnim = morphTint.animate(
+        [{ opacity: 1 }, { opacity: 0 }],
+        { duration: 190, easing: 'ease-out', fill: 'forwards' }
+      );
+    }
+    _modalSurfaceAnim.onfinish = () => {
+      overlay.classList.remove('is-morphing');
+      if(_modalSurfaceAnim){ try { _modalSurfaceAnim.cancel(); } catch(_){} _modalSurfaceAnim = null; }
+      if(_modalTintAnim){ try { _modalTintAnim.cancel(); } catch(_){} _modalTintAnim = null; }
+      morphSurface.style.display = 'none';
+    };
+
+    _modalCardAnim = modalEl.animate(
+      [
+        { transform: 'translate3d(0, 26px, 0) scale(0.96)', opacity: 0 },
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+      ],
+      {
+        duration: 320,
+        delay: 35,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'backwards'
+      }
+    );
+    _modalCardAnim.onfinish = () => { _modalCardAnim = null; };
+    _modalCardAnim.oncancel = () => { _modalCardAnim = null; };
+  } else if(modalEl && typeof modalEl.animate === 'function'){
+    _modalCardAnim = modalEl.animate(
+      [
+        { transform: 'translate3d(0, 12px, 0)', opacity: 0 },
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 }
+      ],
+      { duration: 200, easing: 'cubic-bezier(0.32, 1, 0.23, 1)', fill: 'none' }
+    );
+    _modalCardAnim.onfinish = () => { _modalCardAnim = null; };
+    _modalCardAnim.oncancel = () => { _modalCardAnim = null; };
+  }
 }
 
 function closeModal(){
@@ -11374,9 +11469,63 @@ function closeModal(){
   closeDD();
   closeTypeDropdown();
   dismissKeyboardUnified(overlay);
-  overlay.classList.remove('show');
   overlay.setAttribute('inert', '');
   document.body.style.overflow = '';
+
+  const shouldMorphBack = _modalOpenedFromFab && overlay.classList.contains('show');
+  _modalOpenedFromFab = false;
+  cancelModalMorphAnims(false);
+
+  const fabGeom = shouldMorphBack ? getModalFabGeometry() : null;
+  const morphSurface = document.getElementById('modalMorphSurface');
+  const morphTint = document.getElementById('modalMorphTint');
+  const modalEl = overlay.querySelector('.modal');
+
+  if(fabGeom && morphSurface && modalEl && typeof morphSurface.animate === 'function' && typeof modalEl.animate === 'function'){
+    fabGeom.fab.style.opacity = '0';
+    overlay.classList.add('is-morphing');
+    morphSurface.style.display = 'block';
+
+    const finishClose = () => {
+      cancelModalMorphAnims(true);
+      overlay.classList.remove('show');
+    };
+
+    const pos = `translate3d(${fabGeom.x.toFixed(1)}px, ${fabGeom.y.toFixed(1)}px, 0)`;
+    _modalSurfaceAnim = morphSurface.animate(
+      [
+        { transform: `${pos} scale(${fabGeom.endScale.toFixed(2)})` },
+        { transform: `${pos} scale(${fabGeom.startScale.toFixed(4)})` }
+      ],
+      {
+        duration: 250,
+        easing: 'cubic-bezier(0.32, 0, 0.15, 1)',
+        fill: 'forwards'
+      }
+    );
+    if(morphTint && typeof morphTint.animate === 'function'){
+      _modalTintAnim = morphTint.animate(
+        [{ opacity: 0 }, { opacity: 1 }],
+        { duration: 220, easing: 'ease-in', fill: 'forwards' }
+      );
+    }
+    _modalCardAnim = modalEl.animate(
+      [
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: 'translate3d(0, 16px, 0) scale(0.96)', opacity: 0 }
+      ],
+      {
+        duration: 140,
+        easing: 'cubic-bezier(0.4, 0, 1, 1)',
+        fill: 'forwards'
+      }
+    );
+    _modalSurfaceAnim.onfinish = finishClose;
+    _modalCloseTimer = setTimeout(finishClose, 280);
+  } else {
+    cancelModalMorphAnims(true);
+    overlay.classList.remove('show');
+  }
 }
 
 function dateToMidnightTs(yyyyMmDd){
@@ -11414,7 +11563,12 @@ document.getElementById('dateInp')?.addEventListener('input', (e)=>{
 document.getElementById('openBtn')?.addEventListener('click',()=>openModal(null));
 document.getElementById('modalCloseBtn')?.addEventListener('click',closeModal);
 document.getElementById('cancelBtn')?.addEventListener('click',closeModal);
-overlay.addEventListener('click',e=>{if(e.target===overlay){closeModal();}});
+overlay.addEventListener('click', e => {
+  const modalEl = overlay.querySelector('.modal');
+  if(e.target === overlay || e.target === modalEl){
+    closeModal();
+  }
+});
 
 // Delete Entry from inside modal
 document.getElementById('deleteEntryBtn')?.addEventListener('click', () => {
@@ -15235,40 +15389,17 @@ function renderDeepCard(data, initialItem){
     runtimeChip.style.display = 'none';
   }
 
-  // 2. AGE & CONTENT RATING (REQUIRED)
-  const ageSec = document.getElementById('deepAgeSec');
+  // 2. SINGLE AGE RATING CHIP (BELOW TITLE)
   const ageChip = document.getElementById('deepAgeChip');
-  const ageGrid = document.getElementById('deepAgeBadgesGrid');
-  const ageDesc = document.getElementById('deepAgeDesc');
-
   const ageData = extractAllAgeRatings(data, type);
-
-  if(ageData && ageData.ratings && ageData.ratings.length){
-    ageChip.textContent = ageData.primaryBadge;
-    ageChip.style.display = 'inline-flex';
-
-    if(ageGrid){
-      ageGrid.innerHTML = ageData.ratings.map(r => `
-        <div class="deep-age-item">
-          <div class="deep-age-val">${r.badge}</div>
-          <div class="deep-age-country"><span class="deep-age-country-code" style="font-weight:700;letter-spacing:0.4px;margin-right:4px;">${r.countryCode}</span> · ${r.countryName}</div>
-        </div>
-      `).join('');
+  if(ageChip){
+    const badge = ageData?.primaryBadge;
+    if(badge && badge !== 'Not Rated'){
+      ageChip.textContent = badge;
+      ageChip.style.display = 'inline-flex';
+    } else {
+      ageChip.style.display = 'none';
     }
-
-    if(ageDesc){
-      if(ageData.primaryDesc && ageData.primaryDesc.trim()){
-        ageDesc.textContent = ageData.primaryDesc.trim();
-        ageDesc.style.display = 'block';
-      } else {
-        ageDesc.style.display = 'none';
-      }
-    }
-
-    if(ageSec) ageSec.style.display = 'block';
-  } else {
-    ageChip.style.display = 'none';
-    if(ageSec) ageSec.style.display = 'none';
   }
 
   // 3. OVERVIEW / ABOUT
@@ -15775,34 +15906,17 @@ function renderDeepCardFallback(item){
   document.getElementById('deepOverviewText').textContent = item.notes || 'No extended overview available for this entry.';
   document.getElementById('deepOverviewSec').style.display = 'block';
 
-  // Age & Content Rating
-  const ageSec = document.getElementById('deepAgeSec');
+  // Single Age Rating chip (below title)
   const ageChip = document.getElementById('deepAgeChip');
-  const ageGrid = document.getElementById('deepAgeBadgesGrid');
-  const ageDesc = document.getElementById('deepAgeDesc');
   const ageData = extractAllAgeRatings(item, type);
-  if(ageData && ageData.ratings && ageData.ratings.length){
-    if(ageChip){
-      ageChip.textContent = ageData.primaryBadge;
+  if(ageChip){
+    const badge = ageData?.primaryBadge;
+    if(badge && badge !== 'Not Rated'){
+      ageChip.textContent = badge;
       ageChip.style.display = 'inline-flex';
+    } else {
+      ageChip.style.display = 'none';
     }
-    if(ageGrid){
-      ageGrid.innerHTML = ageData.ratings.map(r => `
-        <div class="deep-age-item">
-          <div class="deep-age-val">${r.badge}</div>
-          <div class="deep-age-country">${r.flag} ${r.countryName}</div>
-        </div>
-      `).join('');
-    }
-    if(ageDesc){
-      if(ageData.primaryDesc && ageData.primaryDesc.trim()){
-        ageDesc.textContent = ageData.primaryDesc.trim();
-        ageDesc.style.display = 'block';
-      } else {
-        ageDesc.style.display = 'none';
-      }
-    }
-    if(ageSec) ageSec.style.display = 'block';
   }
 
   renderDeepPersonalSection(item, {});
@@ -16837,6 +16951,12 @@ window.shouldDisplayInLog = shouldDisplayInLog;
 let _wallIsOpen = false;
 let _wallFilter = 'all';
 let _lastWallLayout = null;
+let _wallMorphOpen = false;
+let _wallMorphSourceEl = null;
+let _wallMorphAnim = null;
+let _wallMorphCloseTimer = null;
+let _wallMorphReqId = 0;
+const _wallOverlayStub = null;
 
 let _renderedWallSig = '';
 
@@ -16916,17 +17036,23 @@ function getWallItems(filterType = 'all'){
 function openMovieWall(){
   const overlay = document.getElementById('movieWallOverlay');
   if(!overlay) return;
+  closeWallMorphCard(true);
   _wallIsOpen = true;
   overlay.style.display = 'flex';
   overlay.offsetHeight; // force reflow for smooth animation
   overlay.classList.add('show');
   document.body.style.overflow = 'hidden';
-  
+
+  const wallSeg = document.getElementById('wallSeg');
+  if(wallSeg && typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, true);
+
   // Force fresh poster pass on modal open, then resize-only adjustment after reflow
   _renderedWallSig = '';
   renderMovieWall();
   requestAnimationFrame(() => {
-    if(_wallIsOpen) renderMovieWall();
+    if(!_wallIsOpen) return;
+    if(wallSeg && typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, true);
+    renderMovieWall();
   });
 }
 
@@ -16934,12 +17060,167 @@ function closeMovieWall(){
   const overlay = document.getElementById('movieWallOverlay');
   if(!overlay) return;
   _wallIsOpen = false;
+  closeWallMorphCard(true);
   hideWallTooltip();
   overlay.classList.remove('show');
   document.body.style.overflow = '';
   setTimeout(() => {
     if(!_wallIsOpen) overlay.style.display = 'none';
   }, 230);
+}
+
+function isWallMorphOpen(){
+  return _wallMorphOpen;
+}
+
+function getWallMorphInverseTransform(srcRect, dstRect){
+  if(!srcRect || !dstRect || !dstRect.width || !dstRect.height){
+    return 'translate3d(0, 12px, 0) scale(0.86)';
+  }
+  const dx = (srcRect.left + srcRect.width / 2) - (dstRect.left + dstRect.width / 2);
+  const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2);
+  const sx = Math.max(0.08, srcRect.width / dstRect.width);
+  const sy = Math.max(0.08, srcRect.height / dstRect.height);
+  return `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+}
+
+function openWallMorphCard(el, entry){
+  if(!el || !entry) return;
+  if(_wallMorphOpen){
+    closeWallMorphCard();
+    return;
+  }
+  const backdrop = document.getElementById('wallMorphBackdrop');
+  const zoomWrap = document.getElementById('wallZoomWrap');
+  const posterEl = document.getElementById('wallZoomPoster');
+  const posterPhEl = document.getElementById('wallZoomPosterPh');
+  if(!backdrop || !zoomWrap || !posterEl || !posterPhEl) return;
+
+  if(_wallMorphCloseTimer){ clearTimeout(_wallMorphCloseTimer); _wallMorphCloseTimer = null; }
+  if(_wallMorphAnim){ try { _wallMorphAnim.cancel(); } catch(_){} _wallMorphAnim = null; }
+  if(_wallMorphSourceEl && _wallMorphSourceEl !== el){
+    _wallMorphSourceEl.style.opacity = '';
+  }
+
+  _wallMorphOpen = true;
+  _wallMorphSourceEl = el;
+  const reqId = ++_wallMorphReqId;
+
+  const thumbImg = el.querySelector('img');
+  const rawPoster = (entry.poster || '').startsWith('//') ? ('https:' + entry.poster) : (entry.poster || '');
+  const hiPoster = rawPoster.includes('image.tmdb.org/t/p/')
+    ? rawPoster.replace(/\/t\/p\/(w185|w200|w300)\//, '/t/p/w500/')
+    : rawPoster;
+  const initialSrc = (thumbImg && thumbImg.currentSrc) || (thumbImg && thumbImg.src) || getOptimizedPosterUrl(rawPoster) || rawPoster;
+
+  if(initialSrc){
+    posterPhEl.style.display = 'none';
+    posterEl.style.display = 'block';
+    posterEl.alt = entry.title || '';
+    posterEl.src = initialSrc;
+    posterEl.onerror = () => {
+      if(rawPoster && posterEl.src !== rawPoster){
+        posterEl.src = rawPoster;
+      } else {
+        posterEl.style.display = 'none';
+        const typeIcon = typeof getTypeIcon === 'function' ? getTypeIcon(entry.type) : '';
+        const initials = (entry.title || '').split(' ').slice(0, 2).map(w => w[0]).join('');
+        posterPhEl.innerHTML = `<div class="wall-item-ph-icon" style="font-size:38px">${typeIcon}</div><div class="wall-item-ph-initials" style="font-size:16px">${initials || '•'}</div>`;
+        posterPhEl.style.display = 'flex';
+      }
+    };
+    if(hiPoster && hiPoster !== initialSrc){
+      const hi = new Image();
+      hi.onload = () => {
+        if(_wallMorphOpen && _wallMorphReqId === reqId && posterEl.style.display !== 'none'){
+          posterEl.src = hiPoster;
+        }
+      };
+      hi.src = hiPoster;
+    }
+  } else {
+    posterEl.style.display = 'none';
+    const typeIcon = typeof getTypeIcon === 'function' ? getTypeIcon(entry.type) : '';
+    const initials = (entry.title || '').split(' ').slice(0, 2).map(w => w[0]).join('');
+    posterPhEl.innerHTML = `<div class="wall-item-ph-icon" style="font-size:38px">${typeIcon}</div><div class="wall-item-ph-initials" style="font-size:16px">${initials || '•'}</div>`;
+    posterPhEl.style.display = 'flex';
+  }
+
+  const srcRect = el.getBoundingClientRect();
+  backdrop.setAttribute('aria-hidden', 'false');
+  backdrop.style.display = 'flex';
+  const dstRect = zoomWrap.getBoundingClientRect();
+  backdrop.offsetHeight;
+  backdrop.classList.add('show');
+
+  el.style.opacity = '0';
+
+  if(typeof zoomWrap.animate === 'function'){
+    const fromTransform = getWallMorphInverseTransform(srcRect, dstRect);
+    _wallMorphAnim = zoomWrap.animate(
+      [
+        { transform: fromTransform, opacity: 0.72 },
+        { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
+      ],
+      {
+        duration: 280,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'none'
+      }
+    );
+    _wallMorphAnim.onfinish = () => { _wallMorphAnim = null; };
+    _wallMorphAnim.oncancel = () => { _wallMorphAnim = null; };
+  }
+}
+
+function closeWallMorphCard(immediate = false){
+  const backdrop = document.getElementById('wallMorphBackdrop');
+  const zoomWrap = document.getElementById('wallZoomWrap');
+  const srcEl = _wallMorphSourceEl;
+
+  if(_wallMorphCloseTimer){ clearTimeout(_wallMorphCloseTimer); _wallMorphCloseTimer = null; }
+  if(_wallMorphAnim){ try { _wallMorphAnim.cancel(); } catch(_){} _wallMorphAnim = null; }
+
+  const finalize = () => {
+    if(srcEl) srcEl.style.opacity = '';
+    if(_wallMorphSourceEl === srcEl) _wallMorphSourceEl = null;
+    if(backdrop){
+      backdrop.classList.remove('show');
+      backdrop.style.display = 'none';
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+    if(_wallMorphAnim){ try { _wallMorphAnim.cancel(); } catch(_){} _wallMorphAnim = null; }
+  };
+
+  if(!_wallMorphOpen || immediate || !backdrop || !zoomWrap || backdrop.style.display === 'none'){
+    _wallMorphOpen = false;
+    finalize();
+    return;
+  }
+
+  _wallMorphOpen = false;
+  const dstRect = zoomWrap.getBoundingClientRect();
+  const srcRect = (srcEl && srcEl.isConnected) ? srcEl.getBoundingClientRect() : null;
+  backdrop.classList.remove('show');
+
+  if(typeof zoomWrap.animate === 'function'){
+    const toTransform = getWallMorphInverseTransform(srcRect, dstRect);
+    _wallMorphAnim = zoomWrap.animate(
+      [
+        { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+        { transform: toTransform, opacity: 0 }
+      ],
+      {
+        duration: 220,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards'
+      }
+    );
+    _wallMorphAnim.onfinish = finalize;
+    _wallMorphCloseTimer = setTimeout(finalize, 250);
+  } else {
+    finalize();
+  }
 }
 
 function hideWallTooltip(){
@@ -16959,13 +17240,14 @@ function showWallTooltip(el, item){
   tipTitle.textContent = item.title || 'Untitled';
   
   const year = item.year || (item.releaseDate ? item.releaseDate.slice(0, 4) : '');
-  const rateVal = item.rating ? Number(item.rating).toFixed(1) : null;
+  const ratingKey = typeof getEntryRatingKey === 'function' ? getEntryRatingKey(item) : '';
+  const ratingLabel = ratingKey && typeof RATING_LABELS !== 'undefined' ? RATING_LABELS[ratingKey] : '';
   const typeLabel = item.type === 'movie' ? 'Film' : (item.type === 'series' ? 'Series' : (item.type === 'game' ? 'Game' : 'Title'));
   
   let metaHtml = `<span>${typeLabel}</span>`;
   if(year) metaHtml += `<span>•</span><span>${year}</span>`;
-  if(rateVal){
-    metaHtml += `<span>•</span><span class="wall-tooltip-rate"><svg width="11" height="11" viewBox="0 0 24 24" fill="#f5c518"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>${rateVal}</span>`;
+  if(ratingLabel){
+    metaHtml += `<span>•</span><span class="wall-tooltip-rate" style="color:var(--${ratingKey === 'peak' ? 'purple' : (ratingKey === 'excellent' ? 'green' : (ratingKey === 'decent' ? 'teal' : 'red'))})">${ratingLabel}</span>`;
   }
   tipMeta.innerHTML = metaHtml;
 
@@ -16991,17 +17273,11 @@ function renderMovieWall(){
   const stage = document.getElementById('wallStage');
   const grid = document.getElementById('wallGrid');
   const emptyEl = document.getElementById('wallEmpty');
-  const countSub = document.getElementById('wallCountSub');
   if(!grid || !stage) return;
 
   hideWallTooltip();
 
   const items = getWallItems(_wallFilter);
-
-  if(countSub){
-    const label = _wallFilter === 'movie' ? 'films' : (_wallFilter === 'series' ? 'series' : (_wallFilter === 'game' ? 'games' : 'titles'));
-    countSub.textContent = `${items.length} ${label}`;
-  }
 
   if(!items.length){
     grid.innerHTML = '';
@@ -17105,23 +17381,30 @@ function renderMovieWall(){
 
   grid.innerHTML = html;
 
-  // Attach hover and click handlers
+  // Attach hover and morph click handlers
+  const canHoverFine = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   grid.querySelectorAll('.wall-item').forEach(el => {
     const id = Number(el.dataset.id);
     const entry = items.find(x => x.id === id) || (DATA || []).find(x => x.id === id);
 
     el.addEventListener('mouseenter', () => {
-      if(entry) showWallTooltip(el, entry);
+      if(canHoverFine && !_wallMorphOpen && entry) showWallTooltip(el, entry);
     });
 
     el.addEventListener('mouseleave', () => {
-      hideWallTooltip();
+      if(canHoverFine) hideWallTooltip();
     });
 
     el.addEventListener('click', () => {
       hideWallTooltip();
-      if(entry && typeof openDeepCard === 'function'){
-        openDeepCard(entry);
+      if(entry) openWallMorphCard(el, entry);
+    });
+
+    el.addEventListener('keydown', (e) => {
+      if((e.key === 'Enter' || e.key === ' ') && entry){
+        e.preventDefault();
+        hideWallTooltip();
+        openWallMorphCard(el, entry);
       }
     });
   });
@@ -17430,20 +17713,45 @@ function setupMovieWallListeners(){
   const shareBtn = document.getElementById('wallShareBtn');
   if(shareBtn) shareBtn.addEventListener('click', shareMovieWall);
 
-  // Filter pills
-  document.querySelectorAll('.wall-pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.wall-pill').forEach(b => b.classList.remove('on'));
-      btn.classList.add('on');
-      _wallFilter = btn.dataset.wf || 'all';
-      renderMovieWall();
+  // Pure-white spring segmented filter pills
+  const wallSeg = document.getElementById('wallSeg');
+  if(wallSeg){
+    wallSeg.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wallSeg.querySelectorAll('.seg-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('on', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if(typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, false);
+        _wallFilter = btn.dataset.wf || 'all';
+        closeWallMorphCard(true);
+        renderMovieWall();
+      });
     });
-  });
+  }
+
+  // Click zoomed poster or blurred backdrop to zoom back
+  const morphBackdrop = document.getElementById('wallMorphBackdrop');
+  if(morphBackdrop){
+    morphBackdrop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeWallMorphCard();
+    });
+  }
+  const zoomWrap = document.getElementById('wallZoomWrap');
+  if(zoomWrap){
+    zoomWrap.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeWallMorphCard();
+    });
+  }
 
   // Escape key
   document.addEventListener('keydown', (e) => {
     if(e.key === 'Escape' && _wallIsOpen){
-      closeMovieWall();
+      if(isWallMorphOpen()) closeWallMorphCard();
+      else closeMovieWall();
       e.stopPropagation();
     }
   });
@@ -17451,16 +17759,22 @@ function setupMovieWallListeners(){
   // Responsive resize & orientation change listeners
   window.addEventListener('resize', () => {
     if(!_wallIsOpen) return;
+    if(_wallMorphOpen) closeWallMorphCard(true);
     clearTimeout(_wallResizeTimer);
     _wallResizeTimer = setTimeout(() => {
-      if(_wallIsOpen) renderMovieWall();
+      if(!_wallIsOpen) return;
+      if(wallSeg && typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, true);
+      renderMovieWall();
     }, 80);
   });
 
   window.addEventListener('orientationchange', () => {
     if(!_wallIsOpen) return;
+    if(_wallMorphOpen) closeWallMorphCard(true);
     setTimeout(() => {
-      if(_wallIsOpen) renderMovieWall();
+      if(!_wallIsOpen) return;
+      if(wallSeg && typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, true);
+      renderMovieWall();
     }, 120);
   });
 }
@@ -17475,6 +17789,9 @@ window.openMovieWall = openMovieWall;
 window.closeMovieWall = closeMovieWall;
 window.renderMovieWall = renderMovieWall;
 window.shareMovieWall = shareMovieWall;
+window.openWallMorphCard = openWallMorphCard;
+window.closeWallMorphCard = closeWallMorphCard;
+window.isWallMorphOpen = isWallMorphOpen;
 const _warmedPosterUrls = new Set();
 function warmAppAssetsInBackground(){
   try {

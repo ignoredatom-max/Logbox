@@ -11,6 +11,8 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -20,38 +22,81 @@ import com.getcapacitor.BridgeActivity;
 import java.util.List;
 
 public class MainActivity extends BridgeActivity {
+    private boolean displayModeApplied = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ensureFirebaseInitialized();
         super.onCreate(savedInstanceState);
         configureSystemWindow();
-        enableHighRefreshRate();
+        configureWebViewPersistence();
+        enableHighRefreshRate(true);
         setupNativeImeBridge();
     }
 
     @Override
     public void onAttachedToWindow() {
         super.onAttachedToWindow();
-        enableHighRefreshRate();
+        enableHighRefreshRate(!displayModeApplied);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        nudgeWebViewFrame();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        enableHighRefreshRate();
+        enableHighRefreshRate(false);
+        nudgeWebViewFrame();
     }
 
     /**
-     * Requests the highest refresh rate matching the display's native resolution
-     * (e.g. 90Hz/120Hz/144Hz) and signals Android 15+ Adaptive Refresh Rate to keep
-     * WebView scrolling and animations at peak frame rate.
+     * Retains WebView GPU raster layers across brief background switches so returning
+     * from Android Recents does not flash a blank screen before the first repaint.
      */
-    private void enableHighRefreshRate() {
+    private void configureWebViewPersistence() {
+        try {
+            WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;
+            if (webView == null) {
+                return;
+            }
+            webView.setBackgroundColor(Color.parseColor("#0d0d0f"));
+            webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+            WebSettings settings = webView.getSettings();
+            if (settings != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                settings.setOffscreenPreRaster(true);
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void nudgeWebViewFrame() {
+        try {
+            WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;
+            if (webView != null) {
+                webView.postInvalidateOnAnimation();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Requests the highest refresh rate matching the display's native resolution once on
+     * window setup (avoiding DisplayManager mode-switch black flashes during onResume)
+     * and keeps Android 15+ Adaptive Refresh Rate at high frame rate.
+     */
+    private void enableHighRefreshRate(boolean updateWindowDisplayMode) {
         Window window = getWindow();
         if (window == null) {
             return;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (updateWindowDisplayMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display display = window.getDecorView().getDisplay();
             if (display == null) {
                 DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
@@ -80,6 +125,7 @@ public class MainActivity extends BridgeActivity {
                         window.setAttributes(params);
                     }
                 }
+                displayModeApplied = true;
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {

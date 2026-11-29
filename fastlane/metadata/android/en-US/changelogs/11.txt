@@ -1,0 +1,6 @@
+- Dark slate #191C20 app background, solid #111318 headers & bottom nav dock, and #23272D month separators casting scroll shadow below stuck dates
+- Smooth pure-GPU squircle morph animation from the + button into the lower Log Entry sheet (tap empty space above/below to close dialog & keyboard)
+- Seamless Calendar header with top-right Today button, and spacious 78px avatar Profile header
+- Editorial Media Wall header with pure white spring filter and poster-only morph zoom
+- Deep Media Info Card now shows a single primary age rating chip below the title
+- Restored 130px Upcoming cards in Watchlist and eliminated split-second Android WebView black screen on Recents resume
