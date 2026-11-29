@@ -1,0 +1,1 @@
+- Enforced exact 46x46px square proportions (with aspect-ratio: 1/1) on Diary date boxes and slightly increased the date numeral size from 17.5px to 19px.

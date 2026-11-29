@@ -9,6 +9,9 @@ This document records the chronological development history of **Logger** (Proje
 
 ## 🏷️ Release History
 
+### November 2026 — Web PWA & Android APK `v2.2.7` (Date Box Square Lock & Slight Numeral Size Bump)
+- **Diary Date Box Refinement (`index.html`)**: Reinforced `46×46px` square lock (`min-width: 46px; min-height: 46px; aspect-ratio: 1 / 1`) on `.row-day` and slightly bumped date numeral size from `17.5px` to `19px`.
+
 ### November 2026 — Web PWA & Android APK `v2.2.6` (Bottom-Right Modal Controls, Square Date Boxes, Flat Favourites & Deduplicated Public Overview)
 - **Bottom-Right Add/Edit Modal Tools (`index.html`)**: Moved `#dateBtn`, `#favBtn`, `#modalCloseBtn`, and expandable `#dateRow` from `.modal-title-row` into `.modal-bottom-tools` at the bottom-right of `#overlay`.
 - **Square Diary Date Boxes (`index.html`)**: Widened `.row-day` from `39×46px` to `46×46px` (`box-sizing: border-box`, symmetric horizontal padding) and shifted `.row-sep` from `105px` to `112px`.
