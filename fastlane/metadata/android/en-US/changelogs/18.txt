@@ -1,0 +1,3 @@
+- Flush-aligned and slightly enlarged Box Pill wordmark on the main Diary header
+- Borderless, enlarged `lb` app icons padded cleanly to icon edges and Android adaptive safe zones
+- Synced Service Worker cache and launch/share card wordmark proportions

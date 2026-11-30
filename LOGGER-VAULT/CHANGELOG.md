@@ -9,6 +9,10 @@ This document records the chronological development history of **Logbox** (Logbo
 
 ## 🏷️ Release History
 
+### November 2026 — Web PWA & Android APK `v2.2.9` (Flush Header Logo & Borderless Enlarged App Icons)
+- **Flush & Enlarged Header Wordmark (`logo.png`, `index.html`, `sw.js`)**: Auto-cropped transparent padding from `logo.png` (`686×192`, `visible_bbox=[0,0..685,191]`) so the `"log"` stem aligns flush (`0px` delta) above `"personal media diary"`, enlarged visible logo height inside `#page-log .header` (`37px` visible height inside locked `76px` header with `object-position: left center`), scaled splash (`38px`), tutorial (`30px`), and share card (`15px`) wordmarks proportionally, and bumped `SW_CACHE` to `logbox-cache-v229`.
+- **Borderless Enlarged App Icons (`icon-192.png`, `icon-512.png`, `fastlane/metadata/android/en-US/icon.png`, `android/app/src/main/res/mipmap-*`)**: Removed the `#1B1F27` inner box border from the `lb` monogram + 3 colored dots icon and enlarged mark scaling right to the outer edges (`0.64` squircle, `0.52` round, `0.39` Android adaptive foreground safely inside `66.7%` circular launcher masks).
+
 ### November 2026 — Web PWA & Android APK `v2.2.8` (Logbox Rebrand, Box Pill Logo & Unified 76px Headers)
 - **Complete Logbox Rebrand & Repository Rename (`index.html`, `manifest.json`, `capacitor.config.json`, `README.md`, `fdroid/`, `fastlane/`, `scripts/`, `worker/`, `LOGGER-VAULT/`)**: Renamed all visible `Logger` / `loGGer`, `ATOMYN`, and `Project-FlickShelft` references across UI, About/Footers, Single Entry Share Card, Movie Wall Canvas export, backups, GitHub repo (`ignoredatom-max/Logbox`), and documentation to **Logbox**.
 - **Box Pill Brand Graphics (`logo.png`, `icon-192.png`, `icon-512.png`, `android/app/src/main/res/`)**: Designed and generated crisp Box Pill transparent header wordmark (`log [box]` + 3 media dots), matching `lb` squircle/circle favicons & app icons, adaptive Android mipmaps, and `#111318` splash drawables.

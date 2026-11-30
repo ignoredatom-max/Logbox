@@ -918,7 +918,7 @@ button, input, select, textarea{font-family:var(--font-sans)}
 .logo-wrap{display:flex;align-items:center;gap:10px;line-height:1}
 .logo-clickable{cursor:pointer;user-select:none;-webkit-user-select:none}
 .logo-clickable:active{opacity:0.75;transform:scale(0.97);transition:transform 0.1s ease,opacity 0.1s ease}
-.logo-img{height:38px;object-fit:contain;display:block;}
+.logo-img{height:37px;width:auto;object-fit:contain;object-position:left center;display:block;}
 .page-header-title{
   font-family:var(--font-sans);
   font-size:26px;
@@ -960,6 +960,8 @@ button, input, select, textarea{font-family:var(--font-sans)}
 .header{padding:14px 16px 8px;min-height:76px;height:76px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .header > div:first-child{min-width:0;flex:1}
 .header .logo-wrap{min-height:38px}
+#page-log .header{padding:10px 16px 6px}
+#page-log .header-sub{margin-top:3px}
 .header-sub{font-size:11px;color:var(--text3);margin-top:3px;letter-spacing:0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .counts{
   display:flex;
@@ -2584,7 +2586,7 @@ body.wl-dragging-active{
 .sc-name{font-size:13px;font-weight:700;color:#f0f0f0;}
 .sc-brand{font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;}
 .sc-logo-wrap{display:flex;align-items:center;}
-.sc-logo-img{height:18px;object-fit:contain;opacity:0.7;}
+.sc-logo-img{height:15px;object-fit:contain;opacity:0.7;}
 
 /* share actions */
 .share-actions{display:flex;gap:10px;width:100%;}
@@ -6414,7 +6416,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   will-change:transform, opacity;
 }
 .launch-logo-img{
-  height:46px;
+  height:38px;
   width:auto;
   display:block;
   object-fit:contain;
@@ -7212,7 +7214,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 <div class="tutorial-overlay" id="tutorialOverlay" style="display:none">
   <div class="tutorial-card">
     <div class="tutorial-logo">
-      <img src="logo.png" class="logo-img" alt="Logbox" style="height:36px;">
+      <img src="logo.png" class="logo-img" alt="Logbox" style="height:30px;">
     </div>
     <div class="tutorial-tagline">Track every film, series and game worth remembering.</div>
     <div class="tutorial-steps">
@@ -7381,7 +7383,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico" style="color:var(--green);background:rgba(0,197,102,0.12);border-color:rgba(0,197,102,0.25)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.8 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.9 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -7862,7 +7864,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.8';
+const NATIVE_APP_VERSION = '2.2.9';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
