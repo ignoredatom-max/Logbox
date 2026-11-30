@@ -1,0 +1,5 @@
+- Eliminated multi-minute Android background resume blank flash via WebView native layer cleanup and PixelCopy + VisualStateCallback transition veil
+- Redesigned Universal Search with 58x84 posters, monochrome controls, borderless rows with hairline dividers, SVG media indicators, and color-coded rating labels
+- Updated Movie Collection timeline with borderless cards, monochrome Watchlist controls, single Log it button when collection is queued, color-coded ratings, and faint vertical/horizontal dividers
+- Made Toast notifications and Support & Settings sheets borderless and monochrome (keeping signature colors on TMDB & IGDB)
+- Moved Favourites to a full-width shortcut below Profile, enabled user bio rendering on Public Profiles, refined Upcoming shelf gap & right scroll fade, and smoothed Diary month-separator stacking

@@ -1,24 +1,33 @@
 package com.atomyn.logger;
 
+import android.content.ComponentCallbacks2;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Display;
+import android.view.PixelCopy;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -34,6 +43,12 @@ public class MainActivity extends BridgeActivity {
     private int statusBarHeightPx = 0;
     private boolean lastImeVisible = false;
     private long lastProgrammaticImeHideAtMs = 0L;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private Bitmap resumeSnapshotBitmap = null;
+    private ImageView resumeSnapshotView = null;
+    private long resumeCaptureSeq = 0L;
+    private boolean activityWasStopped = false;
+    private Runnable pendingSnapshotDismissRunnable = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,19 +69,50 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStart() {
         super.onStart();
-        nudgeWebViewFrame();
+        if (activityWasStopped && resumeSnapshotView != null && resumeSnapshotView.getVisibility() == View.VISIBLE) {
+            resumeSnapshotView.bringToFront();
+        }
+    }
+
+    @Override
+    public void onPause() {
+        activityWasStopped = false;
+        captureResumeSnapshot();
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        activityWasStopped = true;
+        showResumeSnapshotOverlay();
+        super.onStop();
     }
 
     @Override
     public void onResume() {
         super.onResume();
         enableHighRefreshRate(false);
-        nudgeWebViewFrame();
+        releaseResumeSnapshotAfterWebViewReady();
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+            clearResumeSnapshotImmediate();
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        clearResumeSnapshotImmediate();
+        super.onDestroy();
     }
 
     /**
-     * Retains WebView GPU raster layers across brief background switches so returning
-     * from Android Recents does not flash a blank screen before the first repaint.
+     * Retains WebView offscreen pre-rastering and renderer priority without wrapping the
+     * WebView in a redundant Android View hardware layer FBO (which gets purged on
+     * multi-minute background trims and causes a blank frame until reallocated).
      */
     private void configureWebViewPersistence() {
         try {
@@ -75,7 +121,7 @@ public class MainActivity extends BridgeActivity {
                 return;
             }
             webView.setBackgroundColor(appBgColor);
-            webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+            webView.setLayerType(View.LAYER_TYPE_NONE, null);
             WebSettings settings = webView.getSettings();
             if (settings != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 settings.setOffscreenPreRaster(true);
@@ -87,13 +133,173 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    private void nudgeWebViewFrame() {
+    /**
+     * Captures the visible WebView frame via PixelCopy right before backgrounding so a
+     * multi-minute return never exposes an empty #191C20 canvas while Chromium re-uploads
+     * evicted GPU compositor tiles.
+     */
+    private void captureResumeSnapshot() {
+        cancelPendingSnapshotDismiss();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return;
+        }
         try {
+            Window window = getWindow();
             WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;
-            if (webView != null) {
-                webView.postInvalidateOnAnimation();
+            if (window == null || webView == null || webView.getWidth() <= 0 || webView.getHeight() <= 0) {
+                return;
             }
+            final int w = webView.getWidth();
+            final int h = webView.getHeight();
+            int[] loc = new int[2];
+            webView.getLocationInWindow(loc);
+            Rect srcRect = new Rect(loc[0], loc[1], loc[0] + w, loc[1] + h);
+            if (srcRect.width() <= 0 || srcRect.height() <= 0) {
+                return;
+            }
+            final Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            final long seq = ++resumeCaptureSeq;
+            PixelCopy.request(window, srcRect, bmp, copyResult -> {
+                if (copyResult == PixelCopy.SUCCESS && seq == resumeCaptureSeq && !isFinishing() && !isDestroyed()) {
+                    if (resumeSnapshotBitmap != null && resumeSnapshotBitmap != bmp && !resumeSnapshotBitmap.isRecycled()) {
+                        resumeSnapshotBitmap.recycle();
+                    }
+                    resumeSnapshotBitmap = bmp;
+                    if (activityWasStopped) {
+                        showResumeSnapshotOverlay();
+                    }
+                } else if (!bmp.isRecycled()) {
+                    bmp.recycle();
+                }
+            }, mainHandler);
         } catch (Throwable ignored) {
+        }
+    }
+
+    private void showResumeSnapshotOverlay() {
+        if (resumeSnapshotBitmap == null || resumeSnapshotBitmap.isRecycled()) {
+            return;
+        }
+        try {
+            View content = findViewById(android.R.id.content);
+            if (!(content instanceof ViewGroup)) {
+                return;
+            }
+            ViewGroup root = (ViewGroup) content;
+            if (resumeSnapshotView == null) {
+                resumeSnapshotView = new ImageView(this);
+                resumeSnapshotView.setScaleType(ImageView.ScaleType.FIT_XY);
+                resumeSnapshotView.setClickable(false);
+                resumeSnapshotView.setFocusable(false);
+                resumeSnapshotView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                root.addView(
+                    resumeSnapshotView,
+                    new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                );
+            } else if (resumeSnapshotView.getParent() != root) {
+                if (resumeSnapshotView.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) resumeSnapshotView.getParent()).removeView(resumeSnapshotView);
+                }
+                root.addView(
+                    resumeSnapshotView,
+                    new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                );
+            }
+            resumeSnapshotView.animate().cancel();
+            resumeSnapshotView.setAlpha(1f);
+            resumeSnapshotView.setImageBitmap(resumeSnapshotBitmap);
+            resumeSnapshotView.setVisibility(View.VISIBLE);
+            resumeSnapshotView.bringToFront();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void releaseResumeSnapshotAfterWebViewReady() {
+        cancelPendingSnapshotDismiss();
+        WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;
+        if (!activityWasStopped || resumeSnapshotView == null || resumeSnapshotView.getVisibility() != View.VISIBLE) {
+            clearResumeSnapshotImmediate();
+            return;
+        }
+        if (webView == null || resumeSnapshotBitmap == null || resumeSnapshotBitmap.isRecycled()
+                || webView.getWidth() != resumeSnapshotBitmap.getWidth()
+                || webView.getHeight() != resumeSnapshotBitmap.getHeight()) {
+            clearResumeSnapshotImmediate();
+            return;
+        }
+
+        final long seq = resumeCaptureSeq;
+        pendingSnapshotDismissRunnable = () -> fadeOutResumeSnapshot(seq);
+        mainHandler.postDelayed(pendingSnapshotDismissRunnable, 750L);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                webView.postVisualStateCallback(seq, new WebView.VisualStateCallback() {
+                    @Override
+                    public void onComplete(long requestId) {
+                        if (requestId != resumeCaptureSeq) {
+                            return;
+                        }
+                        mainHandler.postDelayed(() -> fadeOutResumeSnapshot(seq), 48L);
+                    }
+                });
+            } catch (Throwable t) {
+                fadeOutResumeSnapshot(seq);
+            }
+        } else {
+            mainHandler.postDelayed(() -> fadeOutResumeSnapshot(seq), 160L);
+        }
+        webView.postInvalidateOnAnimation();
+    }
+
+    private void fadeOutResumeSnapshot(long seq) {
+        if (seq != resumeCaptureSeq) {
+            return;
+        }
+        cancelPendingSnapshotDismiss();
+        activityWasStopped = false;
+        if (resumeSnapshotView == null || resumeSnapshotView.getVisibility() != View.VISIBLE) {
+            clearResumeSnapshotImmediate();
+            return;
+        }
+        resumeSnapshotView.animate()
+            .alpha(0f)
+            .setDuration(110L)
+            .withEndAction(() -> {
+                if (seq == resumeCaptureSeq) {
+                    clearResumeSnapshotImmediate();
+                }
+            })
+            .start();
+    }
+
+    private void cancelPendingSnapshotDismiss() {
+        if (pendingSnapshotDismissRunnable != null) {
+            mainHandler.removeCallbacks(pendingSnapshotDismissRunnable);
+            pendingSnapshotDismissRunnable = null;
+        }
+    }
+
+    private void clearResumeSnapshotImmediate() {
+        ++resumeCaptureSeq;
+        cancelPendingSnapshotDismiss();
+        activityWasStopped = false;
+        if (resumeSnapshotView != null) {
+            try {
+                resumeSnapshotView.animate().cancel();
+                resumeSnapshotView.setImageDrawable(null);
+                resumeSnapshotView.setVisibility(View.GONE);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (resumeSnapshotBitmap != null) {
+            try {
+                if (!resumeSnapshotBitmap.isRecycled()) {
+                    resumeSnapshotBitmap.recycle();
+                }
+            } catch (Throwable ignored) {
+            }
+            resumeSnapshotBitmap = null;
         }
     }
 
