@@ -1,4 +1,4 @@
-# 🐞 How to Debug Logger
+# 🐞 How to Debug Logbox
 
 > **Tag**: `#workflow` `#debugging` `#troubleshooting`
 > **Updated For**: `v2.1.8`

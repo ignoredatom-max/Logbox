@@ -1,4 +1,4 @@
-# 🔨 How to Add a Feature to Logger
+# 🔨 How to Add a Feature to Logbox
 
 > **Tag**: `#workflow` `#guide` `#features`
 > **Updated For**: `v2.1.8`

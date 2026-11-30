@@ -23,5 +23,5 @@ Provides movie and television search, cast/crew credits, runtimes, seasons, watc
 
 ## Known TMDB Data Boundaries (Verified `v2.1.8`)
 
-- **No Structured Parents Guide / Nudity Severity**: TMDB `/movie/:id` and `/tv/:id` expose only country age certifications (`US R`, `TV-MA`, `UA`, etc.) — NOT granular flags for nudity, profanity, or violence severity (unlike IMDb Parents Guide). Community `/keywords` cannot safely substitute because high-profile titles routinely omit `"nudity"` tags. Logger strictly avoids inventing binary nudity/family-friendly pills from missing data.
+- **No Structured Parents Guide / Nudity Severity**: TMDB `/movie/:id` and `/tv/:id` expose only country age certifications (`US R`, `TV-MA`, `UA`, etc.) — NOT granular flags for nudity, profanity, or violence severity (unlike IMDb Parents Guide). Community `/keywords` cannot safely substitute because high-profile titles routinely omit `"nudity"` tags. Logbox strictly avoids inventing binary nudity/family-friendly pills from missing data.
 - **Poster Thumbnail Optimization (`getOptimizedPosterUrl()`)**: Converts `/original|w500|w300|w200/` paths to `/t/p/w185/` on the dense Movie Wall grid while keeping full/raw fallbacks inside `data-raw-poster` for `onWallPosterError()`.

@@ -4,7 +4,7 @@
 > **Updated For**: `v2.1.8` (`index.html`: `switchAppPage`, `initNativeBackHandler`)
 > **Related Notes**: [[Navigation System]], [[ADR-007 Public Read-Only Profiles via URL Parameters]], [[Application Shell]]
 
-Logger uses a hashless client-side tab switcher paired with URL query parameters for public viewing and automated QA test modes.
+Logbox uses a hashless client-side tab switcher paired with URL query parameters for public viewing and automated QA test modes.
 
 ---
 

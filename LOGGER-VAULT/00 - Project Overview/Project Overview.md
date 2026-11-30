@@ -1,12 +1,12 @@
-# 📖 Project Overview — Logger
+# 📖 Project Overview — Logbox
 
 > **Tag**: #overview #project
 > **Related Notes**: [[HOME]], [[Product Vision]], [[Feature Inventory]], [[Technology Stack]], [[System Architecture]]
 
-## What is Logger?
-**Logger** (repository name: `Project-FlickShelft`) is an independent, personal media diary application crafted by **ATOMYN** (developer: Aditya Kachare). It functions as a lightweight, private, and aesthetic digital logbook for tracking movies, TV series, and video games.
+## What is Logbox?
+**Logbox** (repository name: `Logbox`) is an independent, personal media diary application crafted by **Logbox** (developer: Aditya Kachare). It functions as a lightweight, private, and aesthetic digital logbook for tracking movies, TV series, and video games.
 
-The app addresses a key frustration among media enthusiasts: existing logging platforms are either overly social, fragmented across different media types (Letterboxd for films, Serializd for shows, Backloggd for games), slow to load, or bloated with social feeds. Logger unifies all three visual media categories into a single, cohesive, dark-mode Progressive Web App (PWA).
+The app addresses a key frustration among media enthusiasts: existing logging platforms are either overly social, fragmented across different media types (Letterboxd for films, Serializd for shows, Backloggd for games), slow to load, or bloated with social feeds. Logbox unifies all three visual media categories into a single, cohesive, dark-mode Progressive Web App (PWA).
 
 ## Key Characteristics
 - **Unified Tri-Media Diary**: Seamlessly tracks films, multi-season series, and games in a single chronological timeline.

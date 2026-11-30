@@ -4,7 +4,7 @@
 > **Related Notes**: [[Deployment Workflows]], [[Android APK and F-Droid]], [[CURRENT-STATE]], [[CHANGELOG]]
 
 > [!IMPORTANT]
-> **Permanent Dual-Platform Release Rule**: Whenever the user asks for **"the update"** (or asks to ship changes to Logger), ALWAYS deploy to **both**:
+> **Permanent Dual-Platform Release Rule**: Whenever the user asks for **"the update"** (or asks to ship changes to Logbox), ALWAYS deploy to **both**:
 > 1. **Web PWA** (`origin/main` -> GitHub Pages via `.github/workflows/pages-and-fdroid.yml`)
 > 2. **Signed Android APK (`com.atomyn.logger`)** via version bump + `C:\Program Files\nodejs\npm.cmd run apk:publish` (GitHub Release + Custom F-Droid `/fdroid/repo` + Obtainium).
 
@@ -36,4 +36,4 @@ C:\Program Files\nodejs\npm.cmd run deploy
    ```powershell
    C:\Program Files\nodejs\npm.cmd run apk:publish
    ```
-4. Verify `.github/workflows/pages-and-fdroid.yml` succeeds and `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo/index-v2.json` serves the new `versionCode`.
+4. Verify `.github/workflows/pages-and-fdroid.yml` succeeds and `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json` serves the new `versionCode`.

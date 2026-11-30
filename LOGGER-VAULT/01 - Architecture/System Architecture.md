@@ -3,7 +3,7 @@
 > **Tag**: #architecture #system-design
 > **Related Notes**: [[LOGGER-CONTEXT]], [[Frontend Architecture]], [[Backend Architecture]], [[Data Flow]]
 
-Logger is architectured as a decoupled client-serverless system designed for extreme client agility and minimal backend maintenance.
+Logbox is architectured as a decoupled client-serverless system designed for extreme client agility and minimal backend maintenance.
 
 ## Architecture Tiers
 

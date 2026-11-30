@@ -1,8 +1,8 @@
-# Project Logger (Project-FlickShelft)
+# Logbox
 
 ## AI Instructions & Knowledge Base
 
-Before undertaking any development tasks or architectural changes on Logger, you **MUST** consult the official project documentation vault:
+Before undertaking any development tasks or architectural changes on Logbox, you **MUST** consult the official project documentation vault:
 
 👉 **[`LOGGER-VAULT/AI-START-HERE.md`](./LOGGER-VAULT/AI-START-HERE.md)**
 

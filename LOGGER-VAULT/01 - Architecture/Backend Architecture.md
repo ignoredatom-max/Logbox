@@ -3,7 +3,7 @@
 > **Tag**: #backend #architecture #cloudflare-worker
 > **Related Notes**: [[Cloudflare Worker Proxy]], [[TMDB Integration]], [[IGDB Integration]], [[ADR-002 Cloudflare Worker API Proxy for ISP DNS Bypass]]
 
-Logger eliminates dedicated traditional application servers in production by leveraging serverless Cloudflare Workers and Google Firebase.
+Logbox eliminates dedicated traditional application servers in production by leveraging serverless Cloudflare Workers and Google Firebase.
 
 ## Responsibilities of `logger-proxy` Worker
 - **ISP DNS Bypass**: Resolves TMDB and Twitch domains at the edge, overcoming carrier-level DNS censorship in regions like India.

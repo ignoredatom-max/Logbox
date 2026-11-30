@@ -1,9 +1,9 @@
 # 🧪 Testing Strategy & Verification Procedures
 
 > **Tag**: #testing #qa #verification
-> **Related Notes**: [[How to Test Changes]], [[How to Debug Logger]]
+> **Related Notes**: [[How to Test Changes]], [[How to Debug Logbox]]
 
-Because Logger uses a vanilla architecture without automated test frameworks (Jest/Vitest), verification relies on:
+Because Logbox uses a vanilla architecture without automated test frameworks (Jest/Vitest), verification relies on:
 1. **Node.js Syntax Compilation Verification**:
    ```bash
    node -e "const fs=require('fs'); const vm=require('vm'); const c=fs.readFileSync('index.html','utf8'); const s=c.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/import[\s\S]*?from['"][^'"]+['"];?/g,''); new vm.Script(s); console.log('Syntax valid!');"

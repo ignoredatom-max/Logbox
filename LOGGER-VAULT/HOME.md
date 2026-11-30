@@ -1,6 +1,6 @@
-# 🧭 Logger Second Brain — Knowledge Base Dashboard
+# 🧭 Logbox Second Brain — Knowledge Base Dashboard
 
-Welcome to the technical knowledge base and architecture vault for **Logger** (also known as *Project-FlickShelft*), a personal media diary application built by **ATOMYN** (creator: Aditya Kachare).
+Welcome to the technical knowledge base and architecture vault for **Logbox** (also known as *Logbox*), a personal media diary application built by **Logbox** (creator: Aditya Kachare).
 
 This Obsidian vault serves as the permanent architectural blueprint, system documentation, and living memory for Logger.
 
@@ -56,7 +56,7 @@ This Obsidian vault serves as the permanent architectural blueprint, system docu
 │   ├── [[Feature Evolution]] · [[Bug Fix History]] · [[Key Design Decisions]] · [[Lessons Learned]]
 ├── 09 - Development Workflow
 │   ├── [[AI Development Rules]] · [[How to Add a Feature]] · [[How to Modify a Component]]
-│   └── [[How to Debug Logger]] · [[How to Test Changes]] · [[How to Release Changes]]
+│   └── [[How to Debug Logbox]] · [[How to Test Changes]] · [[How to Release Changes]]
 ├── 10 - Templates
 │   ├── [[Feature Template]] · [[Component Template]] · [[Architecture Decision Template]]
 └── 99 - Archive
@@ -79,7 +79,7 @@ This Obsidian vault serves as the permanent architectural blueprint, system docu
 ---
 
 ## 📌 Document Metadata
-- **Project**: Logger (Project-FlickShelft)
-- **Author**: Aditya Kachare (ATOMYN)
+- **Project**: Logbox (Logbox)
+- **Author**: Aditya Kachare (Logbox)
 - **Vault Location**: `LOGGER-VAULT/` inside repository root
 - **Primary Indexes**: [[DOCUMENTATION-INDEX]], [[CHANGELOG]]

@@ -3,7 +3,7 @@
 > **Tag**: `#index` `#catalog`
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[PROJECT-MAP]]
 
-This index catalogs every technical note, architectural decision, component specification, and workflow guide contained within the **Logger Second Brain** vault.
+This index catalogs every technical note, architectural decision, component specification, and workflow guide contained within the **Logbox Second Brain** vault.
 
 ---
 
@@ -82,7 +82,7 @@ This index catalogs every technical note, architectural decision, component spec
   - [[Franchise Collection Overlay]] — Franchise movie timeline overlay and collection navigation.
   - [[Universal Search Overlay]] — Full-screen search input, instant results, and collection highlights.
   - [[Movie Wall Overlay]] — Full-screen poster mosaic overlay, category filters, and snapshot actions.
-  - [[Settings and About Modal]] — `#settingsSheet` `2×2` SVG tile grid, backup/restore, APK updater, ATOMYN support, and legible attribution.
+  - [[Settings and About Modal]] — `#settingsSheet` `2×2` SVG tile grid, backup/restore, APK updater, Logbox support, and legible attribution.
   - [[Toast and Feedback System]] — Lightweight toast alerts and cloud sync flash indicators.
   - [[Rating and Status Controls]] — Touch-friendly rating slider and media-aware status pickers.
 - [[Styling and Design Tokens]] — CSS architecture, `:root` design tokens, responsive breakpoints, and animations.
@@ -134,7 +134,7 @@ This index catalogs every technical note, architectural decision, component spec
 ---
 
 ## 08 - Development History
-- [[Feature Evolution]] — Iterative history of how Logger evolved from v1.0 to v2.1+.
+- [[Feature Evolution]] — Iterative history of how Logbox evolved from v1.0 to v2.1+.
 - [[Bug Fix History]] — Historical record of significant bugs resolved (sticky headers, rewatch loops, keyboard offsets).
 - [[Key Design Decisions]] — Summary of major turning points in the application's architecture.
 - [[Lessons Learned]] — Hard-won insights regarding mobile browser quirks, sticky positioning, and canvas performance.
@@ -145,7 +145,7 @@ This index catalogs every technical note, architectural decision, component spec
 - [[AI Development Rules]] — Mandatory principles for AI coding assistants working on Logger.
 - [[How to Add a Feature]] — Step-by-step procedure for implementing new functionality.
 - [[How to Modify a Component]] — Safe practices for modifying existing code in `index.html`.
-- [[How to Debug Logger]] — Systematic troubleshooting techniques for frontend, cache, and API issues.
+- [[How to Debug Logbox]] — Systematic troubleshooting techniques for frontend, cache, and API issues.
 - [[How to Test Changes]] — Verification checklists and test procedures before committing code.
 - [[How to Release Changes]] — Release guide for GitHub Pages commits and Cloudflare Worker deployments.
 

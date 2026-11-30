@@ -1,4 +1,4 @@
-# Logger API Proxy (Cloudflare Worker)
+# Logbox API Proxy (Cloudflare Worker)
 
 A standalone Cloudflare Worker proxy for **TMDB** and **RAWG** APIs.
 

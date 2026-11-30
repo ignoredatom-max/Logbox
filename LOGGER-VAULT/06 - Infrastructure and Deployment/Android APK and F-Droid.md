@@ -4,7 +4,7 @@
 > **Updated For**: `v2.1.9` (`versionCode 8`)
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[LOGGER-CONTEXT]], [[Deployment Workflows]], [[How to Release Changes]], [[ADR-008 Capacitor Android Wrapper and Distribution]]
 
-Logger packages its single-file frontend (`../index.html`) and `../sw.js` directly into an offline-bundled Android APK (**`com.atomyn.logger`**) using **Capacitor 8**, with zero frontend bundlers.
+Logbox packages its single-file frontend (`../index.html`) and `../sw.js` directly into an offline-bundled Android APK (**`com.atomyn.logger`**) using **Capacitor 8**, with zero frontend bundlers.
 
 ---
 
@@ -25,7 +25,7 @@ flowchart LR
 
 ## 2. Capacitor Plugins & WebView Bridges (`../index.html`)
 
-Because Logger runs without a bundler, Capacitor plugins are accessed dynamically via `window.Capacitor?.Plugins` gated by `IS_NATIVE_APP`.
+Because Logbox runs without a bundler, Capacitor plugins are accessed dynamically via `window.Capacitor?.Plugins` gated by `IS_NATIVE_APP`.
 
 | Feature | Web Behavior | Native Android Behavior (`IS_NATIVE_APP`) | Implementation |
 |---|---|---|---|
@@ -33,8 +33,8 @@ Because Logger runs without a bundler, Capacitor plugins are accessed dynamicall
 | **Google Sign-In / Out** | `signInWithPopup` / `signOut` | `@capacitor-firebase/authentication` (`signInWithGoogle`, fallback `{ useCredentialManager: false }`) -> `signInWithCredential` | `performGoogleSignIn()`, `signOutUnified()` |
 | **Native Hardware Haptics** | Micro touch pulse `(pointer: coarse)` only via `haptic()` (`2–4ms`) | Android `View.performHapticFeedback` waveforms via `LoggerNativeBridge.triggerHaptic()` (`SEGMENT_TICK`, `SEGMENT_FREQUENT_TICK`, `CONTEXT_CLICK`, `TOGGLE_ON/OFF`, `CONFIRM`, `REJECT`; **zero** motor buzzes / zero `VIBRATE` permission) | `haptic()`, `MainActivity.performNativeHaptic()` |
 | **Native IME Dismissal** | Blurs + `virtualKeyboard.hide()` | Cancels `_searchFocusTimer` -> blurs before `inert` -> invokes `window.LoggerNativeBridge.hideKeyboard()` (`IMM` + `WindowInsetsControllerCompat.hide(ime())`) | `dismissKeyboardUnified()` + `MainActivity.setupNativeImeBridge()` |
-| **Share Card / Movie Wall / Backup** | Browser download / `navigator.share` | Writes `Documents/Logger/` + `Cache/`, opens Android Share Sheet (`@capacitor/filesystem` + `@capacitor/share`) | `nativeSaveOrShareFile()` |
-| **Profile Link Share** | Uses `window.location.origin` | Always builds `https://ignoredatom-max.github.io/Project-FlickShelft/?u=<uid>` via `@capacitor/clipboard` / `@capacitor/share` | `copyTextUnified()`, `profileShareBtn` |
+| **Share Card / Movie Wall / Backup** | Browser download / `navigator.share` | Writes `Documents/Logbox/` + `Cache/`, opens Android Share Sheet (`@capacitor/filesystem` + `@capacitor/share`) | `nativeSaveOrShareFile()` |
+| **Profile Link Share** | Uses `window.location.origin` | Always builds `https://ignoredatom-max.github.io/Logbox/?u=<uid>` via `@capacitor/clipboard` / `@capacitor/share` | `copyTextUnified()`, `profileShareBtn` |
 | **Back Button** | Browser history / Escape key | `@capacitor/app` `backButton` closes open overlays top-down -> returns to Diary tab -> exits | `initNativeBackHandler()` |
 | **App Updates** | N/A (`#checkUpdateBtn` hidden) | Checks GitHub `releases/latest` every `6h` (`lgr_last_upd_chk`) or manually via Settings | `checkNativeAppUpdate()`, `NATIVE_APP_VERSION` |
 
@@ -57,7 +57,7 @@ Because Logger runs without a bundler, Capacitor plugins are accessed dynamicall
 
 | Asset / Secret | Purpose | Location / Storage |
 |---|---|---|
-| **APK Release Keystore** | Signs public APKs (`CN=Logger, O=ATOMYN, C=IN`) | `android/logger-release.jks` + `android/keystore.properties` (local gitignored) |
+| **APK Release Keystore** | Signs public APKs (`CN=Logbox, O=Logbox, C=IN`) | `android/logger-release.jks` + `android/keystore.properties` (local gitignored) |
 | **Firebase Android Config** | Bakes `default_web_client_id` & OAuth SHA-1s (`46:78:69...` release, `44:50:D7...` debug) | `android/app/google-services.json` |
 | **F-Droid Repo Keystore** | Signs `/fdroid/repo` `index-v1.jar` / `index-v2.json` | `fdroid/repo-keystore.p12` (local gitignored) + GitHub Secrets (`FDROID_KEYSTORE_B64`, `FDROID_KEYSTORE_PASS`, `FDROID_KEY_PASS`, `FDROID_KEY_ALIAS`) |
 | **F-Droid SHA-256 Fingerprint** | Verifies custom repo authenticity | `A645081C216FB21B849AD6F3FFE66E638C536DFD74842C9B81B046E211796916` |

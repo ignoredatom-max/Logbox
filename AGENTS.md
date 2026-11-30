@@ -1,8 +1,8 @@
-# AGENTS.md — Logger (Project-FlickShelft)
+# AGENTS.md — Logbox (Logbox)
 
 > [!IMPORTANT]
 > **PERMANENT ARCHITECTURAL VAULT**:
-> The complete architectural map, component specifications, ADRs, and second brain for Logger reside in the Obsidian vault at:
+> The complete architectural map, component specifications, ADRs, and second brain for Logbox reside in the Obsidian vault at:
 > 👉 **`LOGGER-VAULT/AI-START-HERE.md`**
 >
 > All AI coding assistants starting a fresh session must first consult `LOGGER-VAULT/AI-START-HERE.md`, `LOGGER-VAULT/LOGGER-CONTEXT.md`, `LOGGER-VAULT/CURRENT-TASK.md`, and (for mobile/release work) `LOGGER-VAULT/06 - Infrastructure and Deployment/Android APK and F-Droid.md` before modifying application code.
@@ -14,16 +14,16 @@
 
 ## What Is This Project?
 
-**Logger** is a personal media diary **PWA + Native Android App** (`com.atomyn.logger`) built by **ATOMYN** (creator: Aditya Kachare).
+**Logbox** is a personal media diary **PWA + Native Android App** (`com.atomyn.logger`) built by **Logbox** (creator: Aditya Kachare).
 Users log movies, TV series, and video games they have watched/played, rate them, add notes, and track a watchlist.
 
 The app runs identically across the Web PWA (GitHub Pages) and the offline-bundled **Capacitor 8 Android APK**. Signed-in users get their own private Firestore database. Visitors can view another user's diary via a `?u=<uid>` URL query parameter. Guest mode allows in-app browsing without signing in.
 
-**Live Web App:** https://ignoredatom-max.github.io/Project-FlickShelft/
-**Custom F-Droid Repo:** https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/ (`repo` URL: `.../fdroid/repo`)
-**Latest APK Release:** https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest
+**Live Web App:** https://ignoredatom-max.github.io/Logbox/
+**Custom F-Droid Repo:** https://ignoredatom-max.github.io/Logbox/fdroid/ (`repo` URL: `.../fdroid/repo`)
+**Latest APK Release:** https://github.com/ignoredatom-max/Logbox/releases/latest
 **API Worker:** https://logger-proxy.ignoredatom.workers.dev
-**Git Repo:** https://github.com/ignoredatom-max/Project-FlickShelft.git (branch: `main`)
+**Git Repo:** https://github.com/ignoredatom-max/Logbox.git (branch: `main`)
 **License:** MIT (`LICENSE`)
 
 ---
@@ -31,7 +31,7 @@ The app runs identically across the Web PWA (GitHub Pages) and the offline-bundl
 ## Architecture
 
 ```
-Project-FlickShelft/
+Logbox/
 ├── index.html                  ← Entire frontend: all HTML, CSS, JavaScript & Capacitor bridges in one file
 ├── manifest.json               ← PWA manifest (icons, display mode, theme color)
 ├── icon-192.png                ← App icon 192x192 (used by manifest and favicon)
@@ -112,8 +112,8 @@ Contains all CSS, HTML pages/modals/overlays, Firebase SDK imports, app state/re
   ```
   IMPORTANT: Inside Capacitor WebView (`https://localhost`), `!IS_NATIVE_APP` guarantees `API_BASE` routes to the Cloudflare Worker instead of `''`.
 - `performGoogleSignIn()` & `signOutUnified()`: On `IS_NATIVE_APP`, uses `Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle()` (with `{ useCredentialManager: false }` fallback) -> `GoogleAuthProvider.credential(idToken)` -> `signInWithCredential(auth, credential)`. All 3 UI sign-in buttons (`authBtn`, `guestSignInInstead`, `tutorialSignInBtn`) call `performGoogleSignIn()`.
-- `nativeSaveOrShareFile()`: On `IS_NATIVE_APP`, used by `exportBtn` (JSON backup), `shareDlBtn` (Share Card JPEG), and `shareMovieWall()` (Movie Wall PNG) via `Filesystem` (`Cache` + best-effort `Documents/Logger/`) and `Share`.
-- `copyTextUnified()` + `profileShareBtn`: Always uses `PUBLIC_APP_BASE` (`https://ignoredatom-max.github.io/Project-FlickShelft/`) in native builds rather than `https://localhost`, copying via `@capacitor/clipboard` or sharing via `@capacitor/share`.
+- `nativeSaveOrShareFile()`: On `IS_NATIVE_APP`, used by `exportBtn` (JSON backup), `shareDlBtn` (Share Card JPEG), and `shareMovieWall()` (Movie Wall PNG) via `Filesystem` (`Cache` + best-effort `Documents/Logbox/`) and `Share`.
+- `copyTextUnified()` + `profileShareBtn`: Always uses `PUBLIC_APP_BASE` (`https://ignoredatom-max.github.io/Logbox/`) in native builds rather than `https://localhost`, copying via `@capacitor/clipboard` or sharing via `@capacitor/share`.
 - `initNativeBackHandler()`: Listens to `@capacitor/app` `backButton`, dismisses open overlays in strict z-order before returning to Diary tab or exiting.
 - `NATIVE_APP_VERSION` & `checkNativeAppUpdate()`: Compares against GitHub `releases/latest` every 6h on launch (or manually via `#checkUpdateBtn` in Settings) on `IS_NATIVE_APP` only. **Keep `NATIVE_APP_VERSION` and `#checkUpdateSub` synced with `package.json` & `android/app/build.gradle` on every APK release.**
 
@@ -128,7 +128,7 @@ Contains all CSS, HTML pages/modals/overlays, Firebase SDK imports, app state/re
 
 ### Android Native Layer (`android/` & `capacitor.config.json`)
 - **`capacitor.config.json`**:
-  - `appId: "com.atomyn.logger"`, `appName: "Logger"`, `webDir: "www"`, `server.androidScheme: "https"`
+  - `appId: "com.atomyn.logger"`, `appName: "Logbox"`, `webDir: "www"`, `server.androidScheme: "https"`
   - `plugins.FirebaseAuthentication`: `{ skipNativeAuth: false, providers: ["google.com"] }`
   - `plugins.SystemBars`: `{ insetsHandling: "disable", style: "DARK" }` — prevents Capacitor 8 `SystemBars` CSS passthrough from letting the top logo overlap the Android status bar on API 35/36 or flipping bar icons black in phone Light Mode.
 - **`MainActivity.java`**:
@@ -184,7 +184,7 @@ Whenever `index.html`, `sw.js`, or `android/` changes (and on every **"the updat
    C:\Program Files\nodejs\npm.cmd run apk:publish
    ```
    (`scripts/release-apk.ps1` sets `JAVA_HOME`/`ANDROID_HOME`, runs `sync-www.js` + `npx cap sync android` + `gradlew.bat assembleRelease`, cleans old `dist/*.apk`, verifies signature via `apksigner`, commits, tags `vX.Y.Z`, pushes `main` + tag, creates GitHub Release `vX.Y.Z` `--latest`, and prunes superseded GitHub Releases).
-4. **Verify Live CI**: Confirm `.github/workflows/pages-and-fdroid.yml` succeeds (deploying BOTH Web PWA and `/fdroid/repo`), and verify `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo/index-v2.json` serves the new `versionCode`.
+4. **Verify Live CI**: Confirm `.github/workflows/pages-and-fdroid.yml` succeeds (deploying BOTH Web PWA and `/fdroid/repo`), and verify `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json` serves the new `versionCode`.
 
 ---
 
@@ -217,4 +217,4 @@ Whenever `index.html`, `sw.js`, or `android/` changes (and on every **"the updat
 
 ---
 
-ATOMYN — Logger v2.2.0 (`com.atomyn.logger`)
+Logbox v2.2.0 (`com.atomyn.logger`)

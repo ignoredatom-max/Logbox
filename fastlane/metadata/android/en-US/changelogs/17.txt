@@ -1,0 +1,3 @@
+- Rebranded the entire app, GitHub repository, Share Cards, Movie Wall exports, Web PWA, and Android metadata from Logger / ATOMYN / Project-FlickShelft to Logbox.
+- Added the new Box Pill header logo (log [box] with Film/Series/Game color dots) and matching launcher icons, adaptive mipmaps, favicons, and #111318 splash assets.
+- Standardized all page and overlay headers (Diary, Watchlist, Favourites, Calendar, Profile, and Media Wall) to the exact same 76px height and consistent 26px title typography.

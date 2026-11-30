@@ -15,7 +15,7 @@ $gh = Join-Path $env:LOCALAPPDATA 'Programs\gh\gh.exe'
 $pkg = Get-Content 'package.json' -Raw | ConvertFrom-Json
 $ver = $pkg.version
 $tag = "v$ver"
-$apkName = "Logger-$tag.apk"
+$apkName = "Logbox-$tag.apk"
 $distApk = "dist\$apkName"
 
 Write-Host "Building $apkName..."
@@ -47,29 +47,29 @@ if (-not $SkipCommit) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   }
   if (-not (git tag -l $tag)) {
-    git tag -a $tag -m "Logger $tag Android APK release"
+    git tag -a $tag -m "Logbox $tag Android APK release"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   }
   git push origin main $tag
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-$notesFile = Join-Path $env:TEMP "logger-$tag-notes.md"
+$notesFile = Join-Path $env:TEMP "logbox-$tag-notes.md"
 @"
-Official Android release **$tag** for Logger (`com.atomyn.logger`).
+Official Android release **$tag** for Logbox (`com.atomyn.logger`).
 Install or update cleanly via F-Droid Custom Repo, Obtainium, or the in-app updater.
 "@ | Set-Content -Path $notesFile -Encoding UTF8
 
-& $gh release create $tag $distApk --repo 'ignoredatom-max/Project-FlickShelft' --verify-tag --latest --title "Logger $tag Android APK" --notes-file $notesFile
+& $gh release create $tag $distApk --repo 'ignoredatom-max/Logbox' --verify-tag --latest --title "Logbox $tag Android APK" --notes-file $notesFile
 $relExit = $LASTEXITCODE
 Remove-Item $notesFile -ErrorAction SilentlyContinue
 if ($relExit -ne 0) { exit $relExit }
 
-$relsJson = & $gh release list --repo 'ignoredatom-max/Project-FlickShelft' --limit 50 --json tagName,createdAt,isDraft
+$relsJson = & $gh release list --repo 'ignoredatom-max/Logbox' --limit 50 --json tagName,createdAt,isDraft
 $rels = $relsJson | ConvertFrom-Json
 foreach ($r in $rels) {
   if (-not $r.isDraft -and $r.tagName -ne $tag) {
     Write-Output "Pruning superseded release $($r.tagName)..."
-    & $gh release delete $r.tagName --repo 'ignoredatom-max/Project-FlickShelft' --yes
+    & $gh release delete $r.tagName --repo 'ignoredatom-max/Logbox' --yes
   }
 }

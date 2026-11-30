@@ -1,4 +1,4 @@
-# 🧠 Logger Context — Durable Project Knowledge
+# 🧠 Logbox Context — Durable Project Knowledge
 
 > **Tag**: `#context` `#architecture` `#overview`
 > **Last Updated**: November 2026 (`v2.1.8` / `versionCode 7`)
@@ -8,7 +8,7 @@
 
 ## 1. Project Purpose & Background
 
-**Logger** (internal repository name: `Project-FlickShelft`, Android package ID: `com.atomyn.logger`) is an independent personal media diary Web PWA + Native Android application created by **ATOMYN** (Aditya Kachare).
+**Logbox** (internal repository name: `Logbox`, Android package ID: `com.atomyn.logger`) is an independent personal media diary Web PWA + Native Android application created by **Logbox** (Aditya Kachare).
 
 It gives movie, television, and video game enthusiasts a fast, opinionated, noise-free way to:
 - Log films, TV series (with per-season tracking), and video games using a crisp **4-tier emotive rating scale** (`skip`, `decent`, `excellent`, `peak`) paired with the **Single-Rating Rewatch Rule** (one canonical rating & review on the first experience; subsequent rewatches carry a `Rewatched` badge and link back to the original review).
@@ -98,7 +98,7 @@ graph TD
 5. **Android IME Dismissal Ordering**:
    - Closing a modal/search overlay calls `dismissKeyboardUnified(el)` (clears `_searchFocusTimer`, blurs descendant inputs & `activeElement`, calls `navigator.virtualKeyboard?.hide()`, calls `window.LoggerNativeBridge?.hideKeyboard()`) **BEFORE** adding `inert` or hiding the container, because blurring an already-`inert` element fails silently in Chromium WebView and leaves Android IME open.
 6. **Upstream TMDB Certification Boundary (No Unbacked Nudity Pill)**:
-   - Investigation during `v2.1.8` verified across live `/api/movie/:id` and `/api/tv/:id` responses that TMDB only supplies regional age ratings (`R`, `TV-MA`, `UA`, etc.) and inconsistent community keywords (often omitting `"nudity"` on titles like *Oppenheimer*, *Game of Thrones*, or *The Boys*). Logger deliberately displays regional age ratings and genres **only**, never fabricating an unreliable "Nude Scenes / Family Friendly" badge.
+   - Investigation during `v2.1.8` verified across live `/api/movie/:id` and `/api/tv/:id` responses that TMDB only supplies regional age ratings (`R`, `TV-MA`, `UA`, etc.) and inconsistent community keywords (often omitting `"nudity"` on titles like *Oppenheimer*, *Game of Thrones*, or *The Boys*). Logbox deliberately displays regional age ratings and genres **only**, never fabricating an unreliable "Nude Scenes / Family Friendly" badge.
 7. **Dual-Platform Release Mandate & Secrets**:
    - `"update it"` ALWAYS deploys to **both** Web PWA (`origin/main` -> GitHub Pages) and signed Android APK (`npm run apk:publish` -> GitHub Release + `/fdroid/repo`).
    - `worker/src/index.js` requires a separate `cd worker && npm.cmd run deploy`.

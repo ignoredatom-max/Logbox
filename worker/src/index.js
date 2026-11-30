@@ -1,6 +1,6 @@
 /**
- * Logger Cloudflare Worker API Proxy
- * Proxies TMDB and RAWG API calls to bypass ISP DNS blocking and protect credentials.
+ * Logbox Cloudflare Worker API Proxy
+ * Proxies TMDB and IGDB API calls to bypass ISP DNS blocking and protect credentials.
  */
 
 const ALLOWED_ORIGIN_PATTERNS = [
@@ -331,7 +331,7 @@ export default {
       return jsonResponse(
         {
           status: 'ok',
-          service: 'Logger API Proxy',
+          service: 'Logbox API Proxy',
           version: '1.0.0',
           endpoints: [
             '/api/search/movie?query=...',
@@ -355,7 +355,7 @@ export default {
       const fetchOpts = {
         headers: {
           'Accept': 'application/json',
-          'User-Agent': 'Logger-Proxy/1.0 (https://ignoredatom-max.github.io/Project-FlickShelft/)',
+          'User-Agent': 'Logbox-Proxy/1.0 (https://ignoredatom-max.github.io/Logbox/)',
         },
         cf: { cacheTtl: 3600, cacheEverything: true },
       };

@@ -6,11 +6,11 @@
 
 ---
 
-## 1. Welcome to Logger
+## 1. Welcome to Logbox
 
-You are pairing with **Aditya Kachare (ATOMYN)** on **Logger** (internal repository name: `Project-FlickShelft`, Android application ID: `com.atomyn.logger`).
+You are pairing with **Aditya Kachare (Logbox)** on **Logbox** (internal repository name: `Logbox`, Android application ID: `com.atomyn.logger`).
 
-Logger is a dual-platform **personal media diary**: it ships simultaneously as a **Web PWA** (GitHub Pages) and an offline-bundled **Capacitor 8 Android APK** (GitHub Releases + custom F-Droid repo + Obtainium). Users log, rate, review, and organize **movies**, **TV series**, and **video games** they have watched, played, or queued on their watchlist.
+Logbox is a dual-platform **personal media diary**: it ships simultaneously as a **Web PWA** (GitHub Pages) and an offline-bundled **Capacitor 8 Android APK** (GitHub Releases + custom F-Droid repo + Obtainium). Users log, rate, review, and organize **movies**, **TV series**, and **video games** they have watched, played, or queued on their watchlist.
 
 ### Core Philosophy
 1. **Zero-Framework, Single-File Simplicity**: The entire client frontend lives in `../index.html` (`17,457` lines of handcrafted HTML, CSS, and ES module JavaScript). There is no React, Vue, Svelte, Tailwind, Vite, or Webpack build step.
@@ -23,7 +23,7 @@ Logger is a dual-platform **personal media diary**: it ships simultaneously as a
 ## 2. Repository Layout
 
 ```text
-Project-FlickShelft/
+Logbox/
 ├── index.html                  ← ENTIRE FRONTEND (17,457 lines): CSS, HTML, Firebase SDK, App UI, Launch Splash, Capacitor bridges
 ├── sw.js                       ← Service Worker (99 lines): Cache-First for Firebase/html2canvas CDNs, Network-First HTML shell
 ├── server.js                   ← Local Node.js dev server (port 8080) with mock/proxy routes & LAN IP preview

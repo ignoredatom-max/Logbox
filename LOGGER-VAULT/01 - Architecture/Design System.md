@@ -4,7 +4,7 @@
 > **Updated For**: `v2.1.8` (`index.html` `:root` `L60–L91`)
 > **Related Notes**: [[Styling and Design Tokens]], [[UI and UX Patterns]], [[Navigation System]]
 
-Logger uses an intentionally stark, AMOLED-friendly dark palette defined in `:root` inside `../index.html` (`L60–L91`) with high-contrast monochrome surfaces and chromatic semantic accents.
+Logbox uses an intentionally stark, AMOLED-friendly dark palette defined in `:root` inside `../index.html` (`L60–L91`) with high-contrast monochrome surfaces and chromatic semantic accents.
 
 ---
 

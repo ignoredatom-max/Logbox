@@ -4,7 +4,7 @@
 > **Related Notes**: [[Movies]], [[TV Series]], [[Games]], [[Add and Edit Entry Modal]], [[Ratings and Reviews]]
 
 ## Purpose
-The central activity of Logger: logging an entertainment title (movie, TV series, or video game) into the user's permanent diary.
+The central activity of Logbox: logging an entertainment title (movie, TV series, or video game) into the user's permanent diary.
 
 ## Status: Implemented
 - **Primary Source Files**: `index.html` (`openModal()`, `saveEntry()`, `fsSave()`)

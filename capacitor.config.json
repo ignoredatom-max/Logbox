@@ -1,6 +1,6 @@
 {
   "appId": "com.atomyn.logger",
-  "appName": "Logger",
+  "appName": "Logbox",
   "webDir": "www",
   "backgroundColor": "#191C20",
   "server": {

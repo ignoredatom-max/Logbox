@@ -1,10 +1,10 @@
-# 📈 Feature Evolution — Journey of Logger
+# 📈 Feature Evolution — Journey of Logbox
 
 > **Tag**: `#history` `#evolution`
 > **Updated For**: `v2.1.8`
 > **Related Notes**: [[CHANGELOG]], [[Key Design Decisions]]
 
-Logger progressed through major architectural milestones:
+Logbox progressed through major architectural milestones:
 1. **v1.0 (March 2026)**: Single-file HTML PWA logging films, series, and games.
 2. **v1.2 – v1.8 (March 2026)**: Switched to Google Firebase Auth & Firestore sync, instant `localStorage` boot hydration, and public read-only profiles (`?u=UID`).
 3. **v2.1.0 – v2.1.1 (August 2026)**: Added Cloudflare Worker API proxy, migrated games to Twitch IGDB v4, and launched visual Monthly poster Calendar.

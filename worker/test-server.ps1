@@ -71,7 +71,7 @@ function Normalize-SearchQuery($raw, $useAliases = $true) {
 
 
 Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host " Logger Proxy Local Test Server           " -ForegroundColor Cyan
+Write-Host " Logbox Proxy Local Test Server           " -ForegroundColor Cyan
 Write-Host " Running on: http://localhost:$port/     " -ForegroundColor Green
 Write-Host " Press Ctrl+C to stop                     " -ForegroundColor Yellow
 Write-Host "==========================================" -ForegroundColor Cyan
@@ -106,7 +106,7 @@ try {
 
     try {
       if ($path -eq "" -or $path -eq "/api/health") {
-        $jsonContent = '{"status":"ok","service":"Logger API Proxy (Local Test)","version":"1.0.0"}'
+        $jsonContent = '{"status":"ok","service":"Logbox API Proxy (Local Test)","version":"1.0.0"}'
       }
       elseif ($path -eq "/api/search/movie") {
         $q = Normalize-SearchQuery $query["query"] $false

@@ -18,4 +18,4 @@ The UI architecture follows a strict hierarchy of shell, active page views, and 
    - [[Deep Media Info Card]] (`#deepOverlay`) — Full encyclopedia media sheet + franchise links.
    - [[Movie Wall Overlay]] (`#movieWallOverlay`) — Full-screen poster mosaic (`notaint=1` snapshot export).
    - [[Universal Search Overlay]] (`#diarySearchOverlay`) — Global multi-source search.
-   - [[Settings and About Modal]] (`#settingsSheet` / `#aboutOverlay`) — Compact `2×2` SVG tile settings sheet and ATOMYN support.
+   - [[Settings and About Modal]] (`#settingsSheet` / `#aboutOverlay`) — Compact `2×2` SVG tile settings sheet and Logbox support.

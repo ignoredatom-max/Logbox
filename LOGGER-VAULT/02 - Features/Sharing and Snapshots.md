@@ -11,7 +11,7 @@ Generating crisp, high-resolution aesthetic picture exports of reviews and colle
 
 ## Snapshot Types
 1. **Single Entry Review Card**:
-   - Generates a card featuring the media poster, title, user rating pill, italicized note quote, and Logger branding.
+   - Generates a card featuring the media poster, title, user rating pill, italicized note quote, and Logbox branding.
 2. **Collection Wall Snapshot (1080px)**:
    - High-resolution portrait collage generated via HTML5 Canvas.
    - Header with **LOGGER** branding, user title (`Aditya's Media Collection`), and total count badge.

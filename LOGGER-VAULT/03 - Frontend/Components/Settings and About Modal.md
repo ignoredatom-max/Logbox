@@ -16,8 +16,8 @@
 3. **`2×2` Action Tile Grid (`.sheet-action-grid`, `L7114–L7154`)**:
    - All legacy full-width stacked rows and `⬇️`/`⬆️` emojis replaced by compact crisp SVG icon tiles (`.sheet-tile`):
      - **`#refreshDataBtn`**: *Refresh Data* (`Sync library`) — forces Firestore re-sync + poster warm-up.
-     - **`#supportBtn`**: *Support* (`Help & contact`) — opens `#aboutOverlay` (`ATOMYN` info, email/Discord/Instagram/Telegram links, dynamic `.current-year`).
-     - **`#exportBtn`**: *Download Backup* (`Export JSON`) — downloads JSON on Web or writes `Documents/Logger/` + opens Android Share Sheet via `nativeSaveOrShareFile()` on APK.
+     - **`#supportBtn`**: *Support* (`Help & contact`) — opens `#aboutOverlay` (`Logbox` info, email/Discord/Instagram/Telegram links, dynamic `.current-year`).
+     - **`#exportBtn`**: *Download Backup* (`Export JSON`) — downloads JSON on Web or writes `Documents/Logbox/` + opens Android Share Sheet via `nativeSaveOrShareFile()` on APK.
      - **`#importBtn`**: *Restore Backup* (`Merge JSON`) — imports diary JSON (`#fileInput`), deduplicating, migrating, and syncing via `warmAppAssetsInBackground()`.
 4. **Native App Updater Row (`#checkUpdateBtn`, `display: none` on Web PWA)**:
    - Shown automatically when `IS_NATIVE_APP === true`. Displays `Installed v2.1.8 · check GitHub Releases` (`#checkUpdateSub`, synced on every release) and triggers `checkNativeAppUpdate({ manual: true })`.

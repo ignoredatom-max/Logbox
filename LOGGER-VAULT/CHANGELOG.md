@@ -3,11 +3,16 @@
 > **Tag**: `#changelog` `#history`
 > **Related Notes**: [[HOME]], [[CURRENT-STATE]], [[Feature Evolution]], [[Bug Fix History]]
 
-This document records the chronological development history of **Logger** (Project-FlickShelft) from its initial release to the present day.
+This document records the chronological development history of **Logbox** (Logbox) from its initial release to the present day.
 
 ---
 
 ## 🏷️ Release History
+
+### November 2026 — Web PWA & Android APK `v2.2.8` (Logbox Rebrand, Box Pill Logo & Unified 76px Headers)
+- **Complete Logbox Rebrand & Repository Rename (`index.html`, `manifest.json`, `capacitor.config.json`, `README.md`, `fdroid/`, `fastlane/`, `scripts/`, `worker/`, `LOGGER-VAULT/`)**: Renamed all visible `Logger` / `loGGer`, `ATOMYN`, and `Project-FlickShelft` references across UI, About/Footers, Single Entry Share Card, Movie Wall Canvas export, backups, GitHub repo (`ignoredatom-max/Logbox`), and documentation to **Logbox**.
+- **Box Pill Brand Graphics (`logo.png`, `icon-192.png`, `icon-512.png`, `android/app/src/main/res/`)**: Designed and generated crisp Box Pill transparent header wordmark (`log [box]` + 3 media dots), matching `lb` squircle/circle favicons & app icons, adaptive Android mipmaps, and `#111318` splash drawables.
+- **Unified `76px` Headers Across All Views (`index.html`)**: Standardized `.header` height (`76px`, `padding: 14px 16px 8px`), `.header .logo-wrap` min-height (`38px`), and `.page-header-title` typography across Diary, Watchlist, Favourites, Calendar, Profile, and Media Wall.
 
 ### November 2026 — Web PWA & Android APK `v2.2.7` (Date Box Square Lock & Slight Numeral Size Bump)
 - **Diary Date Box Refinement (`index.html`)**: Reinforced `46×46px` square lock (`min-width: 46px; min-height: 46px; aspect-ratio: 1 / 1`) on `.row-day` and slightly bumped date numeral size from `17.5px` to `19px`.
@@ -44,7 +49,7 @@ This document records the chronological development history of **Logger** (Proje
 
 ### November 2026 — Web PWA & Android APK `v2.2.0` (Minimalist Editorial UI Overhaul, Full-Screen Swipe Calendar, Flat Watchlist & Profile Redesign)
 - **Diary Header, Counters & Compact Row Layout (`index.html`)**: Removed borders/outlines from Search, Movie Wall, and Sort toolbar controls (`#toolbarSearchBtn`, `#movieWallBtn`, `#sortSel`); moved `#settingsBtn` to Profile; applied `--font-mono` to both numbers and labels on `Films / Series / Games` counters. Updated Diary rows (`.row`) to `60px` compact height (`5px` vertical padding), thin no-fill date boxes (`38×44px`, `font-weight: 300`), inset dividers starting after posters (`.row-sep`), label-only rating text, inline series season tags (`Severance S1`), 4-line written-review SVGs, and monochrome borderless `Rewatched`/`Started` labels for unrated logs.
-- **Deep Media Info Card Redesign (`index.html`)**: Removed close button frame and moved `#deepClose` into `#deepHeroWrap` so it scrolls off cleanly with the hero backdrop; made metadata chips monochrome borderless with SVG-only media type icon; moved **Your Logger Entry** above **Overview** with borderless styling, rating-colored hero typography, and icon-only Edit/Share/Delete buttons; filtered **Where to Watch · IN** strictly to India (`IN`) streaming platforms (no Rent/Buy); stripped box borders across lower sections with inset dividers (`syncDeepSectionDividers()`) and white-shaded icons; enlarged Cast portraits to `75×100px` (`3:4`) vertical squircles; removed `#deepSimilarSec`.
+- **Deep Media Info Card Redesign (`index.html`)**: Removed close button frame and moved `#deepClose` into `#deepHeroWrap` so it scrolls off cleanly with the hero backdrop; made metadata chips monochrome borderless with SVG-only media type icon; moved **Your Logbox Entry** above **Overview** with borderless styling, rating-colored hero typography, and icon-only Edit/Share/Delete buttons; filtered **Where to Watch · IN** strictly to India (`IN`) streaming platforms (no Rent/Buy); stripped box borders across lower sections with inset dividers (`syncDeepSectionDividers()`) and white-shaded icons; enlarged Cast portraits to `75×100px` (`3:4`) vertical squircles; removed `#deepSimilarSec`.
 - **Full-Screen One-Swipe Calendar (`index.html`)**: Removed `Month / Year / All Time` switcher and persistent bottom entries list; re-added sticky `Calendar` header above compact inline `14.5px` `Month Year ▾` trigger & `[DD]` Today button; built full-viewport single-month grid with faint previous/next month spillover dates (`.cal-day.cal-other-month`); implemented discrete 1-month-per-swipe vertical navigation (`stepCalendarMonth()`, `initCalSwipeNavigation()`) plus clickable `#calDayOverlay` entry sheet and `#calPickerOverlay` any-year (`1900–2100`) month selector.
 - **Watchlist Flat Rows, Pure Green Swipe & Compact Upcoming (`index.html`)**: Styled Watchlist rows flat (`background: var(--bg)`, `34×50px` posters, inset dividers, no date box); fixed `.wl-swipe-action-left`/`.wl-swipe-action-right` overlap so right-swipe `Log It` reveals pure `#00c566` green while preserving red `Remove` and `.wl-drag-handle` reordering; shrank Upcoming cards (`112px` width).
 - **Profile Header, Bio, 5-Pick Row, Monochrome Stats & Edge-to-Edge Modal (`index.html`)**: Added matching sticky `Profile` header holding borderless Heart (`#profileFavsShortcut`) and Settings (`#settingsBtn`) icons; redesigned `#profileHeaderBlock` with left `68×68px` PFP + right Name, basic stats, editable Bio (`editProfileBio()`), and corner Preview/Copy-Link icons; resized Top Picks to `5` max fitting one line (`repeat(5, minmax(0, 1fr))`) with 2-line title wrapping; updated Stats to monochrome typography/bars using color strictly for Films/Series/Games and Ratings; made `#overlay` Log Entry modal full-bleed edge-to-edge without outer card border and with 3 borderless top-right icons.
@@ -82,7 +87,7 @@ This document records the chronological development history of **Logger** (Proje
 - **IzzyOnDroid Readiness & Documentation**: Added MIT `LICENSE`, `fastlane/metadata/android/en-US/` (title, summary, description, icon, changelogs), and Obtainium + F-Droid setup guides in `README.md`.
 
 ### November 2026 — Android APK `v2.1.3` (Status Bar Safe-Area Insets Fix)
-- **Fixed Status Bar Overlap (`targetSdkVersion 36`)**: Disabled Capacitor `SystemBars` CSS passthrough in `capacitor.config.json` (`insetsHandling: "disable"`, `style: "DARK"`), set dark `#0d0d0f` window attributes in `styles.xml`, and wired `ViewCompat.setOnApplyWindowInsetsListener` in `MainActivity.java` for `systemBars() | displayCutout()` and `ime()` so Logger's top logo, sticky headers, and modals sit cleanly below the Android status bar and camera cutout.
+- **Fixed Status Bar Overlap (`targetSdkVersion 36`)**: Disabled Capacitor `SystemBars` CSS passthrough in `capacitor.config.json` (`insetsHandling: "disable"`, `style: "DARK"`), set dark `#0d0d0f` window attributes in `styles.xml`, and wired `ViewCompat.setOnApplyWindowInsetsListener` in `MainActivity.java` for `systemBars() | displayCutout()` and `ime()` so Logbox's top logo, sticky headers, and modals sit cleanly below the Android status bar and camera cutout.
 
 ### November 2026 — Standalone Android APK via Capacitor (`com.atomyn.logger`)
 - **Capacitor 8 Android Project (`android/`)**: Added `package.json`, `capacitor.config.json`, `scripts/sync-www.js`, and generated the native Android project (`com.atomyn.logger`, `targetSdkVersion 36`, `minSdkVersion 24`) with dark `#0d0d0f` launcher icons, adaptive icon foreground/background, splash screens, dark system bars, and `SOFT_INPUT_ADJUST_RESIZE`.
@@ -118,12 +123,12 @@ This document records the chronological development history of **Logger** (Proje
 - **Consistent Certification Tags**: Replaced OS-inconsistent flag emojis with standardized ISO country code pills (e.g., `US`, `GB`, `JP`, `INTL`).
 
 ### November 2026 — Web Checklist Audit, Dynamic Titles, Clickable Logo & Custom 404
-- **Dynamic Document Page Titles**: Added context-aware page titles across the app. Switching tabs updates the title to `Logger · Diary`, `Logger · Watchlist`, `Logger · Calendar`, etc.; opening a media detail sheet dynamically updates to `${title} (${year}) · Logger`; viewing public profiles sets `${Name}'s Diary · Logger`.
+- **Dynamic Document Page Titles**: Added context-aware page titles across the app. Switching tabs updates the title to `Logbox · Diary`, `Logbox · Watchlist`, `Logbox · Calendar`, etc.; opening a media detail sheet dynamically updates to `${title} (${year}) · Logbox`; viewing public profiles sets `${Name}'s Diary · Logbox`.
 - **Clickable Header Logo**: Added `.logo-clickable` styling (`cursor: pointer`, tactile scaling on tap) to the main and scrolled mini header logos. Tapping smoothly navigates back to Diary (`#page-log`), updates the dock indicator, and scrolls to top.
-- **Dedicated Public Profile 404 State**: Introduced `#pubNotFound` card displaying a clean error state (*"Diary Not Found — This media diary does not exist, has been removed, or the link is incorrect"*) with a "Return to Logger" button when visiting invalid or private `?u=...` URLs.
+- **Dedicated Public Profile 404 State**: Introduced `#pubNotFound` card displaying a clean error state (*"Diary Not Found — This media diary does not exist, has been removed, or the link is incorrect"*) with a "Return to Logbox" button when visiting invalid or private `?u=...` URLs.
 - **Social Sharing & SEO Metadata**: Added `<meta name="description">`, OpenGraph tags (`og:title`, `og:description`, `og:image`, `og:type`), and Twitter Card metadata for rich link previews across messaging and social platforms.
 - **Desktop Favicon Link**: Declared standard `<link rel="shortcut icon" type="image/png" href="icon-192.png">` and `sizes="32x32"` for universal browser tab support.
-- **Dynamic Copyright Year**: Integrated dynamic JavaScript year synchronization (`© <year> ATOMYN · All rights reserved`) in the About modal and public footer.
+- **Dynamic Copyright Year**: Integrated dynamic JavaScript year synchronization (`© <year> Logbox · All rights reserved`) in the About modal and public footer.
 - **Design & Contrast Polish**: Preserved intentional touch carousels (Upcoming shelf, Top Picks, Cast & Crew, Calendar Heatmap) and glassmorphic blurs while eliminating artificial design tropes.
 
 ### November 2026 — High-Contrast Spring Navigation, 4-Tier Rating Scale & Seamless Data Migration
@@ -137,10 +142,10 @@ This document records the chronological development history of **Logger** (Proje
 ### October 2026 — Performance Overhaul, Movie Wall & Second Brain
 - **Watchlist Media Filter & Typography Parity Layout**: Introduced segmented filter pill bar (`All`, `Film`, `Series`, `Game`) in the sticky header with synchronized upcoming carousel and live counters. Refined card spacing to a compact 72px row pitch while strictly preserving full **15px bold typography parity** with the main Diary log page, and maintained the original spacious 130px upcoming carousel layout.
 - **Movie Wall Feature**: Replaced the canvas-based Universe Graph View with a 100% native DOM [[Movie Wall]]. Displays all logged media posters edge-to-edge with no labels, responsive 4-column mobile grid, and zero scroll lag.
-- **Collection Snapshot Generator**: Added high-resolution (1080px) collection picture exporter with Logger branding, user profile title, total count badge, and native mobile share integration via `navigator.share`.
+- **Collection Snapshot Generator**: Added high-resolution (1080px) collection picture exporter with Logbox branding, user profile title, total count badge, and native mobile share integration via `navigator.share`.
 - **Faint Month Counter**: Added subtle `.month-count` badge to the right side of `.month-header` separators showing total logged titles per month.
 - **Sticky Month Separators Bugfix**: Removed CSS `transform` from `.page.on` fade-in animation to eliminate transformed containing block issues that disabled `position: sticky`.
-- **Logger Second Brain**: Established the portable [[HOME|LOGGER-VAULT]] Obsidian technical knowledge base.
+- **Logbox Second Brain**: Established the portable [[HOME|LOGGER-VAULT]] Obsidian technical knowledge base.
 
 ---
 
@@ -180,7 +185,7 @@ This document records the chronological development history of **Logger** (Proje
 
 ### v1.9.1 (23 March 2026) — Guest Mode & Instant Cache
 - **Guest Mode**: Added in-app browsing mode without signing into Firebase.
-- **Support & Contact Card**: Tapping ATOMYN signature opens developer contact sheet (email, Discord, Instagram, Telegram).
+- **Support & Contact Card**: Tapping Logbox signature opens developer contact sheet (email, Discord, Instagram, Telegram).
 - **Instant Boot Cache**: Boot script scans all `lgr_cache_<uid>` keys, rendering the diary instantly on the first frame before Firestore sync.
 - **Upcoming Watchlist Sync**: Real-time sync between watchlist additions and the upcoming countdown banner.
 

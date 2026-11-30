@@ -73,10 +73,10 @@ jobs:
 
           cat > fdroid_work/config.yml <<EOF
           repo_url: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/fdroid/repo"
-          repo_name: "Logger App Repo"
+          repo_name: "Logbox App Repo"
           repo_icon: "icon.png"
           repo_description: >
-            Official F-Droid repository for Logger (com.atomyn.logger), serving the latest signed GitHub Release APK with Google Sign-In and Firebase sync intact.
+            Official F-Droid repository for Logbox (com.atomyn.logger), serving the latest signed GitHub Release APK with Google Sign-In and Firebase sync intact.
           archive_older: 0
           sdk_path: "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           keystore: "/tmp/fdroid-repo.p12"

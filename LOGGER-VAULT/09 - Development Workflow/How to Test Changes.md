@@ -2,7 +2,7 @@
 
 > **Tag**: `#workflow` `#testing` `#verification`
 > **Updated For**: `v2.1.8`
-> **Related Notes**: [[Testing Strategy]], [[How to Debug Logger]], [[Development Environment]]
+> **Related Notes**: [[Testing Strategy]], [[How to Debug Logbox]], [[Development Environment]]
 
 ---
 
@@ -40,6 +40,6 @@
    - Verify **Public Profile** at `http://localhost:8080/?u=kFMRmHi4hzakOaQFx7ccanUsIbl1` (no splash/nav flash, grid posters intact, read-only banner shown/styled properly).
 4. **Live Production Post-Release Verification**:
    - Confirm CI workflow `.github/workflows/pages-and-fdroid.yml` finishes `success`.
-   - Confirm `https://api.github.com/repos/ignoredatom-max/Project-FlickShelft/releases/latest` -> new tag & `.apk`.
-   - Confirm `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo/index-v2.json` -> new `versionCode`.
+   - Confirm `https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest` -> new tag & `.apk`.
+   - Confirm `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json` -> new `versionCode`.
    - Confirm live `index.html` & `sw.js` return HTTP `200` with matching `NATIVE_APP_VERSION` and `SW_CACHE`.

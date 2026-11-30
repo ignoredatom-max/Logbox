@@ -1,5 +1,5 @@
-# Static HTTP Server for Logger Local Preview
-# Serves Project-FlickShelft on http://localhost:5000
+# Static HTTP Server for Logbox Local Preview
+# Serves Logbox on http://localhost:5000
 
 $port = 5000
 $root = "C:\Users\adity\.gemini\antigravity\scratch\Project-FlickShelft"
@@ -21,7 +21,7 @@ $mimeTypes = @{
 }
 
 Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host " Logger Local Preview Web Server          " -ForegroundColor Cyan
+Write-Host " Logbox Local Preview Web Server          " -ForegroundColor Cyan
 Write-Host " Local App URL: http://localhost:$port/   " -ForegroundColor Green
 Write-Host " Press Ctrl+C to stop                     " -ForegroundColor Yellow
 Write-Host "==========================================" -ForegroundColor Cyan

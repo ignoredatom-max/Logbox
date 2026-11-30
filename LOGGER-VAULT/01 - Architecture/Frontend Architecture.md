@@ -4,7 +4,7 @@
 > **Updated For**: `v2.1.8` (`index.html`: `17,457` lines)
 > **Related Notes**: [[Application Shell]], [[State Management]], [[Routing Architecture]], [[ADR-001 Single-File Frontend Architecture]]
 
-The entire client frontend of Logger lives in a single standalone file: `../index.html` (`17,457` lines).
+The entire client frontend of Logbox lives in a single standalone file: `../index.html` (`17,457` lines).
 
 ---
 

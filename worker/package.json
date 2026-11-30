@@ -1,7 +1,7 @@
 {
   "name": "logger-proxy",
   "version": "1.0.0",
-  "description": "Secure API proxy for Logger (TMDB and RAWG)",
+  "description": "Secure API proxy for Logbox (TMDB and IGDB)",
   "main": "src/index.js",
   "type": "module",
   "scripts": {

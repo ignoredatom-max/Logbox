@@ -1,4 +1,4 @@
-Logger is a dark-themed personal media diary by ATOMYN to track movies, TV series, and video games you have watched or played.
+Logbox is a dark-themed personal media diary to track movies, TV series, and video games you have watched or played.
 
 Features:
 - Fast diary logging grouped chronologically by month

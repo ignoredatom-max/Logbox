@@ -11,7 +11,7 @@ This document maps the real file layout, verified line ranges in `../index.html`
 ## 1. Repository Directory Structure
 
 ```text
-Project-FlickShelft/
+Logbox/
 │
 ├── index.html                           # Single-file SPA (17,457 lines): CSS, HTML, Firebase, UI, Splash, Capacitor bridges
 ├── sw.js                                # Service Worker (99 lines): SW_CACHE = 'logger-cache-v218'
@@ -95,7 +95,7 @@ Project-FlickShelft/
 | `#infoOverlay`, `#diarySearchOverlay`, `#movieWallOverlay`, `#deepOverlay`, `#collOverlay` | `L6630`, `L6700`, `L6720`, `L6776`, `L6965` | Quick info sheet, Universal Search, edge-to-edge Movie Wall, Encyclopedia Deep Card, Franchise Collection timeline |
 | `.nav` (`#navAddBtn`) | `L7035` | Floating bottom capsule dock + `#navIndicator` + squircle `#navAddBtn` |
 | `#settingsSheet` | `L7094 – L7190` | Auth row, `2×2` SVG tile grid (`Refresh Data`, `Support`, `Download Backup`, `Restore Backup`), APK `#checkUpdateBtn`, TMDB/IGDB `.sheet-attr-card` footer |
-| `#overlay` & `#aboutOverlay` | `L7191`, `L7340` | Add/Edit Entry modal + ATOMYN Support/About sheet |
+| `#overlay` & `#aboutOverlay` | `L7191`, `L7340` | Add/Edit Entry modal + Logbox Support/About sheet |
 
 ### 2C. Main `<script type="module">` Logic (`L7439 – L17457`)
 

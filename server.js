@@ -386,7 +386,7 @@ function getLanIps() {
 server.listen(PORT, '0.0.0.0', () => {
   const lanIps = getLanIps();
   console.log('=================================================');
-  console.log(` Logger Node Server (Static + Rich API Proxy)`);
+  console.log(` Logbox Node Server (Static + Rich API Proxy)`);
   console.log(` Local URL:   http://localhost:${PORT}`);
   lanIps.forEach(ip => {
     console.log(` LAN URL:     http://${ip}:${PORT}`);

@@ -1,16 +1,16 @@
 <div align="center">
-  <img src="icon-192.png" alt="Logger" width="76" height="76" />
-  <h1>Logger</h1>
-  <p><strong>Personal media diary for films, TV series &amp; video games</strong> — by <strong>ATOMYN</strong></p>
+  <img src="icon-192.png" alt="Logbox" width="76" height="76" />
+  <h1>Logbox</h1>
+  <p><strong>Personal media diary for films, TV series &amp; video games</strong></p>
 
   <p>
-    <a href="https://ignoredatom-max.github.io/Project-FlickShelft/">
+    <a href="https://ignoredatom-max.github.io/Logbox/">
       <img src="https://img.shields.io/badge/Web_App-Live-3b82f6?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Web App" />
     </a>
-    <a href="https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest">
-      <img src="https://img.shields.io/github/v/release/ignoredatom-max/Project-FlickShelft?style=for-the-badge&label=Android_APK&color=16a34a&logo=android&logoColor=white" alt="Latest Android APK" />
+    <a href="https://github.com/ignoredatom-max/Logbox/releases/latest">
+      <img src="https://img.shields.io/github/v/release/ignoredatom-max/Logbox?style=for-the-badge&label=Android_APK&color=16a34a&logo=android&logoColor=white" alt="Latest Android APK" />
     </a>
-    <a href="https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/">
+    <a href="https://ignoredatom-max.github.io/Logbox/fdroid/">
       <img src="https://img.shields.io/badge/F--Droid-Custom_Repo-1976d2?style=for-the-badge&logo=f-droid&logoColor=white" alt="F-Droid Repo" />
     </a>
     <a href="LICENSE">
@@ -25,15 +25,15 @@
 
 | Method | Best For | How to Install / Update |
 |---|---|---|
-| 📦 **Direct APK** *(with in-app updater)* | Quick standalone install | Download the latest `.apk` from [**GitHub Releases**](https://github.com/ignoredatom-max/Project-FlickShelft/releases/latest) and open to install. Built-in Settings update checker notifies on new releases. |
-| 🛡️ **Custom F-Droid Repo** | Auto-updates in **F-Droid / Droid-ify / Neo Store** | Open [**Logger F-Droid Repo**](https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/) on Android and tap **Add to F-Droid Client** *(keeps Google Sign-In intact)*. |
-| 🔄 **Obtainium** | Zero-clutter GitHub Release tracking | Install [**Obtainium**](https://github.com/ImranR98/Obtainium/releases/latest) → **Add App** → paste `https://github.com/ignoredatom-max/Project-FlickShelft`. |
-| 🌐 **Web App (PWA)** | Any browser / iOS / Desktop | Open [**Logger Live**](https://ignoredatom-max.github.io/Project-FlickShelft/) → browser menu → **Add to Home Screen**. |
+| 📦 **Direct APK** *(with in-app updater)* | Quick standalone install | Download the latest `.apk` from [**GitHub Releases**](https://github.com/ignoredatom-max/Logbox/releases/latest) and open to install. Built-in Settings update checker notifies on new releases. |
+| 🛡️ **Custom F-Droid Repo** | Auto-updates in **F-Droid / Droid-ify / Neo Store** | Open [**Logbox F-Droid Repo**](https://ignoredatom-max.github.io/Logbox/fdroid/) on Android and tap **Add to F-Droid Client** *(keeps Google Sign-In intact)*. |
+| 🔄 **Obtainium** | Zero-clutter GitHub Release tracking | Install [**Obtainium**](https://github.com/ImranR98/Obtainium/releases/latest) → **Add App** → paste `https://github.com/ignoredatom-max/Logbox`. |
+| 🌐 **Web App (PWA)** | Any browser / iOS / Desktop | Open [**Logbox Live**](https://ignoredatom-max.github.io/Logbox/) → browser menu → **Add to Home Screen**. |
 
 <details>
 <summary>🔑 Manual F-Droid Repository URL &amp; SHA-256 Fingerprint</summary>
 
-- **Repo URL**: `https://ignoredatom-max.github.io/Project-FlickShelft/fdroid/repo`
+- **Repo URL**: `https://ignoredatom-max.github.io/Logbox/fdroid/repo`
 - **SHA-256**: `A645081C216FB21B849AD6F3FFE66E638C536DFD74842C9B81B046E211796916`
 
 </details>

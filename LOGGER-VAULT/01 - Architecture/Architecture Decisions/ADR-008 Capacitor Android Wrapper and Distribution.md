@@ -9,10 +9,10 @@
 
 ## Context
 
-Logger started as a zero-bundler, single-file PWA (`index.html`). When packaging Logger into an installable standalone Android APK (`com.atomyn.logger`) with full feature parity (Google Sign-In, Firestore sync, TMDB/IGDB proxy access, Share Card / Movie Wall sharing, JSON backup exports, hardware back navigation, and seamless updates without piling up manual APK files), several platform constraints emerged:
+Logbox started as a zero-bundler, single-file PWA (`index.html`). When packaging Logbox into an installable standalone Android APK (`com.atomyn.logger`) with full feature parity (Google Sign-In, Firestore sync, TMDB/IGDB proxy access, Share Card / Movie Wall sharing, JSON backup exports, hardware back navigation, and seamless updates without piling up manual APK files), several platform constraints emerged:
 
 1. Android WebView blocks Firebase's `signInWithPopup` (`disallowed_useragent`).
-2. Android 15/16 (`targetSdkVersion 36`) enforces edge-to-edge layout, causing Capacitor 8's default `SystemBars` CSS passthrough to overlap Logger's top logo with the status bar.
+2. Android 15/16 (`targetSdkVersion 36`) enforces edge-to-edge layout, causing Capacitor 8's default `SystemBars` CSS passthrough to overlap Logbox's top logo with the status bar.
 3. Official F-Droid (`f-droid.org`) rejects apps containing proprietary Google Play / Firebase dependencies or runtime external JS CDNs.
 4. Hosting a custom F-Droid repo cleanly alongside the GitHub Pages PWA cannot break the existing PWA at `/`.
 
