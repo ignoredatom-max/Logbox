@@ -843,24 +843,18 @@ button, input, select, textarea{font-family:var(--font-sans)}
   box-shadow:none;
 }
 
-/* ── ULTRATHIN MODERN SCROLLBARS ─────────────── */
-::-webkit-scrollbar{
-  width:5px;
-  height:5px;
+/* ── HIDE SYSTEM SCROLLBARS (APP-WIDE) ───────── */
+html, body, *{
+  scrollbar-width:none !important;
+  -ms-overflow-style:none !important;
 }
-::-webkit-scrollbar-track{
-  background:transparent;
-}
-::-webkit-scrollbar-thumb{
-  background:rgba(255,255,255,0.16);
-  border-radius:999px;
-}
-::-webkit-scrollbar-thumb:hover{
-  background:rgba(255,255,255,0.3);
-}
-* {
-  scrollbar-width:thin;
-  scrollbar-color:rgba(255,255,255,0.16) transparent;
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar{
+  display:none !important;
+  width:0 !important;
+  height:0 !important;
+  background:transparent !important;
 }
 
 /* ── POSTER SMOOTH FADE-IN & PLACEHOLDER SHIMMER ─ */
@@ -888,19 +882,6 @@ button, input, select, textarea{font-family:var(--font-sans)}
   background:linear-gradient(90deg, var(--bg3) 0%, rgba(255, 255, 255, 0.08) 50%, var(--bg3) 100%) !important;
   background-size:200% 100% !important;
   animation:shimmerPlaceholder 2.4s infinite ease-in-out !important;
-}
-
-/* ── HEART MICRO-POP BOUNCE ───────────────────── */
-@keyframes heartPop{
-  0%{transform:scale(1);}
-  35%{transform:scale(1.45);}
-  70%{transform:scale(0.9);}
-  100%{transform:scale(1);}
-}
-.row-fav-inline.on,
-.fav-btn.on,
-.coll-fav-btn.on{
-  animation:heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 /* ── TACTILE CARD SPRING PRESS & HOVER ───────── */
@@ -3868,15 +3849,10 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   overflow-x:auto;
   -webkit-overflow-scrolling:touch;
   padding-bottom:2px;
-  scrollbar-width:thin;
-  scrollbar-color:var(--border2) transparent;
+  scrollbar-width:none;
 }
 .act-scroll-wrap::-webkit-scrollbar{
-  height:4px;
-}
-.act-scroll-wrap::-webkit-scrollbar-thumb{
-  background:var(--border2);
-  border-radius:4px;
+  display:none;
 }
 .act-bars-container{
   display:flex;
@@ -4346,6 +4322,37 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   color:rgba(255,255,255,0.84);
   border:none;
 }
+.deep-hero-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:9px;
+  flex-wrap:wrap;
+}
+.hero-google-btn{
+  appearance:none;
+  -webkit-appearance:none;
+  background:rgba(255,255,255,0.08);
+  border:none;
+  border-radius:8px;
+  padding:5px 10px;
+  color:rgba(255,255,255,0.88);
+  font-size:11.5px;
+  font-weight:700;
+  font-family:var(--font-sans);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  transition:background 0.15s ease, transform 0.14s ease, color 0.15s ease;
+}
+.hero-google-btn:hover{
+  background:rgba(255,255,255,0.14);
+  color:#ffffff;
+}
+.hero-google-btn:active{
+  transform:scale(0.95);
+}
 
 /* Main Body & Section Containers (Free layout with inset dividers) */
 .deep-body{
@@ -4529,28 +4536,44 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 /* Horizontal Cast Carousel */
 .deep-cast-row{
   display:flex;
-  gap:14px;
+  align-items:flex-start;
+  gap:10px;
   overflow-x:auto;
   scrollbar-width:none;
-  padding-bottom:6px;
+  padding:2px 4px 6px;
   margin:0 -4px;
 }
 .deep-cast-row::-webkit-scrollbar{display:none}
 .deep-cast-card{
-  flex:0 0 92px;
+  flex:0 0 84px;
+  width:84px;
+  min-width:84px;
+  max-width:84px;
   display:flex;
   flex-direction:column;
   align-items:center;
   text-align:center;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform 0.16s ease, opacity 0.16s ease;
+}
+.deep-cast-card:active{
+  transform:scale(0.96);
+  opacity:0.84;
+}
+#deepFranchiseRow .deep-cast-card{
+  width:auto;
+  min-width:0;
+  max-width:none;
 }
 .deep-cast-photo-wrap{
-  width:75px;
+  width:76px;
   height:100px;
-  border-radius:16px;
+  border-radius:14px;
   overflow:hidden;
   background:var(--bg3);
   border:none;
-  margin-bottom:8px;
+  margin-bottom:7px;
   flex-shrink:0;
 }
 .deep-cast-photo{
@@ -4573,21 +4596,285 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   font-size:11px;
   font-weight:700;
   color:var(--text);
-  line-height:1.2;
+  line-height:1.25;
   width:100%;
+  max-width:100%;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
   overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+  white-space:normal;
+  word-break:break-word;
 }
 .deep-cast-char{
   font-size:9.5px;
   color:var(--text3);
-  line-height:1.2;
+  line-height:1.25;
+  margin-top:2px;
+  width:100%;
+  max-width:100%;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  white-space:normal;
+  word-break:break-word;
+}
+
+/* ── CAST / PERSON INFO CARD OVERLAY ─────────────────────── */
+.person-overlay{
+  z-index:965;
+}
+.person-sheet::before{
+  background:radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 70%);
+}
+#personHeroWrap{
+  background:radial-gradient(ellipse 80% 95% at 22% 45%, rgba(255,255,255,0.08) 0%, rgba(25,28,32,0) 70%), linear-gradient(180deg, #1b1f27 0%, var(--bg) 100%);
+}
+#personHeroWrap::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 22% 55%, rgba(255,255,255,0.055) 0%, transparent 56%),
+    linear-gradient(180deg, rgba(17,19,24,0.28) 0%, rgba(25,28,32,0) 55%, var(--bg) 100%);
+  pointer-events:none;
+  z-index:1;
+}
+#personBackdrop.person-ambient-backdrop{
+  object-fit:cover;
+  object-position:center 20%;
+  filter:blur(26px) saturate(1.22) brightness(0.46);
+  transform:scale(1.22);
+  transform-origin:center center;
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,0.92) 25%, rgba(0,0,0,0) 100%);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0.92) 25%, rgba(0,0,0,0) 100%);
+}
+#personBackdropPh.person-backdrop-ph{
+  background:
+    radial-gradient(ellipse 75% 85% at 22% 48%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 42%, transparent 74%),
+    linear-gradient(to right, rgba(255,255,255,0.026) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(to bottom, rgba(255,255,255,0.026) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(180deg, #171a21 0%, var(--bg) 100%) !important;
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,0.9) 25%, rgba(0,0,0,0) 100%);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0.9) 25%, rgba(0,0,0,0) 100%);
+  animation:none !important;
+}
+.person-poster-wrap .deep-poster{
+  object-position:center 18%;
+}
+.person-bio-text.clamped{
+  display:-webkit-box;
+  -webkit-line-clamp:5;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.person-bio-toggle{
+  background:transparent;
+  border:none;
+  color:rgba(255,255,255,0.72);
+  font-size:12px;
+  font-weight:700;
+  padding:6px 0 0;
+  cursor:pointer;
+  font-family:var(--font-sans);
+  letter-spacing:0.1px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+.person-bio-toggle:hover{
+  color:#ffffff;
+}
+.person-socials-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.person-social-btn{
+  appearance:none;
+  -webkit-appearance:none;
+  background:rgba(255,255,255,0.06);
+  border:none;
+  border-radius:10px;
+  padding:8px 12px;
+  color:rgba(255,255,255,0.9);
+  font-size:12px;
+  font-weight:600;
+  font-family:var(--font-sans);
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  cursor:pointer;
+  transition:background 0.16s ease, transform 0.14s ease;
+}
+.person-social-btn:hover{
+  background:rgba(255,255,255,0.12);
+}
+.person-social-btn:active{
+  transform:scale(0.96);
+}
+.person-social-btn svg{
+  flex-shrink:0;
+}
+.person-social-ext{
+  opacity:0.45;
+  margin-left:1px;
+}
+.person-credits-hdr{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:12px;
+}
+.person-credits-hdr .deep-sec-hdr{
+  margin-bottom:0;
+}
+.person-credits-filters{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+.person-filter-btn{
+  background:transparent;
+  border:none;
+  color:rgba(255,255,255,0.48);
+  font-size:11px;
+  font-weight:700;
+  padding:4px 9px;
+  border-radius:8px;
+  cursor:pointer;
+  font-family:var(--font-sans);
+  transition:background 0.16s ease, color 0.16s ease;
+}
+.person-filter-btn.active{
+  background:rgba(255,255,255,0.11);
+  color:#ffffff;
+}
+.person-credits-row{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding:2px 4px 6px;
+  margin:0 -4px;
+}
+.person-credits-row::-webkit-scrollbar{display:none}
+.person-credit-card{
+  flex:0 0 88px;
+  width:88px;
+  min-width:88px;
+  max-width:88px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  cursor:pointer;
+  overflow:hidden;
+  transition:transform 0.16s ease, opacity 0.16s ease;
+}
+.person-credit-card:active{
+  transform:scale(0.96);
+  opacity:0.84;
+}
+.person-credit-poster-wrap{
+  width:88px;
+  height:128px;
+  border-radius:12px;
+  overflow:hidden;
+  background:var(--bg3);
+  border:none;
+  margin-bottom:6px;
+  position:relative;
+  flex-shrink:0;
+}
+.person-credit-poster{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.person-credit-poster-ph{
+  width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:8px;
+  text-align:center;
+  color:var(--text3);
+  font-size:9.5px;
+  line-height:1.25;
+}
+.person-credit-badge{
+  position:absolute;
+  top:6px;
+  left:6px;
+  padding:2px 6px;
+  border-radius:6px;
+  font-size:8.5px;
+  font-weight:800;
+  letter-spacing:0.3px;
+  text-transform:uppercase;
+  background:rgba(13,13,15,0.82);
+  color:rgba(255,255,255,0.92);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.person-credit-badge.logged{
+  background:rgba(52,199,89,0.88);
+  color:#08120a;
+}
+.person-credit-title{
+  font-size:11px;
+  font-weight:700;
+  color:var(--text);
+  line-height:1.25;
+  width:100%;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  word-break:break-word;
+}
+.person-credit-sub{
+  font-size:9.5px;
+  color:var(--text3);
+  line-height:1.25;
   margin-top:2px;
   width:100%;
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
+}
+.person-photos-row{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding:2px 4px 6px;
+  margin:0 -4px;
+}
+.person-photos-row::-webkit-scrollbar{display:none}
+.person-photo-item{
+  flex:0 0 82px;
+  width:82px;
+  height:112px;
+  border-radius:12px;
+  overflow:hidden;
+  background:var(--bg3);
+}
+.person-photo-item img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 18%;
+  display:block;
 }
 
 /* ── COLLECTION TIMELINE OVERLAY ─────────────────────────── */
@@ -4923,6 +5210,126 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   display:none;
 }
 .coll-action-wl-btn:active{ transform:scale(0.94); }
+.coll-action-remove-btn{
+  background:rgba(255,255,255,0.06);
+  color:rgba(255,255,255,0.62);
+  border:none;
+  padding:5px 10px;
+  border-radius:8px;
+  font-family:var(--font-sans);
+  font-size:11px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  cursor:pointer;
+  transition:background 0.15s, color 0.15s, transform 0.15s;
+}
+.coll-action-remove-btn:hover{
+  background:rgba(255,69,58,0.14);
+  color:var(--red);
+}
+.coll-action-remove-btn:active{ transform:scale(0.94); }
+.coll-excluded-drawer{
+  margin-top:20px;
+  padding-top:14px;
+  border-top:1px solid rgba(255,255,255,0.08);
+}
+.coll-excluded-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.coll-excluded-toggle{
+  background:transparent;
+  border:none;
+  padding:4px 0;
+  color:rgba(255,255,255,0.52);
+  font-family:var(--font-sans);
+  font-size:11.5px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  transition:color 0.15s;
+}
+.coll-excluded-toggle:hover{ color:rgba(255,255,255,0.88); }
+.coll-restore-all-btn{
+  background:transparent;
+  border:none;
+  padding:4px 0;
+  color:rgba(255,255,255,0.68);
+  font-family:var(--font-sans);
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+}
+.coll-restore-all-btn:hover{ color:#ffffff; }
+.coll-excluded-list{
+  margin-top:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.coll-excluded-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:6px 0;
+}
+.coll-excluded-poster{
+  width:30px;
+  height:44px;
+  border-radius:6px;
+  object-fit:cover;
+  background:var(--bg3);
+  flex-shrink:0;
+  opacity:0.75;
+}
+.coll-excluded-poster-ph{
+  width:30px;
+  height:44px;
+  border-radius:6px;
+  background:var(--bg3);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--text4);
+  flex-shrink:0;
+}
+.coll-excluded-meta{
+  flex:1;
+  min-width:0;
+}
+.coll-excluded-title{
+  font-size:12.5px;
+  font-weight:700;
+  color:rgba(255,255,255,0.72);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.coll-excluded-year{
+  font-size:10.5px;
+  color:var(--text3);
+}
+.coll-restore-btn{
+  background:rgba(255,255,255,0.08);
+  color:rgba(255,255,255,0.9);
+  border:none;
+  padding:5px 10px;
+  border-radius:8px;
+  font-family:var(--font-sans);
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  flex-shrink:0;
+  transition:background 0.15s, transform 0.15s;
+}
+.coll-restore-btn:hover{ background:rgba(255,255,255,0.16); color:#ffffff; }
+.coll-restore-btn:active{ transform:scale(0.95); }
 .coll-loading{
   display:flex; align-items:center; justify-content:center;
   gap:10px; padding:52px 0; color:var(--text3); font-size:13px; font-weight:600;
@@ -7181,6 +7588,12 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             <span class="deep-chip" id="deepRuntimeChip" style="display:none">2h 49m</span>
             <span class="deep-chip chip-score" id="deepScoreChip" style="display:none">8.7</span>
           </div>
+          <div class="deep-hero-actions" id="deepHeroActions">
+            <button type="button" class="hero-google-btn" id="deepGoogleBtn" onclick="searchActiveDeepInGoogle()" aria-label="Search on Google" style="display:none">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>
+              <span>Google</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -7316,6 +7729,104 @@ body:not(.readonly) .profile-name{cursor:pointer;}
         </div>
 
 
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CAST / PERSON INFO CARD OVERLAY -->
+<div class="deep-overlay person-overlay" id="personOverlay" style="display:none">
+  <div class="deep-sheet person-sheet" id="personSheet">
+    <div class="deep-scroll-body" id="personScrollBody">
+      <!-- HERO & BACKDROP -->
+      <div class="deep-hero-wrap" id="personHeroWrap">
+        <button class="deep-close" id="personClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        <img class="deep-backdrop person-ambient-backdrop" id="personBackdrop" src="" alt="" style="display:none">
+        <div class="deep-backdrop-ph person-backdrop-ph" id="personBackdropPh"></div>
+      </div>
+
+      <div class="deep-hero-content">
+        <div class="deep-poster-wrap person-poster-wrap">
+          <img class="deep-poster" id="personPoster" src="" alt="" style="display:none">
+          <div class="deep-poster-ph" id="personPosterPh"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+        </div>
+        <div class="deep-hero-meta">
+          <div class="deep-title" id="personName">Loading…</div>
+          <div class="deep-tagline" id="personContextSub" style="display:none"></div>
+          <div class="deep-chips-row" id="personChipsRow">
+            <span class="deep-chip" id="personDeptChip" style="display:none">Acting</span>
+            <span class="deep-chip" id="personAgeChip" style="display:none"></span>
+            <span class="deep-chip" id="personCreditsCountChip" style="display:none"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT BODY -->
+      <div class="deep-body" id="personBody">
+        <!-- SKELETON PLACEHOLDER WHILE LOADING -->
+        <div class="deep-skeleton-container" id="personSkeletonContainer">
+          <div class="deep-skeleton" style="height:44px;margin-bottom:14px;border-radius:14px"></div>
+          <div class="deep-skeleton" style="height:96px;margin-bottom:14px;border-radius:14px"></div>
+          <div class="deep-skeleton" style="height:130px;border-radius:14px"></div>
+        </div>
+
+        <!-- REAL DATA SECTIONS -->
+        <div class="deep-content-container" id="personContentContainer" style="display:none">
+
+          <!-- 1. SOCIALS & LINKS -->
+          <div class="deep-sec" id="personSocialsSec" style="display:none">
+            <div class="deep-sec-hdr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              <span>Socials &amp; Links</span>
+            </div>
+            <div class="person-socials-row" id="personSocialsList"></div>
+          </div>
+
+          <!-- 2. BIOGRAPHY -->
+          <div class="deep-sec" id="personBioSec" style="display:none">
+            <div class="deep-sec-hdr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span>Biography</span>
+            </div>
+            <div class="deep-overview-text person-bio-text" id="personBioText"></div>
+            <button type="button" class="person-bio-toggle" id="personBioToggle" style="display:none" onclick="togglePersonBioExpand()">Read more</button>
+          </div>
+
+          <!-- 3. PERSONAL DETAILS -->
+          <div class="deep-sec" id="personDetailsSec" style="display:none">
+            <div class="deep-sec-hdr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+              <span>Details</span>
+            </div>
+            <div class="deep-grid" id="personDetailsGrid"></div>
+          </div>
+
+          <!-- 4. KNOWN FOR & FILMOGRAPHY -->
+          <div class="deep-sec" id="personCreditsSec" style="display:none">
+            <div class="person-credits-hdr">
+              <div class="deep-sec-hdr">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+                <span id="personCreditsHdr">Filmography</span>
+              </div>
+              <div class="person-credits-filters" id="personCreditsFilters">
+                <button type="button" class="person-filter-btn active" data-filter="all" onclick="setPersonCreditsFilter('all')">All</button>
+                <button type="button" class="person-filter-btn" data-filter="movie" onclick="setPersonCreditsFilter('movie')">Films</button>
+                <button type="button" class="person-filter-btn" data-filter="series" onclick="setPersonCreditsFilter('series')">Series</button>
+              </div>
+            </div>
+            <div class="person-credits-row" id="personCreditsRow"></div>
+          </div>
+
+          <!-- 5. PORTRAIT GALLERY -->
+          <div class="deep-sec" id="personImagesSec" style="display:none">
+            <div class="deep-sec-hdr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <span>Photos</span>
+            </div>
+            <div class="person-photos-row" id="personImagesRow"></div>
+          </div>
+
+        </div>
       </div>
     </div>
   </div>
@@ -7518,7 +8029,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.10 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.11 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -7979,6 +8490,7 @@ function initNativeBackHandler(){
     if(isOverlayVisible('aboutOverlay', 'display')){ if(typeof closeAbout === 'function') closeAbout(); return; }
     if(isOverlayVisible('shareOverlay', 'class')){ document.getElementById('shareOverlay').classList.remove('show'); return; }
     if(isOverlayVisible('collOverlay', 'either')){ if(typeof closeCollectionOverlay === 'function') closeCollectionOverlay(); return; }
+    if(isOverlayVisible('personOverlay', 'either')){ if(typeof closePersonCard === 'function') closePersonCard(); return; }
     if(isOverlayVisible('deepOverlay', 'either')){ if(typeof closeDeepCard === 'function') closeDeepCard(); return; }
     if(isOverlayVisible('infoOverlay', 'class')){ if(typeof closeInfoCard === 'function') closeInfoCard(); return; }
     if(isOverlayVisible('overlay', 'class')){ if(typeof closeModal === 'function') closeModal(); return; }
@@ -7999,7 +8511,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.10';
+const NATIVE_APP_VERSION = '2.2.11';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -8013,12 +8525,37 @@ function compareSemVer(a, b){
 }
 
 function openExternalUrl(url){
-  try {
-    const win = window.open(url, '_blank', 'noopener,noreferrer');
-    if(!win) window.location.href = url;
-  } catch(_){
-    window.location.href = url;
+  const cleanUrl = String(url || '').trim();
+  if(!cleanUrl) return;
+  if(IS_NATIVE_APP && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.openExternalUrl === 'function'){
+    try {
+      const opened = window.LoggerNativeBridge.openExternalUrl(cleanUrl);
+      if(opened) return;
+    } catch(_){}
   }
+  try {
+    const link = document.createElement('a');
+    link.href = cleanUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } catch(_){
+    window.open(cleanUrl, '_blank', 'noopener,noreferrer');
+  }
+}
+
+function openGoogleSearch(query){
+  const q = String(query || '').trim();
+  if(!q) return;
+  if(IS_NATIVE_APP && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.openGoogleSearch === 'function'){
+    try {
+      const opened = window.LoggerNativeBridge.openGoogleSearch(q);
+      if(opened) return;
+    } catch(_){}
+  }
+  openExternalUrl(`https://www.google.com/search?q=${encodeURIComponent(q)}`);
 }
 
 function showNativeUpdateBanner({ tag, downloadUrl }){
@@ -9093,7 +9630,9 @@ function renderWatchlistCardHtml(item, targetIdx, relIdx = 0, hideSep = false){
 
   let subMeta = '';
   if(isColl){
-    const partsText = item.partsCount ? `${item.partsCount} ${item.partsCount === 1 ? 'Film' : 'Films'}` : 'Franchise';
+    const partsText = (item.totalPartsCount && item.partsCount && item.partsCount < item.totalPartsCount)
+      ? `${item.partsCount} of ${item.totalPartsCount} ${item.totalPartsCount === 1 ? 'Film' : 'Films'}`
+      : (item.partsCount ? `${item.partsCount} ${item.partsCount === 1 ? 'Film' : 'Films'}` : 'Franchise');
     subMeta = partsText;
   } else {
     subMeta = item.genre || '';
@@ -10663,7 +11202,7 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
     type: mType || 'movie',
     releaseDate: mReleaseDate || ''
   };
-  wl.unshift(item);
+  wl.push(item);
   saveWL(wl);
   closeModal();
   renderWL();
@@ -13212,7 +13751,7 @@ function showInfoCard(entry, context){
     wlBtn.onclick = async () => {
       const wl = getWL();
       if(!wl.some(x => x.title.toLowerCase() === entry.title.toLowerCase() && x.type === entry.type)){
-        wl.unshift({
+        wl.push({
           id: entry.id || entry.tmdbId || entry.igdbId,
           tmdbId: entry.tmdbId || (entry.type !== 'game' ? entry.id : null),
           igdbId: entry.igdbId || (entry.type === 'game' ? entry.id : null),
@@ -15284,6 +15823,8 @@ function selectUniversalSearchResult(itemDataStrOrIndex){
 // ── COMPLETE DEEP MEDIA INFO CARD (ENCYCLOPEDIA MODE) ──
 let _activeDeepItem = null;
 let _activeDeepData = null;
+let _activeDeepCastList = [];
+let _activeDeepCastContext = null;
 
 function closeDeepCard(){
   const overlay = document.getElementById('deepOverlay');
@@ -15363,6 +15904,8 @@ async function openDeepCard(mediaItem){
   document.getElementById('deepAgeChip').style.display = 'none';
   document.getElementById('deepRuntimeChip').style.display = 'none';
   document.getElementById('deepScoreChip').style.display = 'none';
+  const deepGoogleBtn = document.getElementById('deepGoogleBtn');
+  if(deepGoogleBtn) deepGoogleBtn.style.display = mediaItem.title ? 'inline-flex' : 'none';
 
   // Backdrop & Poster
   const posterEl = document.getElementById('deepPoster');
@@ -15864,18 +16407,26 @@ function renderDeepCard(data, initialItem){
   const castSec = document.getElementById('deepCastSec');
   const castRow = document.getElementById('deepCastRow');
   const castList = (data.credits?.cast || data.aggregate_credits?.cast || []).slice(0, 16);
+  _activeDeepCastList = castList;
+  _activeDeepCastContext = {
+    title: data.name || data.title || initialItem?.title || '',
+    type,
+    id: validMediaId(data.id)
+  };
 
   if(castList.length){
-    castRow.innerHTML = castList.map(actor => {
+    castRow.innerHTML = castList.map((actor, idx) => {
+      const safeName = escapeHtmlStr(actor.name || 'Unknown');
       const photo = actor.profile_path
-        ? `<img class="deep-cast-photo" src="https://image.tmdb.org/t/p/w185${actor.profile_path}" loading="lazy" alt="">`
+        ? `<img class="deep-cast-photo" src="https://image.tmdb.org/t/p/w185${actor.profile_path}" loading="lazy" alt="${safeName}">`
         : `<div class="deep-cast-photo-ph"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.4"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>`;
       const charName = actor.character || (actor.roles && actor.roles[0] ? actor.roles[0].character : '');
+      const safeChar = escapeHtmlStr(charName || actor.known_for_department || 'Actor');
       return `
-        <div class="deep-cast-card">
+        <div class="deep-cast-card" role="button" tabindex="0" aria-label="${safeName}" onclick="openCastMember(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCastMember(${idx});}">
           <div class="deep-cast-photo-wrap">${photo}</div>
-          <div class="deep-cast-name">${actor.name}</div>
-          <div class="deep-cast-char">${charName || 'Actor'}</div>
+          <div class="deep-cast-name">${safeName}</div>
+          <div class="deep-cast-char">${safeChar}</div>
         </div>
       `;
     }).join('');
@@ -16183,12 +16734,29 @@ function renderDeepCard(data, initialItem){
     });
   }
 
+  const deepTitleStr = document.getElementById('deepTitle')?.textContent || '';
+  if(deepTitleStr && deepTitleStr !== 'Loading…'){
+    extLinks.push({
+      name: 'Google',
+      url: `https://www.google.com/search?q=${encodeURIComponent(deepTitleStr)}`,
+      googleQuery: deepTitleStr,
+      icon: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="display:inline-block;vertical-align:-1px"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>'
+    });
+  }
+  const deepGoogleBtn = document.getElementById('deepGoogleBtn');
+  if(deepGoogleBtn) deepGoogleBtn.style.display = (mainTitle && mainTitle !== 'Loading…') ? 'inline-flex' : 'none';
+
   if(extLinks.length){
-    websitesList.innerHTML = extLinks.map(l => `
-      <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="deep-chip" style="text-decoration:none">
-        <span>${l.icon}</span> ${l.name}
-      </a>
-    `).join('');
+    websitesList.innerHTML = extLinks.map(l => {
+      const clickJs = l.googleQuery
+        ? `event.preventDefault(); openGoogleSearch('${l.googleQuery.replace(/'/g, "\\'")}')`
+        : `event.preventDefault(); openExternalUrl('${l.url.replace(/'/g, "\\'")}')`;
+      return `
+        <a href="${escapeHtmlStr(l.url)}" target="_blank" rel="noopener noreferrer" class="deep-chip" style="text-decoration:none" onclick="${clickJs}">
+          <span>${l.icon}</span> ${l.name}
+        </a>
+      `;
+    }).join('');
     websitesSec.style.display = 'block';
   } else {
     websitesSec.style.display = 'none';
@@ -16197,6 +16765,12 @@ function renderDeepCard(data, initialItem){
   // 12. YOUR LOGGER ENTRY + INSET HORIZONTAL DIVIDERS
   renderDeepPersonalSection(initialItem, data);
   syncDeepSectionDividers();
+}
+
+function searchActiveDeepInGoogle(){
+  const q = _activeDeepData?.title || _activeDeepData?.name || _activeDeepItem?.title || _activeDeepItem?.name || document.getElementById('deepTitle')?.textContent || '';
+  if(!q || q === 'Loading…') return;
+  openGoogleSearch(q);
 }
 
 function renderDeepCardFallback(item){
@@ -16235,18 +16809,69 @@ function renderDeepCardFallback(item){
     }
   }
 
+  const deepGoogleBtn = document.getElementById('deepGoogleBtn');
+  if(deepGoogleBtn) deepGoogleBtn.style.display = item.title ? 'inline-flex' : 'none';
+
+  const websitesSec = document.getElementById('deepWebsitesSec');
+  const websitesList = document.getElementById('deepWebsitesList');
+  if(websitesSec && websitesList && item.title){
+    const gUrl = `https://www.google.com/search?q=${encodeURIComponent(item.title)}`;
+    const gIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="display:inline-block;vertical-align:-1px"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>';
+    websitesList.innerHTML = `<a href="${escapeHtmlStr(gUrl)}" target="_blank" rel="noopener noreferrer" class="deep-chip" style="text-decoration:none" onclick="event.preventDefault(); searchActiveDeepInGoogle()"><span>${gIcon}</span> Google</a>`;
+    websitesSec.style.display = 'block';
+  } else if(websitesSec){
+    websitesSec.style.display = 'none';
+  }
+
   renderDeepPersonalSection(item, {});
   syncDeepSectionDividers();
 }
 
 let _activeCollectionId = null;
 let _activeCollectionData = null;
+let _activeCollectionRawParts = [];
+let _activeCollectionCurrentMovieId = null;
+let _collExcludedExpanded = false;
 
-function isCollectionInWL(collectionId, title){
-  const wl = getWL();
+function findWatchlistCollectionIdx(wl, collectionId, title){
+  if(!Array.isArray(wl)) return -1;
   const cId = Number(collectionId);
   const cTitle = cleanTitle(title || '');
-  return wl.some(x => x.type === 'collection' && ((x.collectionId && Number(x.collectionId) === cId) || (x.id && Number(x.id) === cId) || (x.tmdbId && Number(x.tmdbId) === cId) || cleanTitle(x.title || '') === cTitle));
+  return wl.findIndex(x => x.type === 'collection' && (
+    (x.collectionId && Number(x.collectionId) === cId) ||
+    (x.id && Number(x.id) === cId) ||
+    (x.tmdbId && Number(x.tmdbId) === cId) ||
+    (cTitle && cleanTitle(x.title || '') === cTitle)
+  ));
+}
+
+function syncCollectionWatchlistEntry(collItem, rawParts){
+  const excludedSet = new Set(
+    Array.isArray(collItem?.excludedIds)
+      ? collItem.excludedIds.map(Number).filter(Boolean)
+      : []
+  );
+  const rawIdSet = new Set(rawParts.map(p => Number(p.id)));
+  const cleanedExcluded = [...excludedSet].filter(id => rawIdSet.has(id));
+  const activeParts = rawParts.filter(p => !excludedSet.has(Number(p.id)));
+  const excludedParts = rawParts.filter(p => excludedSet.has(Number(p.id)));
+  const years = activeParts.map(p => p.release_date ? p.release_date.slice(0,4) : '').filter(Boolean);
+  const yearSpan = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : (years.length === 1 ? years[0] : '');
+
+  if(collItem){
+    collItem.excludedIds = cleanedExcluded;
+    collItem.parts = activeParts.map(p => ({ id: Number(p.id), title: p.title || '' }));
+    collItem.partIds = activeParts.map(p => Number(p.id));
+    collItem.partsCount = activeParts.length;
+    collItem.totalPartsCount = rawParts.length;
+    if(yearSpan) collItem.year = yearSpan;
+  }
+
+  return { activeParts, excludedParts, yearSpan };
+}
+
+function isCollectionInWL(collectionId, title){
+  return findWatchlistCollectionIdx(getWL(), collectionId, title) >= 0;
 }
 
 function updateCollOverlayWlButton(){
@@ -16261,7 +16886,7 @@ function updateCollOverlayWlButton(){
     btn.classList.remove('in-wl');
     if(txt) txt.textContent = '+ Watchlist';
   }
-  btn.style.display = 'inline-flex';
+  btn.style.display = document.body.classList.contains('readonly') ? 'none' : 'inline-flex';
   document.querySelector('#collContent .coll-timeline')?.classList.toggle('is-coll-in-wl', inWl);
 }
 
@@ -16269,6 +16894,9 @@ async function toggleActiveCollectionWL(){
   if(!_activeCollectionData) return;
   await toggleCollectionWL(_activeCollectionData);
   updateCollOverlayWlButton();
+  if(_activeCollectionRawParts.length){
+    renderCollectionTimelineContent();
+  }
   const franchiseWlBtn = document.getElementById('deepFranchiseWlBtn');
   if(franchiseWlBtn && franchiseWlBtn.style.display !== 'none'){
     const inWl = isCollectionInWL(_activeCollectionData.id, _activeCollectionData.title);
@@ -16299,23 +16927,33 @@ function isPartLogged(part, allData){
 
 function isCollectionComplete(collItem, allData){
   if(!collItem || collItem.type !== 'collection') return false;
-  
+  const excludedSet = new Set(
+    Array.isArray(collItem.excludedIds)
+      ? collItem.excludedIds.map(Number).filter(Boolean)
+      : []
+  );
+
   // 1. Check collItem.parts (array of { id, title })
   if(Array.isArray(collItem.parts) && collItem.parts.length > 0){
-    return collItem.parts.every(part => isPartLogged(part, allData));
+    const active = collItem.parts.filter(p => !excludedSet.has(Number(p.id || p.tmdbId)));
+    if(!active.length) return false;
+    return active.every(part => isPartLogged(part, allData));
   }
 
   // 2. Check if _activeCollectionData matches this collection
   const cId = Number(collItem.id || collItem.collectionId || collItem.tmdbId);
   if(_activeCollectionData && Number(_activeCollectionData.id) === cId && Array.isArray(_activeCollectionData.parts) && _activeCollectionData.parts.length > 0){
-    return _activeCollectionData.parts.every(part => isPartLogged(part, allData));
+    const active = _activeCollectionData.parts.filter(p => !excludedSet.has(Number(p.id || p.tmdbId)));
+    if(!active.length) return false;
+    return active.every(part => isPartLogged(part, allData));
   }
 
   // 3. Fallback: if partIds exists
   if(Array.isArray(collItem.partIds) && collItem.partIds.length > 0){
-    return collItem.partIds.every(pid => {
-      const pNum = Number(pid);
-      return allData.some(entry => entry.type === 'movie' && ((entry.tmdbId && Number(entry.tmdbId) === pNum) || (entry.id && Number(entry.id) === pNum)));
+    const activeIds = collItem.partIds.map(Number).filter(id => !excludedSet.has(id));
+    if(!activeIds.length) return false;
+    return activeIds.every(pid => {
+      return allData.some(entry => entry.type === 'movie' && ((entry.tmdbId && Number(entry.tmdbId) === pid) || (entry.id && Number(entry.id) === pid)));
     });
   }
 
@@ -16325,11 +16963,8 @@ function isCollectionComplete(collItem, allData){
 async function toggleCollectionWL(collectionData){
   if(!collectionData || !collectionData.title) return;
   const wl = getWL();
-  const cId = Number(collectionData.id || collectionData.collectionId);
-  const cTitle = cleanTitle(collectionData.title);
-  
-  const existingIdx = wl.findIndex(x => x.type === 'collection' && ((x.collectionId && Number(x.collectionId) === cId) || (x.id && Number(x.id) === cId) || (x.tmdbId && Number(x.tmdbId) === cId) || cleanTitle(x.title || '') === cTitle));
-  
+  const existingIdx = findWatchlistCollectionIdx(wl, collectionData.id || collectionData.collectionId, collectionData.title);
+
   if(existingIdx >= 0){
     wl.splice(existingIdx, 1);
     saveWL(wl);
@@ -16337,6 +16972,12 @@ async function toggleCollectionWL(collectionData){
     renderUpcoming();
     toast('Removed collection from Watchlist', 'neutral');
   } else {
+    const baseParts = Array.isArray(collectionData.fullParts) && collectionData.fullParts.length
+      ? collectionData.fullParts
+      : (collectionData.parts || []);
+    const basePartIds = Array.isArray(collectionData.fullPartIds) && collectionData.fullPartIds.length
+      ? collectionData.fullPartIds
+      : (baseParts.length ? baseParts.map(p => Number(p.id)) : (collectionData.partIds || []));
     const item = {
       id: collectionData.id || collectionData.collectionId,
       collectionId: collectionData.id || collectionData.collectionId,
@@ -16344,14 +16985,16 @@ async function toggleCollectionWL(collectionData){
       type: 'collection',
       title: collectionData.title,
       poster: collectionData.poster || '',
-      year: collectionData.year || '',
+      year: collectionData.fullYear || collectionData.year || '',
       genre: 'Franchise',
-      partsCount: collectionData.partsCount || 0,
-      parts: collectionData.parts || [],
-      partIds: collectionData.partIds || (collectionData.parts ? collectionData.parts.map(p => Number(p.id)) : []),
+      partsCount: baseParts.length || collectionData.partsCount || 0,
+      totalPartsCount: baseParts.length || collectionData.partsCount || 0,
+      parts: baseParts,
+      partIds: basePartIds,
+      excludedIds: [],
       releaseDate: ''
     };
-    wl.unshift(item);
+    wl.push(item);
     saveWL(wl);
     renderWL();
     renderUpcoming();
@@ -16407,7 +17050,7 @@ function toggleMovieWLFromCollection(tmdbId, title, poster, year, releaseDate){
     renderUpcoming();
     toast('Removed from Watchlist', 'neutral');
   } else {
-    wl.unshift({
+    wl.push({
       id: tmdbId,
       tmdbId: tmdbId,
       title: title,
@@ -16438,6 +17081,268 @@ function closeCollectionOverlay(){
   }
   _activeCollectionId = null;
   _activeCollectionData = null;
+  _activeCollectionRawParts = [];
+  _activeCollectionCurrentMovieId = null;
+  _collExcludedExpanded = false;
+}
+
+function toggleCollectionExcludedDrawer(){
+  _collExcludedExpanded = !_collExcludedExpanded;
+  renderCollectionTimelineContent();
+}
+
+function removeMovieFromCollection(movieId){
+  if(document.body.classList.contains('readonly')) return;
+  if(!_activeCollectionId || !_activeCollectionRawParts.length) return;
+  const wl = getWL() || [];
+  const cIdx = findWatchlistCollectionIdx(wl, _activeCollectionId, _activeCollectionData?.title);
+  if(cIdx < 0) return;
+
+  const targetId = Number(movieId);
+  const targetPart = _activeCollectionRawParts.find(p => Number(p.id) === targetId);
+  const existingExcluded = Array.isArray(wl[cIdx].excludedIds) ? wl[cIdx].excludedIds.map(Number) : [];
+  if(!existingExcluded.includes(targetId)) existingExcluded.push(targetId);
+  wl[cIdx].excludedIds = existingExcluded;
+
+  const { activeParts } = syncCollectionWatchlistEntry(wl[cIdx], _activeCollectionRawParts);
+  const allData = (typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || []);
+
+  if(activeParts.length === 0){
+    wl.splice(cIdx, 1);
+    saveWL(wl);
+    renderWL();
+    renderUpcoming();
+    _collExcludedExpanded = false;
+    toast('Removed collection from Watchlist', 'neutral');
+  } else if(isCollectionComplete(wl[cIdx], allData)){
+    wl.splice(cIdx, 1);
+    saveWL(wl);
+    renderWL();
+    renderUpcoming();
+    _collExcludedExpanded = false;
+    toast('Collection completed & removed from Watchlist', 'watchlist');
+  } else {
+    saveWL(wl);
+    renderWL();
+    renderUpcoming();
+    toast(`Removed ${targetPart?.title || 'movie'} from collection`, 'neutral');
+  }
+
+  updateCollOverlayWlButton();
+  renderCollectionTimelineContent();
+}
+
+function restoreMovieToCollection(movieId){
+  if(document.body.classList.contains('readonly')) return;
+  if(!_activeCollectionId || !_activeCollectionRawParts.length) return;
+  const wl = getWL() || [];
+  const cIdx = findWatchlistCollectionIdx(wl, _activeCollectionId, _activeCollectionData?.title);
+  if(cIdx < 0) return;
+
+  const targetId = Number(movieId);
+  const targetPart = _activeCollectionRawParts.find(p => Number(p.id) === targetId);
+  const nextExcluded = (Array.isArray(wl[cIdx].excludedIds) ? wl[cIdx].excludedIds.map(Number) : []).filter(id => id !== targetId);
+  wl[cIdx].excludedIds = nextExcluded;
+
+  const { excludedParts } = syncCollectionWatchlistEntry(wl[cIdx], _activeCollectionRawParts);
+  if(excludedParts.length === 0) _collExcludedExpanded = false;
+
+  saveWL(wl);
+  renderWL();
+  renderUpcoming();
+  toast(`Restored ${targetPart?.title || 'movie'} to collection`, 'watchlist');
+  updateCollOverlayWlButton();
+  renderCollectionTimelineContent();
+}
+
+function restoreAllCollectionMovies(){
+  if(document.body.classList.contains('readonly')) return;
+  if(!_activeCollectionId || !_activeCollectionRawParts.length) return;
+  const wl = getWL() || [];
+  const cIdx = findWatchlistCollectionIdx(wl, _activeCollectionId, _activeCollectionData?.title);
+  if(cIdx < 0) return;
+
+  wl[cIdx].excludedIds = [];
+  syncCollectionWatchlistEntry(wl[cIdx], _activeCollectionRawParts);
+  _collExcludedExpanded = false;
+  saveWL(wl);
+  renderWL();
+  renderUpcoming();
+  toast('Restored all movies in collection', 'watchlist');
+  updateCollOverlayWlButton();
+  renderCollectionTimelineContent();
+}
+
+function renderCollectionTimelineContent(){
+  const content = document.getElementById('collContent');
+  const subEl = document.getElementById('collHeaderSub');
+  if(!content || !_activeCollectionRawParts.length || !_activeCollectionData) return;
+
+  const collectionId = _activeCollectionId;
+  const name = _activeCollectionData.title || 'Movie Collection';
+  const currentMovieId = _activeCollectionCurrentMovieId;
+  const readonly = document.body.classList.contains('readonly');
+
+  const allData = (typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || []);
+  const allWL = readonly ? [] : (getWL() || []);
+  const cIdx = readonly ? -1 : findWatchlistCollectionIdx(allWL, collectionId, name);
+  const collInWL = cIdx >= 0;
+
+  let activeParts = _activeCollectionRawParts;
+  let excludedParts = [];
+  if(collInWL){
+    const filtered = syncCollectionWatchlistEntry(allWL[cIdx], _activeCollectionRawParts);
+    activeParts = filtered.activeParts;
+    excludedParts = filtered.excludedParts;
+  }
+
+  const years = activeParts.map(p => p.release_date ? p.release_date.slice(0,4) : '').filter(Boolean);
+  const yearSpan = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : (years.length === 1 ? years[0] : '');
+  const spanStr = yearSpan ? ` · ${yearSpan}` : '';
+  if(subEl){
+    if(collInWL && excludedParts.length > 0){
+      subEl.textContent = `${activeParts.length} of ${_activeCollectionRawParts.length} ${_activeCollectionRawParts.length === 1 ? 'Film' : 'Films'}${spanStr} · Custom`;
+    } else {
+      subEl.textContent = `${activeParts.length} ${activeParts.length === 1 ? 'Film' : 'Films'}${spanStr} · Chronological Order`;
+    }
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const minusSvg = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>';
+
+  const timelineRowsHtml = activeParts.map((p, idx) => {
+    const pId = Number(p.id);
+    const pTitle = p.title || 'Untitled';
+    const pSafeTitle = pTitle.replace(/'/g, "\\'");
+    const pPoster = p.poster_path ? `https://image.tmdb.org/t/p/w185${p.poster_path}` : '';
+    const pYear = p.release_date ? p.release_date.slice(0,4) : 'TBD';
+    const pDate = p.release_date ? formatCollectionDate(p.release_date) : 'Release date unannounced';
+    const isCurrent = Number(pId) === Number(currentMovieId);
+    const isUnreleased = p.release_date ? p.release_date > today : false;
+
+    // Check if user logged this movie (prefer original rated watch over rewatch)
+    const loggedMatches = allData.filter(x => {
+      if(x.type !== 'movie') return false;
+      if(x.tmdbId && Number(x.tmdbId) === pId) return true;
+      return cleanTitle(x.title || '') === cleanTitle(pTitle);
+    });
+    const logged = loggedMatches.find(x => !isRewatchedEntry(x) && getEntryRatingKey(x))
+      || loggedMatches.find(x => !isRewatchedEntry(x))
+      || loggedMatches[0];
+
+    // Check if in watchlist
+    const inWL = !logged && allWL.some(x => {
+      if(x.type !== 'movie') return false;
+      if(x.tmdbId && Number(x.tmdbId) === pId) return true;
+      return cleanTitle(x.title || '') === cleanTitle(pTitle);
+    });
+
+    let chipsHtml = '';
+    if(isCurrent){
+      chipsHtml += `<span class="coll-film-chip chip-current">Viewing Now</span>`;
+    }
+    if(logged){
+      const rKey = getEntryRatingKey(logged);
+      const rLabel = rKey ? (RATING_LABELS[rKey] || 'Logged') : (isRewatchedEntry(logged) ? 'Rewatched' : 'Logged');
+      const rCls = rKey ? `r-${rKey}` : 'is-unrated';
+      chipsHtml += `<span class="coll-film-rating ${rCls}">${rLabel}</span>`;
+    } else if(inWL){
+      chipsHtml += `<span class="coll-film-chip chip-wl">Watchlist</span>`;
+    } else if(isUnreleased){
+      chipsHtml += `<span class="coll-film-chip chip-soon">Upcoming</span>`;
+    }
+
+    if(p.vote_average && p.vote_average > 0){
+      chipsHtml += `
+        <span class="coll-rating-row" title="TMDB Rating: ${p.vote_average.toFixed(1)}/10">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          ${p.vote_average.toFixed(1)}
+        </span>
+      `;
+    }
+
+    const dotCls = isCurrent ? 'is-current' : (isUnreleased ? 'is-unreleased' : '');
+    const canRemoveFromColl = collInWL && !readonly;
+    const showActions = !logged || canRemoveFromColl;
+
+    return `
+      <div class="coll-film-row">
+        <div class="coll-film-node">
+          <div class="coll-film-node-badge ${dotCls}">#${idx + 1}</div>
+          <div class="coll-film-node-line"></div>
+        </div>
+        <div class="coll-film-card ${isCurrent ? 'is-current' : ''}">
+          <div class="coll-film-poster-wrap" style="cursor:pointer" onclick="selectCollectionMovie(${pId}, '${pSafeTitle}', '${pPoster}', '${pYear}')">
+            ${renderPosterHtml(pPoster, pTitle, 'movie', 'coll-film-poster', 'coll-film-poster-ph')}
+            ${isCurrent ? `<div class="coll-film-now-badge">NOW</div>` : ''}
+          </div>
+          <div class="coll-film-meta">
+            <div class="coll-film-title" style="cursor:pointer" onclick="selectCollectionMovie(${pId}, '${pSafeTitle}', '${pPoster}', '${pYear}')">${escapeHtmlStr(pTitle)}</div>
+            <div class="coll-film-release-date">${pDate}</div>
+            ${p.overview ? `<div class="coll-film-overview">${escapeHtmlStr(p.overview)}</div>` : ''}
+            <div class="coll-film-chips">${chipsHtml}</div>
+            ${showActions ? `
+              <div class="coll-film-actions">
+                ${!logged ? `
+                  <button class="coll-action-log-btn" onclick="event.stopPropagation(); logMovieFromCollection(${pId}, '${pSafeTitle}', '${pPoster}', '${pYear}', ${collectionId})">
+                    Log it
+                  </button>
+                  <button class="coll-action-wl-btn ${inWL ? 'in-wl' : ''}" onclick="event.stopPropagation(); toggleMovieWLFromCollection(${pId}, '${pSafeTitle}', '${pPoster}', '${pYear}', '${p.release_date||''}')">
+                    ${inWL ? 'In Watchlist' : '+ Watchlist'}
+                  </button>
+                ` : ''}
+                ${canRemoveFromColl ? `
+                  <button type="button" class="coll-action-remove-btn" onclick="event.stopPropagation(); removeMovieFromCollection(${pId})" title="Remove from this watchlist collection" aria-label="Remove ${escapeHtmlStr(pTitle)} from collection">
+                    ${minusSvg} Remove
+                  </button>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  let excludedDrawerHtml = '';
+  if(collInWL && !readonly && excludedParts.length > 0){
+    const countLabel = `${excludedParts.length} removed ${excludedParts.length === 1 ? 'movie' : 'movies'}`;
+    excludedDrawerHtml = `
+      <div class="coll-excluded-drawer">
+        <div class="coll-excluded-bar">
+          <button type="button" class="coll-excluded-toggle" onclick="toggleCollectionExcludedDrawer()">
+            <span>${countLabel} · ${_collExcludedExpanded ? 'Hide' : 'Show'}</span>
+          </button>
+          <button type="button" class="coll-restore-all-btn" onclick="restoreAllCollectionMovies()">Restore all</button>
+        </div>
+        ${_collExcludedExpanded ? `
+          <div class="coll-excluded-list">
+            ${excludedParts.map(ep => {
+              const epPoster = ep.poster_path ? `https://image.tmdb.org/t/p/w185${ep.poster_path}` : '';
+              const epYear = ep.release_date ? ep.release_date.slice(0,4) : 'TBD';
+              return `
+                <div class="coll-excluded-item">
+                  ${renderPosterHtml(epPoster, ep.title || 'Movie', 'movie', 'coll-excluded-poster', 'coll-excluded-poster-ph')}
+                  <div class="coll-excluded-meta">
+                    <div class="coll-excluded-title">${escapeHtmlStr(ep.title || 'Untitled')}</div>
+                    <div class="coll-excluded-year">${epYear}</div>
+                  </div>
+                  <button type="button" class="coll-restore-btn" onclick="restoreMovieToCollection(${Number(ep.id)})">Restore</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  content.innerHTML = `
+    <div class="coll-timeline${collInWL ? ' is-coll-in-wl' : ''}">
+      ${timelineRowsHtml}
+    </div>
+    ${excludedDrawerHtml}
+  `;
 }
 
 function formatCollectionDate(dateStr){
@@ -16462,6 +17367,8 @@ function selectCollectionMovie(tmdbId, title, poster, year){
 async function openCollectionOverlay(collectionId, collectionName, currentMovieId){
   if(!collectionId) return;
   _activeCollectionId = collectionId;
+  _activeCollectionCurrentMovieId = currentMovieId;
+  _collExcludedExpanded = false;
   const overlay = document.getElementById('collOverlay');
   const scroll = document.getElementById('collScroll');
   const content = document.getElementById('collContent');
@@ -16524,15 +17431,12 @@ async function openCollectionOverlay(collectionId, collectionName, currentMovieI
       const dateB = b.release_date || '9999-99-99';
       return dateA.localeCompare(dateB);
     });
+    _activeCollectionRawParts = parts;
 
-    const partsList = parts.map(p => ({ id: Number(p.id), title: p.title || '' }));
-    const partIds = parts.map(p => Number(p.id));
-      const years = parts.map(p => p.release_date ? p.release_date.slice(0,4) : '').filter(Boolean);
-    const yearSpan = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : (years.length === 1 ? years[0] : '');
-    const spanStr = yearSpan ? ` · ${yearSpan}` : '';
-    if(subEl){
-      subEl.textContent = `${parts.length} ${parts.length === 1 ? 'Film' : 'Films'}${spanStr} · Chronological Order`;
-    }
+    const fullPartsList = parts.map(p => ({ id: Number(p.id), title: p.title || '' }));
+    const fullPartIds = parts.map(p => Number(p.id));
+    const years = parts.map(p => p.release_date ? p.release_date.slice(0,4) : '').filter(Boolean);
+    const fullYearSpan = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : (years.length === 1 ? years[0] : '');
 
     _activeCollectionData = {
       id: collectionId,
@@ -16540,22 +17444,23 @@ async function openCollectionOverlay(collectionId, collectionName, currentMovieI
       tmdbId: collectionId,
       title: name,
       poster: cPoster,
-      year: yearSpan,
+      year: fullYearSpan,
+      fullYear: fullYearSpan,
       genre: 'Franchise',
       partsCount: parts.length,
-      parts: partsList,
-      partIds: partIds
+      parts: fullPartsList,
+      partIds: fullPartIds,
+      fullParts: fullPartsList,
+      fullPartIds: fullPartIds
     };
 
     const allData = (typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || []);
     const wl = getWL() || [];
-    const cIdx = wl.findIndex(x => x.type === 'collection' && ((x.collectionId && Number(x.collectionId) === Number(collectionId)) || (x.id && Number(x.id) === Number(collectionId)) || cleanTitle(x.title) === cleanTitle(name)));
-    
+    const cIdx = findWatchlistCollectionIdx(wl, collectionId, name);
+
     if(cIdx >= 0){
-      wl[cIdx].parts = partsList;
-      wl[cIdx].partIds = partIds;
-      wl[cIdx].partsCount = parts.length;
-      if(isCollectionComplete(wl[cIdx], allData)){
+      syncCollectionWatchlistEntry(wl[cIdx], parts);
+      if(wl[cIdx].partsCount === 0 || isCollectionComplete(wl[cIdx], allData)){
         wl.splice(cIdx, 1);
         renderWL();
         renderUpcoming();
@@ -16564,101 +17469,7 @@ async function openCollectionOverlay(collectionId, collectionName, currentMovieI
     }
 
     updateCollOverlayWlButton();
-
-    const allWL = getWL() || [];
-    const today = new Date().toISOString().slice(0, 10);
-    const collInWL = isCollectionInWL(collectionId, name);
-
-    const timelineHtml = `
-      <div class="coll-timeline${collInWL ? ' is-coll-in-wl' : ''}">
-        ${parts.map((p, idx) => {
-          const pId = p.id;
-          const pTitle = p.title || 'Untitled';
-          const pSafeTitle = pTitle.replace(/'/g, "\\'");
-          const pPoster = p.poster_path ? `https://image.tmdb.org/t/p/w185${p.poster_path}` : '';
-          const pYear = p.release_date ? p.release_date.slice(0,4) : 'TBD';
-          const pDate = p.release_date ? formatCollectionDate(p.release_date) : 'Release date unannounced';
-          const isCurrent = Number(pId) === Number(currentMovieId);
-          const isUnreleased = p.release_date ? p.release_date > today : false;
-
-          // Check if user logged this movie (prefer original rated watch over rewatch)
-          const loggedMatches = allData.filter(x => {
-            if(x.type !== 'movie') return false;
-            if(x.tmdbId && Number(x.tmdbId) === Number(pId)) return true;
-            return cleanTitle(x.title || '') === cleanTitle(pTitle);
-          });
-          const logged = loggedMatches.find(x => !isRewatchedEntry(x) && getEntryRatingKey(x))
-            || loggedMatches.find(x => !isRewatchedEntry(x))
-            || loggedMatches[0];
-
-          // Check if in watchlist
-          const inWL = !logged && allWL.some(x => {
-            if(x.type !== 'movie') return false;
-            if(x.tmdbId && Number(x.tmdbId) === Number(pId)) return true;
-            return cleanTitle(x.title || '') === cleanTitle(pTitle);
-          });
-
-          let chipsHtml = '';
-          if(isCurrent){
-            chipsHtml += `<span class="coll-film-chip chip-current">Viewing Now</span>`;
-          }
-          if(logged){
-            const rKey = getEntryRatingKey(logged);
-            const rLabel = rKey ? (RATING_LABELS[rKey] || 'Logged') : (isRewatchedEntry(logged) ? 'Rewatched' : 'Logged');
-            const rCls = rKey ? `r-${rKey}` : 'is-unrated';
-            chipsHtml += `<span class="coll-film-rating ${rCls}">${rLabel}</span>`;
-          } else if(inWL){
-            chipsHtml += `<span class="coll-film-chip chip-wl">Watchlist</span>`;
-          } else if(isUnreleased){
-            chipsHtml += `<span class="coll-film-chip chip-soon">Upcoming</span>`;
-          }
-
-          if(p.vote_average && p.vote_average > 0){
-            chipsHtml += `
-              <span class="coll-rating-row" title="TMDB Rating: ${p.vote_average.toFixed(1)}/10">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                ${p.vote_average.toFixed(1)}
-              </span>
-            `;
-          }
-
-          const dotCls = isCurrent ? 'is-current' : (isUnreleased ? 'is-unreleased' : '');
-
-          return `
-            <div class="coll-film-row">
-              <div class="coll-film-node">
-                <div class="coll-film-node-badge ${dotCls}">#${idx + 1}</div>
-                <div class="coll-film-node-line"></div>
-              </div>
-              <div class="coll-film-card ${isCurrent ? 'is-current' : ''}">
-                <div class="coll-film-poster-wrap" style="cursor:pointer" onclick="selectCollectionMovie(${pId}, '${pSafeTitle}', '${pPoster}', '${pYear}')">
-                  ${renderPosterHtml(pPoster, pTitle, 'movie', 'coll-film-poster', 'coll-film-poster-ph')}
-                  ${isCurrent ? `<div class="coll-film-now-badge">NOW</div>` : ''}
-                </div>
-                <div class="coll-film-meta">
-                  <div class="coll-film-title" style="cursor:pointer" onclick="selectCollectionMovie(${pId}, '${pSafeTitle}', '${pPoster}', '${pYear}')">${pTitle}</div>
-                  <div class="coll-film-release-date">${pDate}</div>
-                  ${p.overview ? `<div class="coll-film-overview">${p.overview}</div>` : ''}
-                  <div class="coll-film-chips">${chipsHtml}</div>
-                  ${!logged ? `
-                    <div class="coll-film-actions">
-                      <button class="coll-action-log-btn" onclick="event.stopPropagation(); logMovieFromCollection(${pId}, '${pSafeTitle}', '${pPoster}', '${pYear}', ${collectionId})">
-                        Log it
-                      </button>
-                      <button class="coll-action-wl-btn ${inWL ? 'in-wl' : ''}" onclick="event.stopPropagation(); toggleMovieWLFromCollection(${pId}, '${pSafeTitle}', '${pPoster}', '${pYear}', '${p.release_date||''}')">
-                        ${inWL ? 'In Watchlist' : '+ Watchlist'}
-                      </button>
-                    </div>
-                  ` : ''}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-
-    if(content) content.innerHTML = timelineHtml;
+    renderCollectionTimelineContent();
 
   } catch(e) {
     console.error('Failed to load collection details:', e);
@@ -16675,6 +17486,698 @@ function syncDeepSectionDividers(){
   secs.forEach((s, idx) => {
     s.classList.toggle('has-top-divider', idx > 0);
   });
+}
+
+// ── CAST / PERSON INFO CARD ──────────────────────────────
+const PERSON_CACHE = new Map();
+let _activePersonId = null;
+let _activePersonContext = null;
+let _activePersonCreditsAll = [];
+let _activePersonCreditsVisible = [];
+let _activePersonCreditsFilter = 'all';
+let _activePersonSocials = [];
+
+function escapeHtmlStr(str){
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function cleanSocialHandle(val){
+  return String(val || '').trim().replace(/^@+/, '').replace(/^\/+|\/+$/g, '');
+}
+
+function formatPersonDate(dateStr){
+  if(!dateStr) return '';
+  const parts = String(dateStr).split('-');
+  if(parts.length === 3){
+    const y = Number(parts[0]);
+    const m = Number(parts[1]);
+    const d = Number(parts[2]);
+    if(y && m && d){
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+  }
+  return String(dateStr);
+}
+
+function calcPersonAge(birthStr, deathStr){
+  if(!birthStr) return null;
+  const b = String(birthStr).split('-').map(Number);
+  if(b.length < 3 || !b[0] || !b[1] || !b[2]) return null;
+  let endY, endM, endD;
+  if(deathStr){
+    const d = String(deathStr).split('-').map(Number);
+    if(d.length < 3 || !d[0]) return null;
+    endY = d[0]; endM = d[1]; endD = d[2];
+  } else {
+    const now = new Date();
+    endY = now.getFullYear(); endM = now.getMonth() + 1; endD = now.getDate();
+  }
+  let age = endY - b[0];
+  if(endM < b[1] || (endM === b[1] && endD < b[2])) age--;
+  return age >= 0 && age < 135 ? age : null;
+}
+
+function syncPersonSectionDividers(){
+  const secs = [...document.querySelectorAll('#personContentContainer > .deep-sec')].filter(s => s.style.display !== 'none');
+  secs.forEach((s, idx) => {
+    s.classList.toggle('has-top-divider', idx > 0);
+  });
+}
+
+function openCastMember(idx){
+  const actor = _activeDeepCastList && _activeDeepCastList[idx];
+  if(!actor) return;
+  openPersonCard(actor, _activeDeepCastContext);
+}
+
+function closePersonCard(){
+  const overlay = document.getElementById('personOverlay');
+  if(overlay){
+    overlay.classList.remove('show');
+    setTimeout(() => {
+      if(!overlay.classList.contains('show')){
+        overlay.style.display = 'none';
+      }
+    }, 280);
+  }
+  _activePersonId = null;
+  _activePersonContext = null;
+  _activePersonCreditsAll = [];
+  _activePersonCreditsVisible = [];
+  _activePersonSocials = [];
+
+  const deepVisible = isOverlayVisible('deepOverlay', 'either');
+  syncSystemBarColor(deepVisible ? '#191C20' : '#111318');
+  if(deepVisible && _activeDeepItem?.title){
+    const yr = _activeDeepItem.year ? ` (${_activeDeepItem.year})` : '';
+    updateDocTitle(`${_activeDeepItem.title}${yr}`);
+  } else {
+    updateDocTitle();
+  }
+}
+
+function applyPersonHeroCover(portraitUrl){
+  const heroBd = document.getElementById('personBackdrop');
+  const heroBdPh = document.getElementById('personBackdropPh');
+  if(!heroBd) return;
+  heroBd.style.transform = '';
+  heroBd.style.opacity = '';
+  if(portraitUrl){
+    heroBd.src = portraitUrl;
+    heroBd.style.display = 'block';
+    if(heroBdPh) heroBdPh.style.display = 'none';
+    heroBd.onerror = () => {
+      heroBd.style.display = 'none';
+      if(heroBdPh) heroBdPh.style.display = 'block';
+    };
+  } else {
+    heroBd.style.display = 'none';
+    if(heroBdPh) heroBdPh.style.display = 'block';
+  }
+}
+
+async function openPersonCard(personItem, context){
+  if(!personItem) return;
+  const personId = validMediaId(personItem.id || personItem.personId || personItem.tmdbId);
+  const name = personItem.name || personItem.title || 'Cast Member';
+  const charRole = personItem.character || (personItem.roles && personItem.roles[0] ? personItem.roles[0].character : '') || '';
+  const enrichedItem = Object.assign({}, personItem, { id: personId, name, character: charRole });
+
+  _activePersonId = personId || name;
+  _activePersonContext = context || null;
+  _activePersonCreditsFilter = 'all';
+
+  syncSystemBarColor('#191C20');
+  updateDocTitle(name);
+
+  const overlay = document.getElementById('personOverlay');
+  const scrollBody = document.getElementById('personScrollBody');
+  const skeletonContainer = document.getElementById('personSkeletonContainer');
+  const contentContainer = document.getElementById('personContentContainer');
+
+  if(scrollBody){
+    scrollBody.scrollTop = 0;
+    if(!scrollBody._hasParallax){
+      scrollBody._hasParallax = true;
+      scrollBody.addEventListener('scroll', () => {
+        const st = scrollBody.scrollTop;
+        const bd = document.getElementById('personBackdrop');
+        if(bd && st >= 0 && st < 300){
+          bd.style.transform = `translate3d(0, ${st * 0.32}px, 0) scale(${1.22 + st * 0.0003})`;
+          bd.style.opacity = String(Math.max(0.15, 1 - st / 280));
+        }
+      }, { passive: true });
+    }
+  }
+  const initialPortrait = personItem.profile_path
+    ? `https://image.tmdb.org/t/p/w342${personItem.profile_path}`
+    : (personItem.poster || '');
+  applyPersonHeroCover(initialPortrait);
+
+  document.getElementById('personName').textContent = name;
+  const ctxSub = document.getElementById('personContextSub');
+  if(ctxSub){
+    if(context?.title && charRole){
+      ctxSub.textContent = `${context.title} · as ${charRole}`;
+      ctxSub.style.display = 'block';
+    } else if(charRole){
+      ctxSub.textContent = `as ${charRole}`;
+      ctxSub.style.display = 'block';
+    } else {
+      ctxSub.style.display = 'none';
+    }
+  }
+
+  const deptChip = document.getElementById('personDeptChip');
+  if(deptChip){
+    if(personItem.known_for_department){
+      deptChip.textContent = personItem.known_for_department;
+      deptChip.style.display = 'inline-flex';
+    } else {
+      deptChip.style.display = 'none';
+    }
+  }
+  const ageChip = document.getElementById('personAgeChip');
+  if(ageChip) ageChip.style.display = 'none';
+  const countChip = document.getElementById('personCreditsCountChip');
+  if(countChip) countChip.style.display = 'none';
+
+  const posterEl = document.getElementById('personPoster');
+  const posterPh = document.getElementById('personPosterPh');
+  if(initialPortrait){
+    posterEl.src = initialPortrait;
+    posterEl.style.display = 'block';
+    posterPh.style.display = 'none';
+    posterEl.onerror = () => {
+      posterEl.style.display = 'none';
+      posterPh.style.display = 'flex';
+    };
+  } else {
+    posterEl.style.display = 'none';
+    posterPh.style.display = 'flex';
+  }
+
+  if(skeletonContainer) skeletonContainer.style.display = 'block';
+  if(contentContainer) contentContainer.style.display = 'none';
+
+  if(overlay){
+    overlay.style.display = 'flex';
+    requestAnimationFrame(() => overlay.classList.add('show'));
+  }
+
+  if(!personId){
+    if(skeletonContainer) skeletonContainer.style.display = 'none';
+    if(contentContainer) contentContainer.style.display = 'block';
+    renderPersonCardFallback(enrichedItem, context);
+    return;
+  }
+
+  const cacheKey = `person:id:${personId}`;
+  if(PERSON_CACHE.has(cacheKey)){
+    renderPersonCard(PERSON_CACHE.get(cacheKey), enrichedItem, context);
+    if(skeletonContainer) skeletonContainer.style.display = 'none';
+    if(contentContainer) contentContainer.style.display = 'block';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/person/${personId}?append_to_response=combined_credits,external_ids,images`);
+    const data = res.ok ? await res.json() : null;
+    if(_activePersonId !== personId) return;
+    if(data && data.id && data.success !== false){
+      PERSON_CACHE.set(cacheKey, data);
+      renderPersonCard(data, enrichedItem, context);
+    } else {
+      renderPersonCardFallback(enrichedItem, context);
+    }
+  } catch(e){
+    console.warn('Failed to fetch person details:', e);
+    if(_activePersonId !== personId) return;
+    renderPersonCardFallback(enrichedItem, context);
+  } finally {
+    if(_activePersonId === personId){
+      if(skeletonContainer) skeletonContainer.style.display = 'none';
+      if(contentContainer) contentContainer.style.display = 'block';
+    }
+  }
+}
+
+function buildPersonSocialLinks(data){
+  const ext = data.external_ids || {};
+  const links = [];
+
+  if(ext.instagram_id){
+    const h = cleanSocialHandle(ext.instagram_id);
+    if(h){
+      links.push({
+        name: 'Instagram',
+        url: `https://www.instagram.com/${encodeURIComponent(h)}/`,
+        icon: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>'
+      });
+    }
+  }
+
+  if(ext.twitter_id){
+    const h = cleanSocialHandle(ext.twitter_id);
+    if(h){
+      links.push({
+        name: 'X',
+        url: `https://x.com/${encodeURIComponent(h)}`,
+        icon: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>'
+      });
+    }
+  }
+
+  if(ext.tiktok_id){
+    const h = cleanSocialHandle(ext.tiktok_id);
+    if(h){
+      links.push({
+        name: 'TikTok',
+        url: `https://www.tiktok.com/@${encodeURIComponent(h)}`,
+        icon: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>'
+      });
+    }
+  }
+
+  if(ext.youtube_id){
+    const raw = String(ext.youtube_id || '').trim().replace(/^\/+|\/+$/g, '');
+    if(raw){
+      const ytUrl = /^UC[\w-]{10,}$/i.test(raw)
+        ? `https://www.youtube.com/channel/${encodeURIComponent(raw)}`
+        : (raw.startsWith('@')
+          ? `https://www.youtube.com/${encodeURIComponent(raw)}`
+          : `https://www.youtube.com/@${encodeURIComponent(raw)}`);
+      links.push({
+        name: 'YouTube',
+        url: ytUrl,
+        icon: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>'
+      });
+    }
+  }
+
+  if(ext.facebook_id){
+    const h = cleanSocialHandle(ext.facebook_id);
+    if(h){
+      links.push({
+        name: 'Facebook',
+        url: `https://www.facebook.com/${encodeURIComponent(h)}`,
+        icon: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>'
+      });
+    }
+  }
+
+  const imdbId = String(data.imdb_id || ext.imdb_id || '').trim();
+  if(imdbId){
+    links.push({
+      name: 'IMDb',
+      url: `https://www.imdb.com/name/${encodeURIComponent(imdbId)}/`,
+      icon: '<svg viewBox="0 0 24 24" width="13" height="13" fill="rgba(255,255,255,0.88)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>'
+    });
+  }
+
+  if(data.homepage && /^https?:\/\//i.test(String(data.homepage).trim())){
+    links.push({
+      name: 'Official Site',
+      url: String(data.homepage).trim(),
+      icon: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>'
+    });
+  }
+
+  const googleQuery = String(data.name || data.title || '').trim();
+  if(googleQuery){
+    links.push({
+      name: 'Google',
+      url: `https://www.google.com/search?q=${encodeURIComponent(googleQuery)}`,
+      googleQuery,
+      icon: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>'
+    });
+  }
+
+  return links;
+}
+
+function renderPersonSocialsSection(links){
+  const socialsSec = document.getElementById('personSocialsSec');
+  const socialsList = document.getElementById('personSocialsList');
+  _activePersonSocials = Array.isArray(links) ? links : [];
+  if(_activePersonSocials.length && socialsList && socialsSec){
+    const extSvg = '<svg class="person-social-ext" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
+    socialsList.innerHTML = _activePersonSocials.map((s, idx) => `
+      <button type="button" class="person-social-btn" onclick="openPersonSocial(${idx})" aria-label="${s.googleQuery ? `Search ${escapeHtmlStr(s.googleQuery)} on Google` : `Open ${escapeHtmlStr(s.name)}`}">
+        ${s.icon}
+        <span>${escapeHtmlStr(s.name)}</span>
+        ${extSvg}
+      </button>
+    `).join('');
+    socialsSec.style.display = 'block';
+  } else if(socialsSec){
+    socialsSec.style.display = 'none';
+  }
+}
+
+function openPersonSocial(idx){
+  const item = _activePersonSocials && _activePersonSocials[idx];
+  if(!item) return;
+  if(item.googleQuery){
+    openGoogleSearch(item.googleQuery);
+    return;
+  }
+  if(!item.url) return;
+  openExternalUrl(item.url);
+}
+
+function togglePersonBioExpand(){
+  const bioEl = document.getElementById('personBioText');
+  const toggleBtn = document.getElementById('personBioToggle');
+  if(!bioEl || !toggleBtn) return;
+  const isClamped = bioEl.classList.contains('clamped');
+  bioEl.classList.toggle('clamped', !isClamped);
+  toggleBtn.textContent = isClamped ? 'Show less' : 'Read more';
+}
+
+function setPersonCreditsFilter(typeFilter){
+  _activePersonCreditsFilter = typeFilter || 'all';
+  document.querySelectorAll('#personCreditsFilters .person-filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === _activePersonCreditsFilter);
+  });
+  renderPersonCredits(_activePersonCreditsFilter);
+}
+
+function renderPersonCredits(typeFilter){
+  const creditsRow = document.getElementById('personCreditsRow');
+  const creditsHdr = document.getElementById('personCreditsHdr');
+  if(!creditsRow) return;
+
+  const filter = typeFilter || _activePersonCreditsFilter || 'all';
+  const filtered = _activePersonCreditsAll.filter(c => {
+    if(filter === 'movie') return c.mediaType === 'movie';
+    if(filter === 'series') return c.mediaType === 'series';
+    return true;
+  });
+
+  _activePersonCreditsVisible = filtered.slice(0, 30);
+  if(creditsHdr){
+    creditsHdr.textContent = `Filmography · ${filtered.length}`;
+  }
+
+  if(!_activePersonCreditsVisible.length){
+    creditsRow.innerHTML = `<div style="font-size:12px;color:var(--text3);padding:6px 2px">No matching titles found.</div>`;
+    return;
+  }
+
+  const allData = (typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || []);
+  const readonly = document.body.classList.contains('readonly');
+  const allWL = readonly ? getPubWatchlist(_pubActiveUid || PUBLIC_UID) : (getWL() || []);
+
+  creditsRow.innerHTML = _activePersonCreditsVisible.map((c, idx) => {
+    const posterHtml = c.poster
+      ? `<img class="person-credit-poster" src="${c.poster}" loading="lazy" alt="${escapeHtmlStr(c.title)}">`
+      : `<div class="person-credit-poster-ph">${getMediaSvgIcon(c.mediaType)}<span>${escapeHtmlStr(c.title)}</span></div>`;
+
+    const cClean = cleanTitle(c.title);
+    const isLogged = allData.some(e => e.type === c.mediaType && ((e.tmdbId && Number(e.tmdbId) === c.id) || cleanTitle(e.title || '') === cClean));
+    const isWL = !isLogged && allWL.some(e => e.type === c.mediaType && ((e.tmdbId && Number(e.tmdbId) === c.id) || cleanTitle(e.title || '') === cClean));
+    const badgeHtml = isLogged
+      ? `<span class="person-credit-badge logged">Logged</span>`
+      : (isWL ? `<span class="person-credit-badge">Watchlist</span>` : '');
+
+    const subText = [c.year, c.role].filter(Boolean).join(' · ') || (c.mediaType === 'series' ? 'Series' : 'Film');
+    return `
+      <div class="person-credit-card" role="button" tabindex="0" onclick="openCreditFromPerson(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCreditFromPerson(${idx});}">
+        <div class="person-credit-poster-wrap">
+          ${posterHtml}
+          ${badgeHtml}
+        </div>
+        <div class="person-credit-title">${escapeHtmlStr(c.title)}</div>
+        <div class="person-credit-sub">${escapeHtmlStr(subText)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openCreditFromPerson(idx){
+  const credit = _activePersonCreditsVisible && _activePersonCreditsVisible[idx];
+  if(!credit) return;
+  closePersonCard();
+  setTimeout(() => {
+    openDeepCard({
+      id: credit.id,
+      tmdbId: credit.id,
+      type: credit.mediaType,
+      title: credit.title,
+      year: credit.year,
+      poster: credit.poster || ''
+    });
+  }, 120);
+}
+
+function renderPersonCard(data, initialPerson, context){
+  const name = data.name || initialPerson?.name || 'Unknown';
+  document.getElementById('personName').textContent = name;
+  updateDocTitle(name);
+
+  // Hero Portrait
+  const posterEl = document.getElementById('personPoster');
+  const posterPh = document.getElementById('personPosterPh');
+  const portraitUrl = data.profile_path
+    ? `https://image.tmdb.org/t/p/w342${data.profile_path}`
+    : (initialPerson?.profile_path ? `https://image.tmdb.org/t/p/w342${initialPerson.profile_path}` : '');
+  if(portraitUrl){
+    posterEl.src = portraitUrl;
+    posterEl.style.display = 'block';
+    posterPh.style.display = 'none';
+    posterEl.onerror = () => {
+      posterEl.style.display = 'none';
+      posterPh.style.display = 'flex';
+    };
+  } else {
+    posterEl.style.display = 'none';
+    posterPh.style.display = 'flex';
+  }
+
+  // Context Subtitle
+  const charRole = initialPerson?.character || '';
+  const ctxSub = document.getElementById('personContextSub');
+  if(ctxSub){
+    if(context?.title && charRole){
+      ctxSub.textContent = `${context.title} · as ${charRole}`;
+      ctxSub.style.display = 'block';
+    } else if(charRole){
+      ctxSub.textContent = `as ${charRole}`;
+      ctxSub.style.display = 'block';
+    } else {
+      ctxSub.style.display = 'none';
+    }
+  }
+
+  // Prepare Deduplicated Combined Credits
+  const rawCast = Array.isArray(data.combined_credits?.cast) ? data.combined_credits.cast : [];
+  const rawCrew = Array.isArray(data.combined_credits?.crew) ? data.combined_credits.crew : [];
+  const seenCredits = new Map();
+
+  rawCast.forEach(item => {
+    if(!item || !item.id || (item.media_type !== 'movie' && item.media_type !== 'tv')) return;
+    const mType = item.media_type === 'tv' ? 'series' : 'movie';
+    const key = `${mType}:${item.id}`;
+    if(seenCredits.has(key)) return;
+    const releaseStr = item.release_date || item.first_air_date || '';
+    seenCredits.set(key, {
+      id: Number(item.id),
+      mediaType: mType,
+      title: item.title || item.name || 'Untitled',
+      poster: item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '',
+      backdropPath: item.backdrop_path || '',
+      year: releaseStr ? releaseStr.slice(0, 4) : '',
+      role: item.character || '',
+      score: Number(item.vote_count || 0) * 1.5 + Number(item.popularity || 0) * 2 + (item.poster_path ? 40 : 0)
+    });
+  });
+
+  rawCrew.forEach(item => {
+    if(!item || !item.id || (item.media_type !== 'movie' && item.media_type !== 'tv')) return;
+    const mType = item.media_type === 'tv' ? 'series' : 'movie';
+    const key = `${mType}:${item.id}`;
+    if(seenCredits.has(key)) return;
+    const releaseStr = item.release_date || item.first_air_date || '';
+    seenCredits.set(key, {
+      id: Number(item.id),
+      mediaType: mType,
+      title: item.title || item.name || 'Untitled',
+      poster: item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '',
+      backdropPath: item.backdrop_path || '',
+      year: releaseStr ? releaseStr.slice(0, 4) : '',
+      role: item.job || item.department || '',
+      score: Number(item.vote_count || 0) * 1.2 + Number(item.popularity || 0) * 1.5 + (item.poster_path ? 30 : 0)
+    });
+  });
+
+  _activePersonCreditsAll = [...seenCredits.values()].sort((a, b) => b.score - a.score);
+
+  // Hero Wide Cover: person-accurate ambient portrait wash (or sleek dark studio fallback)
+  applyPersonHeroCover(portraitUrl);
+
+  // Hero Chips
+  const deptChip = document.getElementById('personDeptChip');
+  if(deptChip){
+    const dept = data.known_for_department || initialPerson?.known_for_department || '';
+    if(dept){
+      deptChip.textContent = dept;
+      deptChip.style.display = 'inline-flex';
+    } else {
+      deptChip.style.display = 'none';
+    }
+  }
+
+  const ageChip = document.getElementById('personAgeChip');
+  const ageVal = calcPersonAge(data.birthday, data.deathday);
+  if(ageChip){
+    if(ageVal !== null){
+      ageChip.textContent = data.deathday
+        ? `${String(data.birthday).slice(0, 4)}–${String(data.deathday).slice(0, 4)} (${ageVal})`
+        : `Age ${ageVal}`;
+      ageChip.style.display = 'inline-flex';
+    } else if(data.birthday){
+      ageChip.textContent = `Born ${String(data.birthday).slice(0, 4)}`;
+      ageChip.style.display = 'inline-flex';
+    } else {
+      ageChip.style.display = 'none';
+    }
+  }
+
+  const countChip = document.getElementById('personCreditsCountChip');
+  if(countChip){
+    if(_activePersonCreditsAll.length){
+      countChip.textContent = `${_activePersonCreditsAll.length} Credits`;
+      countChip.style.display = 'inline-flex';
+    } else {
+      countChip.style.display = 'none';
+    }
+  }
+
+  // 1. Socials & Links
+  renderPersonSocialsSection(buildPersonSocialLinks(Object.assign({}, data, { name })));
+
+  // 2. Biography
+  const bioSec = document.getElementById('personBioSec');
+  const bioTextEl = document.getElementById('personBioText');
+  const bioToggleBtn = document.getElementById('personBioToggle');
+  const bioStr = (data.biography || '').trim();
+  if(bioStr && bioTextEl && bioSec){
+    bioTextEl.innerHTML = escapeHtmlStr(bioStr).replace(/\n+/g, '<br><br>');
+    const shouldClamp = bioStr.length > 260 || (bioStr.match(/\n/g) || []).length >= 3;
+    bioTextEl.classList.toggle('clamped', shouldClamp);
+    if(bioToggleBtn){
+      bioToggleBtn.style.display = shouldClamp ? 'inline-flex' : 'none';
+      bioToggleBtn.textContent = 'Read more';
+    }
+    bioSec.style.display = 'block';
+  } else if(bioSec){
+    bioSec.style.display = 'none';
+  }
+
+  // 3. Personal Details
+  const detailsSec = document.getElementById('personDetailsSec');
+  const detailsGrid = document.getElementById('personDetailsGrid');
+  const kvItems = [];
+  if(data.known_for_department) kvItems.push(['Known For', data.known_for_department]);
+  if(data.birthday){
+    const bornLabel = formatPersonDate(data.birthday) + (!data.deathday && ageVal !== null ? ` (${ageVal})` : '');
+    kvItems.push(['Born', bornLabel]);
+  }
+  if(data.deathday){
+    const diedLabel = formatPersonDate(data.deathday) + (ageVal !== null ? ` (Age ${ageVal})` : '');
+    kvItems.push(['Died', diedLabel]);
+  }
+  if(data.place_of_birth) kvItems.push(['Birthplace', data.place_of_birth]);
+  if(context?.title && charRole) kvItems.push([`In ${context.title}`, charRole]);
+  const aliases = Array.isArray(data.also_known_as) ? data.also_known_as.filter(Boolean).slice(0, 2) : [];
+  if(aliases.length) kvItems.push(['Also Known As', aliases.join(', ')]);
+
+  if(kvItems.length && detailsGrid && detailsSec){
+    detailsGrid.innerHTML = kvItems.map(([lbl, val]) => `
+      <div class="deep-kv-item">
+        <div class="deep-kv-lbl">${escapeHtmlStr(lbl)}</div>
+        <div class="deep-kv-val">${escapeHtmlStr(val)}</div>
+      </div>
+    `).join('');
+    detailsSec.style.display = 'block';
+  } else if(detailsSec){
+    detailsSec.style.display = 'none';
+  }
+
+  // 4. Filmography / Known For
+  const creditsSec = document.getElementById('personCreditsSec');
+  const filtersWrap = document.getElementById('personCreditsFilters');
+  if(_activePersonCreditsAll.length && creditsSec){
+    const hasMovies = _activePersonCreditsAll.some(c => c.mediaType === 'movie');
+    const hasSeries = _activePersonCreditsAll.some(c => c.mediaType === 'series');
+    if(filtersWrap) filtersWrap.style.display = (hasMovies && hasSeries) ? 'inline-flex' : 'none';
+    setPersonCreditsFilter('all');
+    creditsSec.style.display = 'block';
+  } else if(creditsSec){
+    creditsSec.style.display = 'none';
+  }
+
+  // 5. Portraits Gallery
+  const imagesSec = document.getElementById('personImagesSec');
+  const imagesRow = document.getElementById('personImagesRow');
+  const rawProfiles = Array.isArray(data.images?.profiles) ? data.images.profiles : [];
+  const uniquePaths = [...new Set(rawProfiles.map(p => p?.file_path).filter(Boolean))].slice(0, 12);
+  if(uniquePaths.length > 1 && imagesRow && imagesSec){
+    imagesRow.innerHTML = uniquePaths.map(path => `
+      <div class="person-photo-item">
+        <img src="https://image.tmdb.org/t/p/w185${path}" loading="lazy" alt="${escapeHtmlStr(name)}">
+      </div>
+    `).join('');
+    imagesSec.style.display = 'block';
+  } else if(imagesSec){
+    imagesSec.style.display = 'none';
+  }
+
+  syncPersonSectionDividers();
+}
+
+function renderPersonCardFallback(initialPerson, context){
+  const name = initialPerson?.name || 'Cast Member';
+  document.getElementById('personName').textContent = name;
+  renderPersonSocialsSection(buildPersonSocialLinks({ name }));
+  document.getElementById('personCreditsSec').style.display = 'none';
+  document.getElementById('personImagesSec').style.display = 'none';
+
+  const bioSec = document.getElementById('personBioSec');
+  const bioTextEl = document.getElementById('personBioText');
+  const bioToggleBtn = document.getElementById('personBioToggle');
+  if(bioTextEl && bioSec){
+    bioTextEl.textContent = 'Detailed biography and social links are currently unavailable for this cast member.';
+    bioTextEl.classList.remove('clamped');
+    if(bioToggleBtn) bioToggleBtn.style.display = 'none';
+    bioSec.style.display = 'block';
+  }
+
+  const detailsSec = document.getElementById('personDetailsSec');
+  const detailsGrid = document.getElementById('personDetailsGrid');
+  const kvItems = [];
+  if(initialPerson?.known_for_department) kvItems.push(['Known For', initialPerson.known_for_department]);
+  if(context?.title && initialPerson?.character) kvItems.push([`In ${context.title}`, initialPerson.character]);
+  if(kvItems.length && detailsGrid && detailsSec){
+    detailsGrid.innerHTML = kvItems.map(([lbl, val]) => `
+      <div class="deep-kv-item">
+        <div class="deep-kv-lbl">${escapeHtmlStr(lbl)}</div>
+        <div class="deep-kv-val">${escapeHtmlStr(val)}</div>
+      </div>
+    `).join('');
+    detailsSec.style.display = 'block';
+  } else if(detailsSec){
+    detailsSec.style.display = 'none';
+  }
+
+  syncPersonSectionDividers();
 }
 
 function jumpToDeepEntry(targetId, fromRewatchId = null){
@@ -16889,7 +18392,7 @@ async function quickAddDeepToWL(title, type, year, poster){
     const igdbId = type === 'game' ? (validMediaId(_activeDeepItem?.igdbId) || validMediaId(data.id) || validMediaId(_activeDeepItem?.id)) : null;
     const genre = _activeDeepItem?.genre || (Array.isArray(data.genres) ? data.genres.slice(0, 2).map(g => g.name).filter(Boolean).join(', ') : '');
     const releaseDate = _activeDeepItem?.releaseDate || data.release_date || data.first_air_date || data.released || '';
-    wl.unshift({ title, type, year, poster, genre, releaseDate, tmdbId, igdbId });
+    wl.push({ title, type, year, poster, genre, releaseDate, tmdbId, igdbId });
     saveWL(wl);
     if(currentUser) await fsSaveWL(wl);
     renderWL();
@@ -17155,6 +18658,11 @@ document.getElementById('deepOverlay')?.addEventListener('click', (e) => {
   if(e.target === document.getElementById('deepOverlay')) closeDeepCard();
 });
 
+document.getElementById('personClose')?.addEventListener('click', closePersonCard);
+document.getElementById('personOverlay')?.addEventListener('click', (e) => {
+  if(e.target === document.getElementById('personOverlay')) closePersonCard();
+});
+
 document.getElementById('toolbarSearchBtn')?.addEventListener('click', openDiarySearch);
 document.getElementById('diarySearchCancelBtn')?.addEventListener('click', closeDiarySearch);
 document.getElementById('diarySearchClearBtn')?.addEventListener('click', () => {
@@ -17187,6 +18695,18 @@ document.addEventListener('keydown', (e) => {
     const collOverlay = document.getElementById('collOverlay');
     if (collOverlay && collOverlay.classList.contains('show')) {
       closeCollectionOverlay();
+      e.stopPropagation();
+      return;
+    }
+    const personOverlay = document.getElementById('personOverlay');
+    if (personOverlay && personOverlay.classList.contains('show')) {
+      closePersonCard();
+      e.stopPropagation();
+      return;
+    }
+    const deepOverlay = document.getElementById('deepOverlay');
+    if (deepOverlay && deepOverlay.classList.contains('show')) {
+      closeDeepCard();
       e.stopPropagation();
     }
   }
@@ -17258,6 +18778,20 @@ window.openPublicGetStarted = openPublicGetStarted;
 window.handlePubBrandClick = handlePubBrandClick;
 window.toggleActiveCollectionWL = toggleActiveCollectionWL;
 window.toggleCollectionWL = toggleCollectionWL;
+window.removeMovieFromCollection = removeMovieFromCollection;
+window.restoreMovieToCollection = restoreMovieToCollection;
+window.restoreAllCollectionMovies = restoreAllCollectionMovies;
+window.toggleCollectionExcludedDrawer = toggleCollectionExcludedDrawer;
+window.openCastMember   = openCastMember;
+window.openPersonCard   = openPersonCard;
+window.closePersonCard  = closePersonCard;
+window.openPersonSocial = openPersonSocial;
+window.setPersonCreditsFilter = setPersonCreditsFilter;
+window.openCreditFromPerson = openCreditFromPerson;
+window.togglePersonBioExpand = togglePersonBioExpand;
+window.openExternalUrl  = openExternalUrl;
+window.openGoogleSearch = openGoogleSearch;
+window.searchActiveDeepInGoogle = searchActiveDeepInGoogle;
 window.isCollectionInWL = isCollectionInWL;
 window.logMovieFromCollection = logMovieFromCollection;
 window.toggleMovieWLFromCollection = toggleMovieWLFromCollection;

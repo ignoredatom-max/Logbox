@@ -228,6 +228,23 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // Handle person route — try direct TMDB with full append, otherwise fall through to upstream proxy
+    const personMatch = pathname.match(/^\/api\/person\/(\d+)$/);
+    if (personMatch) {
+      try {
+        const tmdbData = await fetchTmdbDirect(`/person/${personMatch[1]}`, {
+          append_to_response: 'combined_credits,external_ids,images'
+        });
+        if (tmdbData) {
+          res.writeHead(200);
+          res.end(JSON.stringify(tmdbData));
+          return;
+        }
+      } catch (e) {
+        // fall through to upstream proxy
+      }
+    }
+
     try {
       const upstreamUrl = `${UPSTREAM_PROXY}${req.url}`;
       const upstreamRes = await fetch(upstreamUrl, {

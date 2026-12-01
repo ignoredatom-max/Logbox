@@ -1,7 +1,9 @@
 package com.atomyn.logger;
 
+import android.app.SearchManager;
 import android.content.ComponentCallbacks2;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -11,6 +13,7 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.hardware.display.DisplayManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -122,6 +125,8 @@ public class MainActivity extends BridgeActivity {
             }
             webView.setBackgroundColor(appBgColor);
             webView.setLayerType(View.LAYER_TYPE_NONE, null);
+            webView.setVerticalScrollBarEnabled(false);
+            webView.setHorizontalScrollBarEnabled(false);
             WebSettings settings = webView.getSettings();
             if (settings != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 settings.setOffscreenPreRaster(true);
@@ -490,6 +495,64 @@ public class MainActivity extends BridgeActivity {
                     @JavascriptInterface
                     public void setStatusBarColor(String hexColor) {
                         runOnUiThread(() -> applyStatusBarColor(hexColor));
+                    }
+
+                    @JavascriptInterface
+                    public boolean openExternalUrl(String url) {
+                        if (url == null) {
+                            return false;
+                        }
+                        final String trimmed = url.trim();
+                        if (!trimmed.startsWith("https://") && !trimmed.startsWith("http://")) {
+                            return false;
+                        }
+                        runOnUiThread(() -> {
+                            try {
+                                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(trimmed));
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(intent);
+                            } catch (Throwable ignored) {
+                            }
+                        });
+                        return true;
+                    }
+
+                    @JavascriptInterface
+                    public boolean openGoogleSearch(String query) {
+                        final String trimmed = (query == null) ? "" : query.trim();
+                        if (trimmed.isEmpty()) {
+                            return false;
+                        }
+                        runOnUiThread(() -> {
+                            final String searchUrl = "https://www.google.com/search?q=" + Uri.encode(trimmed);
+                            // 1. Direct native Google App Web Search intent
+                            try {
+                                Intent googleIntent = new Intent(Intent.ACTION_WEB_SEARCH);
+                                googleIntent.putExtra(SearchManager.QUERY, trimmed);
+                                googleIntent.setPackage("com.google.android.googlequicksearchbox");
+                                googleIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(googleIntent);
+                                return;
+                            } catch (Throwable ignored) {
+                            }
+                            // 2. Fallback to Google App VIEW intent for Search URL
+                            try {
+                                Intent googleView = new Intent(Intent.ACTION_VIEW, Uri.parse(searchUrl));
+                                googleView.setPackage("com.google.android.googlequicksearchbox");
+                                googleView.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(googleView);
+                                return;
+                            } catch (Throwable ignored) {
+                            }
+                            // 3. Final fallback to default browser / system handler
+                            try {
+                                Intent fallbackIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(searchUrl));
+                                fallbackIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(fallbackIntent);
+                            } catch (Throwable ignored) {
+                            }
+                        });
+                        return true;
                     }
                 }, "LoggerNativeBridge");
             }

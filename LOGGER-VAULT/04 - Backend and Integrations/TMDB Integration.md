@@ -17,6 +17,7 @@ Provides movie and television search, cast/crew credits, runtimes, seasons, watc
 - `/api/movie/collection/:id`: Complete franchise film timeline *(MUST be registered before `/api/movie/:id` in `worker/src/index.js`)*.
 - `/api/movie/:id`: Movie details, `credits`, `release_dates` (for regional certifications), `recommendations` / `similar`.
 - `/api/tv/:id`: TV details, `credits`, `content_ratings`, seasons.
+- `/api/person/:id`: Cast/person profile, `combined_credits` (movie/TV credits), `external_ids` (`instagram_id`, `twitter_id`, `tiktok_id`, `youtube_id`, `facebook_id`, `imdb_id`), and `images` (portraits).
 - `/api/image?path=...&size=...[&notaint=1]`: Edge proxy to `https://image.tmdb.org/t/p/:size/:path` bypassing ISP DNS blocks; `notaint=1` adds CORS response headers for offscreen Canvas snapshots (`shareMovieWall()`, `openShareCard()`).
 
 ---

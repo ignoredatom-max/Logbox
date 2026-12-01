@@ -36,7 +36,17 @@
         </provider>
     </application>
 
-    <!-- Permissions -->
-
+    <!-- Permissions & Android 11+ Package Visibility -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <queries>
+        <package android:name="com.google.android.googlequicksearchbox" />
+        <intent>
+            <action android:name="android.intent.action.WEB_SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 </manifest>

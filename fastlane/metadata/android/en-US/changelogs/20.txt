@@ -1,0 +1,5 @@
+- Added Cast Member Info Cards (biography, age, personal details, native social links, filterable clickable filmography, portrait gallery)
+- Added 1-click Google Search button on Movie & Cast Info Cards opening directly in the Google app on Android
+- Added per-movie pruning & restore controls for Watchlist movie collections
+- Fixed inconsistent horizontal cast photo spacing and replaced credit stills with an ambient portrait cover
+- Appended new Watchlist entries to bottom, removed Diary heart beat animation on tab switch, and hid system scrollbars app-wide

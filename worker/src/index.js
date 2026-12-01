@@ -339,6 +339,7 @@ export default {
             '/api/search/game?query=...',
             '/api/movie/:id',
             '/api/tv/:id',
+            '/api/person/:id',
             '/api/game/:id',
             '/api/image?path=...',
             '/api/test/igdb?query=... (Test Endpoint)',
@@ -649,6 +650,17 @@ export default {
         } catch (e) {
           return errorResponse(`TV details error: ${e.message}`, 500, corsHeaders);
         }
+      }
+
+      // 5b. Person Details, Combined Credits & Social External IDs (TMDB)
+      const personMatch = pathname.match(/^\/api\/person\/(\d+)$/);
+      if (personMatch) {
+        const id = personMatch[1];
+        const tmdbKey = env.TMDB_API_KEY;
+        if (!tmdbKey) return errorResponse('TMDB_API_KEY secret not configured', 500, corsHeaders);
+
+        const tmdbUrl = `https://api.themoviedb.org/3/person/${id}?api_key=${tmdbKey}&append_to_response=combined_credits,external_ids,images`;
+        return await fetchJsonSafe(tmdbUrl, fetchOpts, corsHeaders);
       }
 
       // 6. Game Details (IGDB Adapter - Complete structured details)
