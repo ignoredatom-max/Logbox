@@ -1,0 +1,3 @@
+- Made Director names clickable inside the Media Info Card Information grid (supporting multiple directors per film)
+- Added Director Info Cards matching Logbox's info card design with hero cover, social/Google links, biography, and directed films displayed in a 3-column vertical scroll grid
+- Clicking any directed film poster opens its Media Info Card directly

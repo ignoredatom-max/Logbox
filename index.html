@@ -4570,6 +4570,30 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   line-height:1.3;
   word-break:break-word;
 }
+.deep-kv-link{
+  display:inline;
+  background:none;
+  border:none;
+  padding:0;
+  margin:0;
+  font:inherit;
+  font-weight:600;
+  color:var(--text);
+  text-align:left;
+  cursor:pointer;
+  text-decoration:underline;
+  text-decoration-color:rgba(255,255,255,0.34);
+  text-underline-offset:3px;
+  text-decoration-thickness:1px;
+  transition:color 0.14s ease, text-decoration-color 0.14s ease, opacity 0.14s ease;
+}
+.deep-kv-link:hover{
+  color:#ffffff;
+  text-decoration-color:rgba(255,255,255,0.82);
+}
+.deep-kv-link:active{
+  opacity:0.72;
+}
 
 /* Horizontal Cast Carousel */
 .deep-cast-row{
@@ -4800,6 +4824,20 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   margin:0 -4px;
 }
 .person-credits-row::-webkit-scrollbar{display:none}
+.person-credits-row.is-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:14px 10px;
+  overflow-x:visible;
+  padding:2px 0 8px;
+  margin:0;
+}
+@media (min-width: 680px){
+  .person-credits-row.is-grid{
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:16px 12px;
+  }
+}
 .person-credit-card{
   flex:0 0 88px;
   width:88px;
@@ -4812,6 +4850,12 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   cursor:pointer;
   overflow:hidden;
   transition:transform 0.16s ease, opacity 0.16s ease;
+}
+.person-credits-row.is-grid .person-credit-card{
+  flex:none;
+  width:100%;
+  min-width:0;
+  max-width:none;
 }
 .person-credit-card:active{
   transform:scale(0.96);
@@ -4827,6 +4871,16 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   margin-bottom:6px;
   position:relative;
   flex-shrink:0;
+}
+.person-credits-row.is-grid .person-credit-poster-wrap{
+  width:100%;
+  height:auto;
+  aspect-ratio:2 / 3;
+}
+.person-credits-row.is-grid .person-credit-poster,
+.person-credits-row.is-grid .person-credit-poster-ph{
+  position:absolute;
+  inset:0;
 }
 .person-credit-poster{
   width:100%;
@@ -8070,7 +8124,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.12 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.13 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -8552,7 +8606,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.12';
+const NATIVE_APP_VERSION = '2.2.13';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -15884,6 +15938,7 @@ function selectUniversalSearchResult(itemDataStrOrIndex){
 let _activeDeepItem = null;
 let _activeDeepData = null;
 let _activeDeepCastList = [];
+let _activeDeepDirectors = [];
 let _activeDeepCastContext = null;
 
 function closeDeepCard(){
@@ -15898,6 +15953,7 @@ function closeDeepCard(){
   }
   _activeDeepItem = null;
   _activeDeepData = null;
+  _activeDeepDirectors = [];
   syncSystemBarColor('#111318');
   updateDocTitle();
 }
@@ -16347,6 +16403,7 @@ function renderDeepCard(data, initialItem){
   const detailsSec = document.getElementById('deepDetailsSec');
   const detailsGrid = document.getElementById('deepDetailsGrid');
   const kvItems = [];
+  _activeDeepDirectors = [];
 
   if(type === 'movie'){
     if(data.release_date) kvItems.push({ l: 'Release Date', v: data.release_date });
@@ -16366,8 +16423,27 @@ function renderDeepCard(data, initialItem){
     if(data.production_countries && data.production_countries.length){
       kvItems.push({ l: 'Country', v: data.production_countries.map(c => c.name || c.iso_3166_1).join(', ') });
     }
-    const directors = data.credits?.crew?.filter(x => x.job === 'Director').map(x => x.name);
-    if(directors && directors.length) kvItems.push({ l: 'Director', v: [...new Set(directors)].join(', ') });
+    const rawDirectors = (data.credits?.crew || []).filter(x => x && (x.job === 'Director' || x.job === 'Co-Director') && x.name);
+    const dirMap = new Map();
+    rawDirectors.forEach(d => {
+      const k = d.id ? `id:${d.id}` : `name:${String(d.name).trim().toLowerCase()}`;
+      if(!dirMap.has(k)){
+        dirMap.set(k, {
+          id: d.id || null,
+          name: String(d.name).trim(),
+          profile_path: d.profile_path || '',
+          known_for_department: d.known_for_department || 'Directing',
+          job: d.job || 'Director'
+        });
+      }
+    });
+    _activeDeepDirectors = [...dirMap.values()];
+    if(_activeDeepDirectors.length){
+      const dirHtml = _activeDeepDirectors.map((d, idx) =>
+        `<button type="button" class="deep-kv-link" onclick="openDirectorMember(${idx})">${escapeHtmlStr(d.name)}</button>`
+      ).join(', ');
+      kvItems.push({ l: _activeDeepDirectors.length > 1 ? 'Directors' : 'Director', html: dirHtml });
+    }
     const writers = data.credits?.crew?.filter(x => x.job === 'Writer' || x.job === 'Screenplay' || x.job === 'Story').map(x => x.name);
     if(writers && writers.length) kvItems.push({ l: 'Writers', v: [...new Set(writers)].slice(0, 3).join(', ') });
     const producers = data.credits?.crew?.filter(x => x.job === 'Producer' || x.job === 'Executive Producer').map(x => x.name);
@@ -16427,7 +16503,7 @@ function renderDeepCard(data, initialItem){
     detailsGrid.innerHTML = kvItems.map(kv => `
       <div class="deep-kv-item">
         <div class="deep-kv-lbl">${kv.l}</div>
-        <div class="deep-kv-val">${kv.v}</div>
+        <div class="deep-kv-val">${kv.html != null ? kv.html : escapeHtmlStr(kv.v)}</div>
       </div>
     `).join('');
     detailsSec.style.display = 'block';
@@ -17557,6 +17633,7 @@ function syncDeepSectionDividers(){
 const PERSON_CACHE = new Map();
 let _activePersonId = null;
 let _activePersonContext = null;
+let _activePersonMode = 'cast';
 let _activePersonCreditsAll = [];
 let _activePersonCreditsVisible = [];
 let _activePersonCreditsFilter = 'all';
@@ -17618,7 +17695,18 @@ function syncPersonSectionDividers(){
 function openCastMember(idx){
   const actor = _activeDeepCastList && _activeDeepCastList[idx];
   if(!actor) return;
-  openPersonCard(actor, _activeDeepCastContext);
+  openPersonCard(actor, _activeDeepCastContext, { mode: 'cast' });
+}
+
+function openDirectorMember(idx){
+  const director = _activeDeepDirectors && _activeDeepDirectors[idx];
+  if(!director) return;
+  const ctx = _activeDeepCastContext || {
+    title: _activeDeepItem?.title || '',
+    type: _activeDeepItem?.type || 'movie',
+    id: validMediaId(_activeDeepItem?.tmdbId || _activeDeepItem?.id)
+  };
+  openPersonCard(director, ctx, { mode: 'director' });
 }
 
 function closePersonCard(){
@@ -17633,6 +17721,7 @@ function closePersonCard(){
   }
   _activePersonId = null;
   _activePersonContext = null;
+  _activePersonMode = 'cast';
   _activePersonCreditsAll = [];
   _activePersonCreditsVisible = [];
   _activePersonSocials = [];
@@ -17667,16 +17756,21 @@ function applyPersonHeroCover(portraitUrl){
   }
 }
 
-async function openPersonCard(personItem, context){
+async function openPersonCard(personItem, context, opts = {}){
   if(!personItem) return;
+  const mode = opts?.mode === 'director' ? 'director' : 'cast';
   const personId = validMediaId(personItem.id || personItem.personId || personItem.tmdbId);
-  const name = personItem.name || personItem.title || 'Cast Member';
+  const name = personItem.name || personItem.title || (mode === 'director' ? 'Director' : 'Cast Member');
   const charRole = personItem.character || (personItem.roles && personItem.roles[0] ? personItem.roles[0].character : '') || '';
   const enrichedItem = Object.assign({}, personItem, { id: personId, name, character: charRole });
 
   _activePersonId = personId || name;
   _activePersonContext = context || null;
+  _activePersonMode = mode;
   _activePersonCreditsFilter = 'all';
+
+  const creditsRowEl = document.getElementById('personCreditsRow');
+  if(creditsRowEl) creditsRowEl.classList.toggle('is-grid', mode === 'director');
 
   syncSystemBarColor('#191C20');
   updateDocTitle(name);
@@ -17708,7 +17802,10 @@ async function openPersonCard(personItem, context){
   document.getElementById('personName').textContent = name;
   const ctxSub = document.getElementById('personContextSub');
   if(ctxSub){
-    if(context?.title && charRole){
+    if(mode === 'director'){
+      ctxSub.textContent = context?.title ? `Director · ${context.title}` : (personItem.job || 'Director');
+      ctxSub.style.display = 'block';
+    } else if(context?.title && charRole){
       ctxSub.textContent = `${context.title} · as ${charRole}`;
       ctxSub.style.display = 'block';
     } else if(charRole){
@@ -17721,8 +17818,9 @@ async function openPersonCard(personItem, context){
 
   const deptChip = document.getElementById('personDeptChip');
   if(deptChip){
-    if(personItem.known_for_department){
-      deptChip.textContent = personItem.known_for_department;
+    const dept = personItem.known_for_department || (mode === 'director' ? 'Directing' : '');
+    if(dept){
+      deptChip.textContent = dept;
       deptChip.style.display = 'inline-flex';
     } else {
       deptChip.style.display = 'none';
@@ -17774,7 +17872,7 @@ async function openPersonCard(personItem, context){
   try {
     const res = await fetch(`${API_BASE}/api/person/${personId}?append_to_response=combined_credits,external_ids,images`);
     const data = res.ok ? await res.json() : null;
-    if(_activePersonId !== personId) return;
+    if(_activePersonId !== personId || _activePersonMode !== mode) return;
     if(data && data.id && data.success !== false){
       PERSON_CACHE.set(cacheKey, data);
       renderPersonCard(data, enrichedItem, context);
@@ -17783,10 +17881,10 @@ async function openPersonCard(personItem, context){
     }
   } catch(e){
     console.warn('Failed to fetch person details:', e);
-    if(_activePersonId !== personId) return;
+    if(_activePersonId !== personId || _activePersonMode !== mode) return;
     renderPersonCardFallback(enrichedItem, context);
   } finally {
-    if(_activePersonId === personId){
+    if(_activePersonId === personId && _activePersonMode === mode){
       if(skeletonContainer) skeletonContainer.style.display = 'none';
       if(contentContainer) contentContainer.style.display = 'block';
     }
@@ -17939,6 +18037,9 @@ function renderPersonCredits(typeFilter){
   const creditsHdr = document.getElementById('personCreditsHdr');
   if(!creditsRow) return;
 
+  const isDirMode = _activePersonMode === 'director';
+  creditsRow.classList.toggle('is-grid', isDirMode);
+
   const filter = typeFilter || _activePersonCreditsFilter || 'all';
   const filtered = _activePersonCreditsAll.filter(c => {
     if(filter === 'movie') return c.mediaType === 'movie';
@@ -17946,9 +18047,15 @@ function renderPersonCredits(typeFilter){
     return true;
   });
 
-  _activePersonCreditsVisible = filtered.slice(0, 30);
+  _activePersonCreditsVisible = filtered.slice(0, isDirMode ? 60 : 30);
   if(creditsHdr){
-    creditsHdr.textContent = `Filmography · ${filtered.length}`;
+    if(isDirMode){
+      creditsHdr.textContent = filter === 'series'
+        ? `Directed Series · ${filtered.length}`
+        : (filter === 'all' ? `Directed · ${filtered.length}` : `Directed Films · ${filtered.length}`);
+    } else {
+      creditsHdr.textContent = `Filmography · ${filtered.length}`;
+    }
   }
 
   if(!_activePersonCreditsVisible.length){
@@ -17972,7 +18079,9 @@ function renderPersonCredits(typeFilter){
       ? `<span class="person-credit-badge logged">Logged</span>`
       : (isWL ? `<span class="person-credit-badge">Watchlist</span>` : '');
 
-    const subText = [c.year, c.role].filter(Boolean).join(' · ') || (c.mediaType === 'series' ? 'Series' : 'Film');
+    const subText = isDirMode
+      ? ([c.year, (c.role && c.role.toLowerCase() !== 'director') ? c.role : ''].filter(Boolean).join(' · ') || (c.mediaType === 'series' ? 'Series' : 'Film'))
+      : ([c.year, c.role].filter(Boolean).join(' · ') || (c.mediaType === 'series' ? 'Series' : 'Film'));
     return `
       <div class="person-credit-card" role="button" tabindex="0" onclick="openCreditFromPerson(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCreditFromPerson(${idx});}">
         <div class="person-credit-poster-wrap">
@@ -18003,6 +18112,7 @@ function openCreditFromPerson(idx){
 }
 
 function renderPersonCard(data, initialPerson, context){
+  const isDirMode = _activePersonMode === 'director';
   const name = data.name || initialPerson?.name || 'Unknown';
   document.getElementById('personName').textContent = name;
   updateDocTitle(name);
@@ -18030,7 +18140,10 @@ function renderPersonCard(data, initialPerson, context){
   const charRole = initialPerson?.character || '';
   const ctxSub = document.getElementById('personContextSub');
   if(ctxSub){
-    if(context?.title && charRole){
+    if(isDirMode){
+      ctxSub.textContent = context?.title ? `Director · ${context.title}` : (initialPerson?.job || 'Director');
+      ctxSub.style.display = 'block';
+    } else if(context?.title && charRole){
       ctxSub.textContent = `${context.title} · as ${charRole}`;
       ctxSub.style.display = 'block';
     } else if(charRole){
@@ -18046,26 +18159,30 @@ function renderPersonCard(data, initialPerson, context){
   const rawCrew = Array.isArray(data.combined_credits?.crew) ? data.combined_credits.crew : [];
   const seenCredits = new Map();
 
-  rawCast.forEach(item => {
-    if(!item || !item.id || (item.media_type !== 'movie' && item.media_type !== 'tv')) return;
-    const mType = item.media_type === 'tv' ? 'series' : 'movie';
-    const key = `${mType}:${item.id}`;
-    if(seenCredits.has(key)) return;
-    const releaseStr = item.release_date || item.first_air_date || '';
-    seenCredits.set(key, {
-      id: Number(item.id),
-      mediaType: mType,
-      title: item.title || item.name || 'Untitled',
-      poster: item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '',
-      backdropPath: item.backdrop_path || '',
-      year: releaseStr ? releaseStr.slice(0, 4) : '',
-      role: item.character || '',
-      score: Number(item.vote_count || 0) * 1.5 + Number(item.popularity || 0) * 2 + (item.poster_path ? 40 : 0)
+  if(!isDirMode){
+    rawCast.forEach(item => {
+      if(!item || !item.id || (item.media_type !== 'movie' && item.media_type !== 'tv')) return;
+      const mType = item.media_type === 'tv' ? 'series' : 'movie';
+      const key = `${mType}:${item.id}`;
+      if(seenCredits.has(key)) return;
+      const releaseStr = item.release_date || item.first_air_date || '';
+      seenCredits.set(key, {
+        id: Number(item.id),
+        mediaType: mType,
+        title: item.title || item.name || 'Untitled',
+        poster: item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '',
+        backdropPath: item.backdrop_path || '',
+        year: releaseStr ? releaseStr.slice(0, 4) : '',
+        role: item.character || '',
+        score: Number(item.vote_count || 0) * 1.5 + Number(item.popularity || 0) * 2 + (item.poster_path ? 40 : 0)
+      });
     });
-  });
+  }
 
   rawCrew.forEach(item => {
     if(!item || !item.id || (item.media_type !== 'movie' && item.media_type !== 'tv')) return;
+    const normJob = String(item.job || '').trim().toLowerCase();
+    if(isDirMode && normJob !== 'director' && normJob !== 'co-director') return;
     const mType = item.media_type === 'tv' ? 'series' : 'movie';
     const key = `${mType}:${item.id}`;
     if(seenCredits.has(key)) return;
@@ -18078,7 +18195,7 @@ function renderPersonCard(data, initialPerson, context){
       backdropPath: item.backdrop_path || '',
       year: releaseStr ? releaseStr.slice(0, 4) : '',
       role: item.job || item.department || '',
-      score: Number(item.vote_count || 0) * 1.2 + Number(item.popularity || 0) * 1.5 + (item.poster_path ? 30 : 0)
+      score: Number(item.vote_count || 0) * (isDirMode ? 1.5 : 1.2) + Number(item.popularity || 0) * (isDirMode ? 2 : 1.5) + (item.poster_path ? (isDirMode ? 40 : 30) : 0)
     });
   });
 
@@ -18090,7 +18207,7 @@ function renderPersonCard(data, initialPerson, context){
   // Hero Chips
   const deptChip = document.getElementById('personDeptChip');
   if(deptChip){
-    const dept = data.known_for_department || initialPerson?.known_for_department || '';
+    const dept = isDirMode ? 'Directing' : (data.known_for_department || initialPerson?.known_for_department || '');
     if(dept){
       deptChip.textContent = dept;
       deptChip.style.display = 'inline-flex';
@@ -18118,7 +18235,14 @@ function renderPersonCard(data, initialPerson, context){
   const countChip = document.getElementById('personCreditsCountChip');
   if(countChip){
     if(_activePersonCreditsAll.length){
-      countChip.textContent = `${_activePersonCreditsAll.length} Credits`;
+      if(isDirMode){
+        const filmCount = _activePersonCreditsAll.filter(c => c.mediaType === 'movie').length;
+        countChip.textContent = filmCount
+          ? `${filmCount} ${filmCount === 1 ? 'Film' : 'Films'}`
+          : `${_activePersonCreditsAll.length} Directed`;
+      } else {
+        countChip.textContent = `${_activePersonCreditsAll.length} Credits`;
+      }
       countChip.style.display = 'inline-flex';
     } else {
       countChip.style.display = 'none';
@@ -18183,18 +18307,18 @@ function renderPersonCard(data, initialPerson, context){
     const hasMovies = _activePersonCreditsAll.some(c => c.mediaType === 'movie');
     const hasSeries = _activePersonCreditsAll.some(c => c.mediaType === 'series');
     if(filtersWrap) filtersWrap.style.display = (hasMovies && hasSeries) ? 'inline-flex' : 'none';
-    setPersonCreditsFilter('all');
+    setPersonCreditsFilter((isDirMode && hasMovies) ? 'movie' : 'all');
     creditsSec.style.display = 'block';
   } else if(creditsSec){
     creditsSec.style.display = 'none';
   }
 
-  // 5. Portraits Gallery
+  // 5. Portraits Gallery (omitted in director mode so vertical directed grid stays clean at bottom)
   const imagesSec = document.getElementById('personImagesSec');
   const imagesRow = document.getElementById('personImagesRow');
   const rawProfiles = Array.isArray(data.images?.profiles) ? data.images.profiles : [];
   const uniquePaths = [...new Set(rawProfiles.map(p => p?.file_path).filter(Boolean))].slice(0, 12);
-  if(uniquePaths.length > 1 && imagesRow && imagesSec){
+  if(!isDirMode && uniquePaths.length > 1 && imagesRow && imagesSec){
     imagesRow.innerHTML = uniquePaths.map(path => `
       <div class="person-photo-item">
         <img src="https://image.tmdb.org/t/p/w185${path}" loading="lazy" alt="${escapeHtmlStr(name)}">
@@ -18209,16 +18333,20 @@ function renderPersonCard(data, initialPerson, context){
 }
 
 function renderPersonCardFallback(initialPerson, context){
-  const name = initialPerson?.name || 'Cast Member';
+  const isDirMode = _activePersonMode === 'director';
+  const name = initialPerson?.name || (isDirMode ? 'Director' : 'Cast Member');
   document.getElementById('personName').textContent = name;
   renderPersonSocialsSection(buildPersonSocialLinks({ name }));
+  document.getElementById('personCreditsRow')?.classList.toggle('is-grid', isDirMode);
   document.getElementById('personCreditsSec').style.display = 'none';
   document.getElementById('personImagesSec').style.display = 'none';
 
   const bioSec = document.getElementById('personBioSec');
   const bioTextEl = document.getElementById('personBioText');
   const bioToggleBtn = document.getElementById('personBioToggle');
-  if(bioTextEl && bioSec){
+  if(isDirMode){
+    if(bioSec) bioSec.style.display = 'none';
+  } else if(bioTextEl && bioSec){
     bioTextEl.textContent = 'Detailed biography and social links are currently unavailable for this cast member.';
     bioTextEl.classList.remove('clamped');
     if(bioToggleBtn) bioToggleBtn.style.display = 'none';
@@ -18847,8 +18975,9 @@ window.removeMovieFromCollection = removeMovieFromCollection;
 window.restoreMovieToCollection = restoreMovieToCollection;
 window.restoreAllCollectionMovies = restoreAllCollectionMovies;
 window.toggleCollectionExcludedDrawer = toggleCollectionExcludedDrawer;
-window.openCastMember   = openCastMember;
-window.openPersonCard   = openPersonCard;
+window.openCastMember     = openCastMember;
+window.openDirectorMember = openDirectorMember;
+window.openPersonCard     = openPersonCard;
 window.closePersonCard  = closePersonCard;
 window.openPersonSocial = openPersonSocial;
 window.setPersonCreditsFilter = setPersonCreditsFilter;

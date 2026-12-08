@@ -2,23 +2,26 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.12` (`versionCode 21`)**
+> **Current Production Version**: **`Logbox v2.2.13` (`versionCode 22`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.12` (`versionCode 21`)** is **deployed across Web PWA (`main`) and Android APK**:
+All planned work for **`Logbox v2.2.13` (`versionCode 22`)** is **deployed across Web PWA (`main`) and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with `/api/person/:id` (`append_to_response=combined_credits,external_ids,images`).
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2212`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.12.apk`, `versionCode 21`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.12` borderless official Google & Moctale hero links and adaptive 4/6-poster Calendar day cells.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2213`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.13.apk`, `versionCode 22`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.13` clickable directors and vertical-grid Director Info Cards.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.12`)
+## 2. Key Changes Inside Current Baseline (`v2.2.13`)
+1. **Clickable Directors & Director Info Card (`index.html`)**: Made `Director` / `Directors` names in `#deepDetailsGrid` clickable inline `.deep-kv-link` buttons calling `openDirectorMember(idx)`; extended `#personOverlay` (`openPersonCard(..., { mode: 'director' })`) with `Directing` & film-count chips, `Director · <Title>` subtitle, Socials & Links (Google + IMDb/socials), expandable Biography & Details when present, omitted bottom portrait gallery (`#personImagesSec`), and switched `#personCreditsRow` to `.is-grid` (`3` columns mobile / `4` columns desktop) displaying directed films vertically scrollable in `#personScrollBody` (`openCreditFromPerson()`).
+
+### Previous (`v2.2.12` Baseline Highlights)
 1. **Borderless Official Google & Moctale Links (`index.html`, `MainActivity.java`, `AndroidManifest.xml`)**: Added `LoggerNativeBridge.openAppOrUrl("moctale.android.app", "https://www.moctale.in/")` + `<queries>` declaration for `moctale.android.app`; styled `#deepHeroActions` as pill-free `.hero-app-link` logo + text controls displaying Google's 4-color official `G` SVG (`OFFICIAL_GOOGLE_G_SVG`) and Moctale's verbatim `Moctale-logo-HQ.svg` wordmark beside it on Movies & Series.
 2. **Adaptive Multi-Poster Calendar Cells (`index.html`)**: Updated `calBuildDayCellHtml()` to show `3–4` posters in a `2×2` `.is-quad` grid (`21×31px`), `5–6` posters in a `3×2` `.is-dense-6` grid (`15×22px`), and `5` posters + a `.cal-more-tile` (`+N`) when `7+` entries fall on one day — fitting both 5-week and 6-week mobile grids cleanly without vertical overflow.
 
@@ -33,7 +36,7 @@ There are **zero open half-finished code tasks** in the working tree.
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 22`** and **`v2.2.13`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/22.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 23`** and **`v2.2.14`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/23.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.
