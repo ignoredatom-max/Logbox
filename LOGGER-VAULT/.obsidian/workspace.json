@@ -11,10 +11,14 @@
             "id": "203db8aef4a3f993",
             "type": "leaf",
             "state": {
-              "type": "graph",
-              "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Graph view"
+              "type": "markdown",
+              "state": {
+                "file": "CHANGELOG.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "CHANGELOG"
             }
           }
         ]
@@ -79,7 +83,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 275.1000061035156
+    "width": 285.5
   },
   "right": {
     "id": "d493135d9110eeb4",
@@ -186,10 +190,11 @@
   },
   "active": "203db8aef4a3f993",
   "lastOpenFiles": [
+    "CHANGELOG.md",
+    "CURRENT-STATE.md",
     "LOGGER-CONTEXT.md",
     "05 - Data and Database/Local Storage Schemas.md",
     "07 - Quality and Performance/Known Issues.md",
-    "CURRENT-STATE.md",
     "02 - Features/Authentication.md",
     "08 - Development History/Bug Fix History.md",
     "00 - Project Overview/Glossary.md",
@@ -198,7 +203,6 @@
     "06 - Infrastructure and Deployment/Deployment Workflows.md",
     "HOME.md",
     "CURRENT-TASK.md",
-    "CHANGELOG.md",
     "01 - Architecture/Component Relationships.md",
     "01 - Architecture/Architecture Decisions/ADR-005 Client-Side Multi-Tier Caching for Instant Boot.md",
     "01 - Architecture/Architecture Decisions/ADR-003 Migration from RAWG to IGDB v4 via Twitch OAuth.md",

@@ -541,6 +541,36 @@ button, input, select, textarea{font-family:var(--font-sans)}
   height:31px;
   border-radius:3px;
 }
+.cal-media-wrap.is-multi.is-quad{
+  max-width:48px;
+}
+.cal-media-wrap.is-multi.is-dense-6{
+  max-width:50px;
+  gap:2px;
+}
+.cal-media-wrap.is-multi.is-dense-6 .cal-poster-thumb,
+.cal-media-wrap.is-multi.is-dense-6 .cal-poster-ph{
+  width:15px;
+  height:22px;
+  border-radius:2.5px;
+}
+.cal-more-tile{
+  width:15px;
+  height:22px;
+  border-radius:2.5px;
+  background:rgba(255,255,255,0.12);
+  color:rgba(255,255,255,0.92);
+  font-family:var(--font-mono);
+  font-size:8px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+  flex-shrink:0;
+  letter-spacing:-0.3px;
+  overflow:hidden;
+}
 .cal-poster-ph{
   width:32px;
   height:48px;
@@ -4325,33 +4355,41 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .deep-hero-actions{
   display:flex;
   align-items:center;
-  gap:8px;
-  margin-top:9px;
+  gap:16px;
+  margin-top:10px;
   flex-wrap:wrap;
 }
-.hero-google-btn{
+.hero-app-link{
   appearance:none;
   -webkit-appearance:none;
-  background:rgba(255,255,255,0.08);
+  background:transparent;
   border:none;
-  border-radius:8px;
-  padding:5px 10px;
-  color:rgba(255,255,255,0.88);
-  font-size:11.5px;
+  border-radius:0;
+  padding:2px 0;
+  color:rgba(255,255,255,0.9);
+  font-size:12.5px;
   font-weight:700;
   font-family:var(--font-sans);
   display:inline-flex;
   align-items:center;
   gap:6px;
   cursor:pointer;
-  transition:background 0.15s ease, transform 0.14s ease, color 0.15s ease;
+  transition:opacity 0.15s ease, transform 0.14s ease, color 0.15s ease;
+  line-height:1.2;
 }
-.hero-google-btn:hover{
-  background:rgba(255,255,255,0.14);
+.hero-app-link:hover{
   color:#ffffff;
+  opacity:0.95;
 }
-.hero-google-btn:active{
+.hero-app-link:active{
   transform:scale(0.95);
+  opacity:0.75;
+}
+.hero-moctale-svg{
+  height:12px;
+  width:auto;
+  display:block;
+  flex-shrink:0;
 }
 
 /* Main Body & Section Containers (Free layout with inset dividers) */
@@ -7589,9 +7627,12 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             <span class="deep-chip chip-score" id="deepScoreChip" style="display:none">8.7</span>
           </div>
           <div class="deep-hero-actions" id="deepHeroActions">
-            <button type="button" class="hero-google-btn" id="deepGoogleBtn" onclick="searchActiveDeepInGoogle()" aria-label="Search on Google" style="display:none">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>
+            <button type="button" class="hero-app-link" id="deepGoogleBtn" onclick="searchActiveDeepInGoogle()" aria-label="Search on Google" style="display:none">
+              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
               <span>Google</span>
+            </button>
+            <button type="button" class="hero-app-link" id="deepMoctaleBtn" onclick="openMoctaleApp()" aria-label="Open Moctale" style="display:none">
+              <svg class="hero-moctale-svg" viewBox="0 0 3955 555" fill="none" aria-hidden="true"><path d="M473.458 23.4977L401.647 95.3093C370.456 126.5 319.784 126.5 288.593 95.3093L218.129 24.8449C186.627 -6.65682 135.54 -6.34597 104.453 25.4666L101.344 28.6789C-33.7815 167.017 -33.7815 388.047 101.344 526.386L104.453 529.598C135.54 561.41 186.731 561.721 218.129 530.22L288.593 459.755C319.784 428.564 370.456 428.564 401.647 459.755L473.458 531.567C504.442 562.55 554.596 562.861 585.891 532.188C728.892 392.503 728.892 162.458 585.891 22.7725C554.596 -7.79665 504.442 -7.58943 473.458 23.3942V23.4977Z" fill="currentColor"></path><path d="M1245.67 91.7861L1163.28 329.914L1064.43 91.7861H901.737L875.727 462.864H987.537L1004.84 225.046L1103.08 462.864H1210.23L1298.31 216.653L1322.04 462.864H1442.34L1409.49 91.7861H1245.67Z" fill="currentColor"></path><path d="M1888.96 137.381C1867.93 120.386 1842.64 107.433 1813.21 98.418C1783.68 89.4028 1750.63 84.9469 1713.84 84.9469C1664.41 84.9469 1621.82 92.8223 1586.07 108.573C1550.42 124.324 1523.17 146.603 1504.41 175.618C1485.66 204.633 1476.33 238.31 1476.33 276.859C1476.33 306.184 1481.72 332.712 1492.5 356.338C1503.27 380.068 1519.03 400.379 1539.65 417.58C1560.37 434.678 1585.34 447.838 1614.67 456.75C1644 465.765 1677.36 470.221 1714.87 470.221C1763.68 470.221 1805.96 462.242 1841.81 446.388C1877.67 430.533 1905.03 408.047 1923.99 379.032C1942.85 350.017 1952.38 315.925 1952.38 276.755C1952.38 247.74 1947.1 221.523 1936.53 198.001C1925.96 174.478 1910.1 154.271 1889.07 137.277L1888.96 137.381ZM1811.76 328.774C1802.96 343.282 1790.11 354.162 1773.32 361.416C1756.53 368.67 1736.64 372.297 1713.74 372.297C1697.16 372.297 1682.03 370.224 1668.45 366.182C1654.88 362.141 1642.96 355.924 1632.91 347.634C1622.86 339.344 1615.4 329.292 1610.63 317.376C1605.86 305.562 1603.48 292.195 1603.48 277.377C1603.48 257.585 1607.93 240.487 1616.74 226.186C1625.55 211.886 1638.3 201.006 1654.88 193.545C1671.46 186.084 1691.15 182.457 1713.74 182.457C1731.04 182.457 1746.58 184.53 1760.37 188.571C1774.15 192.612 1785.86 198.933 1795.6 207.43C1805.34 215.928 1812.59 225.979 1817.57 237.689C1822.54 249.398 1825.03 262.559 1825.03 277.48C1825.03 297.273 1820.57 314.371 1811.76 328.878V328.774Z" fill="currentColor"></path><path d="M2321.39 317.479C2318.17 328.049 2312.89 337.271 2305.74 344.94C2296.52 354.577 2284.81 361.727 2270.51 366.39C2256.21 371.053 2240.35 373.333 2222.53 373.333C2204.71 373.333 2189.37 371.053 2175.69 366.39C2162.01 361.727 2150.61 355.302 2141.08 346.805C2131.86 338.308 2124.71 328.153 2119.84 316.65C2115.28 304.941 2112.69 291.78 2112.69 276.755C2112.69 257.895 2117.04 241.212 2125.33 227.015C2133.83 212.923 2146.26 201.938 2162.95 193.545C2179.32 185.462 2199.11 181.317 2222.43 181.317C2240.15 181.317 2255.9 183.804 2269.89 188.675C2283.98 193.234 2295.48 201.109 2304.91 211.99C2312.47 220.798 2318.49 231.782 2322.63 244.942H2448.95C2445.01 212.197 2433.92 184.322 2415.48 161.525C2395.68 136.655 2368.64 117.692 2335.06 104.635C2301.18 91.4751 2262.74 85.0504 2219.11 85.0504C2183.88 85.0504 2151.75 89.4027 2122.95 98.2107C2094.14 107.226 2069.48 120.075 2048.96 137.173C2028.44 154.479 2012.79 174.789 2001.5 198.208C1990.41 221.731 1984.92 247.947 1984.92 276.859C1984.92 305.77 1990.41 332.919 2001.29 356.338C2012.38 380.068 2028.03 400.378 2048.75 417.373C2069.48 434.16 2094.14 447.32 2123.15 456.543C2152.17 465.765 2184.71 470.325 2220.66 470.325C2252.48 470.325 2281.7 467.113 2308.54 460.688C2335.27 454.47 2358.28 444.315 2378.17 430.74C2398.07 417.166 2413.92 400.275 2425.63 380.068C2435.99 362.038 2443.14 341.106 2446.36 317.583H2321.18L2321.39 317.479Z" fill="currentColor"></path><path d="M2821.58 91.7861H2468.53V190.954H2584.07V462.864H2707.08V190.954H2821.58V91.7861Z" fill="currentColor"></path><path d="M2942.92 91.7861L2785.52 462.864H2907.38L2934.63 393.436H3094.63L3120.43 462.864H3249.24L3087.06 91.7861H2942.92ZM3015.56 177.69L3064.99 311.262H2965.2L3015.67 177.69H3015.56Z" fill="currentColor"></path><path d="M3406.12 91.7861H3283.23V462.864H3584.77V362.659H3406.12V91.7861Z" fill="currentColor"></path><path d="M3954.19 181.421V91.7861H3630.37V462.864H3954.19V373.229H3750.16V314.474H3937.82V239.139H3750.16V181.421H3954.19Z" fill="currentColor"></path></svg>
             </button>
           </div>
         </div>
@@ -8029,7 +8070,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.11 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.12 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -8511,7 +8552,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.11';
+const NATIVE_APP_VERSION = '2.2.12';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -8546,6 +8587,8 @@ function openExternalUrl(url){
   }
 }
 
+const OFFICIAL_GOOGLE_G_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" style="display:inline-block;vertical-align:-1px" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>';
+
 function openGoogleSearch(query){
   const q = String(query || '').trim();
   if(!q) return;
@@ -8556,6 +8599,17 @@ function openGoogleSearch(query){
     } catch(_){}
   }
   openExternalUrl(`https://www.google.com/search?q=${encodeURIComponent(q)}`);
+}
+
+function openMoctaleApp(){
+  const url = 'https://www.moctale.in/';
+  if(IS_NATIVE_APP && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.openAppOrUrl === 'function'){
+    try {
+      const opened = window.LoggerNativeBridge.openAppOrUrl('moctale.android.app', url);
+      if(opened) return;
+    } catch(_){}
+  }
+  openExternalUrl(url);
 }
 
 function showNativeUpdateBanner({ tag, downloadUrl }){
@@ -10382,9 +10436,15 @@ function calBuildDayCellHtml(y, m, d, dateMap, todayStr, isOtherMonth = false){
     const t1 = renderPosterHtml(entries[0].poster, entries[0].title, entries[0].type, 'cal-poster-thumb', 'cal-poster-ph');
     const t2 = renderPosterHtml(entries[1].poster, entries[1].title, entries[1].type, 'cal-poster-thumb', 'cal-poster-ph');
     mediaHtml = `<div class="cal-media-wrap is-multi">${t1}${t2}</div>`;
-  } else if(entries.length > 2){
-    const t1 = renderPosterHtml(entries[0].poster, entries[0].title, entries[0].type, 'cal-poster-thumb', 'cal-poster-ph');
-    mediaHtml = `<div class="cal-media-wrap is-multi">${t1}<span class="cal-more-badge">+${entries.length - 1}</span></div>`;
+  } else if(entries.length <= 4){
+    const thumbs = entries.map(e => renderPosterHtml(e.poster, e.title, e.type, 'cal-poster-thumb', 'cal-poster-ph')).join('');
+    mediaHtml = `<div class="cal-media-wrap is-multi is-quad">${thumbs}</div>`;
+  } else if(entries.length <= 6){
+    const thumbs = entries.map(e => renderPosterHtml(e.poster, e.title, e.type, 'cal-poster-thumb', 'cal-poster-ph')).join('');
+    mediaHtml = `<div class="cal-media-wrap is-multi is-dense-6">${thumbs}</div>`;
+  } else {
+    const thumbs = entries.slice(0, 5).map(e => renderPosterHtml(e.poster, e.title, e.type, 'cal-poster-thumb', 'cal-poster-ph')).join('');
+    mediaHtml = `<div class="cal-media-wrap is-multi is-dense-6">${thumbs}<span class="cal-more-tile">+${entries.length - 5}</span></div>`;
   }
 
   return `
@@ -15906,6 +15966,8 @@ async function openDeepCard(mediaItem){
   document.getElementById('deepScoreChip').style.display = 'none';
   const deepGoogleBtn = document.getElementById('deepGoogleBtn');
   if(deepGoogleBtn) deepGoogleBtn.style.display = mediaItem.title ? 'inline-flex' : 'none';
+  const deepMoctaleBtn = document.getElementById('deepMoctaleBtn');
+  if(deepMoctaleBtn) deepMoctaleBtn.style.display = (mediaType === 'movie' || mediaType === 'series') ? 'inline-flex' : 'none';
 
   // Backdrop & Poster
   const posterEl = document.getElementById('deepPoster');
@@ -16740,11 +16802,13 @@ function renderDeepCard(data, initialItem){
       name: 'Google',
       url: `https://www.google.com/search?q=${encodeURIComponent(deepTitleStr)}`,
       googleQuery: deepTitleStr,
-      icon: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="display:inline-block;vertical-align:-1px"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>'
+      icon: OFFICIAL_GOOGLE_G_SVG
     });
   }
   const deepGoogleBtn = document.getElementById('deepGoogleBtn');
   if(deepGoogleBtn) deepGoogleBtn.style.display = (mainTitle && mainTitle !== 'Loading…') ? 'inline-flex' : 'none';
+  const deepMoctaleBtn = document.getElementById('deepMoctaleBtn');
+  if(deepMoctaleBtn) deepMoctaleBtn.style.display = (type === 'movie' || type === 'series') ? 'inline-flex' : 'none';
 
   if(extLinks.length){
     websitesList.innerHTML = extLinks.map(l => {
@@ -16811,13 +16875,14 @@ function renderDeepCardFallback(item){
 
   const deepGoogleBtn = document.getElementById('deepGoogleBtn');
   if(deepGoogleBtn) deepGoogleBtn.style.display = item.title ? 'inline-flex' : 'none';
+  const deepMoctaleBtn = document.getElementById('deepMoctaleBtn');
+  if(deepMoctaleBtn) deepMoctaleBtn.style.display = (type === 'movie' || type === 'series') ? 'inline-flex' : 'none';
 
   const websitesSec = document.getElementById('deepWebsitesSec');
   const websitesList = document.getElementById('deepWebsitesList');
   if(websitesSec && websitesList && item.title){
     const gUrl = `https://www.google.com/search?q=${encodeURIComponent(item.title)}`;
-    const gIcon = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="display:inline-block;vertical-align:-1px"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>';
-    websitesList.innerHTML = `<a href="${escapeHtmlStr(gUrl)}" target="_blank" rel="noopener noreferrer" class="deep-chip" style="text-decoration:none" onclick="event.preventDefault(); searchActiveDeepInGoogle()"><span>${gIcon}</span> Google</a>`;
+    websitesList.innerHTML = `<a href="${escapeHtmlStr(gUrl)}" target="_blank" rel="noopener noreferrer" class="deep-chip" style="text-decoration:none" onclick="event.preventDefault(); searchActiveDeepInGoogle()"><span>${OFFICIAL_GOOGLE_G_SVG}</span> Google</a>`;
     websitesSec.style.display = 'block';
   } else if(websitesSec){
     websitesSec.style.display = 'none';
@@ -17815,7 +17880,7 @@ function buildPersonSocialLinks(data){
       name: 'Google',
       url: `https://www.google.com/search?q=${encodeURIComponent(googleQuery)}`,
       googleQuery,
-      icon: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>'
+      icon: OFFICIAL_GOOGLE_G_SVG
     });
   }
 
@@ -18791,6 +18856,7 @@ window.openCreditFromPerson = openCreditFromPerson;
 window.togglePersonBioExpand = togglePersonBioExpand;
 window.openExternalUrl  = openExternalUrl;
 window.openGoogleSearch = openGoogleSearch;
+window.openMoctaleApp   = openMoctaleApp;
 window.searchActiveDeepInGoogle = searchActiveDeepInGoogle;
 window.isCollectionInWL = isCollectionInWL;
 window.logMovieFromCollection = logMovieFromCollection;

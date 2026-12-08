@@ -2,23 +2,27 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.11` (`versionCode 20`)**
+> **Current Production Version**: **`Logbox v2.2.12` (`versionCode 21`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.11` (`versionCode 20`)** is **deployed across Cloudflare Worker, Web PWA (`main`), and Android APK**:
-- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Deployed with `/api/person/:id` (`append_to_response=combined_credits,external_ids,images`).
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2211`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.11.apk`, `versionCode 20`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.11` Cast Member Info Cards, native social & Google app links, Watchlist collection pruning, bottom-append Watchlist queue order, static Diary hearts, ambient portrait hero, and hidden system scrollbars.
+All planned work for **`Logbox v2.2.12` (`versionCode 21`)** is **deployed across Web PWA (`main`) and Android APK**:
+- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with `/api/person/:id` (`append_to_response=combined_credits,external_ids,images`).
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2212`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.12.apk`, `versionCode 21`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.12` borderless official Google & Moctale hero links and adaptive 4/6-poster Calendar day cells.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.11`)
+## 2. Key Changes Inside Current Baseline (`v2.2.12`)
+1. **Borderless Official Google & Moctale Links (`index.html`, `MainActivity.java`, `AndroidManifest.xml`)**: Added `LoggerNativeBridge.openAppOrUrl("moctale.android.app", "https://www.moctale.in/")` + `<queries>` declaration for `moctale.android.app`; styled `#deepHeroActions` as pill-free `.hero-app-link` logo + text controls displaying Google's 4-color official `G` SVG (`OFFICIAL_GOOGLE_G_SVG`) and Moctale's verbatim `Moctale-logo-HQ.svg` wordmark beside it on Movies & Series.
+2. **Adaptive Multi-Poster Calendar Cells (`index.html`)**: Updated `calBuildDayCellHtml()` to show `3–4` posters in a `2×2` `.is-quad` grid (`21×31px`), `5–6` posters in a `3×2` `.is-dense-6` grid (`15×22px`), and `5` posters + a `.cal-more-tile` (`+N`) when `7+` entries fall on one day — fitting both 5-week and 6-week mobile grids cleanly without vertical overflow.
+
+### Previous (`v2.2.11` Baseline Highlights)
 1. **Cast Member Info Card (`index.html`, `worker/src/index.js`, `server.js`)**: `#personOverlay` (`openCastMember()`, `openPersonCard()`, `renderPersonCard()`) with expandable biography, Socials & Links (`Instagram`, `X`, `TikTok`, `YouTube`, `Facebook`, `IMDb`, `Official Site`), Details, clickable `All`/`Films`/`Series` Filmography with `Logged`/`Watchlist` badges, Portraits gallery, and `Escape` + Android `backButton` handling.
 2. **Native Social App Links (`MainActivity.java`, `index.html`)**: `LoggerNativeBridge.openExternalUrl(url)` dispatches `Intent.ACTION_VIEW` for `http(s)` links from cast socials and Deep Card external links.
 3. **Cast Carousel Uniform Spacing (`index.html`)**: Locked `#deepCastRow` `.deep-cast-card` width to `84px` (`gap: 10px`) with 2-line wrapping so long actor/character labels no longer stretch gaps between photos.
@@ -29,7 +33,7 @@ There are **zero open half-finished code tasks** in the working tree.
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 21`** and **`v2.2.12`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/21.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 22`** and **`v2.2.13`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/22.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.

@@ -41,6 +41,7 @@
 
     <queries>
         <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="moctale.android.app" />
         <intent>
             <action android:name="android.intent.action.WEB_SEARCH" />
         </intent>

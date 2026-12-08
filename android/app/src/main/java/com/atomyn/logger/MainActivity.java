@@ -518,6 +518,38 @@ public class MainActivity extends BridgeActivity {
                     }
 
                     @JavascriptInterface
+                    public boolean openAppOrUrl(String packageName, String fallbackUrl) {
+                        final String pkg = (packageName == null) ? "" : packageName.trim();
+                        final String url = (fallbackUrl == null) ? "" : fallbackUrl.trim();
+                        final boolean validUrl = url.startsWith("https://") || url.startsWith("http://");
+                        if (pkg.isEmpty() && !validUrl) {
+                            return false;
+                        }
+                        runOnUiThread(() -> {
+                            if (!pkg.isEmpty()) {
+                                try {
+                                    Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
+                                    if (launchIntent != null) {
+                                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                        startActivity(launchIntent);
+                                        return;
+                                    }
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                            if (validUrl) {
+                                try {
+                                    Intent fallbackIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                                    fallbackIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    startActivity(fallbackIntent);
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                        });
+                        return true;
+                    }
+
+                    @JavascriptInterface
                     public boolean openGoogleSearch(String query) {
                         final String trimmed = (query == null) ? "" : query.trim();
                         if (trimmed.isEmpty()) {
