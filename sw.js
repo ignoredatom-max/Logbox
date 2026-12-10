@@ -1,4 +1,4 @@
-const SW_CACHE = 'logbox-cache-v2213';
+const SW_CACHE = 'logbox-cache-v2214';
 const SHELL_ASSETS = [
   './',
   './index.html',

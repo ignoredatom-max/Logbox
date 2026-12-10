@@ -9,6 +9,9 @@ This document records the chronological development history of **Logbox** (Logbo
 
 ## 🏷️ Release History
 
+### December 2026 — Web PWA & Android APK `v2.2.14` (Bottom Navbar Reordering)
+- **Bottom Navigation Order (`index.html`)**: Swapped `Watchlist` and `Calendar` inside `.nav-dock` (`Diary` → `Watchlist` → `Calendar` → `Profile`) and updated `PAGE_TAB_ORDER` so sliding page transitions (`switchAppPage()`) and the bounded spring `#navIndicator` match tab sequence seamlessly.
+
 ### December 2026 — Web PWA & Android APK `v2.2.13` (Clickable Directors & Vertical-Grid Director Info Cards)
 - **Clickable Director Info Links (`index.html`)**: Converted plain director names inside `renderDeepCard()`'s `#deepDetailsGrid` into individually clickable `.deep-kv-link` buttons (`_activeDeepDirectors`, `openDirectorMember(idx)`), supporting both single-director and multi-director films.
 - **Director Info Card Vertical Grid (`index.html`)**: Added `mode: 'director'` to `openPersonCard()` / `renderPersonCard()` / `renderPersonCredits()` inside `#personOverlay` featuring Logbox's ambient blurred hero cover & portrait, `Directing` & `N Films` chips, `Director · <Title>` subtitle, Socials & Google links, optional Biography & Details, no bottom Photos gallery (`#personImagesSec` hidden), and a `.person-credits-row.is-grid` vertical scroll grid (`3` columns mobile / `4` columns desktop) of movies directed by the filmmaker where tapping any film poster opens its `#deepOverlay`.
