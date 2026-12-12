@@ -1,0 +1,3 @@
+- Made Classic Editorial Serif typography (Playfair Display wordmarks & headers, Tinos lists & reading copy, Source Serif 4 controls) permanent across Logbox and removed the Normal font toggle
+- Added the Editorial Imprint Period wordmark (logbox. with red accent period), scaled the launch splash wordmark & glow, and optically aligned Watchlist, Favourites, Calendar, Profile, and Media Wall headers at identical coordinates
+- Increased font sizes by +1px across all Info Card components, Diary/Watchlist/Favourites/Search list titles, Upcoming card titles, Calendar grid dates, and all Profile page stats/cards (+3px for Profile username)

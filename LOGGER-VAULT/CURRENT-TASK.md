@@ -2,23 +2,28 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.15` (`versionCode 24`)**
+> **Current Production Version**: **`Logbox v2.2.16` (`versionCode 25`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.15` (`versionCode 24`)** is **deployed across Web PWA (`main`) and Android APK**:
+All planned work for **`Logbox v2.2.16` (`versionCode 25`)** is **deployed across Web PWA (`main`) and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with `/api/person/:id` (`append_to_response=combined_credits,external_ids,images`).
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2215` (including offline Google Fonts caching).
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.15.apk`, `versionCode 24`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.15` Serif/Normal App Font toggle, streamlined status tags, and horizontal monochromatic Game Journey.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2216` (including offline Google Fonts caching).
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.16.apk`, `versionCode 25`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.16` permanent editorial serif typography, `logbox.` wordmark, larger launch splash, aligned `31px`/`34px` headers, and scaled Info Card/List/Profile/Calendar/Upcoming typography.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.15`)
+## 2. Key Changes Inside Current Baseline (`v2.2.16`)
+1. **Permanent Classic Editorial Serif Typography (`index.html`, `sw.js`)**: Locked the Playfair Display (`--font-brand`), Tinos (`--font-sans`), and Source Serif 4 (`--font-mono`) pairing permanently; removed `.font-normal`, `#fontModeRow`, `setFontMode()`, `lgr_font_mode`, Firestore `fontMode` sync, and legacy `.logo-img-slot` PNG tags; bumped Service Worker cache to `logbox-cache-v2216`.
+2. **Editorial Imprint Wordmark, Enlarged Splash & Optically Equal Headers (`index.html`)**: Styled `.logo-text` as **`logbox.`** with a red Playfair Display imprint period (`.logo-period`), scaled `.logo-text.is-splash` (`clamp(50px, 13vw, 64px)`) + `.launch-accent-bar` (`84px × 3px`) + `.launch-splash-glow` (`340×170px`), unified `.header` & `.wall-header .header` padding (`10px 16px 6px`), and optically matched `.logo-text` (`34px`) with Title Case `.page-header-title` (`31px`, `height: 38px; line-height: 38px`) and `.header-sub` (`11px`, `line-height: 15px`).
+3. **Scaled Typography Hierarchy Across Cards, Lists, Upcoming, Calendar & Profile (`index.html`)**: Increased every component across `#deepOverlay`, `#personOverlay`, `#collOverlay`, `#infoOverlay`, and `.journey-horiz-*` by `+1px`; bumped list titles (`.row-title`, `.wl-title`, `.fav-title`, `.diary-search-title`, `.diary-search-coll-title` to `16px` without changing `.row-day` date box), `.upcoming-title` (`11px -> 12px`), Calendar `.cal-day-num` (`12.5px -> 13.5px`), Profile `.profile-name` username (`20px -> 23px`), and all Profile page sections/cards/stats/charts (`+1px`).
+
+### Previous (`v2.2.15` Baseline Highlights)
 1. **Persistent Serif & Normal App Font Toggle (`index.html`, `sw.js`)**: Switched default typography to a classic 3-serif editorial pairing (`Playfair Display` `logbox` wordmark/headers, `Tinos` / Times New Roman lists/dates/copy, `Source Serif 4` submenus/controls) with a Settings `App Font` (`Serif` | `Normal`) segmented toggle (`setFontMode()`, `lgr_font_mode` zero-flash `<head>` boot + Firestore `meta/profile.fontMode` sync) restoring standard Sans + box-pill `logo.png` cleanly across every reopen; added Google Fonts caching in `sw.js`.
 2. **Streamlined Status Tags & Game Replays (`index.html`)**: Removed `Dropped` across Films/Series/Games and `Watching` from Series (`statusOpts()`), displayed `Replayed` instead of `Rewatched` on Games (`getRepeatLabel()`, Diary, Favourites, Public Diary, Share Cards, Profile Top Picks, `#dupBanner`, Deep Card), normalized legacy `dropped`/series `watching` entries on read/edit, and tightened `isEntryRewatch()` for per-season duplicate checks.
 3. **Horizontal Monochrome Game Journey (`index.html`)**: Moved `#deepJourneySec` directly below Review (`#deepPersonalSec`) and redesigned it into `.journey-horiz-shell` (borderless monochrome **Started** → track dot/line/arrow → **Finished** beside a separated **Completed in** column with bold dates and `Weeks`/`Months`/`Days` durations).
@@ -44,7 +49,7 @@ There are **zero open half-finished code tasks** in the working tree.
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 25`** and **`v2.2.16`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/25.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 26`** and **`v2.2.17`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/26.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.
