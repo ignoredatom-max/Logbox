@@ -1,0 +1,3 @@
+- Increased Info Card title sizes by +2px (media/person, collection header, and quick info titles) while preserving all other Info Card typography
+- Increased list titles across Diary, Favourites, and Search by +1px (keeping Diary date boxes untouched)
+- Increased all Watchlist, Calendar, and Profile page components by +1px while keeping top navigation headers and subheadings unchanged

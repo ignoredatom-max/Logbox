@@ -2,23 +2,27 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.16` (`versionCode 25`)**
+> **Current Production Version**: **`Logbox v2.2.17` (`versionCode 26`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.16` (`versionCode 25`)** is **deployed across Web PWA (`main`) and Android APK**:
+All planned work for **`Logbox v2.2.17` (`versionCode 26`)** is **deployed across Web PWA (`main`) and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with `/api/person/:id` (`append_to_response=combined_credits,external_ids,images`).
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2216` (including offline Google Fonts caching).
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.16.apk`, `versionCode 25`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.16` permanent editorial serif typography, `logbox.` wordmark, larger launch splash, aligned `31px`/`34px` headers, and scaled Info Card/List/Profile/Calendar/Upcoming typography.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2217` (including offline Google Fonts caching).
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.17.apk`, `versionCode 26`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.17` Info Card title, List title, Watchlist, Calendar, and Profile typography refinements.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.16`)
+## 2. Key Changes Inside Current Baseline (`v2.2.17`)
+1. **Info Card Title Emphasis & List Title Scale (`index.html`, `sw.js`)**: Increased Info Card content titles by `+2px` (`.deep-title` `23px -> 25px`, `.coll-header-title` `18px -> 20px`, `.info-title` `19px -> 21px`) while holding all other Info Card text unchanged; bumped list titles by `+1px` (`.row-title`, `.wl-title`, `.fav-title`, `.diary-search-title`, `.diary-search-coll-title` `16px -> 17px`) with `.row-day` date boxes preserved at `19px`; bumped Service Worker cache to `logbox-cache-v2217`.
+2. **Watchlist, Calendar & Profile Component Scale-Up (`index.html`)**: Increased all Watchlist (`#page-watchlist` controls, `.wl-*`, `.upcoming-*`), Calendar (`.cal-month-name`/`.cal-year-name`, `.cal-weekday`, `.cal-day-num` `14.5px`, `.cal-more-*`, `.cal-day-sheet-*`, `.cal-picker-*`), and Profile (`#page-profile` `.profile-name` `24px`, `.profile-*`, `#topPicksGrid`, `.pstat-*`, `.act-*`, `buildDetailedStatsHtml()`) components by `+1px` while leaving top navigation headers (`.logo-text`, `.page-header-title`, `.header-sub`, `.counts`, `.cal-today-box`) untouched.
+
+### Previous (`v2.2.16` Baseline Highlights)
 1. **Permanent Classic Editorial Serif Typography (`index.html`, `sw.js`)**: Locked the Playfair Display (`--font-brand`), Tinos (`--font-sans`), and Source Serif 4 (`--font-mono`) pairing permanently; removed `.font-normal`, `#fontModeRow`, `setFontMode()`, `lgr_font_mode`, Firestore `fontMode` sync, and legacy `.logo-img-slot` PNG tags; bumped Service Worker cache to `logbox-cache-v2216`.
 2. **Editorial Imprint Wordmark, Enlarged Splash & Optically Equal Headers (`index.html`)**: Styled `.logo-text` as **`logbox.`** with a red Playfair Display imprint period (`.logo-period`), scaled `.logo-text.is-splash` (`clamp(50px, 13vw, 64px)`) + `.launch-accent-bar` (`84px × 3px`) + `.launch-splash-glow` (`340×170px`), unified `.header` & `.wall-header .header` padding (`10px 16px 6px`), and optically matched `.logo-text` (`34px`) with Title Case `.page-header-title` (`31px`, `height: 38px; line-height: 38px`) and `.header-sub` (`11px`, `line-height: 15px`).
 3. **Scaled Typography Hierarchy Across Cards, Lists, Upcoming, Calendar & Profile (`index.html`)**: Increased every component across `#deepOverlay`, `#personOverlay`, `#collOverlay`, `#infoOverlay`, and `.journey-horiz-*` by `+1px`; bumped list titles (`.row-title`, `.wl-title`, `.fav-title`, `.diary-search-title`, `.diary-search-coll-title` to `16px` without changing `.row-day` date box), `.upcoming-title` (`11px -> 12px`), Calendar `.cal-day-num` (`12.5px -> 13.5px`), Profile `.profile-name` username (`20px -> 23px`), and all Profile page sections/cards/stats/charts (`+1px`).
@@ -49,7 +53,7 @@ There are **zero open half-finished code tasks** in the working tree.
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 26`** and **`v2.2.17`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/26.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 27`** and **`v2.2.18`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/27.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.
