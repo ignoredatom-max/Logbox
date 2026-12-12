@@ -1,4 +1,4 @@
-const SW_CACHE = 'logbox-cache-v2214';
+const SW_CACHE = 'logbox-cache-v2215';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -63,6 +63,23 @@ self.addEventListener('fetch', (event) => {
 
   // On Capacitor native Android (https://localhost), local files are already served directly from APK assets
   if (url.origin === self.location.origin && url.hostname === 'localhost' && !url.port) return;
+
+  // Cache Google Fonts stylesheets & woff2 files so Serif mode remains offline-ready
+  if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
+    event.respondWith((async () => {
+      const cache = await caches.open(SW_CACHE);
+      const cached = await cache.match(req);
+      if (url.origin === 'https://fonts.gstatic.com' && cached) return cached;
+      const netPromise = fetch(req).then((res) => {
+        if (res && (res.ok || res.type === 'cors' || res.type === 'opaque')) {
+          cache.put(req, res.clone()).catch(() => {});
+        }
+        return res;
+      }).catch(() => null);
+      return cached || (await netPromise) || new Response('', { status: 504 });
+    })());
+    return;
+  }
 
   // Never intercept cross-origin APIs, Firestore/Auth endpoints, remote images, or local /api/ proxy
   if (url.origin !== self.location.origin) return;

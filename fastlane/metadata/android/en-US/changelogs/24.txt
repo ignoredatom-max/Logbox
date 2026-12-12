@@ -1,0 +1,3 @@
+- Introduced Classic Editorial Serif default typography (Playfair Display wordmark & headings, Tinos Times New Roman lists & dates, Source Serif 4 controls) with an instant persistent Serif / Normal App Font toggle in Settings
+- Streamlined media statuses (removed Dropped across all media and Watching from Series; labeled repeat Game runs as Replayed; refined per-season duplicate detection)
+- Relocated Game / Series Journey directly beneath Your Logbox Entry Review as a borderless monochromatic horizontal tracker with start-to-finish connector and bold duration

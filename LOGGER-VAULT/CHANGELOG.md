@@ -9,6 +9,11 @@ This document records the chronological development history of **Logbox** (Logbo
 
 ## 🏷️ Release History
 
+### December 2026 — Web PWA & Android APK `v2.2.15` (Classic Serif Typography Toggle, Status Tag Cleanup & Horizontal Game Journey)
+- **Classic Editorial Serif & Persistent App Font Setting (`index.html`, `sw.js`)**: Switched default typography to **Playfair Display** (`logbox` wordmark & display headings), **Tinos** (Times New Roman equivalent for lists, dates, reviews & overviews), and **Source Serif 4** (submenus, nav dock, filters, counters & tags); added a persistent **App Font** (`Serif` | `Normal`) toggle in `#settingsSheet` (`setFontMode()`, `lgr_font_mode` `<head>` pre-paint script + Firestore `meta/profile.fontMode` sync) restoring standard Sans + box-pill `logo.png` cleanly across opens; added offline caching for Google Fonts in `sw.js` (`logbox-cache-v2215`).
+- **Streamlined Status Tags & Game Replays (`index.html`)**: Removed `Dropped` across Films, Series, and Games, removed `Watching` from Series (`Finished` & `Rewatched` only), labeled Game repeat entries **`Replayed`** (`getRepeatLabel()`) across Diary, Favourites, Public Profiles, Share Cards, Top Picks, `#dupBanner`, and Deep Cards, normalized legacy `dropped`/`watching` values on read/edit, and updated `isEntryRewatch()` for per-season duplicate detection.
+- **Horizontal Monochromatic Game / Series Journey (`index.html`)**: Moved `#deepJourneySec` directly below Review (`#deepPersonalSec`) and redesigned it into `.journey-horiz-shell` featuring borderless monochrome **Started** → track line/dots/arrow → **Finished** nodes beside a separated **Completed in** column with bold dates and `Weeks` / `Months` / `Years` / `Days` durations.
+
 ### December 2026 — Web PWA & Android APK `v2.2.14` (Bottom Navbar Reordering)
 - **Bottom Navigation Order (`index.html`)**: Swapped `Watchlist` and `Calendar` inside `.nav-dock` (`Diary` → `Watchlist` → `Calendar` → `Profile`) and updated `PAGE_TAB_ORDER` so sliding page transitions (`switchAppPage()`) and the bounded spring `#navIndicator` match tab sequence seamlessly.
 

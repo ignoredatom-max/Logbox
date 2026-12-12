@@ -25,9 +25,9 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.cdnfonts.com/css/sf-pro-display" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.cdnfonts.com/css/sf-pro-display" rel="stylesheet"></noscript>
-<!-- Native system typography stack (Zero external font latency, zero cookie-cutter fonts) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
@@ -37,6 +37,10 @@ if ('serviceWorker' in navigator) {
 <script>
 (function(){
   try {
+    var fm = localStorage.getItem('lgr_font_mode');
+    if (fm === 'normal') {
+      document.documentElement.classList.add('font-normal');
+    }
     var u = new URLSearchParams(window.location.search).get('u');
     if (u) {
       document.documentElement.classList.add('is-public-profile');
@@ -87,12 +91,25 @@ html.is-public-profile #page-public-profile.on {
   --radius-pill:999px;
   --sticky-top:96px;
   --sticky-header-height:96px;
+  --font-brand:'Playfair Display', "Times New Roman", Georgia, serif;
+  --font-sans:'Tinos', "Times New Roman", Times, Georgia, serif;
+  --font-mono:'Source Serif 4', Georgia, "Times New Roman", serif;
+}
+html.font-normal{
+  --font-brand:system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   --font-sans:system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   --font-mono:ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 html{background:var(--bg)}
 body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
-button, input, select, textarea{font-family:var(--font-sans)}
+button, select{font-family:var(--font-mono)}
+input, textarea{font-family:var(--font-sans)}
+html.font-normal button,
+html.font-normal input,
+html.font-normal select,
+html.font-normal textarea{font-family:var(--font-sans)}
+html.font-normal .logo-text{display:none!important}
+html:not(.font-normal) .logo-img-slot{display:none!important}
 
 /* ── NAV DOCK (iOS Floating Monochromatic Capsule with Detached FAB) ── */
 .nav{
@@ -2533,6 +2550,44 @@ body.wl-dragging-active{
 .sheet-attr-card .sheet-ico{width:20px;height:20px;border-radius:0;}
 .sheet-attr-title{font-size:11px;color:var(--text3);line-height:1.2}
 .sheet-attr-brand{font-size:12.5px;font-weight:700;color:var(--text);margin-top:1px;display:flex;align-items:center;gap:4px}
+#fontModeRow:hover{background:transparent;}
+#fontModeRow:active{transform:none;background:transparent;}
+.sheet-font-seg{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.08);
+  padding:3px;
+  border-radius:999px;
+  flex-shrink:0;
+}
+.sheet-font-btn{
+  appearance:none;
+  -webkit-appearance:none;
+  border:none;
+  background:transparent;
+  color:rgba(255,255,255,0.68);
+  font-size:11.5px;
+  font-weight:600;
+  padding:5px 11px;
+  border-radius:999px;
+  cursor:pointer;
+  line-height:1.15;
+  transition:background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+.sheet-font-btn[data-font-mode="serif"]{
+  font-family:'Playfair Display', "Times New Roman", Georgia, serif !important;
+}
+.sheet-font-btn[data-font-mode="normal"]{
+  font-family:system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif !important;
+}
+.sheet-font-btn.active{
+  background:#ffffff;
+  color:#111318;
+  font-weight:700;
+}
+.sheet-font-btn:active{transform:scale(0.95);}
 
 /* ── GLOBAL ANIMATIONS ───────────────────────── */
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -2930,113 +2985,145 @@ body.readonly .row{cursor:default}
   border-top:1px solid var(--border);
   margin-bottom:16px;
 }
-.info-timeline{
-  display:flex;
-  flex-direction:column;
-  gap:0;
-  margin-bottom:12px;
-  padding-left:4px;
+#deepJourneySec.info-journey-section{
+  margin-top:0;
+  margin-bottom:0;
+  padding:18px 2px;
+  border-top:none;
 }
-.timeline-step{
+.journey-horiz-shell{
   display:flex;
-  gap:12px;
-  position:relative;
-  min-height:46px;
+  align-items:stretch;
+  gap:16px;
+  padding:2px 0;
 }
-.timeline-marker{
+.journey-track-group{
+  flex:1.95;
+  min-width:0;
   display:flex;
-  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+}
+.journey-track-connector{
+  flex:1;
+  min-width:24px;
+  display:flex;
   align-items:center;
-  width:20px;
-  flex-shrink:0;
-  position:relative;
+  padding-top:25px;
+  gap:0;
 }
-.timeline-dot{
-  width:12px;
-  height:12px;
+.journey-track-dot-start{
+  width:6px;
+  height:6px;
   border-radius:50%;
-  background:var(--teal);
-  border:2px solid var(--bg2);
-  margin-top:3px;
-  z-index:2;
+  background:rgba(255,255,255,0.22);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.68);
   flex-shrink:0;
 }
-.timeline-marker.start .timeline-dot{
-  background:var(--teal);
-}
-.timeline-marker.end .timeline-dot{
-  background:var(--purple);
-}
-.timeline-marker.ongoing .timeline-dot{
-  background:var(--green);
-}
-.timeline-line{
-  width:2px;
+.journey-track-line{
   flex:1;
-  background:var(--border2);
-  margin:2px 0;
-  border-radius:2px;
-  opacity:0.6;
+  height:1.5px;
+  background:linear-gradient(90deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.62) 100%);
 }
-.timeline-step.ongoing-step .timeline-line{
-  background:var(--teal);
+.journey-track-line.is-ongoing{
+  height:0;
+  border-top:1.5px dashed rgba(255,255,255,0.34);
+  background:none;
 }
-.timeline-content{
-  padding-bottom:12px;
+.journey-track-arrow{
+  width:11px;
+  height:11px;
+  color:rgba(255,255,255,0.78);
+  margin-left:-3px;
+  flex-shrink:0;
+  display:block;
+}
+.journey-track-dot-end{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#ffffff;
+  flex-shrink:0;
+}
+.journey-duration-sep{
   flex:1;
+  min-width:0;
+  padding-left:14px;
+  border-left:1px solid rgba(255,255,255,0.08);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
 }
-.timeline-badge{
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:0.4px;
-  text-transform:uppercase;
+.journey-horiz-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:14px;
+  align-items:start;
+  padding:2px 0;
+}
+.journey-horiz-grid.cols-2{
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+}
+.journey-horiz-grid.cols-1{
+  grid-template-columns:minmax(0, 1fr);
+}
+.journey-horiz-cell{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  border:none;
+  background:transparent;
+  padding:0;
+  flex-shrink:0;
+}
+.journey-horiz-lbl{
   display:inline-flex;
   align-items:center;
   gap:5px;
-  padding:2px 7px;
-  border-radius:8px;
-  margin-bottom:3px;
-}
-.timeline-badge.start{
-  background:rgba(0,180,216,0.15);
-  color:var(--teal);
-  border:1px solid rgba(0,180,216,0.3);
-}
-.timeline-badge.end{
-  background:rgba(191,90,242,0.15);
-  color:var(--purple);
-  border:1px solid rgba(191,90,242,0.3);
-}
-.timeline-badge.ongoing{
-  background:rgba(0,197,102,0.15);
-  color:var(--green);
-  border:1px solid rgba(0,197,102,0.3);
-}
-.timeline-meta{
-  font-size:12px;
-  color:var(--text);
-  font-weight:600;
-}
-.timeline-duration-card{
-  background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:10px 14px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-.timeline-duration-lbl{
   font-size:10px;
   font-weight:800;
-  color:var(--text3);
+  color:rgba(255,255,255,0.48);
   text-transform:uppercase;
-  letter-spacing:0.8px;
+  letter-spacing:0.75px;
+  margin-bottom:5px;
+  border:none;
+  background:transparent;
+  padding:0;
+  white-space:nowrap;
 }
-.timeline-duration-val{
-  font-size:13px;
+.journey-horiz-val{
+  font-size:20px;
   font-weight:800;
-  color:var(--text);
+  color:#ffffff;
+  line-height:1.15;
+  letter-spacing:-0.45px;
+  word-break:break-word;
+  white-space:nowrap;
+}
+.journey-horiz-sub{
+  font-size:11.5px;
+  font-weight:600;
+  color:rgba(255,255,255,0.52);
+  margin-top:3px;
+  line-height:1.25;
+}
+@media (max-width: 380px){
+  .journey-horiz-shell{
+    gap:10px;
+  }
+  .journey-duration-sep{
+    padding-left:10px;
+  }
+  .journey-horiz-grid{
+    gap:10px;
+  }
+  .journey-horiz-val{
+    font-size:17.5px;
+  }
+  .journey-track-connector{
+    padding-top:23px;
+  }
 }
 
 /* ── UNIVERSAL DIARY SEARCH (FULL-SCREEN iOS SEARCH) ── */
@@ -7068,13 +7155,123 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 @media (prefers-reduced-motion: reduce){
   .launch-splash{display:none!important;}
 }
+
+/* ══ CLASSIC SERIF DEMO THEME START ═══════════════════════ */
+/* Brand wordmark (replaces PNG logo cleanly without changing heights) */
+.logo-text{
+  font-family:var(--font-brand);
+  font-weight:700;
+  font-size:32px;
+  line-height:37px;
+  height:37px;
+  display:inline-flex;
+  align-items:center;
+  letter-spacing:-0.025em;
+  color:var(--text);
+  text-transform:lowercase;
+  white-space:nowrap;
+}
+.logo-text.is-splash{
+  font-size:34px;
+  line-height:38px;
+  height:38px;
+}
+.logo-text.is-pub-top{
+  font-size:28px;
+  line-height:32px;
+  height:32px;
+}
+.logo-text.is-pub-footer,
+.logo-text.is-tutorial{
+  font-size:26px;
+  line-height:30px;
+  height:30px;
+}
+.logo-text.is-pub-footer{
+  margin:0 auto 12px;
+  justify-content:center;
+}
+.logo-text.is-share{
+  font-size:14px;
+  line-height:15px;
+  height:15px;
+  opacity:0.78;
+}
+/* Headers (polished Playfair Display classic editorial serif) */
+html:not(.font-normal) .page-header-title,
+html:not(.font-normal) .modal-title,
+html:not(.font-normal) .sheet-title,
+html:not(.font-normal) .tutorial-title,
+html:not(.font-normal) .deep-title,
+html:not(.font-normal) .pub-hero-name,
+html:not(.font-normal) .profile-name,
+html:not(.font-normal) .deep-rating-hero,
+html:not(.font-normal) .empty-title,
+html:not(.font-normal) .atomyn-signature{
+  font-family:var(--font-brand) !important;
+  font-weight:700 !important;
+}
+/* Lists, dates & reading copy (crisp Tinos / Times New Roman serif) */
+html:not(.font-normal) .row-title,
+html:not(.font-normal) .wl-title,
+html:not(.font-normal) .fav-title,
+html:not(.font-normal) .row-day,
+html:not(.font-normal) .journey-horiz-val,
+html:not(.font-normal) .cal-month-btn,
+html:not(.font-normal) .deep-overview-text,
+html:not(.font-normal) .deep-personal-review,
+html:not(.font-normal) .person-bio-text,
+html:not(.font-normal) .person-credit-title,
+html:not(.font-normal) .diary-search-title,
+html:not(.font-normal) .deep-kv-val,
+html:not(.font-normal) .upcoming-title,
+html:not(.font-normal) .coll-film-title{
+  font-family:var(--font-sans) !important;
+}
+/* Submenus, nav dock, filters, month bars, counters & badges (Source Serif 4) */
+html:not(.font-normal) .nav-lbl,
+html:not(.font-normal) .seg-btn,
+html:not(.font-normal) .month-header,
+html:not(.font-normal) .month-count,
+html:not(.font-normal) .deep-sec-hdr,
+html:not(.font-normal) .header-sub,
+html:not(.font-normal) .count-num,
+html:not(.font-normal) .count-label,
+html:not(.font-normal) .deep-chip,
+html:not(.font-normal) .hero-app-link,
+html:not(.font-normal) .deep-kv-lbl,
+html:not(.font-normal) .journey-horiz-lbl,
+html:not(.font-normal) .rating-btn,
+html:not(.font-normal) .rating-badge,
+html:not(.font-normal) .row-status-label,
+html:not(.font-normal) .search-status-pill,
+html:not(.font-normal) .person-filter-btn,
+html:not(.font-normal) .person-social-btn,
+html:not(.font-normal) .person-credit-badge,
+html:not(.font-normal) .sheet-label,
+html:not(.font-normal) .sheet-sub,
+html:not(.font-normal) .pub-tab-btn,
+html:not(.font-normal) .pub-brand-badge,
+html:not(.font-normal) .cal-dow,
+html:not(.font-normal) .cal-num,
+html:not(.font-normal) .upcoming-days,
+html:not(.font-normal) .upcoming-unit,
+html:not(.font-normal) .lbl,
+html:not(.font-normal) .btn-save,
+html:not(.font-normal) .btn-cancel,
+html:not(.font-normal) .action-btn,
+html:not(.font-normal) .info-section-hdr{
+  font-family:var(--font-mono) !important;
+}
+/* ══ CLASSIC SERIF DEMO THEME END ═════════════════════════ */
 </style>
 </head>
 <body>
 <div class="launch-splash" id="launchSplash" aria-hidden="true">
   <div class="launch-splash-glow"></div>
   <div class="launch-logo-wrap">
-    <img src="logo.png" class="launch-logo-img" alt="Logbox" decoding="sync">
+    <img src="logo.png" class="launch-logo-img logo-img-slot" alt="Logbox" decoding="sync">
+    <span class="logo-text is-splash" aria-label="Logbox">logbox</span>
     <div class="launch-accent-bar"></div>
   </div>
 </div>
@@ -7113,7 +7310,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="header" style="position:relative">
       <div>
         <div class="logo-wrap logo-clickable" onclick="navigateToHome()" title="Return to Diary" role="button" tabindex="0">
-          <img src="logo.png" class="logo-img" alt="Logbox">
+          <img src="logo.png" class="logo-img logo-img-slot" alt="Logbox">
+          <span class="logo-text" aria-label="Logbox">logbox</span>
         </div>
         <div class="header-sub" id="headerSub">personal media diary</div>
       </div>
@@ -7423,7 +7621,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   <div class="pub-container">
     <header class="pub-topbar">
       <div class="pub-brand" onclick="handlePubBrandClick()">
-        <img src="logo.png" class="pub-brand-logo" alt="Logbox">
+        <img src="logo.png" class="pub-brand-logo logo-img-slot" alt="Logbox">
+        <span class="logo-text is-pub-top" aria-label="Logbox">logbox</span>
         <span class="pub-brand-badge">Public Profile</span>
       </div>
       <div class="pub-topbar-actions">
@@ -7490,7 +7689,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div id="pubTabStats" class="pub-tab-content"></div>
 
     <footer class="pub-footer">
-      <img src="logo.png" alt="Logbox" style="height:30px;object-fit:contain;margin:0 auto 12px;display:block">
+      <img src="logo.png" class="logo-img-slot" alt="Logbox" style="height:30px;object-fit:contain;margin:0 auto 12px">
+      <span class="logo-text is-pub-footer" aria-label="Logbox">logbox</span>
       <div class="pub-footer-tagline">Track what you watch, what you play, and what you want to experience next.</div>
       <button class="pub-footer-btn" onclick="openPublicGetStarted()">Start Your Own Logbox · Free</button>
       <div class="atomyn-signature" style="margin-top:24px;opacity:0.5">&copy; <span class="current-year"></span> Logbox</div>
@@ -7516,7 +7716,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
           <div class="info-meta-row" id="infoMetaRow">
             <span class="info-type-pill" id="infoTypePill"></span>
             <span class="info-fav-tag" id="infoFavTag" style="display:none"><svg viewBox="0 0 24 24" width="12" height="12" fill="var(--red,#ff4d42)" stroke="var(--red,#ff4d42)" stroke-width="1.5" style="display:inline-block;vertical-align:-1px;margin-right:4px"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>Favourite</span>
-            <span class="info-rewatch-tag" id="infoRewatchTag" style="display:none"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>Rewatched</span>
+            <span class="info-rewatch-tag" id="infoRewatchTag" style="display:none"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:4px"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg><span id="infoRewatchTagLbl">Rewatched</span></span>
             <span class="info-year" id="infoYear"></span>
             <span class="info-score" id="infoScore" style="display:none"></span>
           </div>
@@ -7715,7 +7915,20 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             <div id="deepPersonalContent"></div>
           </div>
 
-          <!-- 2. OVERVIEW / ABOUT (FREE TEXT) -->
+          <!-- 2. GAME / SERIES JOURNEY (RIGHT BELOW REVIEW) -->
+          <div class="deep-sec info-journey-section" id="deepJourneySec" style="display:none">
+            <div class="deep-sec-hdr" id="deepJourneyHdr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span id="deepJourneyHdrText">Journey</span>
+            </div>
+            <div class="info-timeline" id="deepTimeline"></div>
+            <div class="timeline-duration-card" id="deepTlDurationCard" style="display:none">
+              <div class="timeline-duration-lbl" id="deepTlDurationLbl">Completed in</div>
+              <div class="timeline-duration-val" id="deepTlDurationVal"></div>
+            </div>
+          </div>
+
+          <!-- 3. OVERVIEW / ABOUT (FREE TEXT) -->
           <div class="deep-sec" id="deepOverviewSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
@@ -7725,7 +7938,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             <div class="deep-storyline-text" id="deepStorylineText" style="display:none;margin-top:10px;font-size:12.5px;color:var(--text2);line-height:1.6"></div>
           </div>
 
-          <!-- 3. WHERE TO WATCH (INDIA STREAMING OTT PROVIDERS ONLY) -->
+          <!-- 4. WHERE TO WATCH (INDIA STREAMING OTT PROVIDERS ONLY) -->
           <div class="deep-sec" id="deepProvidersSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
@@ -7733,19 +7946,6 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             </div>
             <div class="deep-providers-wrap" id="deepProvidersWrap"></div>
             <div class="deep-justwatch-attr">India OTT availability by <a href="https://www.justwatch.com" target="_blank">JustWatch</a> via TMDB</div>
-          </div>
-
-          <!-- 4. GAME / SERIES JOURNEY TIMELINE -->
-          <div class="deep-sec info-journey-section" id="deepJourneySec" style="display:none">
-            <div class="deep-sec-hdr" id="deepJourneyHdr">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              <span id="deepJourneyHdrText">Journey</span>
-            </div>
-            <div class="info-timeline" id="deepTimeline"></div>
-            <div class="timeline-duration-card" id="deepTlDurationCard" style="display:none">
-              <div class="timeline-duration-lbl" id="deepTlDurationLbl">Finished in</div>
-              <div class="timeline-duration-val" id="deepTlDurationVal"></div>
-            </div>
           </div>
 
           <!-- 5. CAST & CREW (LARGER SQUIRCLE PORTRAITS) -->
@@ -7955,7 +8155,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 <div class="tutorial-overlay" id="tutorialOverlay" style="display:none">
   <div class="tutorial-card">
     <div class="tutorial-logo">
-      <img src="logo.png" class="logo-img" alt="Logbox" style="height:30px;">
+      <img src="logo.png" class="logo-img logo-img-slot" alt="Logbox" style="height:30px;">
+      <span class="logo-text is-tutorial" aria-label="Logbox">logbox</span>
     </div>
     <div class="tutorial-tagline">Track every film, series and game worth remembering.</div>
     <div class="tutorial-steps">
@@ -8119,12 +8320,27 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     </button>
   </div>
 
+  <!-- Font Style Switch (Classic Serif / Normal) -->
+  <div class="sheet-card-row" id="fontModeRow">
+    <div class="sheet-ico">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+    </div>
+    <div class="sheet-info">
+      <div class="sheet-label">App Font</div>
+      <div class="sheet-sub" id="fontModeSub">Classic Editorial Serif</div>
+    </div>
+    <div class="sheet-font-seg" role="group" aria-label="App Font">
+      <button type="button" class="sheet-font-btn active" data-font-mode="serif" onclick="setFontMode('serif')">Serif</button>
+      <button type="button" class="sheet-font-btn" data-font-mode="normal" onclick="setFontMode('normal')">Normal</button>
+    </div>
+  </div>
+
   <!-- Native APK Updates (shown on Android APK) -->
   <div class="sheet-card-row" id="checkUpdateBtn" style="display:none" role="button" tabindex="0">
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.14 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.15 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -8395,7 +8611,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             <div class="sc-brand">logged on Logbox •</div>
           </div>
           <div class="sc-logo-wrap logo-clickable" onclick="navigateToHome()" title="Return to Diary" role="button" tabindex="0">
-            <img src="logo.png" class="sc-logo-img" alt="Logbox">
+            <img src="logo.png" class="sc-logo-img logo-img-slot" alt="Logbox">
+            <span class="logo-text is-share" aria-label="Logbox">logbox</span>
           </div>
         </div>
       </div>
@@ -8606,7 +8823,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.14';
+const NATIVE_APP_VERSION = '2.2.15';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -9227,19 +9444,15 @@ function statusOpts(t){
     {v:'started',l:'Started'},
     {v:'ongoing',l:'Ongoing'},
     {v:'done',l:'Completed'},
-    {v:'rewatched',l:'Rewatched'},
-    {v:'dropped',l:'Dropped'}
+    {v:'rewatched',l:'Replayed'}
   ];
   if(t==='movie') return [
     {v:'done',l:'Watched'},
-    {v:'rewatched',l:'Rewatched'},
-    {v:'dropped',l:'Dropped'}
+    {v:'rewatched',l:'Rewatched'}
   ];
   return [
-    {v:'watching',l:'Watching'},
     {v:'done',l:'Finished'},
-    {v:'rewatched',l:'Rewatched'},
-    {v:'dropped',l:'Dropped'}
+    {v:'rewatched',l:'Rewatched'}
   ];
 }
 const pillCls={
@@ -9247,32 +9460,83 @@ const pillCls={
   started:'pill-started',
   playing:'pill-started',
   ongoing:'pill-ongoing',
-  watching:'pill-watching',
   want:'pill-want',
-  dropped:'pill-dropped',
   rewatched:'pill-rewatched'
 };
 const pillLbl={
   started:'Started',
   playing:'Started',
   ongoing:'Ongoing',
-  watching:'Watching',
   want:'Want to',
-  dropped:'Dropped',
   rewatched:'Rewatched'
 };
-function getDoneLabel(type){ 
+function getDoneLabel(type){
   if(type==='game') return 'Completed';
   if(type==='series') return 'Finished';
   return 'Watched';
 }
+function getRepeatLabel(type){
+  return type==='game' ? 'Replayed' : 'Rewatched';
+}
 function getPillLabel(sKey, type, entry){
-  if(sKey==='done'){
-    if(type==='series' && entry?.lastSeason>0) return `Completed S${entry.lastSeason}`;
+  if(sKey==='rewatched'){
+    return getRepeatLabel(type);
+  }
+  if(sKey==='done' || sKey==='dropped' || (sKey==='watching' && type==='series')){
+    if(type==='series' && entry?.lastSeason>0) return `Finished S${entry.lastSeason}`;
     return getDoneLabel(type);
   }
   if(type==='game' && (sKey==='playing' || sKey==='started')) return 'Started';
-  return pillLbl[sKey]||'Done';
+  return pillLbl[sKey]||getDoneLabel(type);
+}
+
+function formatJourneyDateParts(ts){
+  const d = new Date(ts);
+  if(isNaN(d.getTime())) return { dayMonth: '—', year: '' };
+  return {
+    dayMonth: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+    year: String(d.getFullYear())
+  };
+}
+
+function formatJourneyDurationParts(d1, d2){
+  const start = new Date(d1);
+  const end = new Date(d2);
+  start.setHours(0,0,0,0);
+  end.setHours(0,0,0,0);
+  const diffDays = Math.round(Math.abs(end - start) / (1000 * 60 * 60 * 24));
+  if(diffDays === 0) return { main: 'Same Day', sub: '' };
+  if(diffDays === 1) return { main: '1 Day', sub: '' };
+  if(diffDays < 7) return { main: `${diffDays} Days`, sub: '' };
+
+  const years = Math.floor(diffDays / 365.25);
+  const remAfterYears = Math.round(diffDays - (years * 365.25));
+  const monthsAfterYears = Math.floor(remAfterYears / 30.4375);
+  if(years >= 1){
+    return {
+      main: `${years} ${years === 1 ? 'Year' : 'Years'}`,
+      sub: monthsAfterYears > 0 ? `+ ${monthsAfterYears} ${monthsAfterYears === 1 ? 'month' : 'months'}` : ''
+    };
+  }
+
+  const months = Math.floor(diffDays / 30.4375);
+  const remAfterMonths = Math.round(diffDays - (months * 30.4375));
+  const weeksAfterMonths = Math.floor(remAfterMonths / 7);
+  if(months >= 1){
+    return {
+      main: `${months} ${months === 1 ? 'Month' : 'Months'}`,
+      sub: weeksAfterMonths >= 1
+        ? `+ ${weeksAfterMonths} ${weeksAfterMonths === 1 ? 'week' : 'weeks'}`
+        : (remAfterMonths >= 1 ? `+ ${remAfterMonths} ${remAfterMonths === 1 ? 'day' : 'days'}` : '')
+    };
+  }
+
+  const weeks = Math.floor(diffDays / 7);
+  const days = diffDays % 7;
+  return {
+    main: `${weeks} ${weeks === 1 ? 'Week' : 'Weeks'}`,
+    sub: days > 0 ? `+ ${days} ${days === 1 ? 'day' : 'days'}` : ''
+  };
 }
 
 function formatDateDiff(d1, d2){
@@ -9538,7 +9802,7 @@ function isStartedGameActive(entry, allData){
 function shouldDisplayInLog(entry, allData){
   if(!entry) return false;
   if(entry.type !== 'game') return true;
-  if(entry.status === 'done' || entry.status === 'ongoing' || entry.status === 'rewatched') return true;
+  if(entry.status === 'done' || entry.status === 'ongoing' || entry.status === 'rewatched' || entry.status === 'dropped') return true;
   return isStartedGameActive(entry, allData);
 }
 
@@ -9588,7 +9852,8 @@ function renderRow(e,i,hideSep=false){
   const isRewatch=isRewatchedEntry(e);
   const rKey=getEntryRatingKey(e);
   const sKey=isRewatch?'rewatched':(e.status||'done');
-  const statusTxt=isRewatch?'Rewatched':((e.type==='game'&&(sKey==='started'||sKey==='playing'))?'Started':((sKey!=='done')?getPillLabel(sKey,e.type,e):''));
+  const isLegacyDone=(sKey==='done' || sKey==='dropped' || (e.type==='series' && sKey==='watching'));
+  const statusTxt=isRewatch?getRepeatLabel(e.type):((e.type==='game'&&(sKey==='started'||sKey==='playing'))?'Started':(!isLegacyDone?getPillLabel(sKey,e.type,e):''));
   const rBadge=rKey?`<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`:(statusTxt?`<span class="row-status-label">${statusTxt}</span>`:'');
   const typeIco=`<span class="row-type-ico">${icon}</span>`;
   const seasonTag=(e.type==='series' && Number(e.lastSeason)>0)?` S${Number(e.lastSeason)}`:'';
@@ -9675,7 +9940,8 @@ function renderFavs(){
     const rKey=getEntryRatingKey(e);
     const isRewatch=isRewatchedEntry(e);
     const sKey=isRewatch?'rewatched':(e.status||'done');
-    const statusTxt=isRewatch?'Rewatched':((e.type==='game'&&(sKey==='started'||sKey==='playing'))?'Started':((sKey!=='done')?getPillLabel(sKey,e.type,e):''));
+    const isLegacyDone=(sKey==='done' || sKey==='dropped' || (e.type==='series' && sKey==='watching'));
+    const statusTxt=isRewatch?getRepeatLabel(e.type):((e.type==='game'&&(sKey==='started'||sKey==='playing'))?'Started':(!isLegacyDone?getPillLabel(sKey,e.type,e):''));
     const rBadge=rKey?`<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`:(statusTxt?`<span class="row-status-label">${statusTxt}</span>`:'');
     const typeIco=`<span class="row-type-ico">${getTypeIcon(e.type)}</span>`;
     const seasonTag=(e.type==='series' && Number(e.lastSeason)>0)?` S${Number(e.lastSeason)}`:'';
@@ -11390,9 +11656,53 @@ document.getElementById('calPickerYearInput')?.addEventListener('keydown', (e) =
   }
 });
 
+const FONT_MODE_KEY = 'lgr_font_mode';
+function getStoredFontMode(){
+  try {
+    return localStorage.getItem(FONT_MODE_KEY) === 'normal' ? 'normal' : 'serif';
+  } catch(_){
+    return 'serif';
+  }
+}
+function applyFontMode(mode, notify = false){
+  const next = mode === 'normal' ? 'normal' : 'serif';
+  document.documentElement.classList.toggle('font-normal', next === 'normal');
+  const sub = document.getElementById('fontModeSub');
+  if(sub) sub.textContent = next === 'normal' ? 'Standard Sans · Box Logo' : 'Classic Editorial Serif';
+  document.querySelectorAll('.sheet-font-btn').forEach(b => {
+    const active = b.dataset.fontMode === next;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  requestAnimationFrame(() => {
+    if(typeof syncStickyTopNow === 'function') syncStickyTopNow();
+    if(typeof updateNavIndicator === 'function') updateNavIndicator(null, true);
+    if(typeof updateAllSegIndicators === 'function') updateAllSegIndicators(true);
+    if(typeof mRating !== 'undefined' && typeof updateSlider === 'function') updateSlider(mRating, true);
+  });
+  if(notify){
+    toast(next === 'normal' ? 'Font switched to Normal' : 'Font switched to Classic Serif', 'success');
+  }
+}
+function setFontMode(mode){
+  const next = mode === 'normal' ? 'normal' : 'serif';
+  try { localStorage.setItem(FONT_MODE_KEY, next); } catch(_){}
+  applyFontMode(next, true);
+  if(currentUser){
+    try {
+      setDoc(doc(db_fs, `users/${currentUser.uid}/meta/profile`), { fontMode: next }, { merge: true }).catch(() => {});
+    } catch(_){}
+  }
+}
+applyFontMode(getStoredFontMode(), false);
+
 const settingsSheet=document.getElementById('settingsSheet');
 const sheetOverlay=document.getElementById('sheetOverlay');
-function openSheet(){settingsSheet.classList.add('show');sheetOverlay.classList.add('show');}
+function openSheet(){
+  applyFontMode(getStoredFontMode(), false);
+  settingsSheet.classList.add('show');
+  sheetOverlay.classList.add('show');
+}
 function closeSheet(){settingsSheet.classList.remove('show');sheetOverlay.classList.remove('show');}
 window.openSheet = openSheet;
 window.closeSheet = closeSheet;
@@ -11765,9 +12075,13 @@ function isEntryRewatch(title, type, lastSeason, existingEditId, currentEntryId,
 
   if(type === 'series'){
     if(!sameEarlier.length) return false;
-    const maxPrevSeason = Math.max(0, ...sameEarlier.map(x => x.lastSeason || 0));
-    if(maxPrevSeason > 0){
-      return !(lastSeason > maxPrevSeason);
+    const normSeason = Number(lastSeason || 0);
+    if(normSeason > 0){
+      // Only treat as Rewatched if this exact season (or an unseasoned whole-series finish) was already logged
+      return sameEarlier.some(x => {
+        const prevS = Number(x.lastSeason || 0);
+        return prevS === normSeason || (prevS === 0 && (x.status === 'done' || x.status === 'rewatched' || x.rewatched));
+      });
     }
     return sameEarlier.some(x => x.status === 'done' || x.status === 'rewatched' || x.rewatched);
   }
@@ -12012,8 +12326,15 @@ function getModalRewatchState(){
 
 function setStatusOpts(val){
   const sel=document.getElementById('fStatus');
-  sel.innerHTML=statusOpts(mType).map(o=>`<option value="${o.v}">${o.l}</option>`).join('');
-  if(val)sel.value=val;
+  const opts=statusOpts(mType);
+  sel.innerHTML=opts.map(o=>`<option value="${o.v}">${o.l}</option>`).join('');
+  if(val){
+    if(opts.some(o=>o.v===val)){
+      sel.value=val;
+    } else {
+      sel.value=opts.some(o=>o.v==='done') ? 'done' : opts[0].v;
+    }
+  }
   updateStatusDependentFields();
 }
 document.getElementById('fStatus').addEventListener('change', updateStatusDependentFields);
@@ -12025,7 +12346,10 @@ function updateStatusDependentFields(){
   else { field.style.display='none'; if(mType!=='series'){ mSeasons=0; mLastSeason=0; } }
 
   const dupBanner = document.getElementById('dupBanner');
-  if(dupBanner) dupBanner.classList.toggle('show', isDupRewatch);
+  if(dupBanner){
+    dupBanner.textContent = `Already in your log · saving will tag as ${getRepeatLabel(mType)} (rating & review skipped).`;
+    dupBanner.classList.toggle('show', isDupRewatch);
+  }
 
   const ratingField = document.getElementById('ratingField');
   const notesField = document.getElementById('notesField');
@@ -12613,7 +12937,7 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
   if(_activeCollectionId){
     openCollectionOverlay(_activeCollectionId, _activeCollectionData?.title || null, null);
   }
-  toast((!editId && isRewatch) ? 'Saved as Rewatched' : (editId ? 'Entry updated' : 'Saved to Diary'), 'success');
+  toast((!editId && isRewatch) ? `Saved as ${getRepeatLabel(mType)}` : (editId ? 'Entry updated' : 'Saved to Diary'), 'success');
 });
 
 // ── SHARE CARD ───────────────────────────────────────────
@@ -12703,7 +13027,7 @@ function openShareCard(entryOrId){
     rWord.style.color = RATING_COLOURS[rKey];
   } else if(isRewatch){
     rWord.style.display = 'inline-flex';
-    rWord.textContent = 'Rewatched';
+    rWord.textContent = getRepeatLabel(entry.type);
     rWord.style.background = 'rgba(88,86,214,0.22)';
     rWord.style.color = '#9d9bf2';
   } else {
@@ -13094,6 +13418,17 @@ async function loadUserProfile(){
         const nextExtras = JSON.stringify(d.extras);
         if(localStorage.getItem(profileKey('extras')) !== nextExtras){ localStorage.setItem(profileKey('extras'), nextExtras); profileChanged = true; }
       }
+      let hasLocalFont = false;
+      try { hasLocalFont = !!localStorage.getItem(FONT_MODE_KEY); } catch(_){}
+      if(d.fontMode === 'normal' || d.fontMode === 'serif'){
+        if(!hasLocalFont){
+          try { localStorage.setItem(FONT_MODE_KEY, d.fontMode); } catch(_){}
+          applyFontMode(d.fontMode, false);
+        }
+      } else if(hasLocalFont){
+        const localMode = getStoredFontMode();
+        try { setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{fontMode:localMode},{merge:true}).catch(()=>{}); } catch(_){}
+      }
     }
   }catch(e){}
   updateHeaderAvatar(getPfp(), getDisplayName());
@@ -13354,7 +13689,7 @@ function profileCard(e, removable){
     : 'rgba(255,255,255,0.22)';
   const badgeHtml = rKey
     ? `<span class="profile-card-badge ${rCls}" style="background:${bg};color:#fff">${RATING_LABELS[rKey]}</span>`
-    : (isRewatch ? `<span class="profile-card-badge" style="background:${bg};color:#fff">Rewatched</span>` : '');
+    : (isRewatch ? `<span class="profile-card-badge" style="background:${bg};color:#fff">${getRepeatLabel(e.type)}</span>` : '');
   const poster = e.poster
     ? `<img src="${e.poster}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">`
     : `<div class="profile-card-ph" style="background:var(--bg4);display:flex;align-items:center;justify-content:center;">${getMediaSvgIcon(e.type)}</div>`;
@@ -13746,7 +14081,11 @@ function showInfoCard(entry, context){
   const favTag = document.getElementById('infoFavTag');
   if(favTag) favTag.style.display = entry.fav ? 'inline-flex' : 'none';
   const rewatchTag = document.getElementById('infoRewatchTag');
-  if(rewatchTag) rewatchTag.style.display = isRewatch ? 'inline-flex' : 'none';
+  if(rewatchTag){
+    const lbl = document.getElementById('infoRewatchTagLbl');
+    if(lbl) lbl.textContent = getRepeatLabel(entry.type);
+    rewatchTag.style.display = isRewatch ? 'inline-flex' : 'none';
+  }
 
   // Personal Diary Section (shown for logged entries)
   const isLogged = context !== 'watchlist' && context !== 'unlogged';
@@ -13958,157 +14297,146 @@ function renderJourneySection(entry, context){
   const hdr = document.getElementById('deepJourneyHdrText') || document.getElementById('infoJourneyHdr');
   const tl = document.getElementById('deepTimeline') || document.getElementById('infoTimeline');
   const durCard = document.getElementById('deepTlDurationCard') || document.getElementById('tlDurationCard');
-  const durLbl = document.getElementById('deepTlDurationLbl') || document.getElementById('tlDurationLbl');
-  const durVal = document.getElementById('deepTlDurationVal') || document.getElementById('tlDurationVal');
 
-  if(!tl || !durCard) return;
+  if(!tl) return;
+  if(durCard) durCard.style.display = 'none';
 
   const allData = (typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || []);
+  const startIco = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>';
+  const doneIco = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const clockIco = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+
+  const buildHorizCell = (iconHtml, label, val, sub = '') => `
+    <div class="journey-horiz-cell">
+      <div class="journey-horiz-lbl">${iconHtml}${escapeHtmlStr(label)}</div>
+      <div class="journey-horiz-val">${escapeHtmlStr(val)}</div>
+      ${sub ? `<div class="journey-horiz-sub">${escapeHtmlStr(sub)}</div>` : ''}
+    </div>
+  `;
+  const buildTrackConnector = (isOngoingTrack = false) => `
+    <div class="journey-track-connector" aria-hidden="true">
+      <span class="journey-track-dot-start"></span>
+      <span class="journey-track-line${isOngoingTrack ? ' is-ongoing' : ''}"></span>
+      <svg class="journey-track-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 2 8 6 4 10"></polyline></svg>
+      ${isOngoingTrack ? '' : '<span class="journey-track-dot-end"></span>'}
+    </div>
+  `;
+  const buildDurationBlock = (label, val, sub = '') => `
+    <div class="journey-duration-sep">
+      <div class="journey-horiz-lbl">${clockIco}${escapeHtmlStr(label)}</div>
+      <div class="journey-horiz-val">${escapeHtmlStr(val)}</div>
+      ${sub ? `<div class="journey-horiz-sub">${escapeHtmlStr(sub)}</div>` : ''}
+    </div>
+  `;
 
   if(entry.type === 'game'){
     if(hdr) hdr.textContent = 'Game Journey';
-    
-    // Find all entries in dataset for this game
-    const gameEntries = allData.filter(x => x.type === 'game' && (x.title||'').toLowerCase().trim() === (entry.title||'').toLowerCase().trim())
-      .sort((a,b) => a.id - b.id);
-    
+
+    const entryIgdb = validMediaId(entry.igdbId);
+    const entryClean = cleanTitle(entry.title || '');
+    const gameEntries = allData.filter(x => {
+      if(!x || x.type !== 'game') return false;
+      if(entryIgdb && validMediaId(x.igdbId)) return Number(x.igdbId) === entryIgdb;
+      return cleanTitle(x.title || '') === entryClean;
+    }).sort((a, b) => a.id - b.id);
+
     const startEntry = gameEntries.find(x => x.status === 'started' || x.status === 'playing' || x.status === 'ongoing') || gameEntries[0];
-    const doneEntry = [...gameEntries].reverse().find(x => x.status === 'done' || x.status === 'rewatched');
-    
+    const doneEntry = [...gameEntries].reverse().find(x => x.status === 'done' || x.status === 'rewatched' || x.rewatched);
+
     const explicitStart = entry.startedDate || entry.startDate;
-    const startDate = explicitStart ? (typeof explicitStart === 'number' ? explicitStart : dateToMidnightTs(explicitStart)) : ((startEntry && startEntry.id) ? startEntry.id : entry.id);
-    const doneDate = (doneEntry && doneEntry.id) ? doneEntry.id : entry.id;
-    
-    const isCompleted = entry.status === 'done' || entry.status === 'rewatched' || (doneEntry && doneEntry.id >= startDate);
+    const startDate = explicitStart
+      ? (typeof explicitStart === 'number' ? explicitStart : dateToMidnightTs(explicitStart))
+      : ((startEntry && startEntry.id) ? startEntry.id : entry.id);
+    const isSelfDone = (entry.status === 'done' || entry.status === 'rewatched' || isRewatchedEntry(entry));
+    const doneDate = isSelfDone ? entry.id : ((doneEntry && doneEntry.id) ? doneEntry.id : entry.id);
+
+    const isCompleted = isSelfDone || (doneEntry && doneEntry.id >= startDate);
     const isOngoing = entry.status === 'ongoing' || (!isCompleted && (entry.status === 'started' || entry.status === 'playing'));
-    
+
     if(isCompleted && (doneDate > startDate || explicitStart)){
-      // Completed game with separate started date
+      const sp = formatJourneyDateParts(startDate);
+      const dp = formatJourneyDateParts(doneDate);
+      const dur = formatJourneyDurationParts(startDate, doneDate);
       tl.innerHTML = `
-        <div class="timeline-step">
-          <div class="timeline-marker start">
-            <span class="timeline-dot"></span>
-            <span class="timeline-line"></span>
+        <div class="journey-horiz-shell">
+          <div class="journey-track-group">
+            ${buildHorizCell(startIco, 'Started', sp.dayMonth, sp.year)}
+            ${buildTrackConnector(false)}
+            ${buildHorizCell(doneIco, 'Finished', dp.dayMonth, dp.year)}
           </div>
-          <div class="timeline-content">
-            <div class="timeline-badge start"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>Started</div>
-            <div class="timeline-meta">${formatLogDate(startDate)}</div>
-          </div>
-        </div>
-        <div class="timeline-step">
-          <div class="timeline-marker end">
-            <span class="timeline-dot"></span>
-          </div>
-          <div class="timeline-content">
-            <div class="timeline-badge end"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><polyline points="20 6 9 17 4 12"></polyline></svg>Completed</div>
-            <div class="timeline-meta">${formatLogDate(doneDate)}</div>
-          </div>
+          ${buildDurationBlock('Completed in', dur.main, dur.sub)}
         </div>
       `;
-      if(durLbl) durLbl.textContent = 'Finished in';
-      if(durVal) durVal.textContent = formatDateDiff(startDate, doneDate);
-      durCard.style.display = 'flex';
       jSec.style.display = 'block';
-    } else if(isCompleted && (entry.status === 'done' || entry.status === 'rewatched')){
-      // Single completed entry logged on one date
-      tl.innerHTML = `
-        <div class="timeline-step">
-          <div class="timeline-marker end">
-            <span class="timeline-dot"></span>
-          </div>
-          <div class="timeline-content">
-            <div class="timeline-badge end"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><polyline points="20 6 9 17 4 12"></polyline></svg>Completed</div>
-            <div class="timeline-meta">${formatLogDate(entry.id)}</div>
-          </div>
-        </div>
-      `;
-      durCard.style.display = 'none';
+    } else if(isCompleted){
+      const dp = formatJourneyDateParts(doneDate);
+      tl.innerHTML = `<div class="journey-horiz-grid cols-1">${
+        buildHorizCell(doneIco, 'Finished', dp.dayMonth, dp.year)
+      }</div>`;
       jSec.style.display = 'block';
-    } else if(entry.status === 'ongoing' || isOngoing){
-      // Ongoing or Started game
-      const badgeText = entry.status === 'ongoing' ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>Ongoing' : '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>Started';
-      const badgeClass = entry.status === 'ongoing' ? 'ongoing' : 'start';
-      tl.innerHTML = `
-        <div class="timeline-step ongoing-step">
-          <div class="timeline-marker ${badgeClass}">
-            <span class="timeline-dot"></span>
-            <span class="timeline-line"></span>
-          </div>
-          <div class="timeline-content">
-            <div class="timeline-badge ${badgeClass}">${badgeText}</div>
-            <div class="timeline-meta">${formatLogDate(startDate)}</div>
-          </div>
-        </div>
-        <div class="timeline-step">
-          <div class="timeline-marker ongoing">
-            <span class="timeline-dot" style="background:var(--green);"></span>
-          </div>
-          <div class="timeline-content">
-            <div class="timeline-badge ongoing"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>Ongoing</div>
-            <div class="timeline-meta" style="color:var(--text3);font-size:11px;">Active playthrough</div>
-          </div>
+    } else if(isOngoing){
+      const sp = formatJourneyDateParts(startDate);
+      const nowTs = Date.now();
+      const sDt = new Date(startDate); sDt.setHours(0,0,0,0);
+      const nDt = new Date(nowTs); nDt.setHours(0,0,0,0);
+      const elapsedDays = Math.round((nDt - sDt) / (1000 * 60 * 60 * 24));
+      const statusTitle = entry.status === 'ongoing' ? 'Ongoing' : 'Playing';
+      const trackHtml = `
+        <div class="journey-track-group">
+          ${buildHorizCell(startIco, 'Started', sp.dayMonth, sp.year)}
+          ${buildTrackConnector(true)}
+          ${buildHorizCell(clockIco, 'Status', statusTitle, 'Active run')}
         </div>
       `;
-      durCard.style.display = 'none';
+      let durHtml = '';
+      if(elapsedDays >= 1){
+        const elDur = formatJourneyDurationParts(startDate, nowTs);
+        durHtml = buildDurationBlock('Playing for', elDur.main, elDur.sub);
+      }
+      tl.innerHTML = `<div class="journey-horiz-shell">${trackHtml}${durHtml}</div>`;
       jSec.style.display = 'block';
     } else {
       jSec.style.display = 'none';
     }
   } else if(entry.type === 'series'){
     if(hdr) hdr.textContent = 'Series Journey';
-    
-    // Find all entries in dataset for this series
-    const seriesEntries = allData.filter(x => x.type === 'series' && (x.title||'').toLowerCase().trim() === (entry.title||'').toLowerCase().trim())
-      .sort((a,b) => a.id - b.id);
-    
-    const seasonEntries = seriesEntries.filter(x => (x.lastSeason && x.lastSeason > 0) || x.status === 'done' || x.status === 'watching');
-    
-    if(seasonEntries.length > 1 || (seriesEntries.length > 1 && seriesEntries[0].id !== seriesEntries[seriesEntries.length-1].id)){
+
+    const entryTmdb = validMediaId(entry.tmdbId);
+    const entryClean = cleanTitle(entry.title || '');
+    const seriesEntries = allData.filter(x => {
+      if(!x || x.type !== 'series') return false;
+      if(entryTmdb && validMediaId(x.tmdbId)) return Number(x.tmdbId) === entryTmdb;
+      return cleanTitle(x.title || '') === entryClean;
+    }).sort((a, b) => a.id - b.id);
+
+    const seasonEntries = seriesEntries.filter(x => (x.lastSeason && x.lastSeason > 0) || x.status === 'done' || x.status === 'rewatched' || x.rewatched || x.status === 'watching');
+
+    if(seasonEntries.length > 1 || (seriesEntries.length > 1 && seriesEntries[0].id !== seriesEntries[seriesEntries.length - 1].id)){
       const first = seasonEntries[0] || seriesEntries[0];
       const last = seasonEntries[seasonEntries.length - 1] || seriesEntries[seriesEntries.length - 1];
-      
-      const firstSeasonLbl = first.lastSeason > 0 ? `Season ${first.lastSeason}` : 'Started watching';
-      const lastSeasonLbl = last.lastSeason > 0 ? `Season ${last.lastSeason}` : (last.status === 'done' ? 'Finished' : 'Latest episode');
-      
+      const fp = formatJourneyDateParts(first.id);
+      const lp = formatJourneyDateParts(last.id);
+      const dur = formatJourneyDurationParts(first.id, last.id);
+      const firstSub = [first.lastSeason > 0 ? `S${first.lastSeason}` : '', fp.year].filter(Boolean).join(' · ');
+      const lastSub = [last.lastSeason > 0 ? `S${last.lastSeason}` : '', lp.year].filter(Boolean).join(' · ');
+      const seriesIco = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>';
       tl.innerHTML = `
-        <div class="timeline-step">
-          <div class="timeline-marker start">
-            <span class="timeline-dot"></span>
-            <span class="timeline-line"></span>
+        <div class="journey-horiz-shell">
+          <div class="journey-track-group">
+            ${buildHorizCell(seriesIco, 'Started', fp.dayMonth, firstSub)}
+            ${buildTrackConnector(false)}
+            ${buildHorizCell(doneIco, 'Finished', lp.dayMonth, lastSub)}
           </div>
-          <div class="timeline-content">
-            <div class="timeline-badge start"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>Started</div>
-            <div class="timeline-meta">${firstSeasonLbl} · ${formatLogDate(first.id)}</div>
-          </div>
-        </div>
-        <div class="timeline-step">
-          <div class="timeline-marker end">
-            <span class="timeline-dot"></span>
-          </div>
-          <div class="timeline-content">
-            <div class="timeline-badge end"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>Latest</div>
-            <div class="timeline-meta">${lastSeasonLbl} · ${formatLogDate(last.id)}</div>
-          </div>
+          ${buildDurationBlock('Completed in', dur.main, dur.sub)}
         </div>
       `;
-      if(durLbl) durLbl.textContent = 'Journey';
-      if(durVal) durVal.textContent = formatDateDiff(first.id, last.id);
-      durCard.style.display = 'flex';
       jSec.style.display = 'block';
     } else if(entry.lastSeason > 0){
-      // Single season entry logged
-      tl.innerHTML = `
-        <div class="timeline-step">
-          <div class="timeline-marker start">
-            <span class="timeline-dot"></span>
-          </div>
-          <div class="timeline-content">
-            <div class="timeline-badge start"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:3px"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>Season ${entry.lastSeason}</div>
-            <div class="timeline-meta">${formatLogDate(entry.id)}</div>
-          </div>
-        </div>
-      `;
-      durCard.style.display = 'none';
+      const ep = formatJourneyDateParts(entry.id);
+      const seriesIco = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>';
+      tl.innerHTML = `<div class="journey-horiz-grid cols-1">${
+        buildHorizCell(seriesIco, `Season ${entry.lastSeason}`, ep.dayMonth, ep.year)
+      }</div>`;
       jSec.style.display = 'block';
     } else {
       jSec.style.display = 'none';
@@ -14989,7 +15317,8 @@ function pubDiaryRow(entry, hideSep = false){
   const isRewatch = isRewatchedEntry(entry);
   const rKey = getEntryRatingKey(entry);
   const sKey = isRewatch ? 'rewatched' : (entry.status || 'done');
-  const statusTxt = isRewatch ? 'Rewatched' : ((rowType === 'game' && (sKey === 'started' || sKey === 'playing')) ? 'Started' : ((sKey !== 'done') ? getPillLabel(sKey, rowType, entry) : ''));
+  const isLegacyDone = (sKey === 'done' || sKey === 'dropped' || (rowType === 'series' && sKey === 'watching'));
+  const statusTxt = isRewatch ? getRepeatLabel(rowType) : ((rowType === 'game' && (sKey === 'started' || sKey === 'playing')) ? 'Started' : (!isLegacyDone ? getPillLabel(sKey, rowType, entry) : ''));
   const rBadge = rKey ? `<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>` : (statusTxt ? `<span class="row-status-label">${statusTxt}</span>` : '');
   const typeIco = `<span class="row-type-ico">${icon}</span>`;
   const seasonTag = (rowType === 'series' && Number(entry.lastSeason) > 0) ? ` S${Number(entry.lastSeason)}` : '';
@@ -18379,6 +18708,7 @@ function jumpToDeepEntry(targetId, fromRewatchId = null){
   if(!target) return;
   _activeDeepItem = fromRewatchId ? Object.assign({}, target, { _fromRewatchId: fromRewatchId }) : target;
   renderDeepPersonalSection(_activeDeepItem, _activeDeepData || {});
+  syncDeepSectionDividers();
 }
 
 function renderDeepPersonalSection(item, deepData){
@@ -18443,11 +18773,13 @@ function renderDeepPersonalSection(item, deepData){
 
     const reviewLabel = readonly ? `${activeName}'s Review` : 'Your Review';
     const firstHasNotes = !!(firstWatch && firstWatch.notes && firstWatch.notes.trim());
+    const firstNoun = loggedEntry.type === 'game' ? 'First Playthrough' : 'First Watch';
+    const backLabel = loggedEntry.type === 'game' ? 'Back to Replay' : 'Back to Rewatch';
     const firstWatchBtnHtml = (isRewatch && firstWatch) ? `
       <div>
         <button type="button" class="deep-first-watch-btn" onclick="jumpToDeepEntry(${firstWatch.id}, ${loggedEntry.id})">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg>
-          <span>${firstHasNotes ? 'First Watch Review' : 'First Watch'} · ${formatLogDate(firstWatch.id)}</span>
+          <span>${firstHasNotes ? `${firstNoun} Review` : firstNoun} · ${formatLogDate(firstWatch.id)}</span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
       </div>
@@ -18456,7 +18788,7 @@ function renderDeepPersonalSection(item, deepData){
       <div>
         <button type="button" class="deep-first-watch-btn" onclick="jumpToDeepEntry(${item._fromRewatchId})">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-          <span>Back to Rewatch</span>
+          <span>${backLabel}</span>
         </button>
       </div>
     ` : '';
@@ -18995,6 +19327,7 @@ window.countUniqueMedia = countUniqueMedia;
 window.getUniqueMediaKey = getUniqueMediaKey;
 window.isStartedGameActive = isStartedGameActive;
 window.shouldDisplayInLog = shouldDisplayInLog;
+window.setFontMode = setFontMode;
 
 // ═════════════════════════════════════════════════════════════
 // 🎬 MOVIE WALL / POSTER COLLECTION ENGINE (FAST & LAG-FREE)
