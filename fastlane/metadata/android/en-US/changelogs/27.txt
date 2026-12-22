@@ -1,0 +1,5 @@
+- Added 2:3 edge-to-edge Android Poster Widget with hourly & tap navigation (Left: previous, Center: open Info Card, Right: next) in shuffled max-resolution order
+- Upgraded Media Wall to headerless fullscreen below status bar with editorial splash and poster reveal animation
+- Changed diary day boundary to 4:00 AM local time so late-night logs belong to the previous day
+- Embedded inline trailer playback & screenshot viewer inside Media Info Cards and made streaming icons launch OTT apps directly
+- Replaced main header counters with an expandable borderless total counter, faint monthly subheading, larger Public Profile posters & inline Recent Activity reviews, and isolated Dev Mode test data

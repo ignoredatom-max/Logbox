@@ -1009,23 +1009,63 @@ body::-webkit-scrollbar,
 .header .logo-wrap{min-height:38px}
 #page-log .header{padding:10px 16px 6px}
 #page-log .header-sub{margin-top:3px}
-.header-sub{font-size:11px;line-height:15px;color:var(--text3);margin-top:3px;letter-spacing:0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-sub{font-size:11px;line-height:15px;color:rgba(235,235,245,0.46);font-weight:400;margin-top:3px;letter-spacing:0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .counts{
-  display:flex;
-  gap:14px;
+  display:inline-flex;
   align-items:center;
-  padding:5px 12px;
-  border:1px solid rgba(255,255,255,0.08);
-  border-radius:14px;
+  justify-content:flex-end;
+  padding:4px 2px 4px 10px;
+  border:none;
+  border-radius:12px;
+  background:transparent;
+  cursor:pointer;
+  overflow:hidden;
+  flex-shrink:0;
+  font:inherit;
+  color:inherit;
+  transition:width 0.3s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease, transform 0.14s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.counts:active{
+  transform:scale(0.95);
+}
+.counts.is-expanded{
+  padding:6px 12px;
   background:rgba(255,255,255,0.035);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
+}
+.counts-view{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  white-space:nowrap;
+}
+.counts-breakdown{
+  display:none;
+}
+.counts.is-expanded .counts-summary{
+  display:none;
+}
+.counts.is-expanded .counts-breakdown{
+  display:flex;
 }
 .count-item{
   text-align:right;
   display:flex;
   flex-direction:column;
   align-items:flex-end;
+}
+.count-item.total{
+  align-items:flex-end;
+  justify-content:center;
+  text-align:right;
+  min-width:24px;
+}
+.count-item.total .count-num{
+  font-size:27px;
+  line-height:32px;
+  font-weight:600;
+  letter-spacing:-0.8px;
+  color:rgba(235,235,245,0.56);
 }
 .count-num{
   font-family:var(--font-mono);
@@ -3669,7 +3709,7 @@ body.readonly .row{cursor:default}
 }
 .season-btn.on{background:var(--teal);color:#000;border-color:var(--teal);}
 
-.header-sub b{font-weight:700;color:var(--text2);}
+.header-sub b{font-weight:400;color:inherit;}
 
 /* ── PROFILE PAGE ────────────────────────────── */
 .profile-header{
@@ -5554,11 +5594,32 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   gap:7px;
   flex-wrap:wrap;
 }
+.deep-provider-btn{
+  padding:0;
+  margin:0;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:8px;
+  transition:transform 0.14s ease, opacity 0.14s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.deep-provider-btn:hover{
+  transform:scale(1.08);
+}
+.deep-provider-btn:active{
+  transform:scale(0.92);
+  opacity:0.85;
+}
 .deep-provider-logo{
   width:28px;
   height:28px;
   border-radius:8px;
   border:none;
+  display:block;
   object-fit:cover;
   box-shadow:0 2px 8px rgba(0,0,0,0.35);
 }
@@ -5585,12 +5646,24 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .deep-media-item{
   flex:0 0 200px;
   height:120px;
+  padding:0;
+  margin:0;
   border-radius:12px;
   overflow:hidden;
   background:var(--bg3);
   border:none;
   position:relative;
   cursor:pointer;
+  display:block;
+  text-align:left;
+  transition:transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.deep-media-item:active{
+  transform:scale(0.97);
+}
+.deep-media-item.is-playing{
+  box-shadow:0 0 0 2px rgba(255,255,255,0.85);
 }
 .deep-media-thumb{
   width:100%;
@@ -5604,13 +5677,130 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   display:flex;
   align-items:center;
   justify-content:center;
-  background:rgba(0,0,0,0.45);
+  background:rgba(0,0,0,0.42);
   color:#fff;
   font-size:27px;
   transition:background 0.15s;
 }
+.deep-media-caption{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:14px 8px 6px;
+  background:linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0) 100%);
+  color:rgba(255,255,255,0.92);
+  font-size:10.5px;
+  font-weight:600;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  pointer-events:none;
+}
 .deep-media-item:hover .deep-media-play{
-  background:rgba(0,0,0,0.65);
+  background:rgba(0,0,0,0.62);
+}
+.deep-media-player-stage{
+  margin-bottom:12px;
+  border-radius:12px;
+  overflow:hidden;
+  background:#0d0e13;
+  border:1px solid rgba(255,255,255,0.1);
+  box-shadow:0 10px 26px rgba(0,0,0,0.45);
+}
+.deep-media-player-frame-wrap{
+  position:relative;
+  width:100%;
+  aspect-ratio:16 / 9;
+  background:#000;
+}
+.deep-media-player-iframe{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border:0;
+  display:block;
+}
+.deep-media-player-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 10px;
+  background:rgba(255,255,255,0.03);
+  border-top:1px solid rgba(255,255,255,0.06);
+}
+.deep-media-player-title{
+  font-size:11.5px;
+  font-weight:600;
+  color:rgba(255,255,255,0.88);
+  min-width:0;
+  flex:1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.deep-media-player-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-shrink:0;
+}
+.deep-media-mini-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 8px;
+  border-radius:7px;
+  border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.06);
+  color:rgba(255,255,255,0.85);
+  font-size:10.5px;
+  font-weight:600;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.deep-media-mini-btn.is-close{
+  padding:4px 6px;
+}
+.deep-media-mini-btn:active{
+  transform:scale(0.94);
+}
+.deep-img-lightbox{
+  position:fixed;
+  inset:0;
+  z-index:1005;
+  background:rgba(6,7,10,0.92);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.deep-img-lightbox-img{
+  max-width:100%;
+  max-height:86dvh;
+  border-radius:12px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.8);
+  object-fit:contain;
+}
+.deep-img-lightbox-close{
+  position:fixed;
+  top:calc(env(safe-area-inset-top, 0px) + 16px);
+  right:16px;
+  width:36px;
+  height:36px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,0.18);
+  background:rgba(20,22,28,0.82);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
 }
 
 /* Personal Logger Box inside Deep Card (Borderless + Colored Rating Hero) */
@@ -6203,67 +6393,86 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 /* ── Poster Grids (Top 5 Row, 4-Col Favourites Row & Full Favourites) ── */
 .pub-cards-grid{
   display:grid;
-  grid-template-columns:repeat(4, minmax(0, 1fr));
-  gap:8px;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:10px;
 }
 .pub-cards-grid > *,
 .pub-favs-grid > *,
 .pub-favs-row-grid > *{
   min-width:0;
 }
-@media (min-width: 640px){
+@media (min-width: 600px){
   .pub-cards-grid{
-    gap:10px;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:11px;
   }
 }
-@media (min-width: 720px){
+@media (min-width: 780px){
   .pub-cards-grid{
     grid-template-columns:repeat(5, minmax(0, 1fr));
     gap:12px;
   }
 }
-@media (min-width: 880px){
+@media (min-width: 920px){
   .pub-cards-grid{
     grid-template-columns:repeat(6, minmax(0, 1fr));
     gap:12px;
   }
 }
 
-/* 4-up Favourites Row on Overview */
+/* Favourites Row on Overview — generous posters */
 .pub-favs-row-grid{
   display:grid;
-  grid-template-columns:repeat(4, minmax(0, 1fr));
-  gap:8px;
+  grid-template-columns:repeat(4, minmax(106px, 1fr));
+  gap:10px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  margin:0 -16px;
+  padding:2px 16px 4px;
 }
+.pub-favs-row-grid::-webkit-scrollbar{ display:none; }
 @media (min-width: 640px){
   .pub-favs-row-grid{
-    gap:10px;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:12px;
+    margin:0;
+    padding:0;
+    overflow-x:visible;
   }
 }
 .pub-favs-row-grid .pub-card-top-tag{ display:none; }
-.pub-favs-row-grid .pub-poster-content{ padding:6px 6px 5px; }
-.pub-favs-row-grid .pub-poster-title{ font-size:10px; line-height:1.2; margin-bottom:2px; -webkit-line-clamp:2; }
+.pub-favs-row-grid .pub-poster-content{ padding:7px 7px 6px; }
+.pub-favs-row-grid .pub-poster-title{ font-size:11px; line-height:1.2; margin-bottom:2px; -webkit-line-clamp:2; }
 .pub-favs-row-grid .pub-type-badge{ display:none; }
 
-/* Top 5 Picks Showcase — all 5 fit cleanly in ONE row */
+/* Top 5 Picks Showcase — larger horizontal showcase on mobile, full 5-up row on wider viewports */
 .pub-favs-grid{
   display:grid;
-  grid-template-columns:repeat(5, minmax(0, 1fr));
-  gap:6px;
+  grid-template-columns:repeat(5, minmax(96px, 1fr));
+  gap:9px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  margin:0 -16px;
+  padding:2px 16px 4px;
 }
+.pub-favs-grid::-webkit-scrollbar{ display:none; }
 @media (min-width: 640px){
   .pub-favs-grid{
-    gap:10px;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:11px;
+    margin:0;
+    padding:0;
+    overflow-x:visible;
   }
 }
-.pub-favs-grid .pub-poster-card{ border-radius:8px; }
+.pub-favs-grid .pub-poster-card{ border-radius:9px; }
 .pub-favs-grid .pub-card-top-tag{ display:none; }
-.pub-favs-grid .pub-poster-content{ padding:6px 5px 5px; }
-.pub-favs-grid .pub-poster-title{ font-size:9.5px; line-height:1.2; margin-bottom:2px; -webkit-line-clamp:2; }
+.pub-favs-grid .pub-poster-content{ padding:7px 6px 6px; }
+.pub-favs-grid .pub-poster-title{ font-size:10.5px; line-height:1.2; margin-bottom:2px; -webkit-line-clamp:2; }
 .pub-favs-grid .pub-type-badge,
 .pub-favs-grid .pub-date-badge{ display:none; }
 .pub-favs-grid .pub-rating-badge{
-  font-size:7.5px;
+  font-size:8px;
   padding:0;
   background:transparent !important;
   border-radius:0;
@@ -6293,6 +6502,28 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   }
 }
 #page-public-profile .row{ cursor:pointer; }
+#page-public-profile .row.has-pub-review{
+  align-items:flex-start;
+  padding-top:9px;
+  padding-bottom:9px;
+}
+#page-public-profile .row.has-pub-review .row-day{
+  margin-top:3px;
+}
+.pub-recent-review{
+  margin-top:6px;
+  font-family:var(--font-sans);
+  font-size:12.5px;
+  line-height:1.45;
+  color:var(--text2);
+  opacity:0.9;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  white-space:normal;
+  word-break:break-word;
+}
 #page-public-profile .row-fav-inline{ display:inline-flex !important; pointer-events:none; }
 #page-public-profile .month-header{ position:sticky; top:56px; z-index:45; }
 @media (min-width: 768px){
@@ -6791,30 +7022,160 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   transform:scale(1);
 }
 
-/* Header (Matches Calendar / Watchlist editorial headers + pure-white spring filter) */
-.wall-header{
-  flex-shrink:0;
-  padding-top:env(safe-area-inset-top, 0px);
-  background:#111318;
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
-  border-bottom:1px solid var(--border);
-  z-index:20;
-}
-.wall-header .header{
-  padding:10px 16px 6px;
-}
-.wall-header-actions{
-  display:flex;
+/* Headerless Fullscreen Floating Share Button */
+.wall-float-share{
+  position:fixed;
+  right:calc(env(safe-area-inset-right, 0px) + 14px);
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);
+  z-index:35;
+  width:36px;
+  height:36px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,0.16);
+  background:rgba(17,19,24,0.72);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  color:rgba(255,255,255,0.9);
+  display:inline-flex;
   align-items:center;
-  gap:4px;
-  flex-shrink:0;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,0.45);
+  transition:transform 0.16s ease, opacity 0.2s ease, background 0.16s ease;
+  -webkit-tap-highlight-color:transparent;
 }
-.wall-toolbar{
-  box-sizing:border-box;
+.wall-float-share:hover{
+  background:rgba(25,28,36,0.88);
+  color:#ffffff;
+}
+.wall-float-share:active{
+  transform:scale(0.92);
+}
+.wall-float-share:disabled{
+  opacity:0.45;
+  pointer-events:none;
+}
+.wall-overlay.is-splashing .wall-float-share{
+  opacity:0;
+  pointer-events:none;
 }
 
-/* Wall Stage: Single page, one look viewport with ZERO scrollbars */
+/* Media Wall Editorial Splash Entrance */
+.wall-splash{
+  position:absolute;
+  inset:0;
+  z-index:45;
+  background:#111318;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  opacity:1;
+  transition:opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.28s linear;
+  will-change:opacity;
+}
+.wall-splash.show{
+  display:flex;
+}
+.wall-splash.is-done{
+  opacity:0;
+  visibility:hidden;
+}
+.wall-splash-glow{
+  position:absolute;
+  width:340px;
+  height:170px;
+  border-radius:999px;
+  background:radial-gradient(circle at 28% 50%, rgba(255,69,58,0.22), transparent 56%),
+             radial-gradient(circle at 52% 50%, rgba(0,180,216,0.22), transparent 56%),
+             radial-gradient(circle at 76% 50%, rgba(0,197,102,0.22), transparent 56%);
+  filter:blur(36px);
+  opacity:0;
+  animation:wallSplashGlow 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.wall-splash-inner{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+  animation:wallSplashIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.26s ease;
+  will-change:transform, opacity;
+}
+.wall-splash.is-done .wall-splash-inner{
+  transform:translate3d(0, -4px, 0) scale(1.045);
+  opacity:0;
+}
+.wall-splash-grid-mark{
+  display:grid;
+  grid-template-columns:repeat(2, 13px);
+  gap:5px;
+}
+.wall-splash-grid-mark span{
+  width:13px;
+  height:18px;
+  border-radius:3px;
+  background:rgba(255,255,255,0.18);
+  border:1px solid rgba(255,255,255,0.26);
+}
+.wall-splash-grid-mark span:nth-child(1){ background:rgba(255,69,58,0.42); border-color:rgba(255,69,58,0.55); }
+.wall-splash-grid-mark span:nth-child(2){ background:rgba(0,180,216,0.42); border-color:rgba(0,180,216,0.55); }
+.wall-splash-grid-mark span:nth-child(4){ background:rgba(0,197,102,0.42); border-color:rgba(0,197,102,0.55); }
+.wall-splash-wordmark{
+  font-family:var(--font-brand);
+  font-weight:700;
+  font-size:clamp(50px, 13vw, 64px);
+  line-height:1.12;
+  letter-spacing:-0.025em;
+  color:var(--text);
+  text-transform:lowercase;
+  white-space:nowrap;
+}
+.wall-splash-bar{
+  width:84px;
+  height:3px;
+  border-radius:999px;
+  background:linear-gradient(90deg, var(--red) 0%, var(--teal) 50%, var(--green) 100%);
+  transform-origin:center;
+  animation:wallBarSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+@keyframes wallSplashIn{
+  0%{opacity:0;transform:translate3d(0, 8px, 0) scale(0.92);}
+  100%{opacity:1;transform:translate3d(0, 0, 0) scale(1);}
+}
+@keyframes wallSplashGlow{
+  0%{opacity:0;transform:scale(0.84);}
+  50%{opacity:0.92;transform:scale(1);}
+  100%{opacity:0.45;transform:scale(1.06);}
+}
+@keyframes wallBarSweep{
+  0%{opacity:0;transform:scaleX(0.15);}
+  55%{opacity:0.95;transform:scaleX(1);}
+  100%{opacity:0.75;transform:scaleX(0.92);}
+}
+@keyframes wallPosterIn{
+  0%{opacity:0;transform:translate3d(0, 18px, 0) scale(0.82);}
+  100%{opacity:1;transform:translate3d(0, 0, 0) scale(1);}
+}
+.wall-grid.is-pre-reveal .wall-item{
+  opacity:0;
+  transform:translate3d(0, 18px, 0) scale(0.82);
+}
+.wall-grid.is-revealing .wall-item{
+  animation:wallPosterIn 0.54s cubic-bezier(0.22, 1, 0.36, 1) var(--wall-delay, 0ms) both;
+}
+@media (prefers-reduced-motion: reduce){
+  .wall-splash{display:none!important;}
+  .wall-grid.is-pre-reveal .wall-item,
+  .wall-grid.is-revealing .wall-item{
+    animation:none!important;
+    opacity:1!important;
+    transform:none!important;
+  }
+}
+
+/* Wall Stage: Fullscreen edge-to-edge below safe status bar with ZERO scrollbars */
 .wall-stage{
   flex:1;
   min-height:0;
@@ -6826,7 +7187,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   position:relative;
   overflow:hidden;
   box-sizing:border-box;
-  padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding:calc(env(safe-area-inset-top, 0px) + 6px) calc(env(safe-area-inset-right, 0px) + 6px) calc(env(safe-area-inset-bottom, 0px) + 6px) calc(env(safe-area-inset-left, 0px) + 6px);
 }
 
 /* Wall Grid: Perfectly scaled mosaic */
@@ -7038,7 +7399,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 /* Mobile & Tablet Responsive Optimizations */
 @media (max-width: 600px){
   .wall-stage{
-    padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding:calc(env(safe-area-inset-top, 0px) + 4px) calc(env(safe-area-inset-right, 0px) + 4px) calc(env(safe-area-inset-bottom, 0px) + 4px) calc(env(safe-area-inset-left, 0px) + 4px);
   }
 }
 
@@ -7282,29 +7643,36 @@ body:not(.readonly) .profile-name{cursor:pointer;}
         </div>
         <div class="header-sub" id="headerSub">personal media diary</div>
       </div>
-      <div class="counts" role="region" aria-label="Media counts">
-        <div class="count-item m">
-          <div class="count-num" id="cm">0</div>
-          <div class="count-label">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="count-ico"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
-            <span>Films</span>
+      <button type="button" class="counts" id="headerCounts" aria-expanded="false" aria-label="Total entries. Tap to view breakdown by type">
+        <div class="counts-view counts-summary" id="countsSummaryView">
+          <div class="count-item total">
+            <div class="count-num" id="ct">0</div>
           </div>
         </div>
-        <div class="count-item s">
-          <div class="count-num" id="cs">0</div>
-          <div class="count-label">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="count-ico"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
-            <span>Series</span>
+        <div class="counts-view counts-breakdown" id="countsBreakdownView">
+          <div class="count-item m">
+            <div class="count-num" id="cm">0</div>
+            <div class="count-label">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="count-ico"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+              <span>Films</span>
+            </div>
+          </div>
+          <div class="count-item s">
+            <div class="count-num" id="cs">0</div>
+            <div class="count-label">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="count-ico"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+              <span>Series</span>
+            </div>
+          </div>
+          <div class="count-item g">
+            <div class="count-num" id="cg">0</div>
+            <div class="count-label">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="count-ico"><rect x="2" y="6" width="20" height="12" rx="6"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line></svg>
+              <span>Games</span>
+            </div>
           </div>
         </div>
-        <div class="count-item g">
-          <div class="count-num" id="cg">0</div>
-          <div class="count-label">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="count-ico"><rect x="2" y="6" width="20" height="12" rx="6"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line></svg>
-            <span>Games</span>
-          </div>
-        </div>
-      </div>
+      </button>
     </div>
     <div class="toolbar" style="position:relative;border-bottom:1px solid var(--border)">
       <div class="seg" role="group" aria-label="Filter media type">
@@ -7755,45 +8123,30 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 
 <!-- MOVIE WALL / POSTER COLLECTION OVERLAY -->
 <div class="wall-overlay" id="movieWallOverlay" style="display:none" role="dialog" aria-modal="true" aria-label="Media Wall">
-  <!-- Editorial Header + White Spring Filter (matches Calendar / Watchlist) -->
-  <header class="wall-header">
-    <div class="header">
-      <div>
-        <div class="logo-wrap">
-          <span class="page-header-title">Media Wall</span>
-        </div>
-        <div class="header-sub">Your visual poster mosaic</div>
+  <!-- Quick Splash Transition -->
+  <div class="wall-splash" id="wallSplash" aria-hidden="true">
+    <div class="wall-splash-glow"></div>
+    <div class="wall-splash-inner">
+      <div class="wall-splash-grid-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
       </div>
-      <div class="wall-header-actions">
-        <button class="tool-btn" id="wallShareBtn" type="button" aria-label="Share Media Wall" title="Share Media Wall">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
-            <polyline points="16 6 12 2 8 6"></polyline>
-            <line x1="12" y1="2" x2="12" y2="15"></line>
-          </svg>
-        </button>
-        <button class="tool-btn" id="wallCloseBtn" type="button" aria-label="Close Media Wall" title="Close (Esc)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
+      <div class="wall-splash-wordmark">media wall<span class="logo-period">.</span></div>
+      <div class="wall-splash-bar"></div>
     </div>
-    <div class="toolbar wall-toolbar">
-      <div class="seg" id="wallSeg" role="tablist" aria-label="Filter media">
-        <div class="seg-indicator" aria-hidden="true"></div>
-        <button class="seg-btn on" data-wf="all" role="tab" aria-selected="true">All</button>
-        <button class="seg-btn" data-wf="movie" role="tab" aria-selected="false">Film</button>
-        <button class="seg-btn" data-wf="series" role="tab" aria-selected="false">Series</button>
-        <button class="seg-btn" data-wf="game" role="tab" aria-selected="false">Game</button>
-      </div>
-    </div>
-  </header>
+  </div>
 
-  <!-- Wall Stage: One Page, One Look, Zero Scroll -->
+  <!-- Wall Stage: Headerless Fullscreen Edge-to-Edge Below Status Bar -->
   <main class="wall-stage" id="wallStage">
     <div class="wall-grid" id="wallGrid"></div>
+
+    <!-- Compact Floating Share Trigger -->
+    <button class="wall-float-share" id="wallShareBtn" type="button" aria-label="Share Media Wall" title="Share Media Wall">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+        <polyline points="16 6 12 2 8 6"></polyline>
+        <line x1="12" y1="2" x2="12" y2="15"></line>
+      </svg>
+    </button>
 
     <!-- Empty State -->
     <div class="wall-empty" id="wallEmpty" style="display:none">
@@ -7974,6 +8327,23 @@ body:not(.readonly) .profile-name{cursor:pointer;}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
               <span>Media &amp; Trailers</span>
             </div>
+            <div class="deep-media-player-stage" id="deepMediaPlayerStage" style="display:none">
+              <div class="deep-media-player-frame-wrap">
+                <iframe class="deep-media-player-iframe" id="deepMediaIframe" src="" title="Trailer Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <div class="deep-media-player-bar">
+                <div class="deep-media-player-title" id="deepMediaPlayerTitle">Trailer</div>
+                <div class="deep-media-player-actions">
+                  <button type="button" class="deep-media-mini-btn" id="deepMediaExtBtn" onclick="openActiveVideoExternal()" title="Open in YouTube">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    <span>YouTube</span>
+                  </button>
+                  <button type="button" class="deep-media-mini-btn is-close" onclick="stopDeepMediaVideo()" aria-label="Close video player" title="Close player">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
             <div class="deep-media-gallery" id="deepMediaGallery"></div>
           </div>
 
@@ -7992,6 +8362,14 @@ body:not(.readonly) .profile-name{cursor:pointer;}
       </div>
     </div>
   </div>
+</div>
+
+<!-- INLINE SCREENSHOT LIGHTBOX FOR INFO CARD -->
+<div class="deep-img-lightbox" id="deepImageLightbox" style="display:none" onclick="closeDeepScreenshot()">
+  <button type="button" class="deep-img-lightbox-close" onclick="event.stopPropagation(); closeDeepScreenshot()" aria-label="Close preview">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+  </button>
+  <img class="deep-img-lightbox-img" id="deepImageLightboxImg" src="" alt="" onclick="event.stopPropagation()">
 </div>
 
 <!-- CAST / PERSON INFO CARD OVERLAY -->
@@ -8150,9 +8528,9 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:24px;max-width:320px;width:100%">
     <div style="margin-bottom:12px;display:flex;justify-content:center;color:var(--amber,#f59e0b)"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
     <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;text-align:center">Developer mode only</div>
-    <div style="font-size:13px;color:var(--text2);line-height:1.6;text-align:center;margin-bottom:20px">Guest mode is for troubleshooting only. Nothing you log will be saved. Sign in with Google to use Logbox properly.</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;text-align:center;margin-bottom:20px">Loads isolated sample movies, series, and games for testing. Changes stay in memory only and never affect saved local or cloud data.</div>
     <button id="guestSignInInstead" style="width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font-sans);margin-bottom:10px">Sign in with Google</button>
-    <button id="guestContinueAnyway" style="width:100%;padding:11px;background:none;border:1px solid var(--border2);border-radius:12px;font-size:13px;color:var(--text3);cursor:pointer;font-family:var(--font-sans)">Continue anyway (data won't save)</button>
+    <button id="guestContinueAnyway" style="width:100%;padding:11px;background:none;border:1px solid var(--border2);border-radius:12px;font-size:13px;color:var(--text3);cursor:pointer;font-family:var(--font-sans)">Continue in Dev Mode (unsaved)</button>
   </div>
 </div>
 
@@ -8289,7 +8667,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.17 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.18 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -8751,6 +9129,7 @@ function initNativeBackHandler(){
     if(isOverlayVisible('shareOverlay', 'class')){ document.getElementById('shareOverlay').classList.remove('show'); return; }
     if(isOverlayVisible('collOverlay', 'either')){ if(typeof closeCollectionOverlay === 'function') closeCollectionOverlay(); return; }
     if(isOverlayVisible('personOverlay', 'either')){ if(typeof closePersonCard === 'function') closePersonCard(); return; }
+    if(isOverlayVisible('deepImageLightbox', 'display')){ if(typeof closeDeepScreenshot === 'function') closeDeepScreenshot(); return; }
     if(isOverlayVisible('deepOverlay', 'either')){ if(typeof closeDeepCard === 'function') closeDeepCard(); return; }
     if(isOverlayVisible('infoOverlay', 'class')){ if(typeof closeInfoCard === 'function') closeInfoCard(); return; }
     if(isOverlayVisible('overlay', 'class')){ if(typeof closeModal === 'function') closeModal(); return; }
@@ -8771,7 +9150,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.17';
+const NATIVE_APP_VERSION = '2.2.18';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -8830,6 +9209,162 @@ function openMoctaleApp(){
   }
   openExternalUrl(url);
 }
+
+function resolveStreamingProviderTarget(providerName, providerId, watchLink){
+  const nameRaw = String(providerName || '').trim();
+  const n = nameRaw.toLowerCase();
+  const pid = Number(providerId || 0);
+
+  let packages = [];
+  let url = '';
+
+  if(pid === 8 || pid === 1796 || n.includes('netflix')){
+    packages = ['com.netflix.mediaclient'];
+    url = 'https://www.netflix.com/';
+  } else if(pid === 2336 || pid === 122 || n.includes('hotstar') || n.includes('jiohotstar') || n.includes('disney')){
+    packages = ['in.startv.hotstar', 'in.startv.hotstar.dplus', 'com.disney.disneyplus'];
+    url = 'https://www.hotstar.com/';
+  } else if(pid === 119 || pid === 9 || pid === 10 || n.includes('amazon') || n.includes('prime video')){
+    packages = ['com.amazon.avod.thirdpartyclient'];
+    url = 'https://www.primevideo.com/';
+  } else if(pid === 220 || n.includes('jiocinema') || n.includes('jio cinema')){
+    packages = ['com.jio.media.ondemand'];
+    url = 'https://www.jiocinema.com/';
+  } else if(pid === 350 || pid === 2 || n.includes('apple tv')){
+    packages = ['com.apple.atve.android.appletv', 'com.apple.atve.androidtv.appletv'];
+    url = 'https://tv.apple.com/';
+  } else if(pid === 237 || n.includes('sonyliv') || n.includes('sony liv')){
+    packages = ['com.sonyliv'];
+    url = 'https://www.sonyliv.com/';
+  } else if(pid === 232 || n.includes('zee5') || n.includes('zee 5')){
+    packages = ['com.graymatrix.did'];
+    url = 'https://www.zee5.com/';
+  } else if(pid === 192 || pid === 188 || n.includes('youtube')){
+    packages = ['com.google.android.youtube'];
+    url = 'https://www.youtube.com/';
+  } else if(pid === 283 || n.includes('crunchyroll')){
+    packages = ['com.crunchyroll.crunchyroid'];
+    url = 'https://www.crunchyroll.com/';
+  } else if(pid === 11 || n.includes('mubi')){
+    packages = ['com.mubi'];
+    url = 'https://mubi.com/';
+  } else if(pid === 562 || n.includes('lionsgate')){
+    packages = ['com.lionsgateplay.videoapp'];
+    url = 'https://lionsgateplay.com/';
+  } else if(pid === 515 || n.includes('mx player')){
+    packages = ['com.mxtech.videoplayer.ad'];
+    url = 'https://www.mxplayer.in/';
+  } else if(pid === 532 || n === 'aha' || n.includes('aha ')){
+    packages = ['ahaflix.tv'];
+    url = 'https://www.aha.video/';
+  } else if(pid === 315 || n.includes('hoichoi')){
+    packages = ['com.viewlift.hoichoi'];
+    url = 'https://www.hoichoi.tv/';
+  } else if(pid === 309 || n.includes('sun nxt')){
+    packages = ['com.suntv.sunnxt'];
+    url = 'https://www.sunnxt.com/';
+  } else if(pid === 538 || n.includes('plex')){
+    packages = ['com.plexapp.android'];
+    url = 'https://watch.plex.tv/';
+  } else if(pid === 344 || n.includes('viki')){
+    packages = ['com.viki.android'];
+    url = 'https://www.viki.com/';
+  } else if(pid === 510 || pid === 520 || n.includes('discovery')){
+    packages = ['com.discoveryplus.mobile.android'];
+    url = 'https://www.discoveryplus.in/';
+  } else {
+    url = (watchLink && /^https?:\/\//i.test(watchLink))
+      ? watchLink
+      : `https://www.google.com/search?q=${encodeURIComponent(nameRaw || 'streaming')}`;
+  }
+
+  return {
+    name: nameRaw,
+    packagesCsv: packages.join(','),
+    url
+  };
+}
+
+let _activeDeepProviders = [];
+function openStreamingProvider(idx){
+  const target = _activeDeepProviders && _activeDeepProviders[idx];
+  if(!target || !target.url) return;
+  if(IS_NATIVE_APP && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.openAppOrUrl === 'function'){
+    try {
+      const opened = window.LoggerNativeBridge.openAppOrUrl(target.packagesCsv || '', target.url);
+      if(opened) return;
+    } catch(_){}
+  }
+  openExternalUrl(target.url);
+}
+window.openStreamingProvider = openStreamingProvider;
+
+let _activeDeepMediaVideos = [];
+let _activeDeepShotUrls = [];
+let _activeDeepVideoKey = '';
+
+function stopDeepMediaVideo(){
+  const stage = document.getElementById('deepMediaPlayerStage');
+  const iframe = document.getElementById('deepMediaIframe');
+  if(iframe){
+    iframe.src = '';
+  }
+  if(stage){
+    stage.style.display = 'none';
+  }
+  _activeDeepVideoKey = '';
+  document.querySelectorAll('#deepMediaGallery .deep-media-item.is-playing').forEach(el => {
+    el.classList.remove('is-playing');
+  });
+}
+window.stopDeepMediaVideo = stopDeepMediaVideo;
+
+function playDeepMediaVideo(idx){
+  const vid = _activeDeepMediaVideos && _activeDeepMediaVideos[idx];
+  if(!vid || !vid.key) return;
+  const stage = document.getElementById('deepMediaPlayerStage');
+  const iframe = document.getElementById('deepMediaIframe');
+  const titleEl = document.getElementById('deepMediaPlayerTitle');
+  if(!stage || !iframe) return;
+
+  _activeDeepVideoKey = vid.key;
+  iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(vid.key)}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+  if(titleEl) titleEl.textContent = vid.name || 'Trailer';
+  stage.style.display = 'block';
+
+  document.querySelectorAll('#deepMediaGallery .deep-media-item').forEach(el => {
+    el.classList.toggle('is-playing', Number(el.dataset.mediaVidIdx) === idx);
+  });
+  try {
+    stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch(_){}
+}
+window.playDeepMediaVideo = playDeepMediaVideo;
+
+function openActiveVideoExternal(){
+  if(!_activeDeepVideoKey) return;
+  const url = `https://www.youtube.com/watch?v=${encodeURIComponent(_activeDeepVideoKey)}`;
+  openExternalUrl(url);
+}
+window.openActiveVideoExternal = openActiveVideoExternal;
+
+function openDeepScreenshot(idx){
+  const url = _activeDeepShotUrls && _activeDeepShotUrls[idx];
+  const lb = document.getElementById('deepImageLightbox');
+  const img = document.getElementById('deepImageLightboxImg');
+  if(!url || !lb || !img) return;
+  img.src = url;
+  lb.style.display = 'flex';
+}
+window.openDeepScreenshot = openDeepScreenshot;
+
+function closeDeepScreenshot(){
+  const lb = document.getElementById('deepImageLightbox');
+  const img = document.getElementById('deepImageLightboxImg');
+  if(lb) lb.style.display = 'none';
+  if(img) img.src = '';
+}
+window.closeDeepScreenshot = closeDeepScreenshot;
 
 function showNativeUpdateBanner({ tag, downloadUrl }){
   if(!IS_NATIVE_APP) return;
@@ -8935,10 +9470,27 @@ let currentUser = null;
 function colEntries(){ return collection(db_fs,`users/${currentUser.uid}/entries`); }
 function docWL()     { return doc(db_fs,`users/${currentUser.uid}/meta/watchlist`); }
 
+let IS_DEV_SESSION = false;
+let _devMemory = null;
+function resetDevMemory(seed){
+  if(!seed){
+    _devMemory = null;
+    return;
+  }
+  _devMemory = {
+    wl: Array.isArray(seed.wl) ? seed.wl : [],
+    picks: Array.isArray(seed.picks) ? seed.picks : [],
+    extras: Array.isArray(seed.extras) ? seed.extras : [],
+    bio: typeof seed.bio === 'string' ? seed.bio : '',
+    name: typeof seed.name === 'string' ? seed.name : 'Dev Sandbox',
+    pfp: typeof seed.pfp === 'string' ? seed.pfp : ''
+  };
+}
+
 // ── SAVE entry to Firestore ──────────────────────────────
 async function fsSave(entry){
   markTabsDirty('log', 'favs', 'calendar', 'profile');
-  if(!currentUser) return;
+  if(IS_DEV_SESSION || !currentUser) return;
   await setDoc(doc(db_fs,`users/${currentUser.uid}/entries/${entry.id}`), entry);
   cacheWrite(DATA);
   flashCloud();
@@ -8946,6 +9498,10 @@ async function fsSave(entry){
 // ── DELETE entry from Firestore ──────────────────────────
 async function fsDelete(id){
   DATA = DATA.filter(x=>x.id!==id);
+  if(IS_DEV_SESSION){
+    markTabsDirty('log', 'favs', 'calendar', 'profile');
+    return;
+  }
   cacheWrite(DATA);
   if(!currentUser) return;
   try{
@@ -8954,7 +9510,7 @@ async function fsDelete(id){
 }
 // ── SAVE watchlist to Firestore ──────────────────────────
 async function fsWLSave(wl){
-  if(!currentUser) return;
+  if(IS_DEV_SESSION || !currentUser) return;
   try {
     await setDoc(docWL(),{items: wl});
   } catch(e){}
@@ -9001,6 +9557,10 @@ function cacheKey(){
   return uid ? `lgr_cache_${uid}` : CACHE_KEY;
 }
 function cacheWrite(entries){
+  if(IS_DEV_SESSION){
+    markTabsDirty('log', 'favs', 'calendar', 'profile');
+    return;
+  }
   try{ localStorage.setItem(cacheKey(), JSON.stringify(entries)); }catch(e){}
   markTabsDirty('log', 'favs', 'calendar', 'profile');
 }
@@ -9157,23 +9717,34 @@ onAuthStateChanged(auth, async user=>{
     return;
   }
   if(user){
+    IS_DEV_SESSION = false;
+    resetDevMemory(null);
+    document.getElementById('guestBanner')?.remove();
     setLastUid(user.uid);
     hideTutorial();
     setReadOnly(false);
     updateHeaderAvatar(getPfp(), getDisplayName());
     await Promise.all([loadUserProfile(), fsLoad()]);
   } else {
+    const _isUrlDev = new URLSearchParams(window.location.search).get('guest') === '1' || new URLSearchParams(window.location.search).get('dev') === '1';
+    if(IS_DEV_SESSION){
+      hideTutorial();
+      return;
+    }
+    if(_isUrlDev && typeof activateDevMode === 'function'){
+      activateDevMode();
+      return;
+    }
+    IS_DEV_SESSION = false;
+    resetDevMemory(null);
+    document.getElementById('guestBanner')?.remove();
     setLastUid('');
     updateHeaderAvatar('', 'A');
     setReadOnly(false);
     DATA = [];
     window.DATA = DATA;
     renderAllTabs();
-    if(new URLSearchParams(window.location.search).get('guest') === '1' || new URLSearchParams(window.location.search).get('dev') === '1'){
-      hideTutorial();
-    } else {
-      showTutorial();
-    }
+    showTutorial();
   }
 });
 
@@ -9368,14 +9939,47 @@ function migrateAllLocalCaches(){
 migrateAllLocalCaches();
 
 // ── LOCAL WATCHLIST (also synced to Firestore) ───────────
-function getWL(){ return JSON.parse(localStorage.getItem('logger-wl')||'[]'); }
+function getWL(){
+  if(IS_DEV_SESSION && _devMemory) return [..._devMemory.wl];
+  return JSON.parse(localStorage.getItem('logger-wl')||'[]');
+}
 function saveWL(a){
+  if(IS_DEV_SESSION && _devMemory){
+    _devMemory.wl = Array.isArray(a) ? [...a] : [];
+    markTabsDirty('watchlist', 'profile');
+    return;
+  }
   localStorage.setItem('logger-wl', JSON.stringify(a));
   markTabsDirty('watchlist', 'profile');
   fsWLSave(a); // mirror to Firestore
 }
 
-function todayVal(){ return new Date().toISOString().slice(0,10); }
+const DIARY_DAY_CUTOFF_HOUR = 4;
+
+/**
+ * Maps a timestamp or Date to its logical Logbox diary day (rolls over at 4:00 AM local time).
+ * Preserves legacy custom-date entries stored right on 00:00:00 local midnight.
+ */
+function toDiaryDate(input){
+  const raw = (input instanceof Date) ? new Date(input.getTime()) : new Date(input);
+  if(isNaN(raw.getTime())) return raw;
+  if(typeof input === 'number' && raw.getHours() === 0 && raw.getMinutes() === 0 && raw.getSeconds() === 0 && raw.getMilliseconds() < 250){
+    return raw;
+  }
+  if(raw.getHours() < DIARY_DAY_CUTOFF_HOUR){
+    raw.setDate(raw.getDate() - 1);
+  }
+  return raw;
+}
+
+function getDiaryNow(){
+  return toDiaryDate(new Date());
+}
+
+function todayVal(){
+  const d = getDiaryNow();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 let DATA=[],filter='all',sortBy='new';
 window.DATA = DATA;
@@ -9439,7 +10043,7 @@ function getPillLabel(sKey, type, entry){
 }
 
 function formatJourneyDateParts(ts){
-  const d = new Date(ts);
+  const d = toDiaryDate(ts);
   if(isNaN(d.getTime())) return { dayMonth: '—', year: '' };
   return {
     dayMonth: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
@@ -9448,8 +10052,8 @@ function formatJourneyDateParts(ts){
 }
 
 function formatJourneyDurationParts(d1, d2){
-  const start = new Date(d1);
-  const end = new Date(d2);
+  const start = toDiaryDate(d1);
+  const end = toDiaryDate(d2);
   start.setHours(0,0,0,0);
   end.setHours(0,0,0,0);
   const diffDays = Math.round(Math.abs(end - start) / (1000 * 60 * 60 * 24));
@@ -9488,8 +10092,8 @@ function formatJourneyDurationParts(d1, d2){
 }
 
 function formatDateDiff(d1, d2){
-  const start = new Date(d1);
-  const end = new Date(d2);
+  const start = toDiaryDate(d1);
+  const end = toDiaryDate(d2);
   start.setHours(0,0,0,0);
   end.setHours(0,0,0,0);
   
@@ -9708,17 +10312,90 @@ function countUniqueMedia(entries, type){
 }
 
 function refreshStats(){
+  const totalEntries = Array.isArray(DATA) ? DATA.length : 0;
+  animCount('ct', totalEntries);
   animCount('cm', countUniqueMedia(DATA, 'movie'));
   animCount('cs', countUniqueMedia(DATA, 'series'));
   animCount('cg', countUniqueMedia(DATA, 'game'));
 }
 function animCount(id,val){
   const el=document.getElementById(id);
+  if(!el)return;
   const cur=parseInt(el.textContent)||0;
   if(cur===val)return;
   el.style.transform='scale(1.3)';el.style.opacity='0.5';
   setTimeout(()=>{el.textContent=val;el.style.transform='';el.style.opacity='';},150);
 }
+
+let _countsAutoCollapseTimer = null;
+let _countsMorphTimer = null;
+function setHeaderCountsExpanded(expanded){
+  const countsEl = document.getElementById('headerCounts');
+  const sumView = document.getElementById('countsSummaryView');
+  const splitView = document.getElementById('countsBreakdownView');
+  if(!countsEl || !sumView || !splitView) return;
+
+  if(_countsAutoCollapseTimer){
+    clearTimeout(_countsAutoCollapseTimer);
+    _countsAutoCollapseTimer = null;
+  }
+  if(_countsMorphTimer){
+    clearTimeout(_countsMorphTimer);
+    _countsMorphTimer = null;
+  }
+
+  const isAlreadyExpanded = countsEl.classList.contains('is-expanded');
+  if(isAlreadyExpanded === expanded){
+    if(expanded){
+      _countsAutoCollapseTimer = setTimeout(() => setHeaderCountsExpanded(false), 3200);
+    }
+    return;
+  }
+
+  countsEl.style.width = '';
+  const startW = countsEl.getBoundingClientRect().width;
+  countsEl.classList.toggle('is-expanded', expanded);
+  countsEl.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  const endW = countsEl.getBoundingClientRect().width;
+
+  const incomingEl = expanded ? splitView : sumView;
+  if(startW > 0 && endW > 0 && Math.abs(endW - startW) > 1){
+    countsEl.style.width = `${startW}px`;
+    void countsEl.offsetWidth;
+    countsEl.style.width = `${endW}px`;
+    _countsMorphTimer = setTimeout(() => {
+      countsEl.style.width = '';
+      _countsMorphTimer = null;
+    }, 330);
+  }
+
+  if(typeof incomingEl.animate === 'function'
+    && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    try {
+      incomingEl.animate(
+        [
+          { opacity: 0, transform: 'scale(0.92)' },
+          { opacity: 1, transform: 'scale(1)' }
+        ],
+        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
+      );
+    } catch(_){}
+  }
+
+  if(expanded){
+    _countsAutoCollapseTimer = setTimeout(() => {
+      setHeaderCountsExpanded(false);
+    }, 3200);
+  }
+}
+
+document.getElementById('headerCounts')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const countsEl = document.getElementById('headerCounts');
+  if(!countsEl) return;
+  const next = !countsEl.classList.contains('is-expanded');
+  setHeaderCountsExpanded(next);
+});
 
 const FOOTER='<div class="list-footer"><span class="atomyn-signature" onclick="openAbout()" role="button" tabindex="0" aria-label="Logbox">Logbox</span></div>';
 
@@ -9771,13 +10448,13 @@ function renderLog(){
   if(sortBy==='az')   list.sort((a,b)=>a.title.localeCompare(b.title));
   if(!list.length){
     container.innerHTML='<div class="empty"><div class="empty-ico-svg"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg></div><div class="empty-title">Nothing in your diary yet</div><div class="empty-sub">Tap ＋ in the bottom nav to start tracking</div></div>'+FOOTER;
-    refreshStats();return;
+    if(typeof syncNativePosterWidget === 'function') syncNativePosterWidget();refreshStats();return;
   }
   const byDate=sortBy==='new'||sortBy==='old';
   if(byDate){
     const groups={};
     list.forEach(e=>{
-      const key=new Date(e.id).toLocaleDateString('en-IN',{month:'long',year:'numeric'}).toUpperCase();
+      const key=toDiaryDate(e.id).toLocaleDateString('en-IN',{month:'long',year:'numeric'}).toUpperCase();
       if(!groups[key])groups[key]=[];groups[key].push(e);
     });
     let html='',idx=0;
@@ -9791,11 +10468,12 @@ function renderLog(){
   }
   refreshStats();
   renderStats();
+  if(typeof syncNativePosterWidget === 'function') syncNativePosterWidget();
 }
 
 function renderRow(e,i,hideSep=false){
   const icon=getTypeIcon(e.type);
-  const day=new Date(e.id).getDate();
+  const day=toDiaryDate(e.id).getDate();
   const thumb=renderPosterHtml(e.poster, e.title, e.type, 'row-thumb', 'row-thumb-ph');
   const isRewatch=isRewatchedEntry(e);
   const rKey=getEntryRatingKey(e);
@@ -10658,8 +11336,9 @@ if(document.readyState === 'loading'){
 // ── CALENDAR LOGIC (FULL SCREEN DISCRETE ONE-SWIPE MONTH CAROUSEL) ──
 const CAL_MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const CAL_MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-let calYear = new Date().getFullYear();
-let calMonth = new Date().getMonth(); // 0-11
+const _calInitNow = getDiaryNow();
+let calYear = _calInitNow.getFullYear();
+let calMonth = _calInitNow.getMonth(); // 0-11
 let _calOpenDayStr = null;
 let _calPickerYear = calYear;
 let _calPickerMode = 'months'; // 'months' | 'years'
@@ -10671,7 +11350,7 @@ let _calDidSwipeUntil = 0;
 function getCalendarDateMap(){
   const dateMap = {};
   (Array.isArray(DATA) ? DATA : []).filter(entry => shouldDisplayInLog(entry, DATA)).forEach(entry => {
-    const d = new Date(entry.id);
+    const d = toDiaryDate(entry.id);
     if(isNaN(d.getTime())) return;
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     if(!dateMap[key]) dateMap[key] = [];
@@ -10687,7 +11366,7 @@ function updateCalTopBar(y, m){
   const todayNumEl = document.getElementById('calTodayBoxNum');
   if(mEl) mEl.textContent = CAL_MONTH_NAMES[m] || '';
   if(yEl) yEl.textContent = String(y);
-  if(todayNumEl) todayNumEl.textContent = String(new Date().getDate());
+  if(todayNumEl) todayNumEl.textContent = String(getDiaryNow().getDate());
 }
 
 function calBuildDayCellHtml(y, m, d, dateMap, todayStr, isOtherMonth = false){
@@ -10869,7 +11548,7 @@ function renderCalendar(){
   if(!stack) return;
 
   const dateMap = getCalendarDateMap();
-  const now = new Date();
+  const now = getDiaryNow();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   stack.innerHTML = calBuildMonthSectionHtml(calYear, calMonth, dateMap, todayStr);
@@ -10944,7 +11623,7 @@ function renderCalPickerModal(){
     const startY = _calPickerDecadeStart;
     const endY = startY + 11;
     yrText.textContent = `${startY} – ${endY}`;
-    const yearsWithLogs = new Set(visibleEntries.map(e => new Date(e.id).getFullYear()).filter(n => !isNaN(n)));
+    const yearsWithLogs = new Set(visibleEntries.map(e => toDiaryDate(e.id).getFullYear()).filter(n => !isNaN(n)));
     let html = '';
     for(let y = startY; y <= endY; y++){
       html += `<button type="button" class="cal-picker-cell ${y === _calPickerYear ? 'is-active' : ''} ${yearsWithLogs.has(y) ? 'has-logs' : ''}" data-pick-year="${y}">${y}</button>`;
@@ -10954,7 +11633,7 @@ function renderCalPickerModal(){
     yrText.textContent = String(_calPickerYear);
     const monthsWithLogs = new Set(
       visibleEntries
-        .map(e => new Date(e.id))
+        .map(e => toDiaryDate(e.id))
         .filter(dt => !isNaN(dt.getTime()) && dt.getFullYear() === _calPickerYear)
         .map(dt => dt.getMonth())
     );
@@ -11029,7 +11708,7 @@ function switchAppPage(nextPageEl){
 function computeLongestStreakDays(entries){
   const dayNums = new Set();
   entries.forEach(e => {
-    const dt = new Date(e.id);
+    const dt = toDiaryDate(e.id);
     if(isNaN(dt.getTime())) return;
     const utcDay = Math.floor(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 86400000);
     dayNums.add(utcDay);
@@ -11541,7 +12220,7 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
 // Calendar Header, Today, Day Sheet & Month/Year Picker Controls
 document.getElementById('calMonthPickerBtn')?.addEventListener('click', openCalPickerOverlay);
 document.getElementById('calTodayBtn')?.addEventListener('click', () => {
-  const now = new Date();
+  const now = getDiaryNow();
   jumpToCalendarMonth(now.getFullYear(), now.getMonth(), true);
 });
 document.getElementById('calDayCloseBtn')?.addEventListener('click', closeCalDayOverlay);
@@ -11722,6 +12401,8 @@ async function refreshAllUserData(isManual = false){
       }
     } else if(PUBLIC_UID){
       await fsLoadPublic(PUBLIC_UID);
+    } else if(IS_DEV_SESSION){
+      // Dev mode stays strictly isolated in memory; never read real user caches
     } else {
       const cached = cacheRead();
       if(cached && cached.length){
@@ -11765,7 +12446,7 @@ document.getElementById('refreshDataBtn')?.addEventListener('click', async () =>
 });
 document.getElementById('exportBtn').addEventListener('click', async()=>{
   closeSheet();
-  const filename = `logbox-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const filename = `logbox-backup-${todayVal()}.json`;
   const payload=JSON.stringify({exported:new Date().toISOString(),entries:DATA,watchlist:getWL()},null,2);
   if(IS_NATIVE_APP){
     try {
@@ -12506,7 +13187,7 @@ function openModal(entry,prefill){
     dateRow.classList.remove('show');
     dateBtn.classList.remove('on');
     dateInp.value = '';
-    const existing = entry?.id ? new Date(entry.id) : null;
+    const existing = entry?.id ? toDiaryDate(entry.id) : null;
     if(dateRowSub){
       dateRowSub.textContent = existing ? `Current: ${existing.toLocaleDateString('en-IN')}` : 'Defaults to today';
     }
@@ -12679,11 +13360,10 @@ function closeModal(){
 }
 
 function dateToMidnightTs(yyyyMmDd){
-  // Always store as local midnight so month/day grouping matches user’s expectation.
-  // (Avoid timezone drift from Date.parse('YYYY-MM-DD') being treated as UTC in some browsers.)
+  // Store explicit custom dates at local noon so they stay well past the 4:00 AM rollover and avoid UTC drift.
   if(!/^\d{4}-\d{2}-\d{2}$/.test(yyyyMmDd)) return null;
   const [y,m,d]=yyyyMmDd.split('-').map(Number);
-  const dt=new Date(y, m-1, d, 0,0,0,0);
+  const dt=new Date(y, m-1, d, 12,0,0,0);
   return dt.getTime();
 }
 
@@ -13178,18 +13858,13 @@ function renderStats(){
   const el = document.getElementById('headerSub');
   if(!DATA.length){ el.innerHTML = `${getDisplayName()}'s personal media diary`; return; }
 
-  const now = new Date();
+  const now = getDiaryNow();
   const thisMonth = DATA.filter(e=>{
-    const d=new Date(e.id);
+    const d=toDiaryDate(e.id);
     return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
   }).length;
-  const total = DATA.length;
-  const genres = {};
-  DATA.forEach(e=>{ if(e.genre){ e.genre.split(',').forEach(g=>{ const t=g.trim(); if(t) genres[t]=(genres[t]||0)+1; }); }});
-  const topGenre = Object.entries(genres).sort((a,b)=>b[1]-a[1])[0];
 
-  let s = `logged <b>${thisMonth}</b> this month, <b>${total}</b> total`;
-  el.innerHTML = s;
+  el.textContent = `logged ${thisMonth} this month`;
 }
 
 // ── PROFILE PAGE ─────────────────────────────────────────
@@ -13200,6 +13875,7 @@ function profileKey(k){
   return `lgr_${uid}_${k}`;
 }
 function getPicks(){ 
+  if(IS_DEV_SESSION && _devMemory) return _devMemory.picks.slice(0, 5);
   // Returns array of full entry objects (new format) or IDs (legacy), strictly max 5
   try{
     const raw = JSON.parse(localStorage.getItem(profileKey('picks'))||'[]');
@@ -13210,6 +13886,11 @@ function getPicks(){
 function savePicks(entries){
   // Always save as full entry objects, strictly cap at 5
   const toSave = (entries || []).slice(0, 5).map(e=> typeof e==='object' ? e : DATA.find(x=>x.id===e)||getPickExtras().find(x=>x.id===e)).filter(Boolean).slice(0, 5);
+  if(IS_DEV_SESSION && _devMemory){
+    _devMemory.picks = toSave;
+    markTabsDirty('profile');
+    return;
+  }
   localStorage.setItem(profileKey('picks'), JSON.stringify(toSave));
   markTabsDirty('profile');
   if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{picks:toSave},{merge:true});
@@ -13258,27 +13939,60 @@ function removePickById(id){
   if(document.getElementById('page-profile')?.classList.contains('on')) renderTopPicks();
   toast('Removed from Top Picks', 'neutral');
 }
-function getPfp(){ return localStorage.getItem(profileKey('pfp'))||''; }
+function getPfp(){
+  if(IS_DEV_SESSION && _devMemory) return _devMemory.pfp || '';
+  return localStorage.getItem(profileKey('pfp'))||'';
+}
 function savePfp(url){
+  if(IS_DEV_SESSION && _devMemory){
+    _devMemory.pfp = url || '';
+    markTabsDirty('profile');
+    updateHeaderAvatar(_devMemory.pfp, getDisplayName());
+    return;
+  }
   localStorage.setItem(profileKey('pfp'), url);
   markTabsDirty('profile');
   updateHeaderAvatar(url, getDisplayName());
   if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{pfp:url},{merge:true});
 }
-function getCustomName(){ return localStorage.getItem(profileKey('name'))||''; }
+function getCustomName(){
+  if(IS_DEV_SESSION && _devMemory) return _devMemory.name || '';
+  return localStorage.getItem(profileKey('name'))||'';
+}
 function saveCustomName(n){
+  if(IS_DEV_SESSION && _devMemory){
+    _devMemory.name = n || '';
+    markTabsDirty('profile');
+    return;
+  }
   localStorage.setItem(profileKey('name'), n);
   markTabsDirty('profile');
   if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{displayName:n},{merge:true});
 }
-function getBio(){ return localStorage.getItem(profileKey('bio'))||''; }
+function getBio(){
+  if(IS_DEV_SESSION && _devMemory) return _devMemory.bio || '';
+  return localStorage.getItem(profileKey('bio'))||'';
+}
 function saveBio(b){
+  if(IS_DEV_SESSION && _devMemory){
+    _devMemory.bio = b || '';
+    markTabsDirty('profile');
+    return;
+  }
   localStorage.setItem(profileKey('bio'), b);
   markTabsDirty('profile');
   if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{bio:b},{merge:true});
 }
-function getPickExtras(){ try{ return JSON.parse(localStorage.getItem(profileKey('extras'))||'[]'); }catch(e){ return []; } }
+function getPickExtras(){
+  if(IS_DEV_SESSION && _devMemory) return [..._devMemory.extras];
+  try{ return JSON.parse(localStorage.getItem(profileKey('extras'))||'[]'); }catch(e){ return []; }
+}
 function savePickExtras(arr){
+  if(IS_DEV_SESSION && _devMemory){
+    _devMemory.extras = Array.isArray(arr) ? [...arr] : [];
+    markTabsDirty('profile');
+    return;
+  }
   try{
     localStorage.setItem(profileKey('extras'), JSON.stringify(arr));
     markTabsDirty('profile');
@@ -13498,7 +14212,7 @@ function buildDetailedStatsHtml(sourceEntries, prefix = ''){
 
   const dayMap = {};
   entries.forEach(function(e){
-    const d = new Date(e.id);
+    const d = toDiaryDate(e.id);
     if(isNaN(d.getTime())) return;
     const key = d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
     dayMap[key] = (dayMap[key] || 0) + 1;
@@ -13507,7 +14221,7 @@ function buildDetailedStatsHtml(sourceEntries, prefix = ''){
 
   const weekMap = {};
   entries.forEach(function(e){
-    const d = new Date(e.id);
+    const d = toDiaryDate(e.id);
     if(isNaN(d.getTime())) return;
     const day = d.getDay();
     const mon = new Date(d); mon.setDate(d.getDate() - ((day + 6) % 7));
@@ -13518,7 +14232,7 @@ function buildDetailedStatsHtml(sourceEntries, prefix = ''){
 
   const monthMap = {};
   entries.forEach(function(e){
-    const d = new Date(e.id);
+    const d = toDiaryDate(e.id);
     if(isNaN(d.getTime())) return;
     const key = d.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
     monthMap[key] = (monthMap[key] || 0) + 1;
@@ -13527,7 +14241,7 @@ function buildDetailedStatsHtml(sourceEntries, prefix = ''){
 
   const yearMap = {};
   entries.forEach(function(e){
-    const d = new Date(e.id);
+    const d = toDiaryDate(e.id);
     if(isNaN(d.getTime())) return;
     const y = d.getFullYear();
     yearMap[y] = (yearMap[y] || 0) + 1;
@@ -14273,8 +14987,8 @@ function renderJourneySection(entry, context){
     } else if(isOngoing){
       const sp = formatJourneyDateParts(startDate);
       const nowTs = Date.now();
-      const sDt = new Date(startDate); sDt.setHours(0,0,0,0);
-      const nDt = new Date(nowTs); nDt.setHours(0,0,0,0);
+      const sDt = toDiaryDate(startDate); sDt.setHours(0,0,0,0);
+      const nDt = getDiaryNow(); nDt.setHours(0,0,0,0);
       const elapsedDays = Math.round((nDt - sDt) / (1000 * 60 * 60 * 24));
       const statusTitle = entry.status === 'ongoing' ? 'Ongoing' : 'Playing';
       const trackHtml = `
@@ -14523,19 +15237,303 @@ document.getElementById('guestSignInInstead').addEventListener('click', async()=
   await performGoogleSignIn();
 });
 
-document.getElementById('guestContinueAnyway').addEventListener('click',()=>{
-  document.getElementById('guestWarning').style.display='none';
+function buildDevSandboxSeed(){
+  const now = getDiaryNow();
+  const devTs = (daysAgo, hour = 19, min = 0) => new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - daysAgo,
+    hour,
+    min,
+    0,
+    0
+  ).getTime();
+
+  const entries = [
+    {
+      id: devTs(0, 21, 10),
+      type: 'movie',
+      tmdbId: 872585,
+      title: 'Oppenheimer',
+      year: '2023',
+      genre: 'Drama, History',
+      poster: 'https://image.tmdb.org/t/p/w200/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg',
+      status: 'done',
+      rating: 'peak',
+      fav: true,
+      rewatched: false,
+      notes: 'Relentless editing, score, and IMAX framing — Nolan at full throttle.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(1, 22, 30),
+      type: 'game',
+      igdbId: 119133,
+      title: 'Elden Ring',
+      year: '2022',
+      genre: 'Role-playing (RPG), Adventure',
+      poster: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.jpg',
+      status: 'done',
+      rating: 'peak',
+      fav: true,
+      rewatched: false,
+      startedDate: devTs(46, 18, 0),
+      notes: 'Every horizon hides a secret dungeon or demigod worth stumbling into.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(2, 21, 15),
+      type: 'series',
+      tmdbId: 95396,
+      title: 'Severance',
+      year: '2022',
+      genre: 'Drama, Mystery',
+      poster: 'https://image.tmdb.org/t/p/w200/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg',
+      status: 'done',
+      rating: 'peak',
+      fav: true,
+      rewatched: false,
+      notes: 'Razor-sharp sci-fi thriller that turns sterile office hallways into pure dread.',
+      lastSeason: 2
+    },
+    {
+      id: devTs(4, 21, 30),
+      type: 'movie',
+      tmdbId: 693134,
+      title: 'Dune: Part Two',
+      year: '2024',
+      genre: 'Science Fiction, Adventure',
+      poster: 'https://image.tmdb.org/t/p/w200/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg',
+      status: 'rewatched',
+      rating: 'excellent',
+      fav: false,
+      rewatched: true,
+      notes: 'Second watch holds up purely on monumental scale and sound design.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(4, 19, 10),
+      type: 'movie',
+      tmdbId: 157336,
+      title: 'Interstellar',
+      year: '2014',
+      genre: 'Adventure, Drama',
+      poster: 'https://image.tmdb.org/t/p/w200/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg',
+      status: 'rewatched',
+      rating: 'peak',
+      fav: true,
+      rewatched: true,
+      notes: 'Tears the roof off on every single revisit.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(4, 16, 40),
+      type: 'movie',
+      tmdbId: 496243,
+      title: 'Parasite',
+      year: '2019',
+      genre: 'Comedy, Thriller',
+      poster: 'https://image.tmdb.org/t/p/w200/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg',
+      status: 'done',
+      rating: 'excellent',
+      fav: false,
+      rewatched: false,
+      notes: 'Precision blocking and tonal shifts that never miss a beat.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(4, 14, 20),
+      type: 'movie',
+      tmdbId: 569094,
+      title: 'Spider-Man: Across the Spider-Verse',
+      year: '2023',
+      genre: 'Animation, Action',
+      poster: 'https://image.tmdb.org/t/p/w200/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg',
+      status: 'done',
+      rating: 'excellent',
+      fav: false,
+      rewatched: false,
+      notes: 'Every universe looks hand-inked straight off a living comic page.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(4, 11, 5),
+      type: 'movie',
+      tmdbId: 414906,
+      title: 'The Batman',
+      year: '2022',
+      genre: 'Crime, Mystery',
+      poster: 'https://image.tmdb.org/t/p/w200/74xTEgt7R36Fpooo50r9T25onhq.jpg',
+      status: 'done',
+      rating: 'decent',
+      fav: false,
+      rewatched: false,
+      notes: 'Soaked in rain-slick noir mood, even if the third act runs long.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(6, 23, 0),
+      type: 'game',
+      igdbId: 25076,
+      title: 'Red Dead Redemption 2',
+      year: '2018',
+      genre: 'Shooter, Role-playing (RPG)',
+      poster: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1q1f.jpg',
+      status: 'rewatched',
+      rating: 'peak',
+      fav: true,
+      rewatched: true,
+      startedDate: devTs(82, 17, 0),
+      notes: 'Slow replay through Clemens Point — still unmatched frontier storytelling.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(8, 20, 15),
+      type: 'game',
+      igdbId: 119171,
+      title: "Baldur's Gate III",
+      year: '2023',
+      genre: 'Role-playing (RPG), Strategy',
+      poster: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co670h.jpg',
+      status: 'ongoing',
+      rating: 'excellent',
+      fav: false,
+      rewatched: false,
+      startedDate: devTs(24, 20, 0),
+      notes: 'Midway through Act 3 with wild branching party choices.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(10, 18, 45),
+      type: 'game',
+      igdbId: 14593,
+      title: 'Hollow Knight',
+      year: '2017',
+      genre: 'Platform, Adventure',
+      poster: 'https://images.igdb.com/igdb/image/upload/t_cover_big/cobfzp.jpg',
+      status: 'started',
+      rating: 'decent',
+      fav: false,
+      rewatched: false,
+      notes: 'Making progress through City of Tears.',
+      lastSeason: 0
+    },
+    {
+      id: devTs(13, 21, 50),
+      type: 'series',
+      tmdbId: 1396,
+      title: 'Breaking Bad',
+      year: '2008',
+      genre: 'Drama, Crime',
+      poster: 'https://image.tmdb.org/t/p/w200/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg',
+      status: 'rewatched',
+      rating: 'peak',
+      fav: true,
+      rewatched: true,
+      notes: 'Ozymandias through Felina remains untouchable television.',
+      lastSeason: 5
+    },
+    {
+      id: devTs(16, 22, 10),
+      type: 'series',
+      tmdbId: 70523,
+      title: 'Dark',
+      year: '2017',
+      genre: 'Crime, Drama',
+      poster: 'https://image.tmdb.org/t/p/w200/wiiyc3m6HKaQhFBYeuM7ySCNQsG.jpg',
+      status: 'done',
+      rating: 'excellent',
+      fav: false,
+      rewatched: false,
+      notes: 'Tight three-season time loop knot that actually sticks its landing.',
+      lastSeason: 3
+    },
+    {
+      id: devTs(19, 19, 30),
+      type: 'movie',
+      tmdbId: 335984,
+      title: 'Blade Runner 2049',
+      year: '2017',
+      genre: 'Science Fiction, Drama',
+      poster: 'https://image.tmdb.org/t/p/w200/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg',
+      status: 'done',
+      rating: 'skip',
+      fav: false,
+      rewatched: false,
+      notes: 'Includes a Skip sample entry to test all rating tiers.',
+      lastSeason: 0
+    }
+  ];
+
+  const wl = [
+    {
+      id: 'dev_wl_1',
+      tmdbId: 329865,
+      title: 'Arrival',
+      type: 'movie',
+      year: '2016',
+      genre: 'Drama, Science Fiction',
+      poster: 'https://image.tmdb.org/t/p/w200/pEzNVQfdzYDzVK0XqxERIw2x2se.jpg',
+      releaseDate: '2016-11-10'
+    },
+    {
+      id: 'dev_wl_2',
+      tmdbId: 94605,
+      title: 'Arcane',
+      type: 'series',
+      year: '2021',
+      genre: 'Animation, Action & Adventure',
+      poster: 'https://image.tmdb.org/t/p/w200/87C0wecB8bHb1PsrKBI4kJiEkgV.jpg',
+      releaseDate: '2021-11-06',
+      totalSeasons: 2
+    },
+    {
+      id: 'dev_wl_3',
+      igdbId: 112875,
+      title: 'God of War Ragnarök',
+      type: 'game',
+      year: '2022',
+      genre: 'Role-playing (RPG), Hack and slash/Beat \'em up',
+      poster: 'https://images.igdb.com/igdb/image/upload/t_cover_big/coba3d.jpg',
+      releaseDate: '2022-11-09'
+    }
+  ];
+
+  return {
+    entries,
+    wl,
+    picks: entries.filter(e => e.fav).slice(0, 5),
+    extras: [],
+    name: 'Dev Sandbox',
+    bio: 'Isolated developer test diary · changes stay in memory only',
+    pfp: ''
+  };
+}
+
+function activateDevMode(){
+  document.getElementById('guestWarning').style.display = 'none';
   hideTutorial();
-  DATA = [];
+  IS_DEV_SESSION = true;
+  const seed = buildDevSandboxSeed();
+  resetDevMemory(seed);
+  DATA = seed.entries;
+  window.DATA = DATA;
+  _initialRenderDone = false;
   setReadOnly(false);
-  renderLog(); renderFavs(); renderWL();
+  markTabsDirty();
+  renderAllTabs();
+  updateHeaderAvatar(getPfp(), getDisplayName());
+
+  document.getElementById('guestBanner')?.remove();
   const banner = document.createElement('div');
   banner.id = 'guestBanner';
   banner.style.cssText = 'position:fixed;bottom:80px;left:12px;right:12px;z-index:400;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text2);';
-  banner.innerHTML = 'Guest mode · data will not be saved'
-    + '<button onclick="document.getElementById(\'tutorialOverlay\').style.display=\'flex\';document.getElementById(\'guestBanner\').remove()" style="background:var(--blue);color:#fff;border:none;padding:5px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font-sans);white-space:nowrap">Sign in</button>';
+  banner.innerHTML = 'Dev mode · isolated sample data (unsaved)'
+    + '<button onclick="document.getElementById(\'tutorialOverlay\').style.display=\'flex\';document.getElementById(\'guestBanner\')?.remove()" style="background:var(--blue);color:#fff;border:none;padding:5px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font-sans);white-space:nowrap">Sign in</button>';
   document.body.appendChild(banner);
-});
+}
+
+document.getElementById('guestContinueAnyway').addEventListener('click', activateDevMode);
 
 // ── TUTORIAL ─────────────────────────────────────────────
 function showTutorial(){
@@ -14702,7 +15700,7 @@ function getActivityGraphState(prefix = '', sourceEntries = null){
 
 function getActivityMonthData(rangeKey, sourceEntries = DATA){
   const list = Array.isArray(sourceEntries) ? sourceEntries : DATA;
-  const now = new Date();
+  const now = getDiaryNow();
   const monthList = [];
 
   if(rangeKey === '6m'){
@@ -14718,7 +15716,7 @@ function getActivityMonthData(rangeKey, sourceEntries = DATA){
   } else if(rangeKey === 'all'){
     let earliestTime = now.getTime();
     list.forEach(e => {
-      const dt = new Date(e.id);
+      const dt = toDiaryDate(e.id);
       if(!isNaN(dt.getTime()) && dt.getTime() < earliestTime){
         earliestTime = dt.getTime();
       }
@@ -14746,7 +15744,7 @@ function getActivityMonthData(rangeKey, sourceEntries = DATA){
     const fullLbl = d.toLocaleString('default', { month: 'long', year: 'numeric' });
 
     const entries = list.filter(e => {
-      const ed = new Date(e.id);
+      const ed = toDiaryDate(e.id);
       return !isNaN(ed.getTime()) && ed.getFullYear() === y && ed.getMonth() === m;
     });
 
@@ -15201,13 +16199,13 @@ function pubPosterCard(item, badgeText){
 }
 
 
-function pubDiaryRow(entry, hideSep = false){
+function pubDiaryRow(entry, hideSep = false, showReview = false){
   const title = entry.title || entry.name || 'Untitled';
   const rawType = (entry.type || 'movie').toLowerCase();
   const rowType = rawType === 'tv' ? 'series' : (rawType === 'film' ? 'movie' : rawType);
   const encoded = encodeItemForClick(entry);
   const icon = getTypeIcon(rowType);
-  const dt = new Date(entry.id);
+  const dt = toDiaryDate(entry.id);
   const day = isNaN(dt.getTime()) ? '' : dt.getDate();
   const thumb = renderPosterHtml(entry.poster, title, rowType, 'row-thumb', 'row-thumb-ph');
   const isRewatch = isRewatchedEntry(entry);
@@ -15219,16 +16217,20 @@ function pubDiaryRow(entry, hideSep = false){
   const typeIco = `<span class="row-type-ico">${icon}</span>`;
   const seasonTag = (rowType === 'series' && Number(entry.lastSeason) > 0) ? ` S${Number(entry.lastSeason)}` : '';
   const displayTitle = `${title}${seasonTag}`;
-  const noteIco = (!isRewatch && entry.notes && entry.notes.trim())
+  const reviewText = (!isRewatch && entry.notes && entry.notes.trim()) ? entry.notes.trim() : '';
+  const hasInlineReview = !!(showReview && reviewText);
+  const noteIco = (!hasInlineReview && reviewText)
     ? `<span class="note-icon" aria-label="Has review"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="6.5" x2="10.5" y2="6.5"></line><line x1="2" y1="9.5" x2="14" y2="9.5"></line><line x1="2" y1="12.5" x2="8.5" y2="12.5"></line></svg></span>`
     : '';
   const fav = entry.fav ? `<span class="row-fav-inline on" style="pointer-events:none" aria-label="Favourite">${renderFavHeartSvg(true, 11)}</span>` : '';
-  return `<div class="row ${rowType}" onclick="handlePublicCardClick('${encoded}')" role="button" tabindex="0">
+  const reviewHtml = hasInlineReview ? `<div class="pub-recent-review">${escapeHtmlStr(reviewText)}</div>` : '';
+  return `<div class="row ${rowType}${hasInlineReview ? ' has-pub-review' : ''}" onclick="handlePublicCardClick('${encoded}')" role="button" tabindex="0">
     <div class="row-day">${day}</div>
     ${thumb}
     <div class="row-info">
       <div class="row-title-wrap"><span class="row-title">${displayTitle}</span>${entry.year ? `<span class="row-year">${entry.year}</span>` : ''}</div>
       <div class="row-meta">${typeIco}${rBadge}${fav}${noteIco}</div>
+      ${reviewHtml}
     </div>
     ${hideSep ? '' : '<div class="row-sep"></div>'}
   </div>`;
@@ -15308,7 +16310,7 @@ function renderPublicOverview(favs, entries, picks, _legacyPicks){
       </div>
       ${recentLogs.length ? `
         <div class="pub-diary-bleed">
-          ${recentLogs.map((e, idx) => pubDiaryRow(e, idx === recentLogs.length - 1)).join('')}
+          ${recentLogs.map((e, idx) => pubDiaryRow(e, idx === recentLogs.length - 1, true)).join('')}
         </div>
       ` : `
         <div class="pub-empty-card">No media logged yet.</div>
@@ -15338,7 +16340,7 @@ function buildPublicDiaryListHtml(filtered){
   const monthGroups = {};
   const monthOrder = [];
   filtered.forEach(entry => {
-    const dt = new Date(entry.id);
+    const dt = toDiaryDate(entry.id);
     const key = isNaN(dt.getTime())
       ? 'Undated'
       : dt.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
@@ -16167,6 +17169,8 @@ let _activeDeepDirectors = [];
 let _activeDeepCastContext = null;
 
 function closeDeepCard(){
+  stopDeepMediaVideo();
+  closeDeepScreenshot();
   const overlay = document.getElementById('deepOverlay');
   if(overlay){
     overlay.classList.remove('show');
@@ -16185,6 +17189,8 @@ function closeDeepCard(){
 
 async function openDeepCard(mediaItem){
   if(!mediaItem) return;
+  stopDeepMediaVideo();
+  closeDeepScreenshot();
   syncSystemBarColor('#191C20');
   if(mediaItem.title){
     const yr = mediaItem.year ? ` (${mediaItem.year})` : '';
@@ -16965,49 +17971,65 @@ function renderDeepCard(data, initialItem){
 
 
 
-  // 9. MEDIA & TRAILERS GALLERY
+  // 9. MEDIA & TRAILERS GALLERY (INLINE PLAYBACK)
+  stopDeepMediaVideo();
+  closeDeepScreenshot();
+  _activeDeepMediaVideos = [];
+  _activeDeepShotUrls = [];
+
   const mediaSec = document.getElementById('deepMediaSec');
   const mediaGallery = document.getElementById('deepMediaGallery');
   const mediaItems = [];
 
-  // Videos (Trailers & Clips)
+  // Videos (Trailers & Clips — play inline in #deepMediaPlayerStage)
   if(data.videos && data.videos.results && data.videos.results.length){
     const ytTrailers = data.videos.results.filter(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
     const otherYt = data.videos.results.filter(v => v.site === 'YouTube' && v.type !== 'Trailer' && v.type !== 'Teaser');
-    const selectedVideos = [...ytTrailers, ...otherYt].slice(0, 4);
+    const selectedVideos = [...ytTrailers, ...otherYt].slice(0, 6);
 
     selectedVideos.forEach(v => {
+      if(!v || !v.key) return;
+      const vidIdx = _activeDeepMediaVideos.length;
+      const label = v.name || v.type || 'Trailer';
+      _activeDeepMediaVideos.push({ key: v.key, name: label });
       mediaItems.push(`
-        <a href="https://www.youtube.com/watch?v=${v.key}" target="_blank" rel="noopener noreferrer" class="deep-media-item" title="${v.name || 'Watch Trailer'}">
-          <img class="deep-media-thumb" src="https://img.youtube.com/vi/${v.key}/hqdefault.jpg" loading="lazy" alt="">
-          <div class="deep-media-play">▶</div>
-        </a>
+        <button type="button" class="deep-media-item" data-media-vid-idx="${vidIdx}" onclick="playDeepMediaVideo(${vidIdx})" title="${escapeHtmlStr(label)}" aria-label="Play ${escapeHtmlStr(label)}">
+          <img class="deep-media-thumb" src="https://img.youtube.com/vi/${encodeURIComponent(v.key)}/hqdefault.jpg" loading="lazy" alt="${escapeHtmlStr(label)}">
+          <div class="deep-media-play" aria-hidden="true">▶</div>
+          <div class="deep-media-caption">${escapeHtmlStr(v.type || label)}</div>
+        </button>
       `);
     });
   } else if(data.videos && Array.isArray(data.videos) && data.videos.length){
-    data.videos.slice(0, 4).forEach(v => {
-      const vId = v.id || v.video_id;
+    data.videos.slice(0, 6).forEach(v => {
+      const vId = v && (v.id || v.video_id);
       if(vId){
+        const vidIdx = _activeDeepMediaVideos.length;
+        const label = v.name || 'Trailer';
+        _activeDeepMediaVideos.push({ key: vId, name: label });
         mediaItems.push(`
-          <a href="https://www.youtube.com/watch?v=${vId}" target="_blank" rel="noopener noreferrer" class="deep-media-item" title="${v.name || 'Watch Trailer'}">
-            <img class="deep-media-thumb" src="https://img.youtube.com/vi/${vId}/hqdefault.jpg" loading="lazy" alt="">
-            <div class="deep-media-play">▶</div>
-          </a>
+          <button type="button" class="deep-media-item" data-media-vid-idx="${vidIdx}" onclick="playDeepMediaVideo(${vidIdx})" title="${escapeHtmlStr(label)}" aria-label="Play ${escapeHtmlStr(label)}">
+            <img class="deep-media-thumb" src="https://img.youtube.com/vi/${encodeURIComponent(vId)}/hqdefault.jpg" loading="lazy" alt="${escapeHtmlStr(label)}">
+            <div class="deep-media-play" aria-hidden="true">▶</div>
+            <div class="deep-media-caption">${escapeHtmlStr(label)}</div>
+          </button>
         `);
       }
     });
   }
 
-  // Screenshots & Artworks
+  // Screenshots & Artworks (open inline in #deepImageLightbox)
   const allShots = [...(data.screenshots||[]), ...(data.artworks||[])];
   if(allShots.length){
     allShots.slice(0, 8).forEach(s => {
       const sUrl = s.image || (s.image_id ? `https://images.igdb.com/igdb/image/upload/t_1080p/${s.image_id}.jpg` : s);
       if(sUrl && typeof sUrl === 'string'){
+        const shotIdx = _activeDeepShotUrls.length;
+        _activeDeepShotUrls.push(sUrl);
         mediaItems.push(`
-          <a href="${sUrl}" target="_blank" rel="noopener noreferrer" class="deep-media-item">
-            <img class="deep-media-thumb" src="${sUrl}" loading="lazy" alt="">
-          </a>
+          <button type="button" class="deep-media-item" onclick="openDeepScreenshot(${shotIdx})" title="View image" aria-label="View screenshot">
+            <img class="deep-media-thumb" src="${escapeHtmlStr(sUrl)}" loading="lazy" alt="">
+          </button>
         `);
       }
     });
@@ -17020,7 +18042,8 @@ function renderDeepCard(data, initialItem){
     mediaSec.style.display = 'none';
   }
 
-  // 10. WHERE TO WATCH (TMDB PROVIDERS)
+  // 10. WHERE TO WATCH (TMDB PROVIDERS — CLICKABLE APP/BROWSER LAUNCH)
+  _activeDeepProviders = [];
   const providersSec = document.getElementById('deepProvidersSec');
   const providersWrap = document.getElementById('deepProvidersWrap');
   const wpObj = data['watch/providers'] || data.watch_providers || data.providers;
@@ -17031,13 +18054,23 @@ function renderDeepCard(data, initialItem){
     const hasStreamOpts = !!(userCountry && ((userCountry.flatrate && userCountry.flatrate.length) || (userCountry.free && userCountry.free.length) || (userCountry.ads && userCountry.ads.length)));
 
     if(hasStreamOpts){
+      const watchPageLink = userCountry.link || '';
+      const renderProviderList = (arr) => arr.map(p => {
+        if(!p || !p.logo_path) return '';
+        const target = resolveStreamingProviderTarget(p.provider_name, p.provider_id, watchPageLink);
+        const pIdx = _activeDeepProviders.length;
+        _activeDeepProviders.push(target);
+        const safeName = escapeHtmlStr(p.provider_name || 'Streaming service');
+        return `<button type="button" class="deep-provider-btn" onclick="openStreamingProvider(${pIdx})" title="Open ${safeName}" aria-label="Open ${safeName}"><img class="deep-provider-logo" src="https://image.tmdb.org/t/p/w92${p.logo_path}" alt="${safeName}"></button>`;
+      }).join('');
+
       let pGroupsHtml = '';
       if(userCountry.flatrate && userCountry.flatrate.length){
         pGroupsHtml += `
           <div class="deep-provider-group">
             <div class="deep-provider-group-title">Stream</div>
             <div class="deep-provider-logos">
-              ${userCountry.flatrate.map(p => `<img class="deep-provider-logo" src="https://image.tmdb.org/t/p/w92${p.logo_path}" title="${p.provider_name}" alt="${p.provider_name}">`).join('')}
+              ${renderProviderList(userCountry.flatrate)}
             </div>
           </div>
         `;
@@ -17047,7 +18080,7 @@ function renderDeepCard(data, initialItem){
           <div class="deep-provider-group">
             <div class="deep-provider-group-title">Free</div>
             <div class="deep-provider-logos">
-              ${userCountry.free.map(p => `<img class="deep-provider-logo" src="https://image.tmdb.org/t/p/w92${p.logo_path}" title="${p.provider_name}" alt="${p.provider_name}">`).join('')}
+              ${renderProviderList(userCountry.free)}
             </div>
           </div>
         `;
@@ -17057,7 +18090,7 @@ function renderDeepCard(data, initialItem){
           <div class="deep-provider-group">
             <div class="deep-provider-group-title">Free with Ads</div>
             <div class="deep-provider-logos">
-              ${userCountry.ads.map(p => `<img class="deep-provider-logo" src="https://image.tmdb.org/t/p/w92${p.logo_path}" title="${p.provider_name}" alt="${p.provider_name}">`).join('')}
+              ${renderProviderList(userCountry.ads)}
             </div>
           </div>
         `;
@@ -19238,6 +20271,11 @@ let _wallMorphReqId = 0;
 const _wallOverlayStub = null;
 
 let _renderedWallSig = '';
+let _wallOpenSeq = 0;
+let _wallSplashTimer = null;
+let _wallSplashHideTimer = null;
+let _wallRevealResetTimer = null;
+let _wallHistoryPushed = false;
 
 function getWallProxyUrl(rawUrl){
   if(!rawUrl || typeof rawUrl !== 'string') return '';
@@ -19314,36 +20352,103 @@ function getWallItems(filterType = 'all'){
 
 function openMovieWall(){
   const overlay = document.getElementById('movieWallOverlay');
+  const splash = document.getElementById('wallSplash');
+  const grid = document.getElementById('wallGrid');
   if(!overlay) return;
+
   closeWallMorphCard(true);
+  if(_wallSplashTimer){ clearTimeout(_wallSplashTimer); _wallSplashTimer = null; }
+  if(_wallSplashHideTimer){ clearTimeout(_wallSplashHideTimer); _wallSplashHideTimer = null; }
+  if(_wallRevealResetTimer){ clearTimeout(_wallRevealResetTimer); _wallRevealResetTimer = null; }
+
+  _wallFilter = 'all';
   _wallIsOpen = true;
+  const openSeq = ++_wallOpenSeq;
+
+  const prefersReducedMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   overlay.style.display = 'flex';
-  overlay.offsetHeight; // force reflow for smooth animation
+  overlay.offsetHeight;
   overlay.classList.add('show');
   document.body.style.overflow = 'hidden';
-  syncSystemBarColor('#111318');
+  syncSystemBarColor('#191C20');
 
-  const wallSeg = document.getElementById('wallSeg');
-  if(wallSeg && typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, true);
+  if(!IS_NATIVE_APP && !_wallHistoryPushed && window.history && typeof window.history.pushState === 'function'){
+    try {
+      window.history.pushState({ logboxWall: true }, '');
+      _wallHistoryPushed = true;
+    } catch(_){}
+  }
 
-  // Force fresh poster pass on modal open, then resize-only adjustment after reflow
+  if(!prefersReducedMotion && splash && grid){
+    overlay.classList.add('is-splashing');
+    splash.classList.remove('is-done');
+    splash.classList.add('show');
+    grid.classList.remove('is-revealing');
+    grid.classList.add('is-pre-reveal');
+  } else {
+    overlay.classList.remove('is-splashing');
+    if(splash) splash.classList.remove('show', 'is-done');
+    if(grid) grid.classList.remove('is-pre-reveal', 'is-revealing');
+  }
+
   _renderedWallSig = '';
   renderMovieWall();
   requestAnimationFrame(() => {
-    if(!_wallIsOpen) return;
-    if(wallSeg && typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, true);
+    if(!_wallIsOpen || _wallOpenSeq !== openSeq) return;
     renderMovieWall();
   });
+
+  if(!prefersReducedMotion && splash && grid){
+    _wallSplashTimer = setTimeout(() => {
+      if(!_wallIsOpen || _wallOpenSeq !== openSeq) return;
+      overlay.classList.remove('is-splashing');
+      splash.classList.add('is-done');
+      grid.classList.remove('is-pre-reveal');
+      grid.offsetHeight;
+      grid.classList.add('is-revealing');
+
+      _wallSplashHideTimer = setTimeout(() => {
+        if(_wallOpenSeq === openSeq){
+          splash.classList.remove('show', 'is-done');
+        }
+      }, 300);
+
+      _wallRevealResetTimer = setTimeout(() => {
+        if(_wallOpenSeq === openSeq){
+          grid.classList.remove('is-revealing');
+        }
+      }, 1750);
+    }, 1000);
+  }
 }
 
-function closeMovieWall(){
+function closeMovieWall(fromPop = false){
   const overlay = document.getElementById('movieWallOverlay');
+  const splash = document.getElementById('wallSplash');
+  const grid = document.getElementById('wallGrid');
   if(!overlay) return;
+  const wasOpen = _wallIsOpen;
   _wallIsOpen = false;
+  ++_wallOpenSeq;
+  if(_wallSplashTimer){ clearTimeout(_wallSplashTimer); _wallSplashTimer = null; }
+  if(_wallSplashHideTimer){ clearTimeout(_wallSplashHideTimer); _wallSplashHideTimer = null; }
+  if(_wallRevealResetTimer){ clearTimeout(_wallRevealResetTimer); _wallRevealResetTimer = null; }
+
   closeWallMorphCard(true);
   hideWallTooltip();
-  overlay.classList.remove('show');
+  overlay.classList.remove('show', 'is-splashing');
+  if(splash) splash.classList.remove('show', 'is-done');
+  if(grid) grid.classList.remove('is-pre-reveal', 'is-revealing');
   document.body.style.overflow = '';
+  syncSystemBarColor('#111318');
+  if(wasOpen && _wallHistoryPushed){
+    _wallHistoryPushed = false;
+    if(!fromPop && window.history && typeof window.history.back === 'function'){
+      try { window.history.back(); } catch(_){}
+    }
+  }
   setTimeout(() => {
     if(!_wallIsOpen) overlay.style.display = 'none';
   }, 230);
@@ -19602,7 +20707,7 @@ function renderMovieWall(){
   }
 
   // Cap maximum size for small collections so a few posters don't look giant
-  const maxCapW = Math.min(220, availW * 0.42);
+  const maxCapW = Math.min(250, availW * 0.46);
   const posterW = Math.max(8, Math.floor(Math.min(best.w, maxCapW)));
   const posterH = Math.max(12, Math.floor(posterW * aspect));
 
@@ -19638,19 +20743,25 @@ function renderMovieWall(){
   _renderedWallSig = nextSig;
 
   // Render posters without CORS poisoning/lazy stall and attach multi-stage error fallback
-  const html = items.map(item => {
+  const colsCount = Math.max(1, best.cols);
+  const diagSpan = Math.max(1, best.cols + best.rows);
+  const waveStep = N <= 16 ? 85 : (N <= 40 ? 55 : Math.max(16, Math.round(1050 / diagSpan)));
+  const html = items.map((item, idx) => {
     const rawPoster = (item.poster || '').startsWith('//') ? ('https:' + item.poster) : (item.poster || '');
     const optPoster = getOptimizedPosterUrl(rawPoster);
     const safeTitle = (item.title || '').replace(/"/g, '&quot;');
     const safeRaw = rawPoster.replace(/"/g, '&quot;');
+    const col = idx % colsCount;
+    const row = Math.floor(idx / colsCount);
+    const waveDelay = Math.min((row + col) * waveStep + (col * 12), 1100);
     if(optPoster){
-      return `<div class="wall-item" data-id="${item.id}" role="button" tabindex="0">
+      return `<div class="wall-item" style="--wall-delay:${waveDelay}ms" data-id="${item.id}" role="button" tabindex="0">
         <img class="wall-item-img" src="${optPoster}" data-raw-poster="${safeRaw}" data-type="${item.type || 'movie'}" alt="${safeTitle}" decoding="async" onerror="onWallPosterError(this)">
       </div>`;
     } else {
       const typeIcon = typeof getTypeIcon === 'function' ? getTypeIcon(item.type) : '';
       const initials = (item.title || '').split(' ').slice(0, 2).map(w=>w[0]).join('');
-      return `<div class="wall-item" data-id="${item.id}" role="button" tabindex="0">
+      return `<div class="wall-item" style="--wall-delay:${waveDelay}ms" data-id="${item.id}" role="button" tabindex="0">
         <div class="wall-item-ph">
           <div class="wall-item-ph-icon">${typeIcon}</div>
           <div class="wall-item-ph-initials">${initials || '•'}</div>
@@ -20013,27 +21124,21 @@ function setupMovieWallListeners(){
   const wallBtn = document.getElementById('movieWallBtn');
   if(wallBtn) wallBtn.addEventListener('click', openMovieWall);
 
-  const closeBtn = document.getElementById('wallCloseBtn');
-  if(closeBtn) closeBtn.addEventListener('click', closeMovieWall);
-
   const shareBtn = document.getElementById('wallShareBtn');
-  if(shareBtn) shareBtn.addEventListener('click', shareMovieWall);
+  if(shareBtn) shareBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    shareMovieWall();
+  });
 
-  // Pure-white spring segmented filter pills
-  const wallSeg = document.getElementById('wallSeg');
-  if(wallSeg){
-    wallSeg.querySelectorAll('.seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        wallSeg.querySelectorAll('.seg-btn').forEach(b => {
-          const active = b === btn;
-          b.classList.toggle('on', active);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        if(typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, false);
-        _wallFilter = btn.dataset.wf || 'all';
-        closeWallMorphCard(true);
-        renderMovieWall();
-      });
+  // Allow tapping empty wall stage margin or empty state to exit headerless fullscreen wall
+  const stage = document.getElementById('wallStage');
+  const emptyEl = document.getElementById('wallEmpty');
+  if(stage){
+    stage.addEventListener('click', (e) => {
+      if(e.target === stage || e.target === emptyEl){
+        if(isWallMorphOpen()) closeWallMorphCard();
+        else closeMovieWall();
+      }
     });
   }
 
@@ -20053,12 +21158,19 @@ function setupMovieWallListeners(){
     });
   }
 
-  // Escape key
+  // Escape key & browser mobile gesture back
   document.addEventListener('keydown', (e) => {
     if(e.key === 'Escape' && _wallIsOpen){
       if(isWallMorphOpen()) closeWallMorphCard();
       else closeMovieWall();
       e.stopPropagation();
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    if(_wallIsOpen){
+      _wallHistoryPushed = false;
+      closeMovieWall(true);
     }
   });
 
@@ -20069,7 +21181,6 @@ function setupMovieWallListeners(){
     clearTimeout(_wallResizeTimer);
     _wallResizeTimer = setTimeout(() => {
       if(!_wallIsOpen) return;
-      if(wallSeg && typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, true);
       renderMovieWall();
     }, 80);
   });
@@ -20079,7 +21190,6 @@ function setupMovieWallListeners(){
     if(_wallMorphOpen) closeWallMorphCard(true);
     setTimeout(() => {
       if(!_wallIsOpen) return;
-      if(wallSeg && typeof updateSegIndicator === 'function') updateSegIndicator(wallSeg, true);
       renderMovieWall();
     }, 120);
   });
@@ -20135,9 +21245,168 @@ function warmAppAssetsInBackground(){
 }
 window.warmAppAssetsInBackground = warmAppAssetsInBackground;
 
+function buildWidgetPosterUrls(rawPoster){
+  if(!rawPoster || typeof rawPoster !== 'string') return [];
+  let clean = rawPoster.trim();
+  if(!clean || clean.startsWith('data:')) return [];
+  if(clean.startsWith('//')) clean = 'https:' + clean;
+  if(!/^https?:\/\//i.test(clean)) return [];
+  const urls = [];
+  if(clean.includes('image.tmdb.org/t/p/')){
+    urls.push(clean.replace(/\/t\/p\/(?:original|w\d+|h\d+)\//i, '/t/p/original/'));
+    urls.push(clean.replace(/\/t\/p\/(?:original|w\d+|h\d+)\//i, '/t/p/w780/'));
+    urls.push(clean.replace(/\/t\/p\/(?:original|w\d+|h\d+)\//i, '/t/p/w500/'));
+    urls.push(clean);
+  } else if(clean.includes('images.igdb.com/igdb/image/upload/')){
+    urls.push(clean.replace(/\/t_[a-z0-9_]+\//i, '/t_1080p/'));
+    urls.push(clean.replace(/\/t_[a-z0-9_]+\//i, '/t_cover_big_2x/'));
+    urls.push(clean.replace(/\/t_[a-z0-9_]+\//i, '/t_720p/'));
+    urls.push(clean.replace(/\/t_[a-z0-9_]+\//i, '/t_cover_big/'));
+    urls.push(clean);
+  } else {
+    urls.push(clean);
+  }
+  return [...new Set(urls.filter(Boolean))];
+}
+
+function syncNativePosterWidget(explicitEntries){
+  try {
+    if(!IS_NATIVE_APP || PUBLIC_UID) return;
+    if(!window.LoggerNativeBridge || typeof window.LoggerNativeBridge.syncPosterWidgetEntries !== 'function') return;
+    const source = Array.isArray(explicitEntries) ? explicitEntries : (Array.isArray(DATA) ? DATA : []);
+    const sorted = [...source].sort((a, b) => Number(b?.id || 0) - Number(a?.id || 0));
+    const seenKeys = new Set();
+    const payload = [];
+    for(const e of sorted){
+      if(!e) continue;
+      const urls = buildWidgetPosterUrls(e.poster);
+      if(!urls.length) continue;
+      const uKey = (typeof getUniqueMediaKey === 'function')
+        ? getUniqueMediaKey(e)
+        : `${e.type || 'movie'}:${validMediaId(e.tmdbId) || validMediaId(e.igdbId) || String(e.title || '').trim().toLowerCase()}:${String(e.year || '')}`;
+      if(seenKeys.has(uKey)) continue;
+      seenKeys.add(uKey);
+      let posterClean = String(e.poster || '').trim();
+      if(posterClean.startsWith('//')) posterClean = 'https:' + posterClean;
+      payload.push({
+        id: String(e.id || ''),
+        tmdbId: validMediaId(e.tmdbId) || null,
+        igdbId: validMediaId(e.igdbId) || null,
+        title: String(e.title || ''),
+        type: String(e.type || 'movie'),
+        year: e.year ? String(e.year) : '',
+        poster: posterClean,
+        urls
+      });
+    }
+    const json = JSON.stringify(payload);
+    if(json === syncNativePosterWidget._lastSig) return;
+    syncNativePosterWidget._lastSig = json;
+    if(syncNativePosterWidget._timer) clearTimeout(syncNativePosterWidget._timer);
+    if(payload.length === 0){
+      window.LoggerNativeBridge.syncPosterWidgetEntries(json);
+      return;
+    }
+    syncNativePosterWidget._timer = setTimeout(() => {
+      try {
+        window.LoggerNativeBridge.syncPosterWidgetEntries(json);
+      } catch(_){}
+    }, 80);
+  } catch(_){}
+}
+
+function findMatchingDiaryEntryForWidget(raw){
+  if(!raw || !Array.isArray(DATA) || !DATA.length) return null;
+  const rawId = raw.id != null ? String(raw.id) : '';
+  if(rawId){
+    const byId = DATA.find(e => e && String(e.id || '') === rawId);
+    if(byId) return byId;
+  }
+  const rawType = raw.type || 'movie';
+  const rawTmdb = validMediaId(raw.tmdbId);
+  const rawIgdb = validMediaId(raw.igdbId);
+  if(rawTmdb){
+    const byTmdb = DATA.find(e => e && (e.type || 'movie') === rawType && validMediaId(e.tmdbId) === rawTmdb);
+    if(byTmdb) return byTmdb;
+  }
+  if(rawIgdb){
+    const byIgdb = DATA.find(e => e && (e.type || 'movie') === rawType && validMediaId(e.igdbId) === rawIgdb);
+    if(byIgdb) return byIgdb;
+  }
+  const normTitle = String(raw.title || '').trim().toLowerCase();
+  const normYear = String(raw.year || '').trim();
+  if(normTitle){
+    const byTitle = DATA.find(e =>
+      e &&
+      (e.type || 'movie') === rawType &&
+      String(e.title || '').trim().toLowerCase() === normTitle &&
+      (!normYear || !e.year || String(e.year).trim() === normYear)
+    );
+    if(byTitle) return byTitle;
+  }
+  return null;
+}
+
+function openPosterWidgetEntry(payloadJson){
+  try {
+    if(!payloadJson || typeof payloadJson !== 'string') return;
+    const raw = JSON.parse(payloadJson);
+    if(!raw || (!raw.title && !raw.tmdbId && !raw.igdbId)) return;
+    const liveMatch = findMatchingDiaryEntryForWidget(raw);
+    const target = liveMatch || {
+      id: raw.id || null,
+      tmdbId: validMediaId(raw.tmdbId) || null,
+      igdbId: validMediaId(raw.igdbId) || null,
+      title: raw.title || '',
+      type: raw.type || 'movie',
+      year: raw.year || '',
+      poster: raw.poster || ''
+    };
+    if(typeof isWallMorphOpen === 'function' && isWallMorphOpen()){
+      try { closeWallMorphCard(true); } catch(_){}
+    }
+    if(typeof _wallIsOpen !== 'undefined' && _wallIsOpen && typeof closeMovieWall === 'function'){
+      try { closeMovieWall(); } catch(_){}
+    }
+    if(typeof isOverlayVisible === 'function'){
+      if(isOverlayVisible('personOverlay', 'either') && typeof closePersonCard === 'function'){
+        try { closePersonCard(); } catch(_){}
+      }
+      if(isOverlayVisible('overlay', 'class') && typeof closeModal === 'function'){
+        try { closeModal(); } catch(_){}
+      }
+    }
+    if(typeof openDeepCard === 'function'){
+      openDeepCard(target);
+    }
+  } catch(_){}
+}
+
+window.__handleNativeWidgetTap = function(payloadJson){
+  try {
+    if(IS_NATIVE_APP && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.consumePendingWidgetTap === 'function'){
+      window.LoggerNativeBridge.consumePendingWidgetTap();
+    }
+  } catch(_){}
+  openPosterWidgetEntry(payloadJson);
+};
+
+function drainPendingPosterWidgetTap(){
+  try {
+    if(!IS_NATIVE_APP || PUBLIC_UID) return;
+    if(!window.LoggerNativeBridge || typeof window.LoggerNativeBridge.consumePendingWidgetTap !== 'function') return;
+    const payloadJson = window.LoggerNativeBridge.consumePendingWidgetTap();
+    if(payloadJson && typeof payloadJson === 'string' && payloadJson.trim()){
+      requestAnimationFrame(() => openPosterWidgetEntry(payloadJson));
+    }
+  } catch(_){}
+}
+
 if (!PUBLIC_UID) {
   renderAllTabs();
+  syncNativePosterWidget();
   warmAppAssetsInBackground();
+  drainPendingPosterWidgetTap();
   if (typeof window.__notifyLoggerBootReady === 'function') {
     window.__notifyLoggerBootReady();
   }

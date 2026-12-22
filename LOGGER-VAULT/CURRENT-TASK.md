@@ -2,23 +2,29 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.17` (`versionCode 26`)**
+> **Current Production Version**: **`Logbox v2.2.18` (`versionCode 27`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.17` (`versionCode 26`)** is **deployed across Web PWA (`main`) and Android APK**:
+All planned work for **`Logbox v2.2.18` (`versionCode 27`)** is **deployed across Web PWA (`main`) and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with `/api/person/:id` (`append_to_response=combined_credits,external_ids,images`).
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2217` (including offline Google Fonts caching).
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.17.apk`, `versionCode 26`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.17` Info Card title, List title, Watchlist, Calendar, and Profile typography refinements.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2218` (including offline Google Fonts caching).
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.18.apk`, `versionCode 27`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.18` Poster Widget, Headerless Media Wall, 4:00 AM Diary Day Cutoff, Inline Trailer Player, OTT App Links, Monochrome Header Counter, Public Profile enhancements, and isolated Dev Mode.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.17`)
+## 2. Key Changes Inside Current Baseline (`v2.2.18`)
+1. **Android 2:3 Poster Widget (`PosterWidgetProvider`, `PosterWidgetManager`, `PosterRotateJobService`, `PosterContentProvider`, `MainActivity`, `AndroidManifest`, `index.html`)**: Full-bleed edge-to-edge resizable `2:3` poster widget rotating hourly through shuffled unique diary posters cached via `ContentProvider` at maximum TMDB/IGDB resolution, with Left (`prev`), Center (`openDeepCard` deep-link), and Right (`next`) touch zones and bidirectional neighbor prefetching.
+2. **Headerless Fullscreen Media Wall & Cascade Reveal (`index.html`)**: Removed `.wall-header` and filter bar for fullscreen status-bar-safe layout (`#wallStage`), added floating bottom-right Share button (`#wallShareBtn`), hardware/gesture `popstate` back exit, enlarged `#wallSplash` (`media wall.`) lockup (`1s`), and `0.54s` diagonal wave poster cascade.
+3. **4:00 AM Diary Day Rollover (`index.html`)**: Added `toDiaryDate()`, `getDiaryNow()`, and noon-based `dateToMidnightTs()` so entries logged from `00:00`–`03:59 AM` belong to the previous diary day across Diary rows/months, Calendar cells/today highlight, Streaks, Stats, Export filenames, Game Journeys, and Public Diary (preserving legacy `00:00:00` custom dates).
+4. **Inline Trailer Player, OTT App Links & UI Polish (`index.html`, `MainActivity`, `AndroidManifest`)**: Added inline 16:9 YouTube player (`#deepMediaPlayerStage`) + screenshot lightbox (`#deepImageLightbox`); clickable streaming icons launching installed OTT apps (`openAppOrUrl()` with homepage browser fallback); isolated Dev Mode seed (`activateDevMode()`, `IS_DEV_SESSION`); single borderless expandable `#headerCounts` numeral (`27px`) + faint `logged N this month` subheading; and larger Top 5 Picks/Favourites posters + inline Recent Activity reviews on Public Profiles.
+
+### Previous (`v2.2.17` Baseline Highlights)
 1. **Info Card Title Emphasis & List Title Scale (`index.html`, `sw.js`)**: Increased Info Card content titles by `+2px` (`.deep-title` `23px -> 25px`, `.coll-header-title` `18px -> 20px`, `.info-title` `19px -> 21px`) while holding all other Info Card text unchanged; bumped list titles by `+1px` (`.row-title`, `.wl-title`, `.fav-title`, `.diary-search-title`, `.diary-search-coll-title` `16px -> 17px`) with `.row-day` date boxes preserved at `19px`; bumped Service Worker cache to `logbox-cache-v2217`.
 2. **Watchlist, Calendar & Profile Component Scale-Up (`index.html`)**: Increased all Watchlist (`#page-watchlist` controls, `.wl-*`, `.upcoming-*`), Calendar (`.cal-month-name`/`.cal-year-name`, `.cal-weekday`, `.cal-day-num` `14.5px`, `.cal-more-*`, `.cal-day-sheet-*`, `.cal-picker-*`), and Profile (`#page-profile` `.profile-name` `24px`, `.profile-*`, `#topPicksGrid`, `.pstat-*`, `.act-*`, `buildDetailedStatsHtml()`) components by `+1px` while leaving top navigation headers (`.logo-text`, `.page-header-title`, `.header-sub`, `.counts`, `.cal-today-box`) untouched.
 
@@ -53,7 +59,7 @@ There are **zero open half-finished code tasks** in the working tree.
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 27`** and **`v2.2.18`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/27.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 28`** and **`v2.2.19`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/28.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.

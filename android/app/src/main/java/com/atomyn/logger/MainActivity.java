@@ -52,15 +52,69 @@ public class MainActivity extends BridgeActivity {
     private long resumeCaptureSeq = 0L;
     private boolean activityWasStopped = false;
     private Runnable pendingSnapshotDismissRunnable = null;
+    private String pendingWidgetEntryJson = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ensureFirebaseInitialized();
         super.onCreate(savedInstanceState);
+        captureWidgetIntent(getIntent());
         configureSystemWindow();
         configureWebViewPersistence();
         enableHighRefreshRate(true);
         setupNativeImeBridge();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        captureWidgetIntent(intent);
+        dispatchPendingWidgetTapToWebView();
+    }
+
+    private synchronized void captureWidgetIntent(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        String action = intent.getAction();
+        if (PosterWidgetManager.ACTION_OPEN_WIDGET_ENTRY.equals(action)
+                && intent.hasExtra(PosterWidgetManager.EXTRA_WIDGET_ENTRY_JSON)) {
+            String json = intent.getStringExtra(PosterWidgetManager.EXTRA_WIDGET_ENTRY_JSON);
+            if (json != null && !json.trim().isEmpty()) {
+                pendingWidgetEntryJson = json;
+            }
+            intent.removeExtra(PosterWidgetManager.EXTRA_WIDGET_ENTRY_JSON);
+        }
+    }
+
+    private synchronized String takePendingWidgetEntryJson() {
+        String out = pendingWidgetEntryJson;
+        pendingWidgetEntryJson = null;
+        return out == null ? "" : out;
+    }
+
+    private void dispatchPendingWidgetTapToWebView() {
+        final String payload;
+        synchronized (this) {
+            payload = pendingWidgetEntryJson;
+        }
+        if (payload == null || payload.isEmpty()) {
+            return;
+        }
+        runOnUiThread(() -> {
+            try {
+                final android.webkit.WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;
+                if (webView == null) {
+                    return;
+                }
+                final String js = "if (typeof window.__handleNativeWidgetTap === 'function') { window.__handleNativeWidgetTap("
+                    + org.json.JSONObject.quote(payload)
+                    + "); }";
+                webView.evaluateJavascript(js, null);
+            } catch (Throwable ignored) {
+            }
+        });
     }
 
     @Override
@@ -128,8 +182,11 @@ public class MainActivity extends BridgeActivity {
             webView.setVerticalScrollBarEnabled(false);
             webView.setHorizontalScrollBarEnabled(false);
             WebSettings settings = webView.getSettings();
-            if (settings != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                settings.setOffscreenPreRaster(true);
+            if (settings != null) {
+                settings.setMediaPlaybackRequiresUserGesture(false);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    settings.setOffscreenPreRaster(true);
+                }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
@@ -519,14 +576,19 @@ public class MainActivity extends BridgeActivity {
 
                     @JavascriptInterface
                     public boolean openAppOrUrl(String packageName, String fallbackUrl) {
-                        final String pkg = (packageName == null) ? "" : packageName.trim();
+                        final String rawPkgs = (packageName == null) ? "" : packageName.trim();
                         final String url = (fallbackUrl == null) ? "" : fallbackUrl.trim();
                         final boolean validUrl = url.startsWith("https://") || url.startsWith("http://");
-                        if (pkg.isEmpty() && !validUrl) {
+                        if (rawPkgs.isEmpty() && !validUrl) {
                             return false;
                         }
+                        final String[] pkgList = rawPkgs.isEmpty() ? new String[0] : rawPkgs.split(",");
                         runOnUiThread(() -> {
-                            if (!pkg.isEmpty()) {
+                            for (String rawPkg : pkgList) {
+                                String pkg = rawPkg == null ? "" : rawPkg.trim();
+                                if (pkg.isEmpty()) {
+                                    continue;
+                                }
                                 try {
                                     Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
                                     if (launchIntent != null) {
@@ -585,6 +647,16 @@ public class MainActivity extends BridgeActivity {
                             }
                         });
                         return true;
+                    }
+
+                    @JavascriptInterface
+                    public void syncPosterWidgetEntries(final String entriesJson) {
+                        PosterWidgetManager.syncEntriesFromJs(MainActivity.this, entriesJson);
+                    }
+
+                    @JavascriptInterface
+                    public String consumePendingWidgetTap() {
+                        return takePendingWidgetEntryJson();
                     }
                 }, "LoggerNativeBridge");
             }

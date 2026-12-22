@@ -4,4 +4,11 @@
     <string name="title_activity_main">Logbox</string>
     <string name="package_name">com.atomyn.logger</string>
     <string name="custom_url_scheme">com.atomyn.logger</string>
+    <string name="widget_poster_name">Poster</string>
+    <string name="widget_poster_description">Full-bleed 2:3 poster cycling hourly through your logged films, series &amp; games.</string>
+    <string name="widget_poster_desc">Logbox poster artwork</string>
+    <string name="widget_poster_prev_desc">Previous poster</string>
+    <string name="widget_poster_open_desc">Open in Logbox</string>
+    <string name="widget_poster_next_desc">Next poster</string>
+    <string name="widget_poster_empty">Log a film, series or game to show posters</string>
 </resources>

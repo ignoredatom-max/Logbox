@@ -34,14 +34,60 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <receiver
+            android:name=".PosterWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_poster_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.atomyn.logger.WIDGET_NEXT_POSTER" />
+                <action android:name="com.atomyn.logger.WIDGET_PREV_POSTER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/poster_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".PosterRotateJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <provider
+            android:name=".PosterContentProvider"
+            android:authorities="com.atomyn.logger.widgetposters"
+            android:exported="true" />
     </application>
 
     <!-- Permissions & Android 11+ Package Visibility -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <queries>
         <package android:name="com.google.android.googlequicksearchbox" />
         <package android:name="moctale.android.app" />
+        <package android:name="com.netflix.mediaclient" />
+        <package android:name="in.startv.hotstar" />
+        <package android:name="in.startv.hotstar.dplus" />
+        <package android:name="com.disney.disneyplus" />
+        <package android:name="com.amazon.avod.thirdpartyclient" />
+        <package android:name="com.jio.media.ondemand" />
+        <package android:name="com.apple.atve.android.appletv" />
+        <package android:name="com.apple.atve.androidtv.appletv" />
+        <package android:name="com.sonyliv" />
+        <package android:name="com.graymatrix.did" />
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.crunchyroll.crunchyroid" />
+        <package android:name="com.mubi" />
+        <package android:name="com.lionsgateplay.videoapp" />
+        <package android:name="com.mxtech.videoplayer.ad" />
+        <package android:name="ahaflix.tv" />
+        <package android:name="com.viewlift.hoichoi" />
+        <package android:name="com.suntv.sunnxt" />
+        <package android:name="com.plexapp.android" />
+        <package android:name="com.viki.android" />
+        <package android:name="com.discoveryplus.mobile.android" />
         <intent>
             <action android:name="android.intent.action.WEB_SEARCH" />
         </intent>

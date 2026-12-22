@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="0dp"
+    android:background="@drawable/widget_poster_bg"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:id="@+id/widgetPosterImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        android:contentDescription="@string/widget_poster_desc" />
+
+    <LinearLayout
+        android:id="@+id/widgetTouchZones"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:weightSum="100"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/widgetTapPrev"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="28"
+            android:background="#00000000"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/widget_poster_prev_desc" />
+
+        <FrameLayout
+            android:id="@+id/widgetTapOpen"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="44"
+            android:background="#00000000"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/widget_poster_open_desc" />
+
+        <FrameLayout
+            android:id="@+id/widgetTapNext"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="28"
+            android:background="#00000000"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/widget_poster_next_desc" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widgetPosterEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="visible">
+
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:src="@drawable/ic_widget_film"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/widgetPosterEmptyText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:fontFamily="serif"
+            android:text="@string/widget_poster_empty"
+            android:textColor="#A1A1AA"
+            android:textSize="12sp"
+            android:maxLines="3" />
+    </LinearLayout>
+</FrameLayout>
