@@ -1,0 +1,1 @@
+- Increased New Entry / Edit Entry header height and top padding for better breathing room
