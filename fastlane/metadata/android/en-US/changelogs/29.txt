@@ -1,0 +1,5 @@
+- Fullscreen Info Pages for movies, series, games, cast, directors, and collections with persistent floating bottom navbar, scroll-to-hide/show behavior, and frosted-glass gradient fade
+- Edge-to-edge Android hero cover artwork extending cleanly behind transparent status bar icons (including notch/cutout support)
+- Full-screen Log / Edit Entry layout with unified header, sleek 4-tier Rating bar beside Like heart, spacious Review field, and bottom split icon dock
+- TBA release shelf ordering, Calendar upcoming & planned watch dates, Notification alerts, Android scheduled release reminders, and subtle Calendar game journey bookends without noisy top bars
+- Anchored top-right Diary & Settings menus and illustrated Splash / Media Wall monochrome doodles

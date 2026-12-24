@@ -2,23 +2,30 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.19` (`versionCode 28`)**
+> **Current Production Version**: **`Logbox v2.2.20` (`versionCode 29`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.19` (`versionCode 28`)** is **deployed across Web PWA (`main`) and Android APK**:
-- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with `/api/person/:id` (`append_to_response=combined_credits,external_ids,images`).
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2219` (including offline Google Fonts caching).
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.19.apk`, `versionCode 28`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.19` full-deck Poster Widget cycling, unified deduplicated counters, Public Profile non-scrollable Top 5 row, Edit Entry rewatch fix, and per-season Series Watchlist/Upcoming countdown support.
+All planned work for **`Logbox v2.2.20` (`versionCode 29`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with `/api/person/:id` and allowlisted `?url=` image proxy support for TMDB/IGDB canvas color extraction.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2220` (including offline Google Fonts caching).
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.20.apk`, `versionCode 29`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.20` fullscreen Info Pages, edge-to-edge Android status bar bleed, persistent scroll-responsive bottom navbar, redesigned full-screen Log modal, Calendar future/planned dates & TBA Upcoming, anchored menus, splash doodles, and native Android release reminders.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.19`)
+## 2. Key Changes Inside Current Baseline (`v2.2.20`)
+1. **Fullscreen Info Pages, Persistent Scroll-Responsive Navbar & Edge-to-Edge Status Bar Bleed (`index.html`, `MainActivity.java`)**: Converted Movie/Series/Game (`#deepOverlay`), Cast/Director (`#personOverlay`), Collection (`#collOverlay`), and Entry (`#infoOverlay`) sheets into full-screen pages with `bindNavScrollContainer()` matching main screen scroll-hide/scroll-show, `.nav` (`z-index: 922`) layered above browsing & Universal Search overlays with `.nav-scrim` fade, and edge-to-edge transparent Android status bar (`WindowInsets` cutout bleed + synchronous `--native-safe-top` CSS variable) so wide covers bleed behind white status bar icons while sticky headers extend cleanly underneath.
+2. **Full-Screen Log / Edit Entry Modal (`index.html`)**: Replaced the cramped modal layout with a clean full-screen editor featuring `#111318` top bar (`×`, title, `✓`), compact horizontal selected-media strip, formatted Date row + reset, taller label-free `50px` Rating bar beside `♥ Like`, spacious full-height Review editor, and icon-above-label `.fs-bottom-dock` (`First-time watch` + `Add to Watchlist` / `Status` + `Share Card` + `Remove`).
+3. **TBA Upcoming Sorting, Calendar Upcoming & Planned Watch Dates, Game Journey Bookends (`index.html`)**: Sorted undated `TBA` titles cleanly at the end of `#upcomingGrid` (`date pending`), added Calendar markers for upcoming releases & user-planned future watch dates (`#calPlanOverlay`) smaller than logged titles on mixed days, kept start/finish game posters framed with subtle poster-color bookends while omitting the top Calendar `Playing` bar, and deployed allowlisted `/api/image?url=` support in `worker/src/index.js`.
+4. **In-App Updates / Notifications & Native Android Release Reminders (`index.html`, `LogboxReminderManager.java`, `LogboxReminderReceiver.java`, `AndroidManifest.xml`)**: Added minimalist `#notifOverlay` updates sheet (`Updates`) for release countdown completions, watchlist OTT arrivals, and planned watch dates backed by Android `AlarmManager` notifications (`LoggerNativeBridge.syncScheduledNotifications()`).
+5. **Anchored Popovers & Splash Doodle Art (`index.html`)**: Upgraded `#toolbarMenuBtn` (`#logMenuOverlay`) and `#settingsBtn` (`#settingsSheet`) into anchored top-right popovers and added fading monochrome SVG doodle art to `#launchSplash` and `#wallSplash`.
+
+### Previous (`v2.2.19` Baseline Highlights)
 1. **Cyclic Poster Widget Deck & Pre-Warming (`PosterWidgetManager.java`, `index.html`)**: Upgraded widget rotation into a non-repeating cyclic deck (`shuffleFreshCycle()`, `reconcileCycleOrder()`, sorted content signature ignoring volatile `id`) with full-deck background pre-warming (`PREWARM_EXECUTOR`), image deduplication, and Cloudflare Worker `/api/image` fallback URLs inside `buildWidgetPosterUrls()`.
 2. **Unified Deduplicated Counters Everywhere (`index.html`)**: Fixed `#ct` in `refreshStats()`, `renderStats()`, `renderFavs()`, `renderProfile()`, `buildDetailedStatsHtml()`, `getActivityMonthData()`, `renderPublicProfile()`, `renderPublicOverview()`, and `renderPublicDiary()` via `getUniqueMediaCounts()` (`movies + series + games`) and `shouldDisplayInLog()` so `#ct`, Stats totals/breakdown/ratings/genres, and Public Profile strip match zero duplicate counts.
 3. **Public Profile Top 5 Picks 1-Row Grid (`index.html`)**: Updated `.pub-favs-grid` to a non-scrollable `repeat(5, minmax(0, 1fr))` grid (`margin: 0; padding: 0; overflow: visible`) with compact typography inside `.pub-container`.
@@ -66,7 +73,7 @@ There are **zero open half-finished code tasks** in the working tree.
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 29`** and **`v2.2.20`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/29.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 30`** and **`v2.2.21`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/30.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.

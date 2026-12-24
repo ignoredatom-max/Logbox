@@ -707,18 +707,32 @@ export default {
         }
       }
 
-      // 7. Optional TMDB Image Proxy
+      // 7. Optional Image Proxy (TMDB paths & allowlisted poster URLs for canvas color extraction)
       if (pathname === '/api/image') {
-        const path = searchParams.get('path')?.trim();
-        if (!path || !path.startsWith('/')) {
-          return errorResponse('Invalid or missing image "path" parameter', 400, corsHeaders);
+        const directUrl = searchParams.get('url')?.trim();
+        let imgUrl = '';
+        if (directUrl) {
+          try {
+            const parsed = new URL(directUrl);
+            if (parsed.protocol === 'https:' && (parsed.hostname === 'images.igdb.com' || parsed.hostname === 'image.tmdb.org')) {
+              imgUrl = parsed.toString();
+            }
+          } catch (_) {}
+          if (!imgUrl) {
+            return errorResponse('Unsupported image host', 400, corsHeaders);
+          }
+        } else {
+          const path = searchParams.get('path')?.trim();
+          if (!path || !path.startsWith('/')) {
+            return errorResponse('Invalid or missing image "path" parameter', 400, corsHeaders);
+          }
+
+          const size = searchParams.get('size') || 'w200';
+          const allowedSizes = ['w200', 'w300', 'w500', 'original'];
+          const safeSize = allowedSizes.includes(size) ? size : 'w200';
+          imgUrl = `https://image.tmdb.org/t/p/${safeSize}${path}`;
         }
 
-        const size = searchParams.get('size') || 'w200';
-        const allowedSizes = ['w200', 'w300', 'w500', 'original'];
-        const safeSize = allowedSizes.includes(size) ? size : 'w200';
-
-        const imgUrl = `https://image.tmdb.org/t/p/${safeSize}${path}`;
         const imgResp = await fetch(imgUrl, {
           cf: { cacheTtl: 86400 * 7, cacheEverything: true },
         });

@@ -58,11 +58,20 @@
             android:name=".PosterContentProvider"
             android:authorities="com.atomyn.logger.widgetposters"
             android:exported="true" />
+
+        <receiver
+            android:name=".LogboxReminderReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
     <!-- Permissions & Android 11+ Package Visibility -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <queries>
         <package android:name="com.google.android.googlequicksearchbox" />

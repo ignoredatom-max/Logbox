@@ -1,6 +1,6 @@
 # 📊 Current State — Verified Project Status
 
-> **Status Date**: December 2026 (`Logbox v2.2.19` / `versionCode 28`)
+> **Status Date**: December 2026 (`Logbox v2.2.20` / `versionCode 29`)
 > **Tag**: `#status` `#project-state`
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-TASK]], [[Feature Inventory]], [[Known Issues]]
 
@@ -10,7 +10,7 @@ This document records the **verified ground-truth state** of the Logbox Web PWA,
 
 ## 1. Verified Feature Status
 
-### ✅ Fully Implemented (`v2.2.19`)
+### ✅ Fully Implemented (`v2.2.20`)
 
 | Feature | Description | Primary Implementation |
 |---|---|---|

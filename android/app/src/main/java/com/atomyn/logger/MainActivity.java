@@ -449,11 +449,20 @@ public class MainActivity extends BridgeActivity {
             return;
         }
         WindowCompat.setDecorFitsSystemWindows(window, false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowManager.LayoutParams lp = window.getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+            window.setAttributes(lp);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = window.getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            window.setAttributes(lp);
+        }
         window.getDecorView().setBackgroundColor(appBgColor);
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().setBackgroundColor(appBgColor);
         }
-        window.setStatusBarColor(statusBarColor);
+        window.setStatusBarColor(Color.TRANSPARENT);
         window.setNavigationBarColor(appBgColor);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
@@ -472,10 +481,6 @@ public class MainActivity extends BridgeActivity {
                     int h = getBounds().height();
                     paint.setColor(appBgColor);
                     canvas.drawRect(0, 0, w, h, paint);
-                    if (statusBarHeightPx > 0) {
-                        paint.setColor(statusBarColor);
-                        canvas.drawRect(0, 0, w, statusBarHeightPx, paint);
-                    }
                 }
 
                 @Override
@@ -500,8 +505,18 @@ public class MainActivity extends BridgeActivity {
                 lastImeVisible = imeVisible;
                 int bottom = imeVisible ? Math.max(bars.bottom, ime.bottom) : bars.bottom;
                 statusBarHeightPx = bars.top;
-                v.setPadding(bars.left, bars.top, bars.right, bottom);
+                // Keep top inset 0 so fullscreen artwork can extend behind status bar icons;
+                // headers pad down via --native-safe-top injected into the WebView.
+                v.setPadding(bars.left, 0, bars.right, bottom);
                 v.invalidate();
+                WebView webViewForInsets = (getBridge() != null) ? getBridge().getWebView() : null;
+                if (webViewForInsets != null) {
+                    final int cssTopPx = getStatusBarInsetCssPx();
+                    webViewForInsets.post(() -> webViewForInsets.evaluateJavascript(
+                        "if(window.__updateNativeSafeTop)window.__updateNativeSafeTop(" + cssTopPx + ");",
+                        null
+                    ));
+                }
                 if (imeWasVisible && !imeVisible && hasWindowFocus()
                         && (SystemClock.uptimeMillis() - lastProgrammaticImeHideAtMs) > 450L) {
                     WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;
@@ -518,6 +533,18 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private int getStatusBarInsetCssPx() {
+        int px = statusBarHeightPx;
+        if (px <= 0) {
+            int resId = getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (resId > 0) {
+                px = getResources().getDimensionPixelSize(resId);
+            }
+        }
+        float density = getResources().getDisplayMetrics().density;
+        return (px > 0 && density > 0f) ? Math.round(px / density) : 0;
+    }
+
     @SuppressWarnings("deprecation")
     private void applyStatusBarColor(String hexColor) {
         if (hexColor == null || hexColor.isEmpty()) {
@@ -527,7 +554,7 @@ public class MainActivity extends BridgeActivity {
             statusBarColor = Color.parseColor(hexColor);
             Window window = getWindow();
             if (window != null) {
-                window.setStatusBarColor(statusBarColor);
+                window.setStatusBarColor(Color.TRANSPARENT);
             }
             View contentView = findViewById(android.R.id.content);
             if (contentView != null) {
@@ -547,6 +574,11 @@ public class MainActivity extends BridgeActivity {
                     @JavascriptInterface
                     public void hideKeyboard() {
                         runOnUiThread(() -> hideSoftKeyboardNative());
+                    }
+
+                    @JavascriptInterface
+                    public int getStatusBarInsetCssPx() {
+                        return MainActivity.this.getStatusBarInsetCssPx();
                     }
 
                     @JavascriptInterface
@@ -657,6 +689,30 @@ public class MainActivity extends BridgeActivity {
                     @JavascriptInterface
                     public String consumePendingWidgetTap() {
                         return takePendingWidgetEntryJson();
+                    }
+
+                    @JavascriptInterface
+                    public void syncScheduledNotifications(final String remindersJson) {
+                        LogboxReminderManager.syncScheduledReminders(MainActivity.this, remindersJson);
+                    }
+
+                    @JavascriptInterface
+                    public void showImmediateNotification(final String key, final String title, final String body, final String mediaJson) {
+                        LogboxReminderManager.showImmediateNotification(MainActivity.this, key, title, body, mediaJson);
+                    }
+
+                    @JavascriptInterface
+                    public void requestNotificationPermission() {
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            runOnUiThread(() -> {
+                                try {
+                                    if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                                            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4102);
+                                    }
+                                } catch (Throwable ignored) {}
+                            });
+                        }
                     }
                 }, "LoggerNativeBridge");
             }
