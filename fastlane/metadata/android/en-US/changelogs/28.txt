@@ -1,0 +1,5 @@
+- Poster Widget: full-deck cyclic rotation ensuring every unique diary poster appears once before reshuffling, plus Cloudflare Worker image fallback and full-deck background pre-warming.
+- Counters & Stats: unified unique-title deduplication across the main header All total (Films + Series + Games), Profile Stats breakdown/ratings/genres, Activity timeline, Favourites, and Public Profiles.
+- Public Profile Top 5 Picks: non-scrollable 5-up single horizontal row sized and padded cleanly for mobile screens.
+- Edit Entry Dialog: fixed Edit mode so editing an existing movie, series, or game never triggers the false Rewatched lock or hides rating and review controls.
+- TV Series Seasons: per-season Watchlist and Upcoming release countdown support (log S1 while tracking S2+ individually with TMDB season air dates and interactive Deep Card season controls).

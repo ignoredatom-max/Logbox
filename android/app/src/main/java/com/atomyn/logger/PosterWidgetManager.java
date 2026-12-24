@@ -20,20 +20,25 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
  * Coordinates Logbox Poster Widget persistence, hourly poster rotation,
- * maximum-API-resolution poster caching, and RemoteViews updates.
+ * full-deck cyclic shuffling without premature repeats, maximum-API-resolution
+ * poster caching, and RemoteViews updates.
  */
 public final class PosterWidgetManager {
     public static final String POSTER_DIR = "widget_posters";
@@ -48,6 +53,8 @@ public final class PosterWidgetManager {
 
     // 50 minutes prevents skipping a cycle when JobScheduler/AppWidget flexes slightly early
     private static final long ROTATE_INTERVAL_MS = 50L * 60L * 1000L;
+    private static final int CONNECT_TIMEOUT_MS = 4500;
+    private static final int READ_TIMEOUT_MS = 6500;
     private static final int MAX_POSTER_WIDTH = 900;
     private static final int MAX_POSTER_HEIGHT = 1350;
     private static final int JPEG_QUALITY = 94;
@@ -55,6 +62,9 @@ public final class PosterWidgetManager {
     private static final int PREFETCH_AHEAD_COUNT = 2;
 
     private static final ExecutorService IO_EXECUTOR = Executors.newSingleThreadExecutor();
+    private static final ExecutorService PREWARM_EXECUTOR = Executors.newSingleThreadExecutor();
+    private static final AtomicInteger PREWARM_GENERATION = new AtomicInteger(0);
+    private static final Object FILE_WRITE_LOCK = new Object();
 
     private PosterWidgetManager() {
     }
@@ -67,7 +77,8 @@ public final class PosterWidgetManager {
         final String rawJson = (entriesJson == null || entriesJson.trim().isEmpty()) ? "[]" : entriesJson;
         IO_EXECUTOR.execute(() -> {
             try {
-                JSONArray incoming = new JSONArray(rawJson);
+                JSONArray incomingRaw = new JSONArray(rawJson);
+                JSONArray incoming = deduplicateEntries(incomingRaw);
                 String newSig = buildSignature(incoming);
                 SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
                 String prevSig = prefs.getString(KEY_ENTRIES_SIG, "");
@@ -76,33 +87,38 @@ public final class PosterWidgetManager {
                 if (listChanged) {
                     int prevIdx = prefs.getInt(KEY_CURRENT_INDEX, 0);
                     String prevEntriesRaw = prefs.getString(KEY_ENTRIES_JSON, "[]");
-                    JSONArray shuffled = shuffleEntries(incoming);
-                    int nextIdx = resolvePreservedIndex(prevEntriesRaw, prevIdx, shuffled);
+                    JSONArray reconciled = reconcileCycleOrder(prevEntriesRaw, prevIdx, incoming);
+                    int nextIdx = resolvePreservedIndex(prevEntriesRaw, prevIdx, reconciled);
                     long lastRotate = prefs.getLong(KEY_LAST_ROTATE_MS, 0L);
-                    if (lastRotate <= 0L || shuffled.length() == 0) {
+                    if (lastRotate <= 0L || reconciled.length() == 0) {
                         lastRotate = System.currentTimeMillis();
                     }
                     prefs.edit()
-                        .putString(KEY_ENTRIES_JSON, shuffled.toString())
+                        .putString(KEY_ENTRIES_JSON, reconciled.toString())
                         .putString(KEY_ENTRIES_SIG, newSig)
                         .putInt(KEY_CURRENT_INDEX, nextIdx)
                         .putLong(KEY_LAST_ROTATE_MS, lastRotate)
                         .apply();
-                    pruneUnusedPosters(appCtx, shuffled);
+                    pruneUnusedPosters(appCtx, reconciled);
+                }
+
+                JSONArray activeEntries = new JSONArray(prefs.getString(KEY_ENTRIES_JSON, "[]"));
+                int activeIdx = clampIndex(prefs.getInt(KEY_CURRENT_INDEX, 0), activeEntries.length());
+                if (activeEntries.length() > 0) {
+                    scheduleFullDeckWarm(appCtx, activeEntries, activeIdx);
                 }
 
                 int[] widgetIds = getWidgetIds(appCtx);
                 if (widgetIds.length == 0) {
                     return;
                 }
-                JSONArray activeEntries = new JSONArray(prefs.getString(KEY_ENTRIES_JSON, "[]"));
                 if (activeEntries.length() == 0) {
                     PosterRotateJobService.cancel(appCtx);
                     pushEmptyWidgets(appCtx, widgetIds);
                     return;
                 }
                 PosterRotateJobService.schedule(appCtx);
-                if (listChanged || !hasCurrentCachedPoster(appCtx, activeEntries, prefs.getInt(KEY_CURRENT_INDEX, 0))) {
+                if (listChanged || !hasCurrentCachedPoster(appCtx, activeEntries, activeIdx)) {
                     renderCurrentAndPrefetch(appCtx, widgetIds, 0, false);
                 }
             } catch (Throwable ignored) {
@@ -177,18 +193,35 @@ public final class PosterWidgetManager {
         long now = System.currentTimeMillis();
         long lastRotate = prefs.getLong(KEY_LAST_ROTATE_MS, 0L);
 
-        if (stepDelta != 0 && count > 1) {
-            idx = clampIndex(idx + stepDelta, count);
-            prefs.edit()
-                .putInt(KEY_CURRENT_INDEX, idx)
-                .putLong(KEY_LAST_ROTATE_MS, now)
-                .apply();
-        } else if (checkRotation && lastRotate > 0L && (now - lastRotate) >= ROTATE_INTERVAL_MS && count > 1) {
-            idx = (idx + 1) % count;
-            prefs.edit()
-                .putInt(KEY_CURRENT_INDEX, idx)
-                .putLong(KEY_LAST_ROTATE_MS, now)
-                .apply();
+        boolean shouldRotateHourly = (stepDelta == 0 && checkRotation && lastRotate > 0L && (now - lastRotate) >= ROTATE_INTERVAL_MS && count > 1);
+        int effectiveStep = (stepDelta != 0) ? stepDelta : (shouldRotateHourly ? 1 : 0);
+
+        if (effectiveStep != 0 && count > 1) {
+            if (effectiveStep > 0) {
+                int rawNext = idx + effectiveStep;
+                if (rawNext >= count) {
+                    JSONObject lastShown = entries.optJSONObject(idx);
+                    entries = shuffleFreshCycle(entries, lastShown);
+                    idx = rawNext % count;
+                    prefs.edit()
+                        .putString(KEY_ENTRIES_JSON, entries.toString())
+                        .putInt(KEY_CURRENT_INDEX, idx)
+                        .putLong(KEY_LAST_ROTATE_MS, now)
+                        .apply();
+                } else {
+                    idx = rawNext;
+                    prefs.edit()
+                        .putInt(KEY_CURRENT_INDEX, idx)
+                        .putLong(KEY_LAST_ROTATE_MS, now)
+                        .apply();
+                }
+            } else {
+                idx = clampIndex(idx + effectiveStep, count);
+                prefs.edit()
+                    .putInt(KEY_CURRENT_INDEX, idx)
+                    .putLong(KEY_LAST_ROTATE_MS, now)
+                    .apply();
+            }
         } else if (lastRotate <= 0L) {
             prefs.edit().putLong(KEY_LAST_ROTATE_MS, now).apply();
         }
@@ -221,14 +254,14 @@ public final class PosterWidgetManager {
             }
         }
 
-        // Pre-warm neighboring posters in both directions for instant Left/Right widget taps
+        // Pre-warm neighboring posters synchronously (+/-1) and enqueue full-deck background cache
         if (count > 1) {
-            int[] offsets = new int[]{1, -1, 2, -2};
+            int[] offsets = new int[]{1, -1};
             Set<Integer> prefetched = new HashSet<>();
             prefetched.add(idx);
             int warmed = 0;
             for (int offset : offsets) {
-                if (warmed >= PREFETCH_AHEAD_COUNT + 1) {
+                if (warmed >= PREFETCH_AHEAD_COUNT) {
                     break;
                 }
                 int neighborIdx = clampIndex(idx + offset, count);
@@ -237,6 +270,7 @@ public final class PosterWidgetManager {
                     warmed++;
                 }
             }
+            scheduleFullDeckWarm(ctx, entries, idx);
         }
     }
 
@@ -384,6 +418,28 @@ public final class PosterWidgetManager {
         return urls;
     }
 
+    private static void scheduleFullDeckWarm(Context ctx, JSONArray entries, int startIdx) {
+        if (ctx == null || entries == null || entries.length() == 0) {
+            return;
+        }
+        final Context appCtx = ctx.getApplicationContext();
+        final JSONArray snapshot = entries;
+        final int gen = PREWARM_GENERATION.incrementAndGet();
+        PREWARM_EXECUTOR.execute(() -> {
+            int count = snapshot.length();
+            for (int step = 0; step < count; step++) {
+                if (PREWARM_GENERATION.get() != gen) {
+                    return;
+                }
+                int i = clampIndex(startIdx + step, count);
+                JSONObject entry = snapshot.optJSONObject(i);
+                if (entry != null && getExistingPosterFile(appCtx, entry) == null) {
+                    ensurePosterFile(appCtx, entry);
+                }
+            }
+        });
+    }
+
     private static byte[] downloadBytes(String urlStr) {
         if (urlStr == null || (!urlStr.startsWith("https://") && !urlStr.startsWith("http://"))) {
             return null;
@@ -393,8 +449,8 @@ public final class PosterWidgetManager {
             URL url = new URL(urlStr);
             conn = (HttpURLConnection) url.openConnection();
             conn.setInstanceFollowRedirects(true);
-            conn.setConnectTimeout(8000);
-            conn.setReadTimeout(12000);
+            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setRequestProperty("User-Agent", "Logbox-Android-Widget/1.0");
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) {
@@ -463,7 +519,7 @@ public final class PosterWidgetManager {
                     decoded.recycle();
                 }
             }
-            File tmp = new File(targetFile.getParentFile(), targetFile.getName() + ".tmp");
+            File tmp = new File(targetFile.getParentFile(), targetFile.getName() + "." + Thread.currentThread().getId() + ".tmp");
             try (FileOutputStream fos = new FileOutputStream(tmp)) {
                 if (!finalBmp.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, fos)) {
                     //noinspection ResultOfMethodCallIgnored
@@ -472,14 +528,16 @@ public final class PosterWidgetManager {
                 }
                 fos.flush();
             }
-            if (targetFile.exists()) {
-                //noinspection ResultOfMethodCallIgnored
-                targetFile.delete();
-            }
-            if (!tmp.renameTo(targetFile)) {
-                //noinspection ResultOfMethodCallIgnored
-                tmp.delete();
-                return false;
+            synchronized (FILE_WRITE_LOCK) {
+                if (targetFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    targetFile.delete();
+                }
+                if (!tmp.renameTo(targetFile)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tmp.delete();
+                    return false;
+                }
             }
             return true;
         } catch (Throwable ignored) {
@@ -544,7 +602,54 @@ public final class PosterWidgetManager {
         }
     }
 
-    private static JSONArray shuffleEntries(JSONArray incoming) {
+    private static JSONArray deduplicateEntries(JSONArray incoming) {
+        JSONArray out = new JSONArray();
+        if (incoming == null || incoming.length() == 0) {
+            return out;
+        }
+        Set<String> seenMedia = new HashSet<>();
+        Set<String> seenFiles = new HashSet<>();
+        for (int i = 0; i < incoming.length(); i++) {
+            JSONObject obj = incoming.optJSONObject(i);
+            if (obj == null) {
+                continue;
+            }
+            String mediaKey = buildEntryIdentityKey(obj);
+            String fileName = buildCacheFilename(obj);
+            if (mediaKey.isEmpty() || fileName == null) {
+                continue;
+            }
+            if (!seenMedia.add(mediaKey) || !seenFiles.add(fileName)) {
+                continue;
+            }
+            out.put(obj);
+        }
+        return out;
+    }
+
+    private static String buildEntryIdentityKey(JSONObject obj) {
+        if (obj == null) {
+            return "";
+        }
+        String type = obj.optString("type", "movie").toLowerCase(Locale.US).trim();
+        if ("film".equals(type)) {
+            type = "movie";
+        } else if ("tv".equals(type)) {
+            type = "series";
+        }
+        long tmdb = obj.optLong("tmdbId", 0L);
+        long igdb = obj.optLong("igdbId", 0L);
+        if ("game".equals(type) && igdb > 0L) {
+            return "game:igdb:" + igdb;
+        }
+        if (!"game".equals(type) && tmdb > 0L) {
+            return type + ":tmdb:" + tmdb;
+        }
+        String normTitle = obj.optString("title", "").toLowerCase(Locale.US).replaceAll("[^a-z0-9]", "");
+        return type + ":title:" + normTitle;
+    }
+
+    private static JSONArray shuffleFreshCycle(JSONArray incoming, JSONObject avoidFirst) {
         JSONArray out = new JSONArray();
         if (incoming == null || incoming.length() == 0) {
             return out;
@@ -557,24 +662,107 @@ public final class PosterWidgetManager {
             }
         }
         Collections.shuffle(items, new Random());
+        if (avoidFirst != null && items.size() > 1) {
+            String avoidMedia = buildEntryIdentityKey(avoidFirst);
+            String avoidFile = buildCacheFilename(avoidFirst);
+            JSONObject first = items.get(0);
+            boolean sameFirst = (!avoidMedia.isEmpty() && avoidMedia.equals(buildEntryIdentityKey(first)))
+                || (avoidFile != null && avoidFile.equals(buildCacheFilename(first)));
+            if (sameFirst) {
+                for (int swapIdx = 1; swapIdx < items.size(); swapIdx++) {
+                    JSONObject cand = items.get(swapIdx);
+                    boolean sameCand = (!avoidMedia.isEmpty() && avoidMedia.equals(buildEntryIdentityKey(cand)))
+                        || (avoidFile != null && avoidFile.equals(buildCacheFilename(cand)));
+                    if (!sameCand) {
+                        Collections.swap(items, 0, swapIdx);
+                        break;
+                    }
+                }
+            }
+        }
         for (JSONObject item : items) {
             out.put(item);
         }
         return out;
     }
 
+    private static JSONArray reconcileCycleOrder(String prevEntriesRaw, int prevIdx, JSONArray incoming) {
+        if (incoming == null || incoming.length() == 0) {
+            return new JSONArray();
+        }
+        try {
+            JSONArray prevArr = new JSONArray(prevEntriesRaw);
+            if (prevArr.length() == 0) {
+                return shuffleFreshCycle(incoming, null);
+            }
+            Map<String, JSONObject> incomingMap = new HashMap<>();
+            List<String> incomingOrder = new ArrayList<>();
+            for (int i = 0; i < incoming.length(); i++) {
+                JSONObject obj = incoming.optJSONObject(i);
+                String k = buildEntryIdentityKey(obj);
+                if (obj != null && !k.isEmpty()) {
+                    incomingMap.put(k, obj);
+                    incomingOrder.add(k);
+                }
+            }
+            int clampedPrev = clampIndex(prevIdx, prevArr.length());
+            List<JSONObject> shownPortion = new ArrayList<>();
+            List<JSONObject> remainingPortion = new ArrayList<>();
+            Set<String> placedKeys = new HashSet<>();
+            for (int i = 0; i < prevArr.length(); i++) {
+                String k = buildEntryIdentityKey(prevArr.optJSONObject(i));
+                if (k.isEmpty() || !incomingMap.containsKey(k) || !placedKeys.add(k)) {
+                    continue;
+                }
+                JSONObject updated = incomingMap.get(k);
+                if (i <= clampedPrev) {
+                    shownPortion.add(updated);
+                } else {
+                    remainingPortion.add(updated);
+                }
+            }
+            List<JSONObject> newlyAdded = new ArrayList<>();
+            for (String k : incomingOrder) {
+                if (placedKeys.add(k)) {
+                    newlyAdded.add(incomingMap.get(k));
+                }
+            }
+            if (!newlyAdded.isEmpty()) {
+                Random rng = new Random();
+                for (JSONObject item : newlyAdded) {
+                    int insertPos = remainingPortion.isEmpty() ? 0 : rng.nextInt(remainingPortion.size() + 1);
+                    remainingPortion.add(insertPos, item);
+                }
+            }
+            JSONArray out = new JSONArray();
+            for (JSONObject item : shownPortion) {
+                out.put(item);
+            }
+            for (JSONObject item : remainingPortion) {
+                out.put(item);
+            }
+            return out;
+        } catch (Throwable ignored) {
+            return shuffleFreshCycle(incoming, null);
+        }
+    }
+
     private static String buildSignature(JSONArray arr) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("v2_shuffled:").append(arr.length()).append(':');
+        if (arr == null || arr.length() == 0) {
+            return "v3_deck:0";
+        }
+        String[] parts = new String[arr.length()];
         for (int i = 0; i < arr.length(); i++) {
             JSONObject obj = arr.optJSONObject(i);
-            if (obj == null) {
-                continue;
-            }
-            sb.append(obj.optString("id", ""))
-              .append('|')
-              .append(obj.optString("poster", ""))
-              .append(';');
+            String key = buildEntryIdentityKey(obj);
+            String file = buildCacheFilename(obj);
+            parts[i] = key + "|" + (file != null ? file : "");
+        }
+        Arrays.sort(parts);
+        StringBuilder sb = new StringBuilder();
+        sb.append("v3_deck:").append(parts.length).append(':');
+        for (String p : parts) {
+            sb.append(p).append(';');
         }
         return sha256Short(sb.toString());
     }
@@ -592,26 +780,27 @@ public final class PosterWidgetManager {
             if (curr == null) {
                 return 0;
             }
-            String targetId = curr.optString("id", "");
-            String targetKey = curr.optString("type", "") + "|" + curr.optString("title", "");
-            for (int i = 0; i < nextEntries.length(); i++) {
-                JSONObject cand = nextEntries.optJSONObject(i);
-                if (cand == null) {
-                    continue;
-                }
-                if (!targetId.isEmpty() && targetId.equals(cand.optString("id", ""))) {
-                    return i;
+            String targetIdentity = buildEntryIdentityKey(curr);
+            if (!targetIdentity.isEmpty()) {
+                for (int i = 0; i < nextEntries.length(); i++) {
+                    JSONObject cand = nextEntries.optJSONObject(i);
+                    if (cand != null && targetIdentity.equals(buildEntryIdentityKey(cand))) {
+                        return i;
+                    }
                 }
             }
-            for (int i = 0; i < nextEntries.length(); i++) {
-                JSONObject cand = nextEntries.optJSONObject(i);
-                if (cand != null && targetKey.equals(cand.optString("type", "") + "|" + cand.optString("title", ""))) {
-                    return i;
+            String targetId = curr.optString("id", "");
+            if (!targetId.isEmpty()) {
+                for (int i = 0; i < nextEntries.length(); i++) {
+                    JSONObject cand = nextEntries.optJSONObject(i);
+                    if (cand != null && targetId.equals(cand.optString("id", ""))) {
+                        return i;
+                    }
                 }
             }
         } catch (Throwable ignored) {
         }
-        return 0;
+        return clampIndex(prevIdx, nextEntries.length());
     }
 
     private static int clampIndex(int idx, int count) {
