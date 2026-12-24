@@ -8514,8 +8514,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   display:flex;
   align-items:center;
   gap:14px;
-  min-height:68px;
-  padding:calc(14px + var(--safe-top, env(safe-area-inset-top, 0px))) 12px 10px;
+  min-height:78px;
+  padding:calc(18px + var(--safe-top, env(safe-area-inset-top, 0px))) 12px 12px;
   background:#111318;
   border-bottom:1px solid rgba(255,255,255,0.08);
 }
@@ -10200,7 +10200,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.21 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.22 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -10699,7 +10699,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.21';
+const NATIVE_APP_VERSION = '2.2.22';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 

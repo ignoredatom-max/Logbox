@@ -1,0 +1,1 @@
+- Further increased New Entry / Edit Entry header height and top padding
