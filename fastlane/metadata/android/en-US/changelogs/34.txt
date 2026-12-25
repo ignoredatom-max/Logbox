@@ -1,0 +1,5 @@
+- Zero-jitter GPU spring animations on bottom navigation, Stats filter bar, and Activity range bar (6M/12M/All) with smoother tab transitions
+- Seamless Info Card wide-cover bottom gradient fade and Collection sheet redesign (dark header + full-width Log it / Watchlist buttons)
+- Upcoming shelf cards updated to 10px corners with extended bottom blur fading evenly to the bottom edge
+- Fixed Profile vs Stats Peak count mismatch, unified Source Serif 4 body font weights, bolder logbox header, translucent filter pills, thinner inset edge strips, brighter subtitles, season shimmer skeleton, aligned Like bar, and dismissible monochrome banners
+- Added subtle press shrink feedback, smooth poster fade-ins, poster-to-detail transitions, light rating/like haptics, 5s Undo delete toast, remembered tab scroll positions, active-tab scroll-to-top, and truncated title fade shadows
