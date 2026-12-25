@@ -98,6 +98,233 @@ async function fetchTmdbDirect(endpoint, queryParams = {}) {
   return null;
 }
 
+// ── LOCAL DISK-CACHED SEARCH ENGINE & TELEMETRY (SHARED WITH WORKER) ──
+const CACHE_DIR = path.join(ROOT, '.cache');
+const CATALOG_CACHE_FILE = path.join(CACHE_DIR, 'search-index.json');
+const TELEMETRY_CACHE_FILE = path.join(CACHE_DIR, 'search-events.json');
+const CATALOG_TTL_MS = 24 * 60 * 60 * 1000;
+
+function loadLocalDevSecrets() {
+  const vars = {};
+  const devVarsPath = path.join(ROOT, 'worker', '.dev.vars');
+  if (fs.existsSync(devVarsPath)) {
+    for (const line of fs.readFileSync(devVarsPath, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.+?)\s*$/);
+      if (m) vars[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+    }
+  }
+  return {
+    tmdbKey: process.env.TMDB_API_KEY || vars.TMDB_API_KEY || TMDB_API_KEY,
+    twitchClientId: process.env.TWITCH_CLIENT_ID || vars.TWITCH_CLIENT_ID || '',
+    twitchClientSecret: process.env.TWITCH_CLIENT_SECRET || vars.TWITCH_CLIENT_SECRET || '',
+  };
+}
+
+let _engineMod = null;
+let _localSearchIndex = null;
+let _localCatalogMeta = null;
+let _localRefreshPromise = null;
+let _localTwitchToken = null;
+let _localTwitchExpiry = 0;
+
+async function getEngineMod() {
+  if (!_engineMod) {
+    _engineMod = await import('./worker/src/search-engine.js');
+  }
+  return _engineMod;
+}
+
+async function getLocalTwitchToken() {
+  const now = Date.now();
+  if (_localTwitchToken && now < _localTwitchExpiry - 60000) return _localTwitchToken;
+  const { twitchClientId, twitchClientSecret } = loadLocalDevSecrets();
+  if (!twitchClientId || !twitchClientSecret) return null;
+  const tokenUrl = `https://id.twitch.tv/oauth2/token?client_id=${encodeURIComponent(twitchClientId)}&client_secret=${encodeURIComponent(twitchClientSecret)}&grant_type=client_credentials`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch(tokenUrl, { method: 'POST' });
+      if (r.ok) {
+        const d = await r.json();
+        _localTwitchToken = d.access_token;
+        _localTwitchExpiry = now + (d.expires_in || 3600) * 1000;
+        return _localTwitchToken;
+      }
+    } catch (_) {
+      await new Promise(r => setTimeout(r, 150 * (attempt + 1)));
+    }
+  }
+  return null;
+}
+
+async function fetchTmdbPathRetry(pathAndQuery) {
+  const { tmdbKey } = loadLocalDevSecrets();
+  if (!tmdbKey) return null;
+  const sep = pathAndQuery.includes('?') ? '&' : '?';
+  const targetUrl = `https://api.themoviedb.org/3${pathAndQuery}${sep}api_key=${tmdbKey}`;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const res = await fetch(targetUrl, {
+        headers: { 'Accept': 'application/json', 'User-Agent': 'Logger-Dev-Server/2.0' }
+      });
+      if (res.ok) return await res.json();
+    } catch (_) {
+      await new Promise(r => setTimeout(r, 120 * (attempt + 1)));
+    }
+  }
+  return null;
+}
+
+async function fetchLocalIgdbApicalypse(body) {
+  const { twitchClientId } = loadLocalDevSecrets();
+  const token = await getLocalTwitchToken();
+  if (!token || !twitchClientId) return [];
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch('https://api.igdb.com/v4/games', {
+        method: 'POST',
+        headers: {
+          'Client-ID': twitchClientId,
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/json',
+          'User-Agent': 'Logger-Dev-Server/2.0',
+        },
+        body,
+      });
+      if (res.ok) return await res.json();
+    } catch (_) {
+      await new Promise(r => setTimeout(r, 120 * (attempt + 1)));
+    }
+  }
+  return [];
+}
+
+async function rebuildLocalCatalog() {
+  if (_localRefreshPromise) return _localRefreshPromise;
+  _localRefreshPromise = (async () => {
+    try {
+      const engine = await getEngineMod();
+      const catalog = await engine.buildDailyCatalog({
+        fetchTmdbJson: fetchTmdbPathRetry,
+        fetchIgdbGames: fetchLocalIgdbApicalypse,
+      });
+      if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
+      fs.writeFileSync(CATALOG_CACHE_FILE, JSON.stringify(catalog));
+      _localCatalogMeta = { version: catalog.version, updatedAt: catalog.updatedAt, counts: catalog.counts, total: catalog.total };
+      _localSearchIndex = new engine.SearchIndex(catalog.records);
+      return { index: _localSearchIndex, meta: _localCatalogMeta };
+    } finally {
+      _localRefreshPromise = null;
+    }
+  })();
+  return _localRefreshPromise;
+}
+
+async function ensureLocalSearchIndex(force = false) {
+  const engine = await getEngineMod();
+  if (!force && _localSearchIndex) {
+    const ageMs = Date.now() - Date.parse(_localCatalogMeta?.updatedAt || 0);
+    if (ageMs > CATALOG_TTL_MS && !_localRefreshPromise) {
+      rebuildLocalCatalog().catch(() => {});
+    }
+    return { index: _localSearchIndex, meta: _localCatalogMeta, engine };
+  }
+
+  if (!force && fs.existsSync(CATALOG_CACHE_FILE)) {
+    try {
+      const stored = JSON.parse(fs.readFileSync(CATALOG_CACHE_FILE, 'utf8'));
+      if (stored && Array.isArray(stored.records) && stored.records.length > 0) {
+        _localCatalogMeta = { version: stored.version, updatedAt: stored.updatedAt, counts: stored.counts, total: stored.total };
+        _localSearchIndex = new engine.SearchIndex(stored.records);
+        const ageMs = Date.now() - Date.parse(stored.updatedAt || 0);
+        if (ageMs > CATALOG_TTL_MS && !_localRefreshPromise) {
+          rebuildLocalCatalog().catch(() => {});
+        }
+        return { index: _localSearchIndex, meta: _localCatalogMeta, engine };
+      }
+    } catch (_) {}
+  }
+
+  const built = await rebuildLocalCatalog();
+  return { ...built, engine };
+}
+
+async function fetchLocalLiveFallbackRaw(queries, typeFilter, engine) {
+  const tasks = [];
+  for (const q of queries) {
+    if (typeFilter === 'all' || typeFilter === 'movie') {
+      tasks.push(
+        fetchTmdbPathRetry(`/search/movie?query=${encodeURIComponent(q)}`)
+          .then(d => d || fetch(`${UPSTREAM_PROXY}/api/search/movie?query=${encodeURIComponent(q)}`).then(r => r.json()).catch(() => null))
+          .then(d => (d?.results || []).slice(0, 12).map(r => engine.normalizeExternalApiResult(r, 'movie')))
+          .catch(() => [])
+      );
+    }
+    if (typeFilter === 'all' || typeFilter === 'series') {
+      tasks.push(
+        fetchTmdbPathRetry(`/search/tv?query=${encodeURIComponent(q)}`)
+          .then(d => d || fetch(`${UPSTREAM_PROXY}/api/search/tv?query=${encodeURIComponent(q)}`).then(r => r.json()).catch(() => null))
+          .then(d => (d?.results || []).slice(0, 10).map(r => engine.normalizeExternalApiResult(r, 'series')))
+          .catch(() => [])
+      );
+    }
+    if (typeFilter === 'all' || typeFilter === 'game') {
+      const safeQ = q.replace(/"/g, '');
+      tasks.push((async () => {
+        const list = await fetchLocalIgdbApicalypse(
+          `search "${safeQ}"; fields id, name, category, game_type, parent_game, first_release_date, cover.image_id, genres.name, rating, total_rating, total_rating_count, hypes, alternative_names.name; limit 25;`
+        );
+        if (list && list.length) {
+          return list.filter(engine.isMainPlayableGame).map(r => engine.normalizeExternalApiResult(r, 'game'));
+        }
+        try {
+          const up = await fetch(`${UPSTREAM_PROXY}/api/search/game?query=${encodeURIComponent(q)}&page_size=12`).then(r => r.json());
+          return (up?.results || []).map(r => engine.normalizeExternalApiResult(r, 'game'));
+        } catch (_) {
+          return [];
+        }
+      })());
+    }
+  }
+  const nested = await Promise.all(tasks);
+  return nested.flat();
+}
+
+function readLocalTelemetry() {
+  try {
+    if (fs.existsSync(TELEMETRY_CACHE_FILE)) {
+      return JSON.parse(fs.readFileSync(TELEMETRY_CACHE_FILE, 'utf8'));
+    }
+  } catch (_) {}
+  return { totalSearches: 0, emptyCount: 0, clickCount: 0, failedQueries: {}, recentClicks: [], updatedAt: new Date().toISOString() };
+}
+
+async function recordLocalTelemetry(evt) {
+  try {
+    const engine = await getEngineMod();
+    if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
+    const next = engine.applyTelemetryEvent(readLocalTelemetry(), evt);
+    fs.writeFileSync(TELEMETRY_CACHE_FILE, JSON.stringify(next, null, 2));
+  } catch (_) {}
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', chunk => {
+      raw += chunk;
+      if (raw.length > 65536) reject(new Error('Body too large'));
+    });
+    req.on('end', () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (e) {
+        reject(e);
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -113,9 +340,112 @@ const server = http.createServer(async (req, res) => {
   const parsedUrl = url.parse(req.url, true);
   const pathname = parsedUrl.pathname;
 
-  // ── API PROXY ROUTES (Forward to Cloudflare Edge Proxy) ──────
+  // ── API PROXY ROUTES ──────────────────────────────────────────
   if (pathname.startsWith('/api/')) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
+
+    // Telemetry events
+    if (pathname === '/api/search/event' && req.method === 'POST') {
+      try {
+        const body = await readJsonBody(req);
+        await recordLocalTelemetry(body);
+        res.writeHead(200);
+        res.end(JSON.stringify({ ok: true }));
+      } catch (e) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ error: 'Invalid telemetry payload' }));
+      }
+      return;
+    }
+
+    if (pathname === '/api/search/metrics') {
+      const state = await ensureLocalSearchIndex(false).catch(() => null);
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        catalog: state?.meta || _localCatalogMeta || null,
+        metrics: readLocalTelemetry(),
+      }));
+      return;
+    }
+
+    if (pathname === '/api/search/reindex') {
+      try {
+        const state = await ensureLocalSearchIndex(true);
+        res.writeHead(200);
+        res.end(JSON.stringify({ ok: true, catalog: state.meta }));
+      } catch (e) {
+        res.writeHead(500);
+        res.end(JSON.stringify({ error: e.message }));
+      }
+      return;
+    }
+
+    // Unified hybrid fuzzy/phonetic search
+    if (pathname === '/api/search/universal') {
+      const rawQ = String(parsedUrl.query.query || '').trim();
+      if (!rawQ) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ error: 'Missing "query" parameter' }));
+        return;
+      }
+      const typeFilter = ['all', 'movie', 'series', 'game'].includes(parsedUrl.query.type) ? parsedUrl.query.type : 'all';
+      const limit = Math.min(parseInt(parsedUrl.query.limit || '30', 10) || 30, 50);
+      try {
+        const { index, meta, engine } = await ensureLocalSearchIndex(false);
+        const { results, liveFallbackUsed, latencyMs } = await engine.executeUniversalSearch({
+          index,
+          rawQ,
+          typeFilter,
+          limit,
+          fetchLiveFallback: (queries, tf) => fetchLocalLiveFallbackRaw(queries, tf, engine),
+        });
+        recordLocalTelemetry({ kind: results.length === 0 ? 'empty' : 'search', query: rawQ, count: results.length });
+        res.writeHead(200);
+        res.end(JSON.stringify({
+          query: rawQ,
+          type: typeFilter,
+          results,
+          meta: {
+            indexTotal: meta?.total || index.items.length,
+            indexUpdatedAt: meta?.updatedAt || null,
+            liveFallbackUsed,
+            latencyMs,
+          },
+        }));
+      } catch (e) {
+        res.writeHead(500);
+        res.end(JSON.stringify({ error: e.message, results: [] }));
+      }
+      return;
+    }
+
+    // Enhanced per-media routes sharing the exact same engine
+    if (pathname === '/api/search/movie' || pathname === '/api/search/tv' || pathname === '/api/search/game') {
+      const rawQ = String(parsedUrl.query.query || '').trim();
+      if (!rawQ) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ error: 'Missing "query" parameter' }));
+        return;
+      }
+      const typeFilter = pathname === '/api/search/movie' ? 'movie' : (pathname === '/api/search/tv' ? 'series' : 'game');
+      const limit = typeFilter === 'game' ? Math.min(parseInt(parsedUrl.query.page_size || '10', 10) || 10, 20) : 20;
+      try {
+        const { index, engine } = await ensureLocalSearchIndex(false);
+        const { results } = await engine.executeUniversalSearch({
+          index,
+          rawQ,
+          typeFilter,
+          limit,
+          fetchLiveFallback: (queries, tf) => fetchLocalLiveFallbackRaw(queries, tf, engine),
+        });
+        res.writeHead(200);
+        res.end(JSON.stringify({ results: results.map(engine.toLegacySearchShape) }));
+      } catch (e) {
+        res.writeHead(500);
+        res.end(JSON.stringify({ error: e.message, results: [] }));
+      }
+      return;
+    }
 
     // Handle collection search route
     if (pathname === '/api/search/collection') {
@@ -409,4 +739,7 @@ server.listen(PORT, '0.0.0.0', () => {
     console.log(` LAN URL:     http://${ip}:${PORT}`);
   });
   console.log('=================================================');
+  ensureLocalSearchIndex(false)
+    .then(s => console.log(`[SearchIndex] Ready: ${s.meta?.total || 0} items (updated ${s.meta?.updatedAt || 'now'})`))
+    .catch(err => console.warn('[SearchIndex] Background warm error:', err.message));
 });

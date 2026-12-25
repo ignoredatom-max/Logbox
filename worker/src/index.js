@@ -3,6 +3,18 @@
  * Proxies TMDB and IGDB API calls to bypass ISP DNS blocking and protect credentials.
  */
 
+import {
+  SearchIndex,
+  buildDailyCatalog,
+  executeUniversalSearch,
+  mergeAndRankUniversalResults,
+  toLegacySearchShape,
+  applyTelemetryEvent,
+  getLiveFallbackQueries,
+  isMainPlayableGame as engineIsMainPlayableGame,
+  normalizeExternalApiResult,
+} from './search-engine.js';
+
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/ignoredatom-max\.github\.io$/,
   /^http:\/\/localhost(:\d+)?$/,
@@ -16,7 +28,7 @@ function getCorsHeaders(request) {
 
   return {
     'Access-Control-Allow-Origin': allowOrigin,
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
   };
@@ -233,7 +245,130 @@ function igdbToRawgSearchItem(x) {
     rating: x.total_rating
       ? parseFloat((x.total_rating / 20).toFixed(1))
       : (x.rating ? parseFloat((x.rating / 20).toFixed(1)) : null),
+    total_rating_count: x.total_rating_count || 0,
+    hypes: x.hypes || 0,
   };
+}
+
+// ── WORKER SEARCH CATALOG & TELEMETRY MANAGER ─────────────
+const CATALOG_KV_KEY = 'catalog:v1';
+const METRICS_KV_KEY = 'metrics:v1';
+const CATALOG_TTL_MS = 24 * 60 * 60 * 1000;
+
+let memCatalogMeta = null;
+let memSearchIndex = null;
+let memLoadedAt = 0;
+
+async function fetchTmdbPath(pathAndQuery, env) {
+  const tmdbKey = env.TMDB_API_KEY;
+  if (!tmdbKey) return null;
+  const sep = pathAndQuery.includes('?') ? '&' : '?';
+  const url = `https://api.themoviedb.org/3${pathAndQuery}${sep}api_key=${tmdbKey}`;
+  const resp = await fetch(url, {
+    headers: { 'Accept': 'application/json', 'User-Agent': 'Logbox-Proxy/2.0' },
+    cf: { cacheTtl: 1800, cacheEverything: true },
+  });
+  if (!resp.ok) return null;
+  return await resp.json();
+}
+
+async function fetchIgdbApicalypse(body, env) {
+  const token = await getTwitchToken(env);
+  const resp = await fetch('https://api.igdb.com/v4/games', {
+    method: 'POST',
+    headers: {
+      'Client-ID': env.TWITCH_CLIENT_ID,
+      'Authorization': `Bearer ${token}`,
+      'Accept': 'application/json',
+      'User-Agent': 'Logger-Proxy/2.0',
+    },
+    body,
+  });
+  if (!resp.ok) return [];
+  return await resp.json();
+}
+
+async function rebuildCatalogKV(env) {
+  const catalog = await buildDailyCatalog({
+    fetchTmdbJson: p => fetchTmdbPath(p, env),
+    fetchIgdbGames: q => fetchIgdbApicalypse(q, env),
+  });
+  memCatalogMeta = { version: catalog.version, updatedAt: catalog.updatedAt, counts: catalog.counts, total: catalog.total };
+  memSearchIndex = new SearchIndex(catalog.records);
+  memLoadedAt = Date.now();
+  if (env.SEARCH_INDEX) {
+    try {
+      await env.SEARCH_INDEX.put(CATALOG_KV_KEY, JSON.stringify(catalog));
+    } catch (_) {}
+  }
+  return { index: memSearchIndex, meta: memCatalogMeta };
+}
+
+async function getSearchIndex(env, ctx, force = false) {
+  const now = Date.now();
+  if (!force && memSearchIndex && (now - memLoadedAt) < 6 * 60 * 60 * 1000) {
+    return { index: memSearchIndex, meta: memCatalogMeta };
+  }
+
+  if (!force && env.SEARCH_INDEX) {
+    try {
+      const stored = await env.SEARCH_INDEX.get(CATALOG_KV_KEY, { type: 'json' });
+      if (stored && Array.isArray(stored.records) && stored.records.length > 0) {
+        memCatalogMeta = { version: stored.version, updatedAt: stored.updatedAt, counts: stored.counts, total: stored.total };
+        memSearchIndex = new SearchIndex(stored.records);
+        memLoadedAt = now;
+        const ageMs = now - Date.parse(stored.updatedAt || 0);
+        if (ageMs > CATALOG_TTL_MS && ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(rebuildCatalogKV(env));
+        }
+        return { index: memSearchIndex, meta: memCatalogMeta };
+      }
+    } catch (_) {}
+  }
+
+  return await rebuildCatalogKV(env);
+}
+
+async function fetchLiveFallbackRaw(queries, typeFilter, env) {
+  const tasks = [];
+  for (const q of queries) {
+    if (typeFilter === 'all' || typeFilter === 'movie') {
+      tasks.push(
+        fetchTmdbPath(`/search/movie?query=${encodeURIComponent(q)}`, env)
+          .then(d => (d?.results || []).slice(0, 12).map(r => normalizeExternalApiResult(r, 'movie')))
+          .catch(() => [])
+      );
+    }
+    if (typeFilter === 'all' || typeFilter === 'series') {
+      tasks.push(
+        fetchTmdbPath(`/search/tv?query=${encodeURIComponent(q)}`, env)
+          .then(d => (d?.results || []).slice(0, 10).map(r => normalizeExternalApiResult(r, 'series')))
+          .catch(() => [])
+      );
+    }
+    if (typeFilter === 'all' || typeFilter === 'game') {
+      const safeQ = q.replace(/"/g, '');
+      tasks.push(
+        fetchIgdbApicalypse(
+          `search "${safeQ}"; fields id, name, category, game_type, parent_game, first_release_date, cover.image_id, genres.name, rating, total_rating, total_rating_count, hypes, alternative_names.name; limit 25;`,
+          env
+        )
+          .then(list => (list || []).filter(engineIsMainPlayableGame).map(r => normalizeExternalApiResult(r, 'game')))
+          .catch(() => [])
+      );
+    }
+  }
+  const nested = await Promise.all(tasks);
+  return nested.flat();
+}
+
+async function recordSearchTelemetry(env, evt) {
+  if (!env.SEARCH_INDEX || !evt || !evt.kind) return;
+  try {
+    const existing = await env.SEARCH_INDEX.get(METRICS_KV_KEY, { type: 'json' });
+    const next = applyTelemetryEvent(existing, evt);
+    await env.SEARCH_INDEX.put(METRICS_KV_KEY, JSON.stringify(next));
+  } catch (_) {}
 }
 
 function igdbToRawgDetail(x) {
@@ -318,7 +453,7 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
-    if (request.method !== 'GET') {
+    if (request.method !== 'GET' && request.method !== 'POST') {
       return errorResponse('Method not allowed', 405, corsHeaders);
     }
 
@@ -326,25 +461,59 @@ export default {
     const pathname = url.pathname.replace(/\/+$/, ''); // Trim trailing slashes
     const searchParams = url.searchParams;
 
+    // Telemetry event logging endpoint (non-blocking)
+    if (pathname === '/api/search/event' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        if (ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(recordSearchTelemetry(env, body));
+        } else {
+          await recordSearchTelemetry(env, body);
+        }
+        return jsonResponse({ ok: true }, 200, { 'Cache-Control': 'no-store', ...corsHeaders });
+      } catch (e) {
+        return errorResponse('Invalid telemetry payload', 400, corsHeaders);
+      }
+    }
+
+    if (request.method === 'POST' && pathname !== '/api/search/reindex') {
+      return errorResponse('Method not allowed', 405, corsHeaders);
+    }
+
+    // Search metrics endpoint
+    if (pathname === '/api/search/metrics') {
+      const metrics = env.SEARCH_INDEX ? await env.SEARCH_INDEX.get(METRICS_KV_KEY, { type: 'json' }) : null;
+      return jsonResponse({
+        catalog: memCatalogMeta || null,
+        metrics: metrics || { totalSearches: 0, emptyCount: 0, clickCount: 0, failedQueries: {}, recentClicks: [] },
+      }, 200, { 'Cache-Control': 'no-store', ...corsHeaders });
+    }
+
+    // Force catalog refresh endpoint
+    if (pathname === '/api/search/reindex') {
+      const { meta } = await getSearchIndex(env, ctx, true);
+      return jsonResponse({ ok: true, catalog: meta }, 200, { 'Cache-Control': 'no-store', ...corsHeaders });
+    }
+
     // Health check endpoint
     if (pathname === '' || pathname === '/' || pathname === '/api/health') {
       return jsonResponse(
         {
           status: 'ok',
           service: 'Logbox API Proxy',
-          version: '1.0.0',
+          version: '2.0.0',
           endpoints: [
+            '/api/search/universal?query=...&type=all|movie|series|game',
             '/api/search/movie?query=...',
             '/api/search/tv?query=...',
             '/api/search/game?query=...',
+            '/api/search/event (POST)',
+            '/api/search/metrics',
             '/api/movie/:id',
             '/api/tv/:id',
             '/api/person/:id',
             '/api/game/:id',
             '/api/image?path=...',
-            '/api/test/igdb?query=... (Test Endpoint)',
-            '/api/test/igdb/game/:id (Test Endpoint)',
-            '/api/test/igdb/sample (Sample Comparison)',
           ],
         },
         200,
@@ -469,18 +638,60 @@ export default {
         );
       }
 
-      // ── EXISTING PRODUCTION ROUTES (UNTOUCHED) ──────────────
+      // 0. Unified KV-Backed + Fuzzy/Phonetic + Hybrid Live Fallback Search
+      if (pathname === '/api/search/universal') {
+        const rawQ = (searchParams.get('query') || '').trim();
+        if (!rawQ) return errorResponse('Missing "query" parameter', 400, corsHeaders);
+        const typeFilter = ['all', 'movie', 'series', 'game'].includes(searchParams.get('type'))
+          ? searchParams.get('type')
+          : 'all';
+        const limit = Math.min(parseInt(searchParams.get('limit') || '30', 10) || 30, 50);
 
-      // 1. Search Movie (TMDB)
+        const { index, meta } = await getSearchIndex(env, ctx, false);
+        const { results, liveFallbackUsed, latencyMs } = await executeUniversalSearch({
+          index,
+          rawQ,
+          typeFilter,
+          limit,
+          fetchLiveFallback: (queries, tf) => fetchLiveFallbackRaw(queries, tf, env),
+        });
+
+        if (ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(recordSearchTelemetry(env, {
+            kind: results.length === 0 ? 'empty' : 'search',
+            query: rawQ,
+            count: results.length,
+          }));
+        }
+
+        return jsonResponse(
+          {
+            query: rawQ,
+            type: typeFilter,
+            results,
+            meta: {
+              indexTotal: meta?.total || index.items.length,
+              indexUpdatedAt: meta?.updatedAt || null,
+              liveFallbackUsed,
+              latencyMs,
+            },
+          },
+          200,
+          { 'Cache-Control': 'public, max-age=120, s-maxage=120', ...corsHeaders }
+        );
+      }
+
+      // 1. Search Movie (Hybrid KV Index + TMDB)
       if (pathname === '/api/search/movie') {
-        const query = normalizeSearchQuery(searchParams.get('query'), false);
-        if (!query) return errorResponse('Missing "query" parameter', 400, corsHeaders);
+        const rawQ = (searchParams.get('query') || '').trim();
+        if (!rawQ) return errorResponse('Missing "query" parameter', 400, corsHeaders);
 
-        const tmdbKey = env.TMDB_API_KEY;
-        if (!tmdbKey) return errorResponse('TMDB_API_KEY secret not configured', 500, corsHeaders);
-
-        const tmdbUrl = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(query)}&api_key=${tmdbKey}`;
-        return await fetchJsonSafe(tmdbUrl, fetchOpts, corsHeaders);
+        const { index } = await getSearchIndex(env, ctx, false);
+        const indexHits = index.query(rawQ, { typeFilter: 'movie', limit: 25 });
+        const fallbackQueries = getLiveFallbackQueries(rawQ);
+        const liveRawItems = await fetchLiveFallbackRaw(fallbackQueries, 'movie', env);
+        const ranked = mergeAndRankUniversalResults({ rawQ, indexHits, liveRawItems, typeFilter: 'movie', limit: 20 });
+        return jsonResponse({ results: ranked.map(toLegacySearchShape) }, 200, corsHeaders);
       }
 
       // 1b. Search Collection (TMDB)
@@ -495,80 +706,32 @@ export default {
         return await fetchJsonSafe(tmdbUrl, fetchOpts, corsHeaders);
       }
 
-      // 2. Search TV Series (TMDB)
+      // 2. Search TV Series (Hybrid KV Index + TMDB)
       if (pathname === '/api/search/tv') {
-        const query = normalizeSearchQuery(searchParams.get('query'), false);
-        if (!query) return errorResponse('Missing "query" parameter', 400, corsHeaders);
+        const rawQ = (searchParams.get('query') || '').trim();
+        if (!rawQ) return errorResponse('Missing "query" parameter', 400, corsHeaders);
 
-        const tmdbKey = env.TMDB_API_KEY;
-        if (!tmdbKey) return errorResponse('TMDB_API_KEY secret not configured', 500, corsHeaders);
-
-        const tmdbUrl = `https://api.themoviedb.org/3/search/tv?query=${encodeURIComponent(query)}&api_key=${tmdbKey}`;
-        return await fetchJsonSafe(tmdbUrl, fetchOpts, corsHeaders);
+        const { index } = await getSearchIndex(env, ctx, false);
+        const indexHits = index.query(rawQ, { typeFilter: 'series', limit: 25 });
+        const fallbackQueries = getLiveFallbackQueries(rawQ);
+        const liveRawItems = await fetchLiveFallbackRaw(fallbackQueries, 'series', env);
+        const ranked = mergeAndRankUniversalResults({ rawQ, indexHits, liveRawItems, typeFilter: 'series', limit: 20 });
+        return jsonResponse({ results: ranked.map(toLegacySearchShape) }, 200, corsHeaders);
       }
 
-      // 3. Search Video Games (IGDB Adapter with Main Games Filter & Fuzzy Fallback)
+      // 3. Search Video Games (Hybrid KV Index + IGDB Fallback)
       if (pathname === '/api/search/game') {
-        const query = normalizeSearchQuery(searchParams.get('query'), true);
-        if (!query) return errorResponse('Missing "query" parameter', 400, corsHeaders);
+        const rawQ = (searchParams.get('query') || '').trim();
+        if (!rawQ) return errorResponse('Missing "query" parameter', 400, corsHeaders);
 
-        const pageSize = Math.min(parseInt(searchParams.get('page_size') || '8', 10) || 8, 20);
-
+        const pageSize = Math.min(parseInt(searchParams.get('page_size') || '10', 10) || 10, 20);
         try {
-          const token = await getTwitchToken(env);
-          // Request up to 40 candidate games to allow for filtering and popularity ranking
-          const apicalypsePrimary = `search "${query}"; fields id, name, category, game_type, parent_game, first_release_date, cover.image_id, genres.name, rating, total_rating, total_rating_count; limit 40;`;
-
-          let igdbRes = await fetch('https://api.igdb.com/v4/games', {
-            method: 'POST',
-            headers: {
-              'Client-ID': env.TWITCH_CLIENT_ID,
-              'Authorization': `Bearer ${token}`,
-              'Accept': 'application/json',
-              'User-Agent': 'Logger-Proxy/1.0',
-            },
-            body: apicalypsePrimary,
-          });
-
-          if (!igdbRes.ok) {
-            const errText = await igdbRes.text();
-            return errorResponse(`IGDB API error (${igdbRes.status}): ${errText}`, igdbRes.status, corsHeaders);
-          }
-
-          let rawList = await igdbRes.json();
-          let igdbList = (rawList || []).filter(isMainPlayableGame);
-
-          // If primary search returned few candidates and query is at least 3 characters, merge fallback wildcard results
-          if (igdbList.length < 4 && query.length >= 3) {
-            const fallbackQuery = `where name ~ *"${query}"* & parent_game = null & cover != null; fields id, name, category, game_type, parent_game, first_release_date, cover.image_id, genres.name, rating, total_rating, total_rating_count; sort total_rating_count desc; limit 40;`;
-            const fallbackRes = await fetch('https://api.igdb.com/v4/games', {
-              method: 'POST',
-              headers: {
-                'Client-ID': env.TWITCH_CLIENT_ID,
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/json',
-                'User-Agent': 'Logger-Proxy/1.0',
-              },
-              body: fallbackQuery,
-            });
-            if (fallbackRes.ok) {
-              const fallbackRaw = await fallbackRes.json();
-              const filteredFallback = (fallbackRaw || []).filter(isMainPlayableGame);
-              const seenIds = new Set(igdbList.map(g => g.id));
-              for (const g of filteredFallback) {
-                if (!seenIds.has(g.id)) {
-                  igdbList.push(g);
-                  seenIds.add(g.id);
-                }
-              }
-            }
-          }
-
-          // Smart sort: Main games first, high-profile blockbuster rating count boost, edition penalty
-          igdbList.sort((a, b) => calculateGameRelevance(b, query) - calculateGameRelevance(a, query));
-
-          const translatedResults = igdbList.slice(0, pageSize).map(igdbToRawgSearchItem);
-          return jsonResponse({ results: translatedResults }, 200, corsHeaders);
+          const { index } = await getSearchIndex(env, ctx, false);
+          const indexHits = index.query(rawQ, { typeFilter: 'game', limit: 30 });
+          const fallbackQueries = getLiveFallbackQueries(rawQ);
+          const liveRawItems = await fetchLiveFallbackRaw(fallbackQueries, 'game', env);
+          const ranked = mergeAndRankUniversalResults({ rawQ, indexHits, liveRawItems, typeFilter: 'game', limit: pageSize });
+          return jsonResponse({ results: ranked.map(toLegacySearchShape) }, 200, corsHeaders);
         } catch (e) {
           return errorResponse(`Game search error: ${e.message}`, 500, corsHeaders);
         }
@@ -755,5 +918,9 @@ export default {
     } catch (err) {
       return errorResponse(err.message || 'Internal proxy error', 500, corsHeaders);
     }
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(rebuildCatalogKV(env));
   },
 };

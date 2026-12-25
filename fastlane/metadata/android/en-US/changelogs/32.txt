@@ -1,0 +1,5 @@
+- Floating translucent frosted-glass bottom navbar that hides cleanly behind the keyboard
+- Reworked fuzzy & Indian phonetic Universal Search with search history and faster + logging flow
+- Borderless editorial Stats page redesign with media filter, stacked Activity chart, Peak shelf, aligned Genres, and label-only Best month list
+- Optional/deselectable rating when logging entries (unrated titles tracked in Stats without counting rewatches/replays)
+- Fixed serif webfont variable fallback and three-dots toolbar menu spacing

@@ -517,6 +517,16 @@ public class MainActivity extends BridgeActivity {
                         null
                     ));
                 }
+                if (imeVisible != imeWasVisible) {
+                    WebView webViewForImeState = (getBridge() != null) ? getBridge().getWebView() : null;
+                    if (webViewForImeState != null) {
+                        final boolean finalImeVisible = imeVisible;
+                        webViewForImeState.post(() -> webViewForImeState.evaluateJavascript(
+                            "if(window.__onNativeImeVisibility)window.__onNativeImeVisibility(" + finalImeVisible + ");",
+                            null
+                        ));
+                    }
+                }
                 if (imeWasVisible && !imeVisible && hasWindowFocus()
                         && (SystemClock.uptimeMillis() - lastProgrammaticImeHideAtMs) > 450L) {
                     WebView webView = (getBridge() != null) ? getBridge().getWebView() : null;

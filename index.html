@@ -27,7 +27,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
@@ -103,6 +103,7 @@ html.is-public-profile #page-public-profile.on {
   --sticky-header-height:96px;
   --safe-top:var(--native-safe-top, env(safe-area-inset-top, 0px));
   --font-brand:'Playfair Display', "Times New Roman", Georgia, serif;
+  --font-display:var(--font-brand);
   --font-sans:'Tinos', "Times New Roman", Times, Georgia, serif;
   --font-mono:'Source Serif 4', Georgia, "Times New Roman", serif;
 }
@@ -117,19 +118,29 @@ input, textarea{font-family:var(--font-sans)}
   left:0;right:0;bottom:0;
   z-index:922;
   pointer-events:none;
-  will-change:transform, opacity;
-  transition:transform 0.32s cubic-bezier(0.4,0,0.2,1), opacity 0.28s ease;
+  transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
 }
 .nav.hidden{
-  transform:translateY(100%);
-  opacity:0;
+  transform:translateY(calc(100% + 28px));
   pointer-events:none;
+}
+html.keyboard-open .nav{
+  opacity:0!important;
+  visibility:hidden!important;
+  transform:translateY(calc(100% + 48px))!important;
+  pointer-events:none!important;
+  transition:none!important;
 }
 .nav-scrim{
   position:absolute;
   left:0;right:0;bottom:0;
-  height:calc(112px + env(safe-area-inset-bottom, 0px));
-  background:linear-gradient(to top, rgba(25,28,32,0.48) 0%, rgba(25,28,32,0.18) 48%, transparent 100%);
+  height:calc(108px + env(safe-area-inset-bottom, 0px));
+  background:linear-gradient(
+    to top,
+    rgba(25, 28, 32, 0.42) 0%,
+    rgba(25, 28, 32, 0.16) 52%,
+    transparent 100%
+  );
   pointer-events:none;
   z-index:1;
 }
@@ -138,29 +149,30 @@ input, textarea{font-family:var(--font-sans)}
   z-index:2;
   max-width:440px;
   margin:0 auto;
-  padding:0 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding:0 max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   display:flex;
   align-items:center;
   justify-content:center;
   gap:10px;
   pointer-events:none;
+  box-sizing:border-box;
 }
 .nav-dock{
   flex:1;
   min-width:0;
-  height:64px;
-  background:#111318;
-  border:1px solid rgba(255,255,255,0.10);
+  height:60px;
+  background:rgba(34, 36, 40, 0.5);
+  border:1px solid rgba(255, 255, 255, 0.10);
   border-radius:9999px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:5px 6px;
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
-  box-shadow:0 10px 32px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset;
+  padding:4px;
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 14px 40px rgba(0, 0, 0, 0.48), 0 4px 16px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
   pointer-events:auto;
-  gap:3px;
+  gap:0;
   box-sizing:border-box;
   position:relative;
   overflow:hidden;
@@ -170,19 +182,19 @@ input, textarea{font-family:var(--font-sans)}
   top:0;
   left:0;
   border-radius:9999px;
-  background:#ffffff;
-  box-shadow:0 3px 14px rgba(0,0,0,0.35);
+  background:rgba(255, 255, 255, 0.14);
+  box-shadow:0 1px 0 rgba(255, 255, 255, 0.08) inset;
   pointer-events:none;
   z-index:0;
   box-sizing:border-box;
-  will-change:transform, width;
   opacity:0;
   transition:opacity 0.2s ease;
 }
 .nav-btn{
-  flex:1;
+  flex:1 1 0;
+  width:0;
   min-width:0;
-  height:54px;
+  height:100%;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -190,7 +202,7 @@ input, textarea{font-family:var(--font-sans)}
   gap:3px;
   border:none;
   background:transparent!important;
-  color:rgba(255,255,255,0.62);
+  color:rgba(255, 255, 255, 0.55);
   cursor:pointer;
   position:relative;
   z-index:1;
@@ -204,10 +216,10 @@ input, textarea{font-family:var(--font-sans)}
   box-sizing:border-box;
 }
 .nav-btn:hover{
-  color:rgba(255,255,255,0.75);
+  color:rgba(255, 255, 255, 0.78);
 }
 .nav-btn:active{
-  transform:scale(0.92);
+  transform:scale(0.95);
 }
 .nav-ico-wrap{
   display:flex;
@@ -216,40 +228,38 @@ input, textarea{font-family:var(--font-sans)}
   width:22px;
   height:22px;
   flex-shrink:0;
-  transition:transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+.nav-ico-outline{display:block;}
+.nav-ico-fill{display:none;}
 /* Active Tab Pill Highlight */
 .nav-btn.on{
   background:transparent!important;
-  color:#000000;
+  color:#ffffff;
 }
-.nav-btn.on .nav-ico-wrap{
-  transform:scale(1.08);
+.nav-btn.on .nav-ico-outline{
+  display:none;
+}
+.nav-btn.on .nav-ico-fill{
+  display:block;
 }
 .nav-btn.on .nav-svg{
-  stroke:#000000;
+  stroke:#ffffff;
+  color:#ffffff;
 }
 .nav-btn.on .nav-avatar-img{
-  border-color:#000000;
+  border-color:#ffffff;
+  opacity:1;
 }
 .nav-btn.on .nav-lbl{
-  color:#000000;
+  color:#ffffff;
   font-weight:700;
-}
-.nav-ico-wrap{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:22px;
-  height:22px;
-  flex-shrink:0;
 }
 .nav-svg{
   width:20px;
   height:20px;
   stroke:currentColor;
-  stroke-width:2;
-  transition:stroke 0.18s ease;
+  stroke-width:1.95;
+  transition:stroke 0.18s ease, color 0.18s ease;
   display:block;
 }
 .nav-avatar-img{
@@ -262,8 +272,9 @@ input, textarea{font-family:var(--font-sans)}
   border-radius:50%;
   object-fit:cover;
   display:block;
-  border:1.5px solid transparent;
-  transition:border-color 0.18s ease;
+  border:1.5px solid rgba(255,255,255,0.22);
+  opacity:0.72;
+  transition:border-color 0.18s ease, opacity 0.18s ease;
   box-sizing:border-box;
 }
 .nav-lbl{
@@ -279,21 +290,21 @@ input, textarea{font-family:var(--font-sans)}
   transition:color 0.18s ease;
 }
 
-/* Standalone Squircle Monochromatic Plus FAB Button */
+/* Standalone Circular Glass Plus FAB Button */
 .nav-add-btn{
-  width:64px;
-  height:64px;
-  border-radius:20px;
-  background:#111318;
-  border:1px solid rgba(255,255,255,0.10);
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  background:rgba(34, 36, 40, 0.5);
+  border:1px solid rgba(255, 255, 255, 0.10);
   color:#ffffff;
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
-  box-shadow:0 10px 32px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset;
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 14px 40px rgba(0, 0, 0, 0.48), 0 4px 16px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
   transition:transform 0.15s cubic-bezier(.32,1,.23,1), background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   flex-shrink:0;
   padding:0;
@@ -303,8 +314,8 @@ input, textarea{font-family:var(--font-sans)}
 }
 @media (hover: hover) and (pointer: fine){
   .nav-add-btn:hover{
-    background:rgba(42,44,48,0.96);
-    border-color:rgba(255,255,255,0.22);
+    background:rgba(44, 47, 53, 0.62);
+    border-color:rgba(255, 255, 255, 0.18);
   }
 }
 .nav-add-btn:active{
@@ -448,7 +459,7 @@ input, textarea{font-family:var(--font-sans)}
   touch-action:none;
   user-select:none;
   -webkit-user-select:none;
-  padding-bottom:84px;
+  padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px));
   box-sizing:border-box;
 }
 #calMonthsStack{
@@ -867,7 +878,7 @@ input, textarea{font-family:var(--font-sans)}
 }
 
 /* ── PAGES ───────────────────────────────────── */
-.page{display:none;padding-bottom:110px;min-height:100vh}
+.page{display:none;padding-bottom:calc(118px + env(safe-area-inset-bottom, 0px));min-height:100vh}
 .page.on{display:block;}
 
 /* ── STICKY HEADERS (SOLID #111318, NO BLUR) ─── */
@@ -3186,6 +3197,9 @@ body.readonly .row{cursor:default}
   opacity:1;
   transform:scale(1) translateY(0);
 }
+.diary-search-overlay.is-log-mode{
+  z-index:919;
+}
 .diary-search-header{
   display:flex;
   align-items:center;
@@ -3212,11 +3226,28 @@ body.readonly .row{cursor:default}
   transform-origin:right center;
   transition:transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.diary-search-icon{
+.diary-search-back-btn{
   position:absolute;
-  left:13px;
-  color:rgba(255,255,255,0.42);
-  pointer-events:none;
+  left:4px;
+  width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:transparent;
+  border:none;
+  border-radius:10px;
+  color:rgba(255,255,255,0.72);
+  cursor:pointer;
+  padding:0;
+  transition:color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+}
+.diary-search-back-btn:hover{
+  color:#ffffff;
+}
+.diary-search-back-btn:active{
+  transform:scale(0.9);
+  background:rgba(255,255,255,0.06);
 }
 .diary-search-input{
   width:100%;
@@ -3224,7 +3255,7 @@ body.readonly .row{cursor:default}
   background:rgba(255,255,255,0.08);
   border:1px solid rgba(255,255,255,0.08);
   border-radius:12px;
-  padding:0 36px 0 38px;
+  padding:0 36px 0 40px;
   font-family:var(--font-sans);
   font-size:16px;
   font-weight:400;
@@ -3233,6 +3264,13 @@ body.readonly .row{cursor:default}
   transition:background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   box-sizing:border-box;
   -webkit-appearance:none;
+}
+.diary-search-input::-webkit-search-cancel-button,
+.diary-search-input::-webkit-search-decoration,
+.diary-search-input::-webkit-search-results-button,
+.diary-search-input::-webkit-search-results-decoration{
+  -webkit-appearance:none;
+  display:none;
 }
 .diary-search-input::placeholder{
   color:rgba(255,255,255,0.38);
@@ -3268,24 +3306,6 @@ body.readonly .row{cursor:default}
   transform:scale(0.9);
   background:transparent;
 }
-.diary-search-cancel{
-  background:none;
-  border:none;
-  color:rgba(255,255,255,0.85);
-  font-family:var(--font-sans);
-  font-size:15.5px;
-  font-weight:600;
-  cursor:pointer;
-  padding:6px 2px;
-  white-space:nowrap;
-  transition:color 0.15s ease, opacity 0.15s ease;
-}
-.diary-search-cancel:hover{
-  color:#ffffff;
-}
-.diary-search-cancel:active{
-  opacity:0.55;
-}
 
 .diary-search-results{
   flex:1;
@@ -3313,8 +3333,8 @@ body.readonly .row{cursor:default}
 .diary-search-card{
   display:flex;
   align-items:center;
-  gap:14px;
-  padding:13px 2px;
+  gap:12px;
+  padding:9px 2px;
   background:transparent;
   border:none;
   border-radius:0;
@@ -3359,11 +3379,11 @@ body.readonly .row{cursor:default}
 .diary-search-info{
   flex:1;
   min-width:0;
-  padding:2px 0;
+  padding:1px 0;
   display:flex;
   flex-direction:column;
   justify-content:center;
-  gap:5px;
+  gap:3px;
 }
 .diary-search-title-row{
   display:flex;
@@ -3463,11 +3483,11 @@ body.readonly .row{cursor:default}
   padding:0 2px;
 }
 
-/* Faint inset separator between search rows (inset past 58px poster + 14px gap) */
+/* Faint inset separator between search rows (inset past 58px poster + 12px gap) */
 .diary-search-card:not(:last-child)::after{
   content:'';
   position:absolute;
-  left:74px;
+  left:70px;
   right:2px;
   bottom:0;
   height:1px;
@@ -3478,7 +3498,7 @@ body.readonly .row{cursor:default}
 .diary-search-card.series::after,
 .diary-search-card.game::after{
   top:auto;
-  left:74px;
+  left:70px;
   right:2px;
   bottom:0;
   width:auto;
@@ -3528,6 +3548,69 @@ body.readonly .row{cursor:default}
 }
 .diary-search-sec-title:first-child{
   margin-top:4px;
+}
+.diary-search-history-list{
+  display:flex;
+  flex-direction:column;
+}
+.diary-search-history-row{
+  width:100%;
+  background:transparent;
+  border:none;
+  border-bottom:1px solid rgba(255,255,255,0.055);
+  padding:10px 2px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:14px;
+  font-weight:400;
+  text-align:left;
+  cursor:pointer;
+  transition:background 0.14s ease;
+}
+.diary-search-history-row:active{
+  background:rgba(255,255,255,0.04);
+}
+.diary-search-history-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  flex:1;
+}
+.diary-search-history-ico{
+  flex-shrink:0;
+  color:rgba(255,255,255,0.40);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.diary-search-history-text{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--text);
+}
+.diary-search-history-clear-row{
+  width:100%;
+  background:transparent;
+  border:none;
+  padding:12px 2px 6px;
+  font-family:var(--font-sans);
+  font-size:12px;
+  font-weight:500;
+  color:rgba(255,255,255,0.32);
+  text-align:center;
+  cursor:pointer;
+  transition:color 0.15s ease;
+}
+.diary-search-history-clear-row:hover,
+.diary-search-history-clear-row:active{
+  color:rgba(255,255,255,0.68);
 }
 .diary-search-coll-card{
   display:flex;
@@ -3905,45 +3988,393 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .profile-card-add-ico{font-size:24px;}
 #page-profile .atomyn-signature{font-size:12px;}
 .profile-divider{height:1px;background:var(--border);margin:0 14px 4px;}
-.profile-stats{display:flex;flex-direction:column;gap:10px;padding:0 14px 4px;}
-.pstat-row{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+.stats-host-section .profile-section-hdr{
+  padding-bottom:6px;
 }
-.pstat-big{
-  background:rgba(255,255,255,0.03);
-  border:1px solid rgba(255,255,255,0.07);
-  border-radius:12px;
-  padding:11px 6px;
-  text-align:center;
+.stats-host-section .profile-section-title{
+  font-family:var(--font-brand);
+  font-size:17px;
+  font-weight:700;
+  color:var(--text);
+  text-transform:none;
+  letter-spacing:-0.1px;
 }
-.pstat-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.pstat-card{
-  background:rgba(255,255,255,0.03);border-radius:14px;padding:13px;
-  border:1px solid rgba(255,255,255,0.07);
+.profile-stats{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  padding:4px 14px 8px;
+  font-family:var(--font-sans);
 }
-.pstat-card-title{font-size:11.5px;font-weight:700;color:rgba(255,255,255,0.52);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
-.pstat-val{font-family:var(--font-mono);font-size:22px;font-weight:700;color:#ffffff;line-height:1;font-variant-numeric:tabular-nums;}
-.pstat-lbl{
-  font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,0.55);margin-top:5px;
-  text-transform:uppercase;letter-spacing:0.4px;
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+.stats-divider{
+  height:1px;
+  width:100%;
+  background:rgba(255,255,255,0.06);
+  flex-shrink:0;
 }
-.pstat-dot{width:5px;height:5px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.stats-filter-bar{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:3px;
+  padding:3px;
+  border-radius:11px;
+  background:rgba(255,255,255,0.045);
+  border:none;
+}
+.stats-filter-btn{
+  appearance:none;
+  background:transparent;
+  border:none;
+  border-radius:8px;
+  padding:7px 4px;
+  color:var(--text3);
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  cursor:pointer;
+  transition:background 0.16s ease, color 0.16s ease;
+}
+.stats-filter-btn.on{
+  background:rgba(255,255,255,0.12);
+  color:#ffffff;
+}
+.stats-filter-btn[data-sf="movie"].on{
+  background:rgba(255,69,58,0.18);
+}
+.stats-filter-btn[data-sf="series"].on{
+  background:rgba(0,180,216,0.18);
+}
+.stats-filter-btn[data-sf="game"].on{
+  background:rgba(0,197,102,0.18);
+}
+.stats-type-dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  display:inline-block;
+  flex-shrink:0;
+}
 
-/* ── PROFILE ACTIVITY GRAPH (MONOCHROMATIC) ──── */
+/* 2. Summary */
+.stats-summary-block{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.stats-hero-row{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+}
+.stats-hero-left{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+.stats-hero-num-row{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+}
+.stats-hero-num{
+  font-family:var(--font-brand);
+  font-size:44px;
+  font-weight:700;
+  color:#ffffff;
+  line-height:0.94;
+  letter-spacing:-0.02em;
+  font-variant-numeric:tabular-nums;
+}
+.stats-hero-unit{
+  font-family:var(--font-sans);
+  font-size:14px;
+  color:var(--text3);
+}
+.stats-hero-month{
+  font-family:var(--font-mono);
+  font-size:13px;
+  font-weight:500;
+  color:var(--text2);
+  flex-shrink:0;
+  padding-bottom:2px;
+}
+.stats-split-track{
+  width:100%;
+  height:7px;
+  border-radius:999px;
+  background:rgba(255,255,255,0.07);
+  overflow:hidden;
+  display:flex;
+  gap:2px;
+}
+.stats-split-seg{
+  height:100%;
+  border-radius:999px;
+  min-width:4px;
+  transition:flex 0.25s ease;
+}
+.stats-split-legend{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 14px;
+}
+.stats-split-items{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 14px;
+}
+.stats-split-item{
+  appearance:none;
+  background:transparent;
+  border:none;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  color:var(--text2);
+  cursor:pointer;
+}
+.stats-split-item strong{
+  color:#ffffff;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.stats-summary-extra{
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--text3);
+}
+
+/* Shared section headers inside Stats */
+.stats-sec-hdr{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.stats-sec-title{
+  font-family:var(--font-brand);
+  font-size:16px;
+  font-weight:700;
+  color:#ffffff;
+  text-transform:none;
+  letter-spacing:-0.1px;
+}
+.stats-sec-meta{
+  font-family:var(--font-mono);
+  font-size:12px;
+  font-weight:500;
+  color:var(--text3);
+  font-variant-numeric:tabular-nums;
+}
+
+/* 3. Peak shelf */
+.stats-peak-shelf{
+  display:flex;
+  gap:9px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding:2px 0;
+}
+.stats-peak-shelf::-webkit-scrollbar{ display:none; }
+.stats-peak-card{
+  appearance:none;
+  border:none;
+  background:transparent;
+  padding:0;
+  flex:0 0 74px;
+  width:74px;
+  text-align:left;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.stats-peak-poster{
+  width:74px;
+  aspect-ratio:2/3;
+  border-radius:7px;
+  overflow:hidden;
+  background:rgba(255,255,255,0.05);
+  position:relative;
+  box-shadow:0 4px 12px rgba(0,0,0,0.34);
+}
+.stats-peak-poster img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.stats-peak-ph{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px;
+  text-align:center;
+  font-family:var(--font-brand);
+  font-size:11px;
+  color:var(--text2);
+}
+.stats-peak-bar{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:2.5px;
+}
+.stats-peak-bar.movie{ background:var(--red); }
+.stats-peak-bar.series{ background:var(--teal); }
+.stats-peak-bar.game{ background:var(--green); }
+.stats-peak-name{
+  font-family:var(--font-sans);
+  font-size:11.5px;
+  color:var(--text2);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  line-height:1.2;
+}
+.stats-empty-note{
+  font-family:var(--font-sans);
+  font-size:13px;
+  color:var(--text4);
+  padding:4px 0;
+}
+
+/* 4. Ratings panel (soft tonal fill, zero border) */
+.stats-ratings-panel{
+  background:rgba(255,255,255,0.03);
+  border-radius:12px;
+  padding:14px 14px 12px;
+  border:none;
+}
+.stats-ratings-list{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.stats-rating-row{
+  appearance:none;
+  border:none;
+  background:transparent;
+  width:100%;
+  display:grid;
+  grid-template-columns:68px 1fr 64px;
+  align-items:center;
+  gap:10px;
+  padding:6px 2px;
+  border-radius:7px;
+  cursor:pointer;
+  text-align:left;
+  transition:background 0.14s ease;
+}
+.stats-rating-row:active{
+  background:rgba(255,255,255,0.05);
+}
+.stats-rating-row.is-zero{
+  opacity:0.45;
+  cursor:default;
+}
+.stats-rating-row.is-zero:active{
+  background:transparent;
+}
+.stats-rating-lbl{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--text2);
+  white-space:nowrap;
+}
+.stats-rating-track{
+  width:100%;
+  height:7px;
+  border-radius:999px;
+  background:rgba(255,255,255,0.06);
+  overflow:hidden;
+}
+.stats-rating-fill{
+  height:100%;
+  border-radius:999px;
+  transition:width 0.25s ease;
+}
+.stats-rating-nums{
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--text3);
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  display:inline-flex;
+  justify-content:flex-end;
+  align-items:baseline;
+  gap:5px;
+}
+.stats-rating-nums strong{
+  color:#ffffff;
+  font-weight:700;
+}
+.stats-unrated-btn{
+  appearance:none;
+  border:none;
+  background:rgba(255,255,255,0.045);
+  border-radius:9px;
+  width:100%;
+  margin-top:10px;
+  padding:9px 11px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  font-weight:600;
+  color:#ffffff;
+  cursor:pointer;
+}
+.stats-unrated-btn:active{
+  background:rgba(255,255,255,0.09);
+}
+.stats-unrated-btn.is-readonly{
+  color:var(--text2);
+}
+
+/* 5. Activity (open chart band, stacked bars, borderless) */
+.stats-activity-block{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
 .act-header-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  margin-bottom:10px;
   flex-wrap:wrap;
+}
+.act-title-group{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
 }
 .act-range-selector{
   display:inline-flex;
-  background:rgba(255,255,255,0.04);
-  border:1px solid rgba(255,255,255,0.08);
-  border-radius:20px;
+  background:rgba(255,255,255,0.045);
+  border:none;
+  border-radius:9px;
   padding:2px;
   gap:2px;
 }
@@ -3951,71 +4382,71 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   background:transparent;
   border:none;
   color:var(--text3);
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:0.4px;
-  padding:3px 8px;
-  border-radius:14px;
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:0;
+  padding:4px 9px;
+  border-radius:7px;
   cursor:pointer;
-  transition:all 0.15s ease;
+  transition:background 0.15s ease, color 0.15s ease;
   line-height:1.2;
 }
-.act-range-btn:hover{
-  color:var(--text);
-}
 .act-range-btn.on{
-  background:#ffffff;
-  color:#191C20;
-  box-shadow:0 1px 4px rgba(0,0,0,0.3);
+  background:rgba(255,255,255,0.14);
+  color:#ffffff;
 }
-
 .act-breakdown-banner{
   background:rgba(255,255,255,0.03);
-  border:1px solid rgba(255,255,255,0.06);
-  border-radius:10px;
-  padding:7px 10px;
-  margin-bottom:12px;
+  border:none;
+  border-radius:9px;
+  padding:8px 11px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   flex-wrap:wrap;
-  gap:6px;
-  min-height:30px;
-  transition:background 0.2s ease, border-color 0.2s ease;
+  gap:6px 10px;
+  min-height:34px;
+  cursor:pointer;
+}
+.act-breakdown-banner.is-empty{
+  cursor:default;
 }
 .act-breakdown-title{
-  font-size:13px;
-  font-weight:700;
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  font-weight:600;
   color:var(--text);
   display:flex;
   align-items:center;
-  gap:6px;
+  gap:7px;
 }
 .act-breakdown-count{
   color:#ffffff;
   font-family:var(--font-mono);
   font-weight:700;
+  font-variant-numeric:tabular-nums;
 }
 .act-breakdown-tags{
   display:flex;
   align-items:center;
-  gap:5px;
+  gap:10px;
+  font-family:var(--font-mono);
   font-size:12px;
-  font-weight:600;
+  color:var(--text2);
 }
 .act-tag{
-  padding:1px 6px;
-  border-radius:6px;
-  font-size:11px;
-  font-weight:700;
   display:inline-flex;
   align-items:center;
-  gap:3px;
+  gap:4px;
+  border:none;
+  background:transparent;
+  padding:0;
+  font-weight:600;
 }
-.act-tag-film{ background:rgba(255,69,58,0.14); color:var(--red); border:0.5px solid rgba(255,69,58,0.25); }
-.act-tag-series{ background:rgba(0,180,216,0.14); color:var(--teal); border:0.5px solid rgba(0,180,216,0.25); }
-.act-tag-game{ background:rgba(0,197,102,0.14); color:var(--green); border:0.5px solid rgba(0,197,102,0.25); }
-
+.act-tag-film{ color:var(--red); }
+.act-tag-series{ color:var(--teal); }
+.act-tag-game{ color:var(--green); }
 .act-scroll-wrap{
   width:100%;
   overflow-x:auto;
@@ -4023,15 +4454,13 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   padding-bottom:2px;
   scrollbar-width:none;
 }
-.act-scroll-wrap::-webkit-scrollbar{
-  display:none;
-}
+.act-scroll-wrap::-webkit-scrollbar{ display:none; }
 .act-bars-container{
   display:flex;
   align-items:flex-end;
-  gap:5px;
-  height:68px;
-  padding-top:20px;
+  gap:6px;
+  height:106px;
+  padding-top:22px;
   min-width:100%;
   box-sizing:border-box;
 }
@@ -4040,14 +4469,13 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:4px;
+  gap:6px;
   height:100%;
   cursor:pointer;
   position:relative;
-  transition:transform 0.15s ease;
 }
-.act-bar-col:active{
-  transform:scale(0.96);
+.act-bar-col.is-empty{
+  cursor:default;
 }
 .act-bar-track{
   flex:1;
@@ -4055,46 +4483,313 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   display:flex;
   align-items:flex-end;
   justify-content:center;
-}
-.act-bar-fill{
-  width:100%;
-  max-width:28px;
-  border-radius:4px 4px 0 0;
-  background:rgba(255,255,255,0.72);
   position:relative;
-  transition:all 0.2s cubic-bezier(.32,1,.23,1);
 }
-.act-bar-col:hover .act-bar-fill,
-.act-bar-col.selected .act-bar-fill{
-  background:#ffffff;
-  opacity:1 !important;
+.act-bar-stack{
+  width:100%;
+  max-width:26px;
+  position:relative;
+  overflow:visible;
+}
+.act-bar-stack-clip{
+  width:100%;
+  height:100%;
+  border-radius:4px 4px 2px 2px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column-reverse;
+  gap:1px;
+  opacity:0.84;
+  transition:opacity 0.16s ease;
+}
+.act-bar-col.selected .act-bar-stack-clip,
+.act-bar-col:hover .act-bar-stack-clip{
+  opacity:1;
+}
+.act-bar-seg{
+  width:100%;
+  min-height:2px;
+}
+.act-bar-seg.movie{ background:var(--red); }
+.act-bar-seg.series{ background:var(--teal); }
+.act-bar-seg.game{ background:var(--green); }
+.act-bar-zero{
+  width:100%;
+  max-width:26px;
+  height:3px;
+  border-radius:2px;
+  background:rgba(255,255,255,0.10);
 }
 .act-bar-count-badge{
   position:absolute;
-  top:-16px;
+  top:-17px;
   left:50%;
   transform:translateX(-50%);
+  font-family:var(--font-mono);
   font-size:11px;
-  color:#ffffff;
+  color:var(--text2);
   font-weight:700;
   line-height:1;
   pointer-events:none;
   white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.act-bar-col.selected .act-bar-count-badge{
+  color:#ffffff;
 }
 .act-bar-month-lbl{
+  font-family:var(--font-mono);
   font-size:11px;
-  color:var(--text2);
-  text-transform:uppercase;
-  letter-spacing:0.3px;
+  color:var(--text3);
+  text-transform:none;
+  letter-spacing:0;
   line-height:1;
   text-align:center;
   white-space:nowrap;
   transition:color 0.15s;
 }
-.act-bar-col:hover .act-bar-month-lbl,
 .act-bar-col.selected .act-bar-month-lbl{
   color:#ffffff;
   font-weight:700;
+}
+
+/* 6. Genres (fixed columns so every bar starts & ends at exact same X) */
+.stats-genres-list{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.stats-genre-row{
+  appearance:none;
+  border:none;
+  background:transparent;
+  width:100%;
+  display:grid;
+  grid-template-columns:112px 1fr 28px;
+  align-items:center;
+  gap:10px;
+  padding:7px 2px;
+  border-radius:7px;
+  cursor:pointer;
+  text-align:left;
+  transition:background 0.14s ease;
+}
+.stats-genre-row:active{
+  background:rgba(255,255,255,0.05);
+}
+.stats-genre-name{
+  font-family:var(--font-sans);
+  font-size:13.5px;
+  color:var(--text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.stats-genre-track{
+  width:100%;
+  height:6px;
+  border-radius:999px;
+  background:rgba(255,255,255,0.06);
+  overflow:hidden;
+}
+.stats-genre-fill{
+  height:100%;
+  border-radius:999px;
+  transition:width 0.25s ease;
+}
+.stats-genre-count{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--text2);
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+
+/* 7. Records (Best week & Best month in one small row, no borders) */
+.stats-records-strip{
+  display:grid;
+  grid-template-columns:1fr 1px 1fr;
+  align-items:stretch;
+  background:rgba(255,255,255,0.03);
+  border-radius:12px;
+  border:none;
+  overflow:hidden;
+}
+.stats-record-sep{
+  width:1px;
+  background:rgba(255,255,255,0.06);
+}
+.stats-record-cell{
+  appearance:none;
+  border:none;
+  background:transparent;
+  padding:12px 14px;
+  text-align:left;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+.stats-record-cell:active{
+  background:rgba(255,255,255,0.04);
+}
+.stats-record-lbl{
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  color:var(--text3);
+  text-transform:none;
+}
+.stats-record-main{
+  display:flex;
+  align-items:baseline;
+  gap:7px;
+}
+.stats-record-num{
+  font-family:var(--font-brand);
+  font-size:24px;
+  font-weight:700;
+  color:#ffffff;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.stats-record-unit{
+  font-family:var(--font-sans);
+  font-size:12px;
+  color:var(--text3);
+}
+.stats-record-sub{
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--text2);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Borderless Stats Drilldown Overlay */
+.stats-sheet-overlay{
+  position:fixed;
+  inset:0;
+  z-index:940;
+  background:rgba(0,0,0,0.68);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+}
+.stats-sheet-overlay.show{ display:flex; }
+@media (min-width:600px){
+  .stats-sheet-overlay{ align-items:center; padding:20px; }
+}
+.stats-sheet{
+  width:100%;
+  max-width:480px;
+  max-height:78dvh;
+  background:var(--bg);
+  border:none;
+  border-radius:20px 20px 0 0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.72);
+  animation:sheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width:600px){
+  .stats-sheet{ border-radius:20px; }
+}
+.stats-sheet-hdr{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:15px 16px 12px;
+  background:rgba(255,255,255,0.02);
+  border:none;
+  flex-shrink:0;
+}
+.stats-sheet-title{
+  font-family:var(--font-brand);
+  font-size:18px;
+  font-weight:700;
+  color:var(--text);
+}
+.stats-sheet-sub{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  color:var(--text3);
+  margin-top:2px;
+}
+.stats-sheet-body{
+  overflow-y:auto;
+  flex:1;
+  min-height:0;
+  padding:4px 0 18px;
+}
+.stats-sheet-body.is-labels{
+  padding:2px 0 18px;
+}
+.stats-label-row{
+  appearance:none;
+  border:none;
+  background:transparent;
+  width:100%;
+  padding:10px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  text-align:left;
+  cursor:pointer;
+  position:relative;
+  transition:background 0.14s ease;
+}
+.stats-label-row:active{
+  background:rgba(255,255,255,0.04);
+}
+.stats-label-left{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  flex:1;
+}
+.stats-label-title{
+  font-family:var(--font-sans);
+  font-size:14.5px;
+  font-weight:700;
+  color:var(--text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.stats-label-year{
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--text3);
+  flex-shrink:0;
+}
+.stats-label-right{
+  font-family:var(--font-mono);
+  font-size:12px;
+  font-weight:700;
+  color:var(--text3);
+  flex-shrink:0;
+  white-space:nowrap;
+}
+.stats-label-right.r-peak{ color:var(--purple); }
+.stats-label-right.r-excellent{ color:var(--green); }
+.stats-label-right.r-decent, .stats-label-right.r-mediocre{ color:var(--teal); }
+.stats-label-right.r-skip{ color:var(--red); }
+.stats-label-sep{
+  position:absolute;
+  left:31px;
+  right:0;
+  bottom:0;
+  height:1px;
+  background:rgba(255,255,255,0.06);
+  pointer-events:none;
 }
 
 /* ── UPCOMING GRID ───────────────────────────── */
@@ -7946,7 +8641,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   -webkit-backdrop-filter:blur(24px);
   border-radius:16px;
   border:1px solid rgba(255,255,255,0.1);
-  padding:4px 0;
+  padding:0;
+  overflow:hidden;
   box-shadow:0 16px 42px rgba(0,0,0,0.62);
   transform-origin:top right;
   animation:popExpandTopRight 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -7968,7 +8664,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   cursor:pointer;
   text-align:left;
 }
-.log-menu-row:last-child{ border-bottom:none; }
+.log-menu-row:last-child,
+.log-menu-row:last-of-type{ border-bottom:none; }
 .log-menu-row:active{ background:rgba(255,255,255,0.05); }
 .log-menu-row-left{
   display:inline-flex;
@@ -7982,9 +8679,9 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .log-menu-sort-row{
   display:none;
   grid-template-columns:repeat(4, minmax(0, 1fr));
-  padding:2px 10px 8px;
+  padding:6px 10px 8px;
   gap:2px;
-  border-top:1px solid rgba(255,255,255,0.05);
+  border-top:1px solid rgba(255,255,255,0.06);
 }
 .log-menu-sort-row.show{ display:grid; }
 .log-menu-sort-btn{
@@ -9117,10 +9814,10 @@ body:not(.readonly) .profile-name{cursor:pointer;}
           </svg>
         </button>
         <button class="tool-btn" id="toolbarMenuBtn" type="button" onclick="openLogMenuOverlay()" aria-label="More options" title="Menu">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.85"></circle>
+            <circle cx="12" cy="12" r="1.85"></circle>
+            <circle cx="12" cy="19" r="1.85"></circle>
           </svg>
           <span class="notif-dot" style="display:none" aria-hidden="true"></span>
         </button>
@@ -9255,6 +9952,22 @@ body:not(.readonly) .profile-name{cursor:pointer;}
       </div>
     </div>
     <div class="cal-day-sheet-body" id="calDayModalBody"></div>
+  </div>
+</div>
+
+<!-- STATS DRILLDOWN ENTRIES OVERLAY -->
+<div class="stats-sheet-overlay" id="statsEntriesOverlay" role="dialog" aria-modal="true" aria-labelledby="statsSheetTitle">
+  <div class="stats-sheet">
+    <div class="stats-sheet-hdr">
+      <div>
+        <div class="stats-sheet-title" id="statsSheetTitle">Entries</div>
+        <div class="stats-sheet-sub" id="statsSheetSub"></div>
+      </div>
+      <button class="cal-day-sheet-close" id="statsSheetCloseBtn" type="button" onclick="closeStatsEntriesOverlay()" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="stats-sheet-body" id="statsSheetBody"></div>
   </div>
 </div>
 
@@ -9442,7 +10155,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   </div>
 
   <!-- STATS (MONOCHROMATIC + RATING/TYPE COLOURS) -->
-  <div class="profile-section">
+  <div class="profile-section stats-host-section">
     <div class="profile-section-hdr">
       <span class="profile-section-title">Stats</span>
     </div>
@@ -9613,17 +10326,18 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 
 <!-- UNIVERSAL DIARY SEARCH (FULL SCREEN iOS VIEW) -->
 <div class="diary-search-overlay" id="diarySearchOverlay" style="display:none">
-  <!-- Header with Search Input & Cancel -->
+  <!-- Header with Back Button & Search Input -->
   <div class="diary-search-header">
     <div class="diary-search-input-wrap">
-      <svg class="diary-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <input class="diary-search-input" id="diarySearchInput" type="text" placeholder="Search movies, series, games, or diary..." autocomplete="off" spellcheck="false">
+      <button class="diary-search-back-btn" id="diarySearchBackBtn" type="button" aria-label="Back" title="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <input class="diary-search-input" id="diarySearchInput" type="search" enterkeyhint="search" placeholder="Search movies, series, games, or diary..." autocomplete="off" spellcheck="false">
       <button class="diary-search-clear" id="diarySearchClearBtn" type="button" aria-label="Clear search" style="display:none"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
-    <button class="diary-search-cancel" id="diarySearchCancelBtn" type="button">Cancel</button>
   </div>
   <div class="diary-search-count" id="diarySearchCount" style="display:none"></div>
 
@@ -10081,30 +10795,46 @@ body:not(.readonly) .profile-name{cursor:pointer;}
       <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
       <button class="nav-btn on" data-page="log" aria-label="Diary" title="Diary">
         <div class="nav-ico-wrap">
-          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="9" y1="13" x2="15" y2="13"></line>
-            <line x1="9" y1="17" x2="13" y2="17"></line>
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="nav-ico-outline" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="9" y1="13" x2="15" y2="13"></line>
+              <line x1="9" y1="17" x2="13" y2="17"></line>
+            </g>
+            <g class="nav-ico-fill" stroke="none">
+              <path fill="currentColor" fill-rule="evenodd" d="M14 1.2H6A2.8 2.8 0 0 0 3.2 4v16A2.8 2.8 0 0 0 6 22.8h12a2.8 2.8 0 0 0 2.8-2.8V8L14 1.2ZM13.5 1.8V7.2c0 .72.58 1.3 1.3 1.3h5.4v1.4h-5.4a2.7 2.7 0 0 1-2.7-2.7V1.8h1.4ZM8.6 12.1h6.8a.9.9 0 0 1 0 1.8H8.6a.9.9 0 0 1 0-1.8Zm0 4h4.6a.9.9 0 0 1 0 1.8H8.6a.9.9 0 0 1 0-1.8Z"></path>
+            </g>
           </svg>
         </div>
         <span class="nav-lbl">Diary</span>
       </button>
       <button class="nav-btn" data-page="watchlist" aria-label="Watchlist" title="Watchlist">
         <div class="nav-ico-wrap">
-          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="nav-ico-outline" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </g>
+            <g class="nav-ico-fill">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" fill="currentColor" stroke="currentColor" stroke-width="1.95" stroke-linejoin="round"></path>
+            </g>
           </svg>
         </div>
         <span class="nav-lbl">Watchlist</span>
       </button>
       <button class="nav-btn" data-page="calendar" aria-label="Calendar" title="Calendar">
         <div class="nav-ico-wrap">
-          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="nav-ico-outline" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </g>
+            <g class="nav-ico-fill" stroke="none">
+              <path d="M8 2v3.5M16 2v3.5" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round"></path>
+              <path fill="currentColor" fill-rule="evenodd" d="M6 3.1h12a3.9 3.9 0 0 1 3.9 3.9v12a3.9 3.9 0 0 1-3.9 3.9H6a3.9 3.9 0 0 1-3.9-3.9V7A3.9 3.9 0 0 1 6 3.1ZM3.9 9.1h16.2v1.8H3.9Z"></path>
+            </g>
           </svg>
         </div>
         <span class="nav-lbl">Calendar</span>
@@ -10112,16 +10842,22 @@ body:not(.readonly) .profile-name{cursor:pointer;}
       <button class="nav-btn" data-page="profile" id="profileNavBtn" aria-label="Profile" title="Profile">
         <div class="nav-ico-wrap">
           <img class="nav-avatar-img" id="navAvatarImg" src="" alt="" style="display:none">
-          <svg class="nav-svg" id="navAvatarPh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
+          <svg class="nav-svg" id="navAvatarPh" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="nav-ico-outline" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </g>
+            <g class="nav-ico-fill" fill="currentColor" stroke="currentColor" stroke-width="1.95" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2Z"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </g>
           </svg>
         </div>
         <span class="nav-lbl">Profile</span>
       </button>
     </div>
     <button class="nav-add-btn" id="navAddBtn" type="button" aria-label="Add entry" title="Add entry">
-      <svg class="nav-add-svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="nav-add-svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
         <line x1="5" y1="12" x2="19" y2="12"></line>
       </svg>
@@ -10200,7 +10936,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.22 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.23 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -10318,11 +11054,11 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             <div class="rating-bar" id="ratingBar" role="radiogroup" aria-label="Rating">
               <div class="rating-indicator" id="ratingIndicator" aria-hidden="true"></div>
               <button type="button" class="rating-btn r-skip" data-r="0" role="radio" aria-checked="false">Skip</button>
-              <button type="button" class="rating-btn r-decent" data-r="1" role="radio" aria-checked="true">Decent</button>
+              <button type="button" class="rating-btn r-decent" data-r="1" role="radio" aria-checked="false">Decent</button>
               <button type="button" class="rating-btn r-excellent" data-r="2" role="radio" aria-checked="false">Excellent</button>
               <button type="button" class="rating-btn r-peak" data-r="3" role="radio" aria-checked="false">Peak</button>
             </div>
-            <input type="hidden" id="rSlider" value="1">
+            <input type="hidden" id="rSlider" value="-1">
           </div>
           <div class="fs-like-col">
             <button class="modal-fav-btn" id="favBtn" type="button" title="Favourite entry" aria-label="Favourite entry">
@@ -10673,6 +11409,7 @@ function initNativeBackHandler(){
     if(isOverlayVisible('confirmOverlay', 'display')){ document.getElementById('confirmOverlay').style.display = 'none'; return; }
     if(isOverlayVisible('aboutOverlay', 'display')){ if(typeof closeAbout === 'function') closeAbout(); return; }
     if(isOverlayVisible('shareOverlay', 'class')){ document.getElementById('shareOverlay').classList.remove('show'); return; }
+    if(isOverlayVisible('diarySearchOverlay', 'class') && document.getElementById('diarySearchOverlay')?.classList.contains('is-log-mode')){ if(typeof closeDiarySearch === 'function') closeDiarySearch(); return; }
     if(isOverlayVisible('collOverlay', 'either')){ if(typeof closeCollectionOverlay === 'function') closeCollectionOverlay(); return; }
     if(isOverlayVisible('personOverlay', 'either')){ if(typeof closePersonCard === 'function') closePersonCard(); return; }
     if(isOverlayVisible('deepImageLightbox', 'display')){ if(typeof closeDeepScreenshot === 'function') closeDeepScreenshot(); return; }
@@ -10682,6 +11419,7 @@ function initNativeBackHandler(){
     if(isOverlayVisible('calPlanOverlay', 'class')){ if(typeof closeCalPlanOverlay === 'function') closeCalPlanOverlay(); return; }
     if(isOverlayVisible('calPickerOverlay', 'class')){ if(typeof closeCalPickerOverlay === 'function') closeCalPickerOverlay(); return; }
     if(isOverlayVisible('calDayOverlay', 'class')){ if(typeof closeCalDayOverlay === 'function') closeCalDayOverlay(); return; }
+    if(isOverlayVisible('statsEntriesOverlay', 'class')){ if(typeof closeStatsEntriesOverlay === 'function') closeStatsEntriesOverlay(); return; }
     if(isOverlayVisible('notifOverlay', 'class')){ if(typeof closeNotifOverlay === 'function') closeNotifOverlay(); return; }
     if(isOverlayVisible('logMenuOverlay', 'class')){ if(typeof closeLogMenuOverlay === 'function') closeLogMenuOverlay(); return; }
     if(isOverlayVisible('settingsSheet', 'class')){ if(typeof closeSheet === 'function') closeSheet(); return; }
@@ -10699,7 +11437,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.22';
+const NATIVE_APP_VERSION = '2.2.23';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -11537,7 +12275,7 @@ function todayVal(){
 let DATA=[],filter='all',sortBy='new';
 window.DATA = DATA;
 let _initialRenderDone = false;
-let editId=null,mType='movie',mRating=2,mPoster='',mTitle='',mFav=false,mGenre='',mYear='',mReleaseDate='';
+let editId=null,mType='movie',mRating=-1,mPoster='',mTitle='',mFav=false,mGenre='',mYear='',mReleaseDate='';
 let mTmdbId=null,mIgdbId=null;
 let mDateOverride=''; // yyyy-mm-dd
 let searchTmr=null,dropData=[];
@@ -12676,7 +13414,7 @@ function renderLog(){
   if(typeof syncNativePosterWidget === 'function') syncNativePosterWidget();
 }
 
-function renderRow(e,i,hideSep=false){
+function renderRow(e,i,hideSep=false,customClickExpr=''){
   const icon=getTypeIcon(e.type);
   const day=toDiaryDate(e.id).getDate();
   const thumb=renderPosterHtml(e.poster, e.title, e.type, 'row-thumb', 'row-thumb-ph');
@@ -12691,7 +13429,10 @@ function renderRow(e,i,hideSep=false){
   const displayTitle=`${e.title}${seasonTag}`;
   const noteIco=(!isRewatch && e.notes && e.notes.trim())?`<span class="note-icon" aria-label="Has review"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="6.5" x2="10.5" y2="6.5"></line><line x1="2" y1="9.5" x2="14" y2="9.5"></line><line x1="2" y1="12.5" x2="8.5" y2="12.5"></line></svg></span>`:'';
   const fav=e.fav?`<button class="row-fav-inline on" onclick="toggleFav(${e.id},event)" aria-label="Toggle Favourite">${renderFavHeartSvg(true, 11)}</button>`:'';
-  return `<div class="row ${e.type}" onclick="event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})">
+  const clickHandler = customClickExpr
+    ? `event.stopPropagation();${customClickExpr}`
+    : `event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})`;
+  return `<div class="row ${e.type}" onclick="${clickHandler}">
     <div class="row-day">${day}</div>
     ${thumb}
     <div class="row-info">
@@ -12706,6 +13447,7 @@ function openEdit(id){ if(document.body.classList.contains('readonly')) return; 
 
 async function toggleFav(id,ev){
   if(ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+  if(document.body.classList.contains('readonly')) return;
   const e=DATA.find(x=>x.id===id);if(!e)return;
   e.fav=!e.fav;
   await fsSave(e);
@@ -14787,7 +15529,9 @@ function animateBoundSpringPill({
   targetWidth,
   targetHeight = null,
   btnSelector,
-  immediate = false
+  immediate = false,
+  stiffness = 240,
+  damping = 16.2
 }){
   if(!container || !indicator || targetWidth <= 0) return;
 
@@ -14882,8 +15626,6 @@ function animateBoundSpringPill({
   if(st.rafId) return;
 
   st.lastTime = performance.now();
-  const stiffness = 240;
-  const damping = 16.2;
 
   const tick = (now) => {
     let remaining = Math.min(0.05, Math.max(0.001, (now - st.lastTime) / 1000));
@@ -14955,7 +15697,9 @@ function updateNavIndicator(targetBtn = null, immediate = false){
     targetWidth: width,
     targetHeight: height,
     btnSelector: '.nav-btn',
-    immediate
+    immediate,
+    stiffness: 420,
+    damping: 33.6
   });
 }
 window.updateNavIndicator = updateNavIndicator;
@@ -15238,12 +15982,24 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
 
 
 
-// Center Prominent Add Button
+// Center Prominent Add Button -> Opens Search Tab in Log Picker Mode (pinning active Info Card media at top of Search History)
 const navAddBtn = document.getElementById('navAddBtn');
 if(navAddBtn){
   navAddBtn.addEventListener('click',()=>{
     if(document.body.classList.contains('readonly')) return;
-    openModal(null);
+    let quickLogItem = null;
+    if(
+      typeof isOverlayVisible === 'function' &&
+      isOverlayVisible('deepOverlay', 'class') &&
+      !isOverlayVisible('personOverlay', 'class') &&
+      !isOverlayVisible('collOverlay', 'class')
+    ){
+      quickLogItem = typeof buildMediaSnapshotFromDeep === 'function' ? buildMediaSnapshotFromDeep() : null;
+      if(quickLogItem && typeof pushSearchHistoryItem === 'function'){
+        pushSearchHistoryItem(quickLogItem);
+      }
+    }
+    openDiarySearch({ mode: 'log', priorityItem: quickLogItem });
   });
 }
 
@@ -15407,6 +16163,9 @@ document.getElementById('calTodayBtn')?.addEventListener('click', () => {
 document.getElementById('calDayCloseBtn')?.addEventListener('click', closeCalDayOverlay);
 document.getElementById('calDayOverlay')?.addEventListener('click', (e) => {
   if(e.target === document.getElementById('calDayOverlay')) closeCalDayOverlay();
+});
+document.getElementById('statsEntriesOverlay')?.addEventListener('click', (e) => {
+  if(e.target === document.getElementById('statsEntriesOverlay')) closeStatsEntriesOverlay();
 });
 document.getElementById('calPlanOverlay')?.addEventListener('click', (e) => {
   if(e.target === document.getElementById('calPlanOverlay')) closeCalPlanOverlay();
@@ -15695,9 +16454,31 @@ document.getElementById('fileInput').addEventListener('change',async e=>{
 });
 
 // ── API ─────────────────────────────────────────────────
-async function apiSearch(q){
+let _modalSearchAbort = null;
+async function apiSearch(q, signal){
+  const targetType = mType === 'game' ? 'game' : (mType === 'movie' ? 'movie' : 'series');
+  try {
+    const r = await fetch(`${API_BASE}/api/search/universal?query=${encodeURIComponent(q)}&type=${targetType}&limit=8`, { signal });
+    if(r.ok){
+      const d = await r.json();
+      if(Array.isArray(d.results)){
+        return d.results.map(x => ({
+          id: x.id,
+          tmdbId: targetType !== 'game' ? (x.tmdbId || x.id) : null,
+          igdbId: targetType === 'game' ? (x.igdbId || x.id) : null,
+          title: x.title || x.name || '',
+          year: x.year || '',
+          poster: x.poster || '',
+          genre: x.genre || '',
+          releaseDate: x.releaseDate || ''
+        }));
+      }
+    }
+  } catch(e){
+    if(e && e.name === 'AbortError') throw e;
+  }
   if(mType==='game'){
-    const r=await fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(q)}&page_size=8`);
+    const r=await fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(q)}&page_size=8`, { signal });
     const d=await r.json();
     return (d.results||[]).map(x=>({
       id: x.id,
@@ -15710,7 +16491,7 @@ async function apiSearch(q){
     }));
   }
   const type=mType==='movie'?'movie':'tv';
-  const r=await fetch(`${API_BASE}/api/search/${type}?query=${encodeURIComponent(q)}`);
+  const r=await fetch(`${API_BASE}/api/search/${type}?query=${encodeURIComponent(q)}`, { signal });
   const d=await r.json();
   return (d.results||[]).slice(0,8).map(x=>({
     id: x.id,
@@ -15900,9 +16681,12 @@ searchInp.addEventListener('input',()=>{
 });
 
 async function runSearch(q){
+  if(_modalSearchAbort){ try{ _modalSearchAbort.abort(); }catch(_){} }
+  _modalSearchAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const sig = _modalSearchAbort ? _modalSearchAbort.signal : undefined;
   spin.classList.add('show');closeDD();
   try{
-    dropData=await apiSearch(q);spin.classList.remove('show');
+    dropData=await apiSearch(q, sig);spin.classList.remove('show');
     dropdown.innerHTML=!dropData.length?'<div class="dr-empty">No results found</div>'
       :dropData.map((r,i)=>{
         const th=renderPosterHtml(r.poster, r.title, mType, 'dr-thumb', 'dr-ph');
@@ -15910,7 +16694,10 @@ async function runSearch(q){
       }).join('');
     dropdown.querySelectorAll('.dr-item').forEach(el=>el.addEventListener('click',()=>pickResult(dropData[+el.dataset.i])));
     dropdown.classList.add('show');
-  }catch{spin.classList.remove('show');dropdown.innerHTML='<div class="dr-empty">Search failed · check internet</div>';dropdown.classList.add('show');}
+  }catch(e){
+    if(e && e.name === 'AbortError') return;
+    spin.classList.remove('show');dropdown.innerHTML='<div class="dr-empty">Search failed · check internet</div>';dropdown.classList.add('show');
+  }
 }
 
 function pickResult(r){
@@ -15936,10 +16723,16 @@ function hidePreview(){
   overlay?.classList.remove('has-media-sel');
 }
 document.getElementById('selClear').addEventListener('click',()=>{
+  const isEditing = (editId !== null && editId !== undefined && editId !== '');
   mTitle='';mPoster='';mGenre='';mYear='';mReleaseDate='';mTmdbId=null;mIgdbId=null;mSeasons=0;mSeasonsData=[];mLastSeason=0;searchInp.value='';hidePreview();
   updateStatusDependentFields();
   updateModalWlButtonState();
-  setTimeout(()=>searchInp?.focus({ preventScroll: true }), 40);
+  if(!isEditing){
+    closeModal();
+    setTimeout(() => openDiarySearch({ mode: 'log' }), 90);
+  } else {
+    setTimeout(()=>searchInp?.focus({ preventScroll: true }), 40);
+  }
 });
 document.addEventListener('click',e=>{if(!e.target.closest('#searchBox'))closeDD();});
 
@@ -16054,7 +16847,88 @@ document.addEventListener('pointerdown', (ev) => {
   _lastModalNonInputTouchMs = performance.now();
 }, { capture: true, passive: true });
 
+let _keyboardBlurTimer = null;
+let _nativeImeOpen = false;
+let _vvBaselineHeight = (typeof window !== 'undefined' && window.visualViewport) ? window.visualViewport.height : (typeof window !== 'undefined' ? window.innerHeight : 0);
+let _vvBaselineWidth = (typeof window !== 'undefined' && window.visualViewport) ? window.visualViewport.width : (typeof window !== 'undefined' ? window.innerWidth : 0);
+let _vvShrunkForFocus = false;
+
+function isEditableTextElement(el){
+  if(!el || !el.tagName) return false;
+  const tag = el.tagName.toUpperCase();
+  if(tag === 'TEXTAREA') return !el.readOnly && !el.disabled;
+  if(tag === 'INPUT'){
+    const t = (el.type || 'text').toLowerCase();
+    return ['text', 'search', 'email', 'url', 'tel', 'password', 'number', ''].includes(t) && !el.readOnly && !el.disabled;
+  }
+  return !!el.isContentEditable;
+}
+
+function setKeyboardOpenState(isOpen){
+  const root = document.documentElement;
+  if(!root) return;
+  root.classList.toggle('keyboard-open', !!isOpen);
+}
+
+window.__onNativeImeVisibility = function(visible){
+  _nativeImeOpen = !!visible;
+  if(_nativeImeOpen){
+    _vvShrunkForFocus = true;
+    setKeyboardOpenState(true);
+  } else {
+    _vvShrunkForFocus = false;
+    setKeyboardOpenState(false);
+  }
+};
+
+(function initKeyboardNavVisibility(){
+  document.addEventListener('focusin', (e) => {
+    if(!isEditableTextElement(e.target)) return;
+    if(_keyboardBlurTimer){ clearTimeout(_keyboardBlurTimer); _keyboardBlurTimer = null; }
+    _vvShrunkForFocus = false;
+    setKeyboardOpenState(true);
+  }, true);
+
+  document.addEventListener('focusout', () => {
+    if(_keyboardBlurTimer) clearTimeout(_keyboardBlurTimer);
+    _keyboardBlurTimer = setTimeout(() => {
+      _keyboardBlurTimer = null;
+      if(_nativeImeOpen) return;
+      const vv = window.visualViewport;
+      const shrunk = vv ? ((_vvBaselineHeight - vv.height) > 110) : false;
+      if(!shrunk && !isEditableTextElement(document.activeElement)){
+        setKeyboardOpenState(false);
+      }
+    }, 90);
+  }, true);
+
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', () => {
+      const vv = window.visualViewport;
+      if(!vv) return;
+      // Reset baseline when orientation switches
+      if(Math.abs(vv.width - _vvBaselineWidth) > 80){
+        _vvBaselineWidth = vv.width;
+        _vvBaselineHeight = vv.height;
+      } else if(vv.height > _vvBaselineHeight){
+        _vvBaselineHeight = vv.height;
+      }
+      const shrunk = (_vvBaselineHeight - vv.height) > 110;
+      if(shrunk){
+        _vvShrunkForFocus = true;
+        setKeyboardOpenState(true);
+      } else if(_vvShrunkForFocus || !isEditableTextElement(document.activeElement)){
+        _vvShrunkForFocus = false;
+        if(!_nativeImeOpen) setKeyboardOpenState(false);
+      }
+    }, { passive: true });
+  }
+})();
+
 window.__onNativeImeHidden = function(){
+  _nativeImeOpen = false;
+  _vvShrunkForFocus = false;
+  setKeyboardOpenState(false);
   if(!isOverlayVisible('overlay', 'class')) return;
   if(document.visibilityState !== 'visible') return;
   const now = performance.now();
@@ -16065,6 +16939,9 @@ window.__onNativeImeHidden = function(){
 
 function dismissKeyboardUnified(containerEl = null){
   _lastProgrammaticImeHideMs = performance.now();
+  _nativeImeOpen = false;
+  _vvShrunkForFocus = false;
+  setKeyboardOpenState(false);
   if(_searchFocusTimer){
     clearTimeout(_searchFocusTimer);
     _searchFocusTimer = null;
@@ -16315,7 +17192,9 @@ const ratingIndicatorColors = [
 ];
 
 function updateSlider(val, immediate = false){
-  const num = Math.max(0, Math.min(3, Math.round(+val || 0)));
+  const num = (val === null || val === undefined || val === '' || Number(val) < 0)
+    ? -1
+    : Math.max(0, Math.min(3, Math.round(+val)));
   mRating = num;
   const rSlider = document.getElementById('rSlider');
   if(rSlider) rSlider.value = num;
@@ -16325,12 +17204,21 @@ function updateSlider(val, immediate = false){
   const buttons = document.querySelectorAll('.rating-btn');
 
   buttons.forEach(btn => {
-    const isCur = +btn.dataset.r === num;
+    const isCur = num >= 0 && +btn.dataset.r === num;
     btn.classList.toggle('on', isCur);
     btn.setAttribute('aria-checked', isCur ? 'true' : 'false');
   });
 
   if(bar && indicator){
+    if(num < 0){
+      if(indicator._springState && indicator._springState.rafId){
+        cancelAnimationFrame(indicator._springState.rafId);
+        indicator._springState.rafId = 0;
+      }
+      indicator.style.transition = immediate ? 'none' : 'opacity 0.16s ease';
+      indicator.style.opacity = '0';
+      return;
+    }
     const activeBtn = bar.querySelector(`.rating-btn[data-r="${num}"]`);
     const barWidth = bar.offsetWidth;
     const computedBtnWidth = barWidth > 7 ? (barWidth - 7) / 4 : 0;
@@ -16375,15 +17263,11 @@ function initRatingBar(){
   if(!bar || bar._initRatingDone) return;
   bar._initRatingDone = true;
 
-  bar.querySelectorAll('.rating-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const rVal = +btn.dataset.r;
-      updateSlider(rVal, false);
-    });
-  });
-
   let isDraggingRating = false;
+  let pointerStartX = 0;
+  let pointerDidDrag = false;
+  let suppressClickUntil = 0;
+
   function getRatingFromPointer(e){
     const rect = bar.getBoundingClientRect();
     if(rect.width <= 0) return null;
@@ -16392,18 +17276,30 @@ function initRatingBar(){
     return Math.max(0, Math.min(3, idx));
   }
 
+  bar.querySelectorAll('.rating-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if(Date.now() < suppressClickUntil) return;
+      const rVal = +btn.dataset.r;
+      const nextVal = (mRating === rVal) ? -1 : rVal;
+      updateSlider(nextVal, false);
+    });
+  });
+
   bar.addEventListener('pointerdown', (e) => {
     if(e.button !== 0 && e.pointerType === 'mouse') return;
     isDraggingRating = true;
-    try { bar.setPointerCapture(e.pointerId); } catch(err){}
-    const idx = getRatingFromPointer(e);
-    if(idx !== null && idx !== mRating){
-      updateSlider(idx, false);
-    }
+    pointerStartX = e.clientX;
+    pointerDidDrag = false;
   });
 
   bar.addEventListener('pointermove', (e) => {
     if(!isDraggingRating) return;
+    if(!pointerDidDrag && Math.abs(e.clientX - pointerStartX) > 6){
+      pointerDidDrag = true;
+      try { bar.setPointerCapture(e.pointerId); } catch(err){}
+    }
+    if(!pointerDidDrag) return;
     const idx = getRatingFromPointer(e);
     if(idx !== null && idx !== mRating){
       updateSlider(idx, false);
@@ -16413,7 +17309,14 @@ function initRatingBar(){
   const stopDragRating = (e) => {
     if(isDraggingRating){
       isDraggingRating = false;
-      try { bar.releasePointerCapture(e.pointerId); } catch(err){}
+      if(pointerDidDrag){
+        suppressClickUntil = Date.now() + 260;
+        const idx = getRatingFromPointer(e);
+        if(idx !== null && idx !== mRating){
+          updateSlider(idx, false);
+        }
+        try { bar.releasePointerCapture(e.pointerId); } catch(err){}
+      }
     }
   };
   bar.addEventListener('pointerup', stopDragRating);
@@ -16485,7 +17388,7 @@ function openModal(entry,prefill){
   // Prepare modal DOM state before displaying overlay
   editId=entry?entry.id:null;
   mType=entry?entry.type:(prefill?prefill.type:'movie');
-  mRating=entry?getRatingIdx(entry.rating):1;if(mRating<0)mRating=1;
+  mRating=entry?getRatingIdx(entry.rating):-1;
   mPoster=entry?(entry.poster||''):(prefill?prefill.poster||'':'');
   mTitle=entry?entry.title:(prefill?prefill.title:'');
   mGenre=entry?(entry.genre||''):(prefill?prefill.genre||'':'');
@@ -16530,6 +17433,8 @@ function openModal(entry,prefill){
   else{hidePreview();if(mTitle&&mTitle.length>=2)runSearch(mTitle);}
 
   const isEditActionView = !!(entry && !prefill);
+  const selClearEl = document.getElementById('selClear');
+  if(selClearEl) selClearEl.style.display = isEditActionView ? 'none' : '';
   const shareEl = document.getElementById('shareBtn');
   if(shareEl) shareEl.style.display = isEditActionView ? 'flex' : 'none';
   const delWrap = document.getElementById('deleteEntryWrap');
@@ -16781,7 +17686,7 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
   const isDup = isEditMode ? false : isEntryRewatch(title, mType, mLastSeason, null, entryId, mTmdbId, mIgdbId);
   const isRewatch = (statusVal === 'rewatched') || !!isDup;
   const hideRatingAndReview = isGameStarted || isRewatch;
-  const ratingKey = hideRatingAndReview ? '' : (RATINGS[mRating]||'decent');
+  const ratingKey = hideRatingAndReview ? '' : ((mRating >= 0 && RATINGS[mRating]) ? RATINGS[mRating] : '');
   const notesVal = hideRatingAndReview ? '' : document.getElementById('fNotes').value.trim();
   
   // Game Started / Completed Journey handling
@@ -17443,176 +18348,518 @@ function renderProfile(){
   document.getElementById('profileStats').innerHTML = buildDetailedStatsHtml(DATA, '');
 }
 
-function buildDetailedStatsHtml(sourceEntries, prefix = ''){
-  const entries = Array.isArray(sourceEntries) ? sourceEntries : [];
-  const counts = getUniqueMediaCounts(entries);
-  const movies = counts.movies;
-  const series = counts.series;
-  const games  = counts.games;
-  const statsTotal = counts.total;
-  const visibleEntries = entries.filter(x => shouldDisplayInLog(x, entries));
-  const statsFavs  = countUniqueMedia(visibleEntries.filter(x => x.fav), '', entries);
-  const peaks      = countUniqueMedia(entries.filter(x => !isRewatchedEntry(x) && x.rating === 'peak'), '', entries);
-  const skips      = countUniqueMedia(entries.filter(x => !isRewatchedEntry(x) && x.rating === 'skip'), '', entries);
-  const excellent  = countUniqueMedia(entries.filter(x => !isRewatchedEntry(x) && x.rating === 'excellent'), '', entries);
-  const decent     = countUniqueMedia(entries.filter(x => !isRewatchedEntry(x) && (x.rating === 'decent' || x.rating === 'mediocre')), '', entries);
+const _statsFilterByPrefix = {};
+const _statsSourceByPrefix = {};
+const _statsBucketsByPrefix = {};
+let _statsSheetState = { entries: [], mode: 'view', prefix: '' };
 
-  const genres = {};
-  const titleToIdMap = buildTitleToIdMap(entries);
-  const uniqueGenreEntries = [];
-  const seenGenreKeys = new Set();
-  for(const e of entries){
-    if(!e) continue;
-    const uKey = getUniqueMediaKey(e, titleToIdMap);
-    if(uKey && seenGenreKeys.has(uKey)) continue;
-    if(uKey) seenGenreKeys.add(uKey);
-    uniqueGenreEntries.push(e);
+function getStatsFilter(prefix = ''){
+  const p = prefix || '';
+  return _statsFilterByPrefix[p] || 'all';
+}
+
+function getStatsContainerEl(prefix = ''){
+  const p = prefix || '';
+  if(p === 'pub'){
+    const pubTab = document.getElementById('pubTabStats');
+    return pubTab ? (pubTab.querySelector('.profile-stats') || pubTab) : null;
   }
-  uniqueGenreEntries.forEach(e => { if(e.genre) e.genre.split(',').forEach(g => { const t = g.trim(); if(t) genres[t] = (genres[t] || 0) + 1; }); });
-  const topGenres = Object.entries(genres).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return document.getElementById('profileStats');
+}
 
-  function donutSlice(cx, cy, r, innerR, startAngle, endAngle, color){
-    if(endAngle - startAngle >= Math.PI * 2) endAngle = startAngle + Math.PI * 2 - 0.001;
-    const x1 = cx + r * Math.cos(startAngle), y1 = cy + r * Math.sin(startAngle);
-    const x2 = cx + r * Math.cos(endAngle),   y2 = cy + r * Math.sin(endAngle);
-    const x3 = cx + innerR * Math.cos(endAngle), y3 = cy + innerR * Math.sin(endAngle);
-    const x4 = cx + innerR * Math.cos(startAngle), y4 = cy + innerR * Math.sin(startAngle);
-    const large = endAngle - startAngle > Math.PI ? 1 : 0;
-    return `<path d="M${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} L${x3},${y3} A${innerR},${innerR} 0 ${large},0 ${x4},${y4} Z" fill="${color}"/>`;
+function setStatsFilter(filter, prefix = ''){
+  const p = prefix || '';
+  const valid = ['all', 'movie', 'series', 'game'].includes(filter) ? filter : 'all';
+  _statsFilterByPrefix[p] = valid;
+  const st = getActivityGraphState(p);
+  st.selectedMonthKey = null;
+  if(p === '') profileSelectedMonthKey = null;
+  const host = getStatsContainerEl(p);
+  const entries = _statsSourceByPrefix[p] || (p === 'pub' ? [] : DATA);
+  if(host){
+    host.innerHTML = buildDetailedStatsHtml(entries, p);
   }
+}
 
-  let donutSVG = '';
-  const typeData = [{v: movies, c: 'var(--red)'}, {v: series, c: 'var(--teal)'}, {v: games, c: 'var(--green)'}];
-  const totalTypes = movies + series + games;
-  if(!totalTypes){
-    donutSVG = '<circle cx="50" cy="50" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="16"></circle>';
+function openStatsFavs(prefix = ''){
+  const p = prefix || '';
+  if(p === 'pub'){
+    if(typeof switchPublicTab === 'function') switchPublicTab('favs');
+    return;
+  }
+  if(typeof openFavsFromProfile === 'function') openFavsFromProfile();
+}
+
+function openStatsBucket(bucketKey, prefix = ''){
+  const p = prefix || '';
+  const bucket = _statsBucketsByPrefix[p]?.[bucketKey];
+  if(!bucket || !Array.isArray(bucket.entries) || !bucket.entries.length) return;
+  openStatsEntriesOverlay({
+    title: bucket.title || 'Entries',
+    subtitle: bucket.subtitle || '',
+    entries: bucket.entries,
+    mode: bucket.mode || 'view',
+    layout: bucket.layout || 'rows',
+    prefix: p
+  });
+}
+
+function openStatsBucketItem(bucketKey, idx, prefix = ''){
+  const p = prefix || '';
+  const bucket = _statsBucketsByPrefix[p]?.[bucketKey];
+  const entry = bucket?.entries?.[idx];
+  if(!entry) return;
+  if(typeof openDeepCard === 'function') openDeepCard(entry);
+}
+
+function openStatsEntriesOverlay(opts){
+  const overlay = document.getElementById('statsEntriesOverlay');
+  const titleEl = document.getElementById('statsSheetTitle');
+  const subEl = document.getElementById('statsSheetSub');
+  const bodyEl = document.getElementById('statsSheetBody');
+  if(!overlay || !titleEl || !subEl || !bodyEl) return;
+
+  const list = Array.isArray(opts?.entries) ? opts.entries : [];
+  const mode = opts?.mode === 'rate' ? 'rate' : 'view';
+  const layout = opts?.layout === 'labels' ? 'labels' : 'rows';
+  const prefix = opts?.prefix || '';
+  _statsSheetState = { entries: list, mode, prefix };
+
+  titleEl.textContent = opts?.title || 'Entries';
+  const countLine = `${list.length} ${list.length === 1 ? 'entry' : 'entries'}`;
+  subEl.textContent = opts?.subtitle ? `${opts.subtitle} · ${countLine}` : countLine;
+  bodyEl.classList.toggle('is-labels', layout === 'labels');
+
+  if(!list.length){
+    bodyEl.innerHTML = '<div class="stats-empty-note" style="padding:18px 8px;text-align:center">No entries found</div>';
+  } else if(layout === 'labels'){
+    bodyEl.innerHTML = list.map((e, idx) => {
+      const mType = normalizeMediaType(e.type);
+      const dotColor = mType === 'movie' ? 'var(--red)' : mType === 'series' ? 'var(--teal)' : 'var(--green)';
+      const seasonTag = (mType === 'series' && Number(e.lastSeason) > 0) ? ` S${Number(e.lastSeason)}` : '';
+      const displayTitle = escapeHtmlStr(`${e.title || 'Untitled'}${seasonTag}`);
+      const rKey = getEntryRatingKey(e);
+      const rLbl = rKey && RATING_LABELS ? (RATING_LABELS[rKey] || '') : '';
+      let rightTxt = rLbl;
+      let rightCls = rKey ? (RATING_CLASS[rKey] || '') : '';
+      if(!rightTxt && isRewatchedEntry(e)){
+        rightTxt = getRepeatLabel(mType);
+      } else if(!rightTxt && mType === 'game' && (e.status === 'started' || e.status === 'playing')){
+        rightTxt = 'Started';
+      } else if(!rightTxt){
+        const dt = toDiaryDate(e.id);
+        rightTxt = (!isNaN(dt.getTime())) ? dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+      }
+      return `<button type="button" class="stats-label-row" onclick="handleStatsEntryTap(${idx})">`
+        + `<span class="stats-label-left"><i class="stats-type-dot" style="background:${dotColor}"></i><span class="stats-label-title">${displayTitle}</span>${e.year ? `<span class="stats-label-year">${escapeHtmlStr(String(e.year))}</span>` : ''}</span>`
+        + (rightTxt ? `<span class="stats-label-right ${rightCls}">${escapeHtmlStr(rightTxt)}</span>` : '')
+        + (idx < list.length - 1 ? '<span class="stats-label-sep"></span>' : '')
+        + `</button>`;
+    }).join('');
   } else {
-    let angle = -Math.PI / 2;
-    typeData.forEach(({v, c}) => {
-      const sweep = (v / totalTypes) * Math.PI * 2;
-      if(sweep > 0) donutSVG += donutSlice(50, 50, 40, 24, angle, angle + sweep, c);
-      angle += sweep;
-    });
+    bodyEl.innerHTML = list.map((e, idx) => renderRow(e, idx, idx === list.length - 1, `handleStatsEntryTap(${idx})`)).join('');
   }
 
-  const ratingData = [
-    {l: 'Peak', v: peaks, c: 'var(--purple)'},
-    {l: 'Excellent', v: excellent, c: 'var(--green)'},
-    {l: 'Decent', v: decent, c: 'var(--teal)'},
-    {l: 'Skip', v: skips, c: 'var(--red)'},
-  ];
-  const maxRating = Math.max(...ratingData.map(r => r.v), 1);
+  overlay.classList.add('show');
+}
 
-  let html = '<div class="pstat-row">'
-    + '<div class="pstat-big"><div class="pstat-val">' + movies + '</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--red)"></i>Films</div></div>'
-    + '<div class="pstat-big"><div class="pstat-val">' + series + '</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--teal)"></i>Series</div></div>'
-    + '<div class="pstat-big"><div class="pstat-val">' + games + '</div><div class="pstat-lbl"><i class="pstat-dot" style="background:var(--green)"></i>Games</div></div>'
-    + '<div class="pstat-big"><div class="pstat-val">' + statsFavs + '</div><div class="pstat-lbl">Favs</div></div>'
-    + '</div>';
+function closeStatsEntriesOverlay(){
+  document.getElementById('statsEntriesOverlay')?.classList.remove('show');
+}
 
-  let ratingBars = '';
-  ratingData.forEach(function(r){
-    ratingBars += '<div style="display:flex;align-items:center;gap:6px">'
-      + '<div style="font-size:12px;color:var(--text3);width:58px;text-align:right;flex-shrink:0">' + r.l + '</div>'
-      + '<div style="flex:1;background:rgba(255,255,255,0.06);border-radius:4px;height:10px;overflow:hidden">'
-      + '<div style="height:100%;border-radius:4px;background:' + r.c + ';width:' + Math.round((r.v / maxRating) * 100) + '%;opacity:0.9;"></div></div>'
-      + '<div style="font-size:12.5px;font-family:var(--font-mono);color:var(--text2);width:20px;text-align:right;flex-shrink:0;font-weight:600">' + r.v + '</div>'
-      + '</div>';
+function handleStatsEntryTap(idx){
+  const entry = _statsSheetState.entries?.[idx];
+  const mode = _statsSheetState.mode;
+  const prefix = _statsSheetState.prefix;
+  closeStatsEntriesOverlay();
+  if(!entry) return;
+  if(mode === 'rate' && prefix !== 'pub' && !document.body.classList.contains('readonly')){
+    if(typeof openModal === 'function'){
+      setTimeout(() => openModal(entry, null), 60);
+      return;
+    }
+  }
+  if(typeof openDeepCard === 'function') openDeepCard(entry);
+}
+
+function computeFilteredStatsData(sourceEntries, filter){
+  const rawAll = Array.isArray(sourceEntries) ? sourceEntries : [];
+  const totalDiaryCount = getUniqueMediaCounts(rawAll).total;
+  const titleToIdMap = buildTitleToIdMap(rawAll);
+  const filteredRaw = rawAll.filter(e => !!e && (filter === 'all' || normalizeMediaType(e.type) === filter));
+  const filteredVisible = filteredRaw.filter(e => shouldDisplayInLog(e, rawAll));
+
+  const groupsMap = new Map();
+  filteredRaw.forEach(e => {
+    const uKey = getUniqueMediaKey(e, titleToIdMap) || ('id_' + e.id);
+    if(!groupsMap.has(uKey)) groupsMap.set(uKey, []);
+    groupsMap.get(uKey).push(e);
   });
 
-  html += '<div class="pstat-row2">'
-    + '<div class="pstat-card"><div class="pstat-card-title">Breakdown</div>'
-    + '<div style="display:flex;align-items:center;gap:10px">'
-    + '<svg width="78" height="78" viewBox="0 0 100 100" style="flex-shrink:0">' + donutSVG
-    + '<text x="50" y="55" text-anchor="middle" font-size="17" font-weight="800" fill="var(--text)">' + statsTotal + '</text></svg>'
-    + '<div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;flex:1;min-width:0">'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--red)"></i>Films</span> <b style="color:var(--text);font-family:var(--font-mono)">' + movies + '</b></div>'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--teal)"></i>Series</span> <b style="color:var(--text);font-family:var(--font-mono)">' + series + '</b></div>'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;color:var(--text3)"><span style="display:inline-flex;align-items:center;gap:4px"><i class="pstat-dot" style="background:var(--green)"></i>Games</span> <b style="color:var(--text);font-family:var(--font-mono)">' + games + '</b></div>'
-    + '</div></div></div>'
-    + '<div class="pstat-card"><div class="pstat-card-title">Ratings</div>'
-    + '<div style="display:flex;flex-direction:column;gap:7px">' + ratingBars + '</div></div>'
-    + '</div>';
+  let movies = 0, series = 0, games = 0;
+  const favItems = [];
+  const peakItems = [];
+  const ratedBuckets = { peak: [], excellent: [], decent: [], skip: [] };
+  const unratedItems = [];
+  const genreMap = new Map();
 
-  const st = getActivityGraphState(prefix, entries);
-  html += renderActivityGraphHtml(st.range, prefix, entries);
+  groupsMap.forEach(items => {
+    const sorted = [...items].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+    const rep = sorted.find(x => shouldDisplayInLog(x, rawAll)) || sorted[0];
+    if(!rep) return;
 
-  if(topGenres.length){
-    let genreRows = '';
-    topGenres.forEach(function(g, i){
-      genreRows += '<div style="display:flex;align-items:center;gap:8px">'
-        + '<div style="font-size:12px;color:var(--text2);width:14px;text-align:center;flex-shrink:0">' + (i + 1) + '</div>'
-        + '<div style="flex:1;background:var(--bg4);border-radius:3px;height:6px;overflow:hidden">'
-        + '<div style="height:100%;border-radius:3px;background:#fff;opacity:' + (0.9 - i * 0.15) + ';width:' + Math.round((g[1] / topGenres[0][1]) * 100) + '%;"></div></div>'
-        + '<div style="font-size:13px;color:#fff;min-width:80px">' + g[0] + '</div>'
-        + '<div style="font-size:12px;color:var(--text2)">' + g[1] + '</div>'
-        + '</div>';
-    });
-    html += '<div class="pstat-card" style="margin:0"><div class="pstat-card-title">Top genres</div>'
-      + '<div style="display:flex;flex-direction:column;gap:8px">' + genreRows + '</div></div>';
-  }
+    const mt = normalizeMediaType(rep.type);
+    if(mt === 'movie') movies++;
+    else if(mt === 'series') series++;
+    else if(mt === 'game') games++;
 
-  const dayMap = {};
-  visibleEntries.forEach(function(e){
+    if(sorted.some(x => !!x.fav)) favItems.push(rep);
+
+    const ratedEntry = sorted.find(x => !isRewatchedEntry(x) && !!getEntryRatingKey(x));
+    if(ratedEntry){
+      const rk = getEntryRatingKey(ratedEntry);
+      if(ratedBuckets[rk]) ratedBuckets[rk].push(ratedEntry);
+      if(rk === 'peak') peakItems.push(ratedEntry);
+    } else {
+      const unratedEntry = sorted.find(x => {
+        if(isRewatchedEntry(x)) return false;
+        const xType = normalizeMediaType(x.type);
+        if(xType === 'game' && (x.status === 'started' || x.status === 'playing')) return false;
+        return !getEntryRatingKey(x);
+      });
+      if(unratedEntry) unratedItems.push(unratedEntry);
+    }
+
+    if(rep.genre){
+      const seenItemGenres = new Set();
+      rep.genre.split(',').forEach(part => {
+        const g = part.trim();
+        if(!g || seenItemGenres.has(g)) return;
+        seenItemGenres.add(g);
+        if(!genreMap.has(g)) genreMap.set(g, []);
+        genreMap.get(g).push(rep);
+      });
+    }
+  });
+
+  peakItems.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+  Object.keys(ratedBuckets).forEach(k => ratedBuckets[k].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0)));
+  unratedItems.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+
+  const uniqueTotal = movies + series + games;
+  const topGenres = Array.from(genreMap.entries())
+    .map(([name, items]) => ({
+      name,
+      count: items.length,
+      entries: [...items].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0))
+    }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, 5);
+
+  const now = getDiaryNow();
+  const curY = now.getFullYear();
+  const curM = now.getMonth();
+  const thisMonthCount = filteredVisible.filter(e => {
     const d = toDiaryDate(e.id);
-    if(isNaN(d.getTime())) return;
-    const key = d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
-    dayMap[key] = (dayMap[key] || 0) + 1;
-  });
-  const bestDay = Object.entries(dayMap).sort((a, b) => b[1] - a[1])[0];
+    return !isNaN(d.getTime()) && d.getFullYear() === curY && d.getMonth() === curM;
+  }).length;
+  const rewatchCount = filteredVisible.filter(e => isRewatchedEntry(e)).length;
 
-  const weekMap = {};
-  visibleEntries.forEach(function(e){
+  const weekMap = new Map();
+  const monthMap = new Map();
+  filteredVisible.forEach(e => {
     const d = toDiaryDate(e.id);
     if(isNaN(d.getTime())) return;
     const day = d.getDay();
-    const mon = new Date(d); mon.setDate(d.getDate() - ((day + 6) % 7));
-    const key = mon.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
-    weekMap[key] = (weekMap[key] || 0) + 1;
-  });
-  const bestWeek = Object.entries(weekMap).sort((a, b) => b[1] - a[1])[0];
+    const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((day + 6) % 7));
+    const wKey = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+    if(!weekMap.has(wKey)){
+      const sameYear = mon.getFullYear() === curY;
+      const wShort = mon.toLocaleDateString('en-GB', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+      weekMap.set(wKey, { key: wKey, label: `Week of ${wShort}`, entries: [] });
+    }
+    weekMap.get(wKey).entries.push(e);
 
-  const monthMap = {};
-  visibleEntries.forEach(function(e){
-    const d = toDiaryDate(e.id);
-    if(isNaN(d.getTime())) return;
-    const key = d.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
-    monthMap[key] = (monthMap[key] || 0) + 1;
+    const mKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    if(!monthMap.has(mKey)){
+      const mLbl = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      monthMap.set(mKey, { key: mKey, label: mLbl, entries: [] });
+    }
+    monthMap.get(mKey).entries.push(e);
   });
-  const bestMonth = Object.entries(monthMap).sort((a, b) => b[1] - a[1])[0];
 
-  const yearMap = {};
-  visibleEntries.forEach(function(e){
-    const d = toDiaryDate(e.id);
-    if(isNaN(d.getTime())) return;
-    const y = d.getFullYear();
-    yearMap[y] = (yearMap[y] || 0) + 1;
-  });
-  const bestYear = Object.entries(yearMap).sort((a, b) => b[1] - a[1])[0];
+  const bestWeek = Array.from(weekMap.values())
+    .sort((a, b) => b.entries.length - a.entries.length || b.key.localeCompare(a.key))[0] || null;
+  const bestMonth = Array.from(monthMap.values())
+    .sort((a, b) => b.entries.length - a.entries.length || b.key.localeCompare(a.key))[0] || null;
 
-  if(bestDay){
-    const bestItems = [
-      {l: 'Best day',   v: bestDay[1],   t: bestDay[0]},
-      {l: 'Best week',  v: bestWeek[1],  t: 'w/c ' + bestWeek[0]},
-      {l: 'Best month', v: bestMonth[1], t: bestMonth[0]},
-      {l: 'Best year',  v: bestYear[1],  t: bestYear[0]},
-    ];
-    let bestRows = '';
-    bestItems.forEach(function(item, idx){
-      const borderStyle = idx === bestItems.length - 1 ? 'border-bottom:none' : 'border-bottom:1px solid var(--border)';
-      bestRows += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;' + borderStyle + '">'
-        + '<div>'
-        + '<div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px">' + item.l + '</div>'
-        + '<div style="font-size:14px;color:var(--text2)">' + item.t + '</div>'
-        + '</div>'
-        + '<div style="font-size:24px;font-weight:800;color:#fff">' + item.v + '</div>'
-        + '</div>';
-    });
-    html += '<div class="pstat-card" style="margin:0"><div class="pstat-card-title">Best of</div>'
-      + '<div style="display:flex;flex-direction:column">' + bestRows + '</div></div>';
+  return {
+    rawAll,
+    filteredRaw,
+    filteredVisible,
+    totalDiaryCount,
+    uniqueTotal,
+    movies,
+    series,
+    games,
+    favCount: favItems.length,
+    thisMonthCount,
+    rewatchCount,
+    peakItems,
+    ratedBuckets,
+    unratedItems,
+    topGenres,
+    bestWeek,
+    bestMonth
+  };
+}
+
+function buildDetailedStatsHtml(sourceEntries, prefix = ''){
+  const p = prefix || '';
+  const safeP = p.replace(/'/g, "\\'");
+  const entries = Array.isArray(sourceEntries) ? sourceEntries : [];
+  _statsSourceByPrefix[p] = entries;
+
+  const filter = getStatsFilter(p);
+  const data = computeFilteredStatsData(entries, filter);
+  const buckets = {};
+  _statsBucketsByPrefix[p] = buckets;
+
+  const filterOptions = [
+    { key: 'all', label: 'All', dot: '' },
+    { key: 'movie', label: 'Films', dot: 'var(--red)' },
+    { key: 'series', label: 'Series', dot: 'var(--teal)' },
+    { key: 'game', label: 'Games', dot: 'var(--green)' }
+  ];
+  const filterTitleMap = { all: 'All entries', movie: 'Films', series: 'Series', game: 'Games' };
+
+  const filterHtml = '<div class="stats-filter-bar" role="tablist" aria-label="Filter stats by media type">'
+    + filterOptions.map(opt => {
+      const dotHtml = opt.dot ? `<i class="stats-type-dot" style="background:${opt.dot}"></i>` : '';
+      return `<button type="button" class="stats-filter-btn ${filter === opt.key ? 'on' : ''}" data-sf="${opt.key}" onclick="setStatsFilter('${opt.key}','${safeP}')">${dotHtml}<span>${opt.label}</span></button>`;
+    }).join('')
+    + '</div>';
+
+  // 2. Summary
+  const unitNoun = filter === 'movie'
+    ? (data.uniqueTotal === 1 ? 'film logged' : 'films logged')
+    : filter === 'series'
+      ? (data.uniqueTotal === 1 ? 'series logged' : 'series logged')
+      : filter === 'game'
+        ? (data.uniqueTotal === 1 ? 'game logged' : 'games logged')
+        : (data.uniqueTotal === 1 ? 'entry logged' : 'entries logged');
+
+  const splitSegments = [];
+  if(data.uniqueTotal > 0){
+    if(filter === 'all'){
+      if(data.movies > 0) splitSegments.push(`<div class="stats-split-seg" style="flex:${data.movies} 0 0;background:var(--red)"></div>`);
+      if(data.series > 0) splitSegments.push(`<div class="stats-split-seg" style="flex:${data.series} 0 0;background:var(--teal)"></div>`);
+      if(data.games > 0) splitSegments.push(`<div class="stats-split-seg" style="flex:${data.games} 0 0;background:var(--green)"></div>`);
+    } else {
+      const singleColor = filter === 'movie' ? 'var(--red)' : filter === 'series' ? 'var(--teal)' : 'var(--green)';
+      splitSegments.push(`<div class="stats-split-seg" style="flex:1 0 0;background:${singleColor}"></div>`);
+    }
   }
 
-  return html;
+  let legendItemsHtml = '';
+  if(filter === 'all'){
+    legendItemsHtml = ''
+      + `<button type="button" class="stats-split-item" onclick="setStatsFilter('movie','${safeP}')"><i class="stats-type-dot" style="background:var(--red)"></i><strong>${data.movies}</strong> ${data.movies === 1 ? 'film' : 'films'}</button>`
+      + `<button type="button" class="stats-split-item" onclick="setStatsFilter('series','${safeP}')"><i class="stats-type-dot" style="background:var(--teal)"></i><strong>${data.series}</strong> series</button>`
+      + `<button type="button" class="stats-split-item" onclick="setStatsFilter('game','${safeP}')"><i class="stats-type-dot" style="background:var(--green)"></i><strong>${data.games}</strong> ${data.games === 1 ? 'game' : 'games'}</button>`;
+  } else {
+    const singleColor = filter === 'movie' ? 'var(--red)' : filter === 'series' ? 'var(--teal)' : 'var(--green)';
+    const singleWord = filter === 'movie' ? (data.uniqueTotal === 1 ? 'film' : 'films') : filter === 'series' ? 'series' : (data.uniqueTotal === 1 ? 'game' : 'games');
+    const sharePct = data.totalDiaryCount > 0 ? Math.round((data.uniqueTotal / data.totalDiaryCount) * 100) : 0;
+    legendItemsHtml = `<span class="stats-split-item" style="cursor:default"><i class="stats-type-dot" style="background:${singleColor}"></i><strong>${data.uniqueTotal}</strong> ${singleWord}</span>`
+      + (data.totalDiaryCount > 0 ? `<span class="stats-summary-extra">${sharePct}% of diary</span>` : '');
+  }
+
+  const rewatchNoteHtml = data.rewatchCount > 0
+    ? `<span class="stats-summary-extra">${data.rewatchCount} ${filter === 'game' ? (data.rewatchCount === 1 ? 'replay' : 'replays') : (data.rewatchCount === 1 ? 'rewatch' : 'rewatches')}</span>`
+    : '';
+
+  const summaryHtml = '<div class="stats-summary-block">'
+    + '<div class="stats-hero-row">'
+    +   '<div class="stats-hero-left">'
+    +     `<div class="stats-hero-num-row"><span class="stats-hero-num">${data.uniqueTotal}</span><span class="stats-hero-unit">${unitNoun}</span></div>`
+    +   '</div>'
+    +   `<div class="stats-hero-month">${data.thisMonthCount} this month</div>`
+    + '</div>'
+    + `<div class="stats-split-track">${splitSegments.join('')}</div>`
+    + `<div class="stats-split-legend"><div class="stats-split-items">${legendItemsHtml}</div>${rewatchNoteHtml}</div>`
+    + '</div>';
+
+  if(data.uniqueTotal === 0 && data.filteredVisible.length === 0){
+    const emptyName = filter === 'all' ? 'entries' : filter === 'movie' ? 'films' : filter === 'series' ? 'series' : 'games';
+    return filterHtml + summaryHtml + '<div class="stats-divider"></div>'
+      + `<div class="stats-empty-note" style="text-align:center;padding:12px 0">No ${emptyName} logged yet</div>`;
+  }
+
+  // 3. Peak shelf
+  buckets.peak = {
+    title: 'Peak ratings',
+    subtitle: filterTitleMap[filter],
+    entries: data.peakItems,
+    mode: 'view'
+  };
+  let peakShelfHtml = '<div class="stats-divider"></div><div>'
+    + `<div class="stats-sec-hdr"><span class="stats-sec-title">Peak shelf</span><span class="stats-sec-meta">${data.peakItems.length}</span></div>`;
+  if(data.peakItems.length){
+    peakShelfHtml += '<div class="stats-peak-shelf">'
+      + data.peakItems.map((item, idx) => {
+        const mt = normalizeMediaType(item.type);
+        const safeTitle = escapeHtmlStr(item.title || 'Untitled');
+        const mediaInner = item.poster
+          ? `<img src="${escapeHtmlStr(item.poster)}" loading="lazy" alt="${safeTitle}">`
+          : `<div class="stats-peak-ph">${safeTitle}</div>`;
+        return `<button type="button" class="stats-peak-card" onclick="openStatsBucketItem('peak', ${idx}, '${safeP}')" title="${safeTitle}">`
+          + `<div class="stats-peak-poster">${mediaInner}<span class="stats-peak-bar ${mt}"></span></div>`
+          + `<span class="stats-peak-name">${safeTitle}</span>`
+          + '</button>';
+      }).join('')
+      + '</div>';
+  } else {
+    peakShelfHtml += '<div class="stats-empty-note">No Peak ratings yet</div>';
+  }
+  peakShelfHtml += '</div>';
+
+  // 4. Ratings
+  const ratingMeta = [
+    { key: 'peak', label: 'Peak', color: 'var(--purple)' },
+    { key: 'excellent', label: 'Excellent', color: 'var(--green)' },
+    { key: 'decent', label: 'Decent', color: 'var(--teal)' },
+    { key: 'skip', label: 'Skip', color: 'var(--red)' }
+  ];
+  const totalRated = ratingMeta.reduce((sum, r) => sum + data.ratedBuckets[r.key].length, 0);
+
+  const ratingRowsHtml = ratingMeta.map(r => {
+    const matched = data.ratedBuckets[r.key];
+    const cnt = matched.length;
+    const pctExact = totalRated > 0 ? (cnt / totalRated) * 100 : 0;
+    const pctLabel = totalRated > 0 ? Math.round(pctExact) : 0;
+    const bKey = 'rating_' + r.key;
+    buckets[bKey] = {
+      title: `${r.label} ratings`,
+      subtitle: filterTitleMap[filter],
+      entries: matched,
+      mode: 'view'
+    };
+    const fillStyle = `width:${pctExact.toFixed(1)}%;background:${r.color};${cnt > 0 ? 'min-width:4px;' : ''}`;
+    const clickAttr = cnt > 0 ? `onclick="openStatsBucket('${bKey}','${safeP}')"` : 'disabled';
+    return `<button type="button" class="stats-rating-row ${cnt === 0 ? 'is-zero' : ''}" ${clickAttr}>`
+      + `<span class="stats-rating-lbl">${r.label}</span>`
+      + `<span class="stats-rating-track"><span class="stats-rating-fill" style="display:block;${fillStyle}"></span></span>`
+      + `<span class="stats-rating-nums"><strong>${cnt}</strong><span>${pctLabel}%</span></span>`
+      + '</button>';
+  }).join('');
+
+  let unratedCtaHtml = '';
+  if(data.unratedItems.length > 0){
+    buckets.unrated = {
+      title: 'Unrated entries',
+      subtitle: filterTitleMap[filter],
+      entries: data.unratedItems,
+      mode: p === 'pub' ? 'view' : 'rate'
+    };
+    const unratedText = p === 'pub'
+      ? `${data.unratedItems.length} unrated`
+      : `${data.unratedItems.length} unrated, rate now`;
+    unratedCtaHtml = `<button type="button" class="stats-unrated-btn ${p === 'pub' ? 'is-readonly' : ''}" onclick="openStatsBucket('unrated','${safeP}')">`
+      + `<span>${unratedText}</span><span>›</span></button>`;
+  }
+
+  const ratingsHtml = '<div class="stats-ratings-panel">'
+    + `<div class="stats-sec-hdr"><span class="stats-sec-title">Ratings</span><span class="stats-sec-meta">${totalRated} rated</span></div>`
+    + `<div class="stats-ratings-list">${ratingRowsHtml}</div>`
+    + unratedCtaHtml
+    + '</div>';
+
+  // 5. Activity (stacked bars by type colors + 6M / 12M / All)
+  const st = getActivityGraphState(p, data.filteredRaw, entries);
+  const activityHtml = renderActivityGraphHtml(st.range, p, data.filteredRaw, entries);
+
+  // 6. Genres (fixed columns, no numbering)
+  let genresHtml = '';
+  if(data.topGenres.length){
+    const maxGenre = Math.max(data.topGenres[0].count, 1);
+    const barColor = filter === 'movie'
+      ? 'var(--red)'
+      : filter === 'series'
+        ? 'var(--teal)'
+        : filter === 'game'
+          ? 'var(--green)'
+          : 'rgba(255,255,255,0.86)';
+    const genreRowsHtml = data.topGenres.map((g, idx) => {
+      const bKey = 'genre_' + idx;
+      buckets[bKey] = {
+        title: g.name,
+        subtitle: filterTitleMap[filter],
+        entries: g.entries,
+        mode: 'view'
+      };
+      const wPct = Math.round((g.count / maxGenre) * 100);
+      const op = (1 - idx * 0.12).toFixed(2);
+      return `<button type="button" class="stats-genre-row" onclick="openStatsBucket('${bKey}','${safeP}')">`
+        + `<span class="stats-genre-name">${escapeHtmlStr(g.name)}</span>`
+        + `<span class="stats-genre-track"><span class="stats-genre-fill" style="display:block;width:${wPct}%;background:${barColor};opacity:${op}"></span></span>`
+        + `<span class="stats-genre-count">${g.count}</span>`
+        + '</button>';
+    }).join('');
+    genresHtml = '<div class="stats-divider"></div><div>'
+      + '<div class="stats-sec-hdr"><span class="stats-sec-title">Top genres</span></div>'
+      + `<div class="stats-genres-list">${genreRowsHtml}</div>`
+      + '</div>';
+  }
+
+  // 7. Records (Best week and Best month in one small row)
+  let recordsHtml = '';
+  if(data.bestWeek || data.bestMonth){
+    let weekCellHtml = '';
+    if(data.bestWeek){
+      buckets.record_week = {
+        title: 'Best week',
+        subtitle: data.bestWeek.label,
+        entries: [...data.bestWeek.entries].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0)),
+        mode: 'view'
+      };
+      const wCnt = data.bestWeek.entries.length;
+      weekCellHtml = `<button type="button" class="stats-record-cell" onclick="openStatsBucket('record_week','${safeP}')">`
+        + '<span class="stats-record-lbl">Best week</span>'
+        + `<span class="stats-record-main"><span class="stats-record-num">${wCnt}</span><span class="stats-record-unit">${wCnt === 1 ? 'entry' : 'entries'}</span></span>`
+        + `<span class="stats-record-sub">${escapeHtmlStr(data.bestWeek.label)}</span>`
+        + '</button>';
+    } else {
+      weekCellHtml = '<div class="stats-record-cell" style="cursor:default"><span class="stats-record-lbl">Best week</span><span class="stats-record-sub">No entries</span></div>';
+    }
+
+    let monthCellHtml = '';
+    if(data.bestMonth){
+      buckets.record_month = {
+        title: 'Best month',
+        subtitle: data.bestMonth.label,
+        entries: [...data.bestMonth.entries].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0)),
+        mode: 'view',
+        layout: 'labels'
+      };
+      const mCnt = data.bestMonth.entries.length;
+      monthCellHtml = `<button type="button" class="stats-record-cell" onclick="openStatsBucket('record_month','${safeP}')">`
+        + '<span class="stats-record-lbl">Best month</span>'
+        + `<span class="stats-record-main"><span class="stats-record-num">${mCnt}</span><span class="stats-record-unit">${mCnt === 1 ? 'entry' : 'entries'}</span></span>`
+        + `<span class="stats-record-sub">${escapeHtmlStr(data.bestMonth.label)}</span>`
+        + '</button>';
+    } else {
+      monthCellHtml = '<div class="stats-record-cell" style="cursor:default"><span class="stats-record-lbl">Best month</span><span class="stats-record-sub">No entries</span></div>';
+    }
+
+    recordsHtml = '<div class="stats-records-strip">'
+      + weekCellHtml
+      + '<div class="stats-record-sep"></div>'
+      + monthCellHtml
+      + '</div>';
+  }
+
+  return filterHtml + summaryHtml + peakShelfHtml + ratingsHtml + activityHtml + genresHtml + recordsHtml;
 }
 
 function animateStatCountUp(el, targetVal, duration = 420){
@@ -19222,23 +20469,27 @@ let profileActivityRange = '6m'; // '6m' | '12m' | 'all'
 let profileSelectedMonthKey = null;
 const _activityStateByPrefix = {};
 
-function getActivityGraphState(prefix = '', sourceEntries = null){
+function getActivityGraphState(prefix = '', sourceEntries = null, allEntriesRef = null){
   const p = prefix || '';
   if(!_activityStateByPrefix[p]){
     _activityStateByPrefix[p] = {
       range: p === '' ? profileActivityRange : '6m',
       selectedMonthKey: p === '' ? profileSelectedMonthKey : null,
-      entries: Array.isArray(sourceEntries) ? sourceEntries : DATA
+      entries: Array.isArray(sourceEntries) ? sourceEntries : DATA,
+      allEntries: Array.isArray(allEntriesRef) ? allEntriesRef : (Array.isArray(sourceEntries) ? sourceEntries : DATA)
     };
-  } else if(Array.isArray(sourceEntries)){
-    _activityStateByPrefix[p].entries = sourceEntries;
+  } else {
+    if(Array.isArray(sourceEntries)) _activityStateByPrefix[p].entries = sourceEntries;
+    if(Array.isArray(allEntriesRef)) _activityStateByPrefix[p].allEntries = allEntriesRef;
+    else if(Array.isArray(sourceEntries) && !_activityStateByPrefix[p].allEntries) _activityStateByPrefix[p].allEntries = sourceEntries;
   }
   return _activityStateByPrefix[p];
 }
 
-function getActivityMonthData(rangeKey, sourceEntries = DATA){
+function getActivityMonthData(rangeKey, sourceEntries = DATA, allEntriesRef = null){
   const rawList = Array.isArray(sourceEntries) ? sourceEntries : DATA;
-  const list = rawList.filter(e => shouldDisplayInLog(e, rawList));
+  const refAll = Array.isArray(allEntriesRef) ? allEntriesRef : rawList;
+  const list = rawList.filter(e => shouldDisplayInLog(e, refAll));
   const now = getDiaryNow();
   const monthList = [];
 
@@ -19282,17 +20533,17 @@ function getActivityMonthData(rangeKey, sourceEntries = DATA){
     const shortLbl = d.toLocaleString('default', { month: 'short' });
     const fullLbl = d.toLocaleString('default', { month: 'long', year: 'numeric' });
 
-    const entries = list.filter(e => {
+    const monthEntries = list.filter(e => {
       const ed = toDiaryDate(e.id);
       return !isNaN(ed.getTime()) && ed.getFullYear() === y && ed.getMonth() === m;
-    });
+    }).sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
 
-    const films = entries.filter(e => normalizeMediaType(e.type) === 'movie').length;
-    const series = entries.filter(e => normalizeMediaType(e.type) === 'series').length;
-    const games = entries.filter(e => normalizeMediaType(e.type) === 'game').length;
-    const count = entries.length;
+    const films = monthEntries.filter(e => normalizeMediaType(e.type) === 'movie').length;
+    const series = monthEntries.filter(e => normalizeMediaType(e.type) === 'series').length;
+    const games = monthEntries.filter(e => normalizeMediaType(e.type) === 'game').length;
+    const count = monthEntries.length;
 
-    return { y, m, key, shortLbl, fullLbl, count, films, series, games };
+    return { y, m, key, shortLbl, fullLbl, count, films, series, games, entries: monthEntries };
   });
 }
 
@@ -19301,31 +20552,32 @@ function formatActivityBreakdownHtml(activeMonth){
   if(activeMonth.count > 0){
     return `
       <div class="act-breakdown-title">
-        <span>${activeMonth.fullLbl}</span>
+        <span>${escapeHtmlStr(activeMonth.fullLbl)}</span>
         <span class="act-breakdown-count">${activeMonth.count} ${activeMonth.count === 1 ? 'entry' : 'entries'}</span>
       </div>
       <div class="act-breakdown-tags">
-        ${activeMonth.films > 0 ? `<span class="act-tag act-tag-film">Films ${activeMonth.films}</span>` : ''}
-        ${activeMonth.series > 0 ? `<span class="act-tag act-tag-series">Series ${activeMonth.series}</span>` : ''}
-        ${activeMonth.games > 0 ? `<span class="act-tag act-tag-game">Games ${activeMonth.games}</span>` : ''}
+        ${activeMonth.films > 0 ? `<span class="act-tag act-tag-film"><i class="stats-type-dot" style="background:var(--red)"></i>${activeMonth.films}</span>` : ''}
+        ${activeMonth.series > 0 ? `<span class="act-tag act-tag-series"><i class="stats-type-dot" style="background:var(--teal)"></i>${activeMonth.series}</span>` : ''}
+        ${activeMonth.games > 0 ? `<span class="act-tag act-tag-game"><i class="stats-type-dot" style="background:var(--green)"></i>${activeMonth.games}</span>` : ''}
+        <span style="color:var(--text3)">›</span>
       </div>
     `;
   }
   return `
     <div class="act-breakdown-title">
-      <span>${activeMonth.fullLbl}</span>
-      <span style="color:var(--text3);font-weight:600">0 entries logged</span>
+      <span>${escapeHtmlStr(activeMonth.fullLbl)}</span>
+      <span style="color:var(--text3);font-weight:500">0 entries</span>
     </div>
     <div class="act-breakdown-tags">
-      <span style="font-size:11px;color:var(--text3)">Tap any bar for month details</span>
+      <span style="font-size:11.5px;color:var(--text4)">Tap a bar to view month</span>
     </div>
   `;
 }
 
-function renderActivityGraphHtml(rangeKey, prefix = '', sourceEntries = null){
+function renderActivityGraphHtml(rangeKey, prefix = '', sourceEntries = null, allEntriesRef = null){
   const p = prefix || '';
-  const st = getActivityGraphState(p, sourceEntries);
-  const months = getActivityMonthData(rangeKey, st.entries);
+  const st = getActivityGraphState(p, sourceEntries, allEntriesRef);
+  const months = getActivityMonthData(rangeKey, st.entries, st.allEntries);
   const maxMonth = Math.max(...months.map(m => m.count), 1);
   const isScrollable = rangeKey === 'all' && months.length > 12;
 
@@ -19333,6 +20585,16 @@ function renderActivityGraphHtml(rangeKey, prefix = '', sourceEntries = null){
   if(!activeMonth){
     activeMonth = [...months].reverse().find(m => m.count > 0) || months[months.length - 1];
   }
+
+  if(!_statsBucketsByPrefix[p]) _statsBucketsByPrefix[p] = {};
+  months.forEach(m => {
+    _statsBucketsByPrefix[p]['month_' + m.key] = {
+      title: m.fullLbl,
+      subtitle: 'Monthly activity',
+      entries: m.entries,
+      mode: 'view'
+    };
+  });
 
   const breakdownHtml = formatActivityBreakdownHtml(activeMonth);
   const cardId = p ? `${p}_profileActivityCard` : 'profileActivityCard';
@@ -19342,10 +20604,8 @@ function renderActivityGraphHtml(rangeKey, prefix = '', sourceEntries = null){
 
   let actBars = '';
   months.forEach(function(m, idx){
-    const h = m.count > 0 ? Math.max(8, Math.round((m.count / maxMonth) * 100)) : 4;
     const isSelected = activeMonth && m.key === activeMonth.key;
     const lbl = m.count > 0 ? `<div class="act-bar-count-badge">${m.count}</div>` : '';
-    const opacity = m.count > 0 ? (0.45 + 0.55 * (m.count / maxMonth)) : 0.15;
     const colStyle = isScrollable ? 'min-width:34px;flex:1 0 auto;' : 'flex:1;';
 
     let displayLbl = m.shortLbl;
@@ -19353,35 +20613,49 @@ function renderActivityGraphHtml(rangeKey, prefix = '', sourceEntries = null){
       displayLbl = `${m.shortLbl} '${String(m.y).slice(2)}`;
     }
 
+    let barInnerHtml = '<div class="act-bar-zero"></div>';
+    if(m.count > 0){
+      const h = Math.max(12, Math.round((m.count / maxMonth) * 100));
+      const segs = [];
+      if(m.films > 0) segs.push(`<div class="act-bar-seg movie" style="flex:${m.films} 0 0"></div>`);
+      if(m.series > 0) segs.push(`<div class="act-bar-seg series" style="flex:${m.series} 0 0"></div>`);
+      if(m.games > 0) segs.push(`<div class="act-bar-seg game" style="flex:${m.games} 0 0"></div>`);
+      barInnerHtml = `<div class="act-bar-stack" style="height:${h}%">${lbl}<div class="act-bar-stack-clip">${segs.join('')}</div></div>`;
+    }
+
     actBars += `
-      <div class="act-bar-col ${isSelected ? 'selected' : ''}" style="${colStyle}" onclick="selectActivityMonth('${m.key}','${safeP}')" onmouseenter="hoverActivityMonth('${m.key}','${safeP}')" title="${m.fullLbl}: ${m.count} entries">
+      <div class="act-bar-col ${isSelected ? 'selected' : ''} ${m.count === 0 ? 'is-empty' : ''}" style="${colStyle}" onclick="onStatsMonthBarClick('${m.key}','${safeP}')" title="${escapeHtmlStr(m.fullLbl)}: ${m.count} entries">
         <div class="act-bar-track">
-          <div class="act-bar-fill" style="height:${h}%;opacity:${opacity};">
-            ${lbl}
-          </div>
+          ${barInnerHtml}
         </div>
-        <div class="act-bar-month-lbl">${displayLbl}</div>
+        <div class="act-bar-month-lbl">${escapeHtmlStr(displayLbl)}</div>
       </div>
     `;
   });
 
   const rangeLabels = {
-    '6m': 'Last 6 Months',
-    '12m': 'Last 12 Months',
-    'all': 'All Time'
+    '6m': 'Last 6 months',
+    '12m': 'Last 12 months',
+    'all': 'All time'
   };
+  const bannerClick = activeMonth && activeMonth.count > 0
+    ? `onclick="openStatsMonthEntries('${activeMonth.key}','${safeP}')"`
+    : '';
 
   return `
-    <div class="pstat-card" style="margin:0" id="${cardId}">
+    <div class="stats-activity-block" id="${cardId}">
       <div class="act-header-row">
-        <div class="pstat-card-title" style="margin-bottom:0;cursor:pointer" onclick="toggleNextActivityRange('${safeP}')">Activity — ${rangeLabels[rangeKey]}</div>
+        <div class="act-title-group" style="cursor:pointer" onclick="toggleNextActivityRange('${safeP}')">
+          <span class="stats-sec-title">Activity</span>
+          <span class="stats-sec-meta">${rangeLabels[rangeKey] || 'Last 6 months'}</span>
+        </div>
         <div class="act-range-selector">
-          <button class="act-range-btn ${rangeKey === '6m' ? 'on' : ''}" onclick="setActivityRange('6m', event, '${safeP}')">6M</button>
-          <button class="act-range-btn ${rangeKey === '12m' ? 'on' : ''}" onclick="setActivityRange('12m', event, '${safeP}')">12M</button>
-          <button class="act-range-btn ${rangeKey === 'all' ? 'on' : ''}" onclick="setActivityRange('all', event, '${safeP}')">All Time</button>
+          <button type="button" class="act-range-btn ${rangeKey === '6m' ? 'on' : ''}" onclick="setActivityRange('6m', event, '${safeP}')">6M</button>
+          <button type="button" class="act-range-btn ${rangeKey === '12m' ? 'on' : ''}" onclick="setActivityRange('12m', event, '${safeP}')">12M</button>
+          <button type="button" class="act-range-btn ${rangeKey === 'all' ? 'on' : ''}" onclick="setActivityRange('all', event, '${safeP}')">All</button>
         </div>
       </div>
-      <div class="act-breakdown-banner" id="${breakdownId}">
+      <div class="act-breakdown-banner ${(!activeMonth || activeMonth.count === 0) ? 'is-empty' : ''}" id="${breakdownId}" ${bannerClick}>
         ${breakdownHtml}
       </div>
       <div class="act-scroll-wrap" id="${scrollWrapId}">
@@ -19407,7 +20681,7 @@ function setActivityRange(range, ev, prefix = ''){
   const scrollWrapId = p ? `${p}_actScrollWrap` : 'actScrollWrap';
   const card = document.getElementById(cardId);
   if(card){
-    card.outerHTML = renderActivityGraphHtml(range, p, st.entries);
+    card.outerHTML = renderActivityGraphHtml(range, p, st.entries, st.allEntries);
     if(range === 'all'){
       const wrap = document.getElementById(scrollWrapId);
       if(wrap) wrap.scrollLeft = wrap.scrollWidth;
@@ -19434,7 +20708,7 @@ function selectActivityMonth(key, prefix = ''){
   if(card){
     const wrap = document.getElementById(scrollWrapId);
     const prevScroll = wrap ? wrap.scrollLeft : 0;
-    card.outerHTML = renderActivityGraphHtml(st.range, p, st.entries);
+    card.outerHTML = renderActivityGraphHtml(st.range, p, st.entries, st.allEntries);
     const newWrap = document.getElementById(scrollWrapId);
     if(newWrap) newWrap.scrollLeft = prevScroll;
   }
@@ -19445,13 +20719,20 @@ function hoverActivityMonth(key, prefix = ''){
   const st = getActivityGraphState(p);
   st.selectedMonthKey = key;
   if(p === '') profileSelectedMonthKey = key;
-  const months = getActivityMonthData(st.range, st.entries);
+  const months = getActivityMonthData(st.range, st.entries, st.allEntries);
   const activeMonth = months.find(m => m.key === key);
   const breakdownId = p ? `${p}_actBreakdown` : 'actBreakdown';
   const cardId = p ? `${p}_profileActivityCard` : 'profileActivityCard';
   const banner = document.getElementById(breakdownId);
   if(banner && activeMonth){
     banner.innerHTML = formatActivityBreakdownHtml(activeMonth);
+    banner.classList.toggle('is-empty', !activeMonth.count);
+    const safeP = p.replace(/'/g, "\\'");
+    if(activeMonth.count > 0){
+      banner.setAttribute('onclick', `openStatsMonthEntries('${activeMonth.key}','${safeP}')`);
+    } else {
+      banner.removeAttribute('onclick');
+    }
   }
   const card = document.getElementById(cardId);
   if(card){
@@ -19459,6 +20740,32 @@ function hoverActivityMonth(key, prefix = ''){
       col.classList.toggle('selected', col.getAttribute('onclick')?.includes(key));
     });
   }
+}
+
+function openStatsMonthEntries(key, prefix = ''){
+  const p = prefix || '';
+  const bucketKey = 'month_' + key;
+  if(_statsBucketsByPrefix[p]?.[bucketKey]?.entries?.length){
+    openStatsBucket(bucketKey, p);
+    return;
+  }
+  const st = getActivityGraphState(p);
+  const months = getActivityMonthData(st.range, st.entries, st.allEntries);
+  const m = months.find(x => x.key === key);
+  if(m && m.entries?.length){
+    openStatsEntriesOverlay({
+      title: m.fullLbl,
+      subtitle: 'Monthly activity',
+      entries: m.entries,
+      mode: 'view',
+      prefix: p
+    });
+  }
+}
+
+function onStatsMonthBarClick(key, prefix = ''){
+  hoverActivityMonth(key, prefix);
+  openStatsMonthEntries(key, prefix);
 }
 
 // ── PUBLIC / SHARED PROFILE EXPERIENCE ───────────────────
@@ -20046,22 +21353,245 @@ function handlePubBrandClick(){
 
 // ── UNIVERSAL GLOBAL SEARCH & DEEP MEDIA DETAILS ────────
 let _diarySearchFilter = 'all';
+let _diarySearchMode = 'browse';
 let _searchDebounceTimer = null;
 let _searchSequenceId = 0;
+let _universalSearchAbort = null;
+let _lastSearchQuery = '';
+let _lastRenderedSearchKey = '';
+let _savedQueryThisSearch = '';
+let _currentSearchHistory = [];
+const _universalSearchCache = new Map();
 const DEEP_CACHE = new Map();
+const SEARCH_HISTORY_MAX = 15;
+
+function getSearchHistoryStorageKey(){
+  const scope = (typeof IS_DEV_MODE !== 'undefined' && IS_DEV_MODE)
+    ? 'dev'
+    : (typeof currentUser !== 'undefined' && currentUser && currentUser.uid ? currentUser.uid : 'guest');
+  return `lgr_search_history_${scope}`;
+}
+
+function getSearchHistoryItemKey(item){
+  if(!item) return '';
+  if(item.kind === 'query'){
+    return `q:${String(item.query || item.title || '').trim().toLowerCase()}`;
+  }
+  const rawType = (item.type || item.mediaType || 'movie').toLowerCase();
+  const normType = rawType === 'film' ? 'movie' : rawType;
+  const mediaId = normType === 'game'
+    ? validMediaId(item.igdbId || (item.source === 'igdb' || !item.loggedDate ? item.id : null))
+    : validMediaId(item.tmdbId || (item.source === 'tmdb' || !item.loggedDate ? item.id : null));
+  if(mediaId) return `${normType}:id:${mediaId}`;
+  return `${normType}:title:${cleanTitle(item.title || item.name || '')}:${String(item.year || '').slice(0, 4)}`;
+}
+
+function loadSearchHistory(){
+  try {
+    const raw = localStorage.getItem(getSearchHistoryStorageKey());
+    if(!raw) return [];
+    const parsed = JSON.parse(raw);
+    if(!Array.isArray(parsed)) return [];
+    return parsed
+      .map(x => {
+        if(!x) return null;
+        if(x.kind === 'query' || (x.query && !x.tmdbId && !x.igdbId && !x.type)){
+          const qText = String(x.query || x.title || '').trim();
+          return qText ? { kind: 'query', query: qText, title: qText, savedAt: x.savedAt || 0 } : null;
+        }
+        const t = (x.type || 'movie').toLowerCase();
+        return (x.title && ['movie', 'series', 'game'].includes(t)) ? { ...x, kind: 'media', type: t } : null;
+      })
+      .filter(Boolean);
+  } catch(_){
+    return [];
+  }
+}
+
+function saveSearchHistory(list){
+  try {
+    localStorage.setItem(getSearchHistoryStorageKey(), JSON.stringify((list || []).slice(0, SEARCH_HISTORY_MAX)));
+  } catch(_){}
+}
+
+function pushSearchHistoryQuery(rawQuery){
+  const qText = String(rawQuery || '').trim();
+  if(qText.length < 2) return;
+  const entry = {
+    kind: 'query',
+    query: qText,
+    title: qText,
+    savedAt: Date.now()
+  };
+  const key = getSearchHistoryItemKey(entry);
+  const prev = loadSearchHistory().filter(x => getSearchHistoryItemKey(x) !== key);
+  prev.unshift(entry);
+  saveSearchHistory(prev);
+}
+
+function pushSearchHistoryItem(item){
+  if(!item) return;
+  const rawType = (item.type || item.mediaType || 'movie').toLowerCase();
+  const normType = rawType === 'film' ? 'movie' : rawType;
+  if(!['movie', 'series', 'game'].includes(normType)) return;
+  const title = String(item.title || item.name || '').trim();
+  if(!title) return;
+
+  const tmdbId = normType !== 'game' ? (validMediaId(item.tmdbId) || (!item.loggedDate ? validMediaId(item.id) : null)) : null;
+  const igdbId = normType === 'game' ? (validMediaId(item.igdbId) || (!item.loggedDate ? validMediaId(item.id) : null)) : null;
+  const entry = {
+    kind: 'media',
+    id: normType === 'game' ? (igdbId || item.id) : (tmdbId || item.id),
+    tmdbId,
+    igdbId,
+    type: normType,
+    title,
+    year: String(item.year || '').slice(0, 4),
+    poster: item.poster || '',
+    genre: item.genre || '',
+    releaseDate: item.releaseDate || '',
+    overview: item.overview || '',
+    savedAt: Date.now()
+  };
+
+  const entryKey = getSearchHistoryItemKey(entry);
+  const prev = loadSearchHistory().filter(x => getSearchHistoryItemKey(x) !== entryKey);
+  prev.unshift(entry);
+  saveSearchHistory(prev);
+}
+
+function clearSearchHistory(){
+  try {
+    localStorage.removeItem(getSearchHistoryStorageKey());
+  } catch(_){}
+  const input = document.getElementById('diarySearchInput');
+  renderUniversalSearchResults(input ? input.value : '');
+}
+window.clearSearchHistory = clearSearchHistory;
+
+function buildMediaSnapshotFromDeep(){
+  if(!_activeDeepItem) return null;
+  const d = _activeDeepData || {};
+  const rawType = (_activeDeepItem.type || _activeDeepItem.mediaType || 'movie').toLowerCase();
+  const normType = rawType === 'film' ? 'movie' : rawType;
+  if(!['movie', 'series', 'game'].includes(normType)) return null;
+  const tmdbId = normType !== 'game' ? (validMediaId(_activeDeepItem.tmdbId) || validMediaId(d.id) || (!_activeDeepItem.rating && !_activeDeepItem.status ? validMediaId(_activeDeepItem.id) : null)) : null;
+  const igdbId = normType === 'game' ? (validMediaId(_activeDeepItem.igdbId) || validMediaId(d.id) || (!_activeDeepItem.rating && !_activeDeepItem.status ? validMediaId(_activeDeepItem.id) : null)) : null;
+  const title = String(_activeDeepItem.title || _activeDeepItem.name || d.title || d.name || '').trim();
+  if(!title) return null;
+  const releaseDate = _activeDeepItem.releaseDate || d.release_date || d.first_air_date || d.released || '';
+  const year = String(_activeDeepItem.year || (releaseDate ? releaseDate.slice(0, 4) : '') || '');
+  const poster = _activeDeepItem.poster || (normType === 'game' ? (d.background_image || '') : (d.poster_path ? (TMDB_IMG + d.poster_path) : '')) || '';
+  const genre = _activeDeepItem.genre || (Array.isArray(d.genres) ? d.genres.slice(0, 2).map(g => typeof g === 'string' ? g : g.name).filter(Boolean).join(', ') : '');
+  return {
+    id: normType === 'game' ? (igdbId || _activeDeepItem.id) : (tmdbId || _activeDeepItem.id),
+    tmdbId,
+    igdbId,
+    type: normType,
+    title,
+    year,
+    poster,
+    genre,
+    releaseDate,
+    overview: _activeDeepItem.overview || d.overview || d.summary || ''
+  };
+}
+
+function reportSearchEvent(kind, payload = {}) {
+  try {
+    const endpoint = `${API_BASE}/api/search/event`;
+    const body = JSON.stringify({ kind, ...payload });
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([body], { type: 'application/json' });
+      if (navigator.sendBeacon(endpoint, blob)) return;
+    }
+    fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true,
+    }).catch(() => {});
+  } catch (_) {}
+}
+
+function foldSearchTextClient(str) {
+  if (!str) return '';
+  return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function clientPhoneticKey(str) {
+  return foldSearchTextClient(str)
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(w => {
+      if (/^\d+$/.test(w)) return w;
+      let p = w
+        .replace(/ph/g, 'f')
+        .replace(/zh/g, 'l')
+        .replace(/bh/g, 'b')
+        .replace(/dh/g, 'd')
+        .replace(/gh/g, 'g')
+        .replace(/jh/g, 'j')
+        .replace(/kh/g, 'k')
+        .replace(/th/g, 't')
+        .replace(/sh/g, 's')
+        .replace(/chh?/g, 'c')
+        .replace(/w/g, 'v');
+      if (p.length > 1) p = p[0] + p.slice(1).replace(/h/g, '');
+      return p
+        .replace(/aa+/g, 'a')
+        .replace(/(ee|ei|ey|ea|ie|iy|ii)/g, 'i')
+        .replace(/(oo|ou|uu)/g, 'u')
+        .replace(/(.)\1+/g, '$1');
+    })
+    .join('');
+}
+
+function clientDamerauDist(a, b) {
+  if (a === b) return 0;
+  const la = a.length, lb = b.length;
+  if (!la) return lb;
+  if (!lb) return la;
+  const dp = Array.from({ length: la + 1 }, () => new Array(lb + 1).fill(0));
+  for (let i = 0; i <= la; i++) dp[i][0] = i;
+  for (let j = 0; j <= lb; j++) dp[0][j] = j;
+  for (let i = 1; i <= la; i++) {
+    for (let j = 1; j <= lb; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + cost);
+      }
+      dp[i][j] = val;
+    }
+  }
+  return dp[la][lb];
+}
 
 function updateStickyHeaderHeight(){
   updateStickyTop();
 }
 window.addEventListener('resize', updateStickyTop);
 
-function openDiarySearch(){
+function openDiarySearch(opts = {}){
   updateStickyHeaderHeight();
   document.querySelector('.nav')?.classList.remove('hidden');
   const overlay = document.getElementById('diarySearchOverlay');
   const input = document.getElementById('diarySearchInput');
   if(!overlay || !input) return;
+  _diarySearchMode = (opts && opts.mode === 'log') ? 'log' : 'browse';
+  _savedQueryThisSearch = '';
+  _lastRenderedSearchKey = '';
+  overlay.classList.toggle('is-log-mode', _diarySearchMode === 'log');
   _diarySearchFilter = 'all';
+  input.placeholder = _diarySearchMode === 'log'
+    ? 'Search film, series, or game to log…'
+    : 'Search movies, series, games, or diary...';
   overlay.style.display = 'flex';
   const resEl = document.getElementById('diarySearchResults');
   if(resEl){ resEl.scrollTop = 0; resEl._navLastScrollY = 0; }
@@ -20072,7 +21602,7 @@ function openDiarySearch(){
   if(clearBtn) clearBtn.style.display = 'none';
   renderUniversalSearchResults('');
   if(resEl){ resEl.scrollTop = 0; resEl._navLastScrollY = 0; }
-  setTimeout(() => input.focus(), 60);
+  setTimeout(() => input.focus(), 140);
 }
 
 function closeDiarySearch(){
@@ -20082,7 +21612,11 @@ function closeDiarySearch(){
   if(overlay){
     overlay.classList.remove('show');
     setTimeout(() => {
-      if(!overlay.classList.contains('show')) overlay.style.display = 'none';
+      if(!overlay.classList.contains('show')){
+        overlay.style.display = 'none';
+        overlay.classList.remove('is-log-mode');
+        _diarySearchMode = 'browse';
+      }
     }, 240);
   }
 }
@@ -20132,8 +21666,8 @@ function normalizeToUnifiedModel(rawItem, source, localDiaryEntry, localWLEntry)
 }
 
 function computeRelevanceScore(title, rawQ, type, popScore, isLogged, isWatchlist){
-  const t = (title || '').toLowerCase().trim();
-  const q = (rawQ || '').toLowerCase().trim();
+  const t = foldSearchTextClient(title).trim();
+  const q = foldSearchTextClient(rawQ).trim();
   if(!t || !q) return 0;
 
   // Normalized versions stripping leading articles ("the", "a", "an")
@@ -20148,62 +21682,75 @@ function computeRelevanceScore(title, rawQ, type, popScore, isLogged, isWatchlis
   let score = 0;
   let hasMatch = false;
 
-  // 1. Exact title match (absolute highest priority, with or without leading article)
+  // 1. Exact title match (with Unicode accent folding & optional leading article)
   if(t === q || (normT && normQ && normT === normQ)){
-    score += 1200;
+    score += 1000;
     hasMatch = true;
   } else if((cleanT === cleanQ || (cleanNormT && cleanNormQ && cleanNormT === cleanNormQ)) && cleanQ.length > 0){
-    score += 1100;
+    score += 960;
     hasMatch = true;
   }
   // 2. Starts with query
   else if(t.startsWith(q) || (normT && normQ && normT.startsWith(normQ))){
-    score += 750;
+    score += 880;
     hasMatch = true;
   } else if((cleanT.startsWith(cleanQ) || (cleanNormT && cleanNormQ && cleanNormT.startsWith(cleanNormQ))) && cleanQ.length > 0){
-    score += 650;
+    score += 840;
     hasMatch = true;
   }
-  // 3. Word boundary exact match (e.g. query "Minecraft" in "A Minecraft Movie")
+  // 3. Word boundary exact or word-prefix match
   else if(new RegExp('(^|[\\s:—-])' + cleanQ.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&') + '([\\s:—-]|$)', 'i').test(t) ||
           (cleanNormQ && new RegExp('(^|[\\s:—-])' + cleanNormQ.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&') + '([\\s:—-]|$)', 'i').test(cleanNormT))){
-    score += 480;
+    score += 800;
     hasMatch = true;
   }
   // 4. Substring contains
   else if(t.includes(q) || (normT && normQ && normT.includes(normQ))){
-    score += 300;
+    score += 720;
     hasMatch = true;
   } else if((cleanT.includes(cleanQ) || (cleanNormT && cleanNormQ && cleanNormT.includes(cleanNormQ))) && cleanQ.length > 0){
-    score += 250;
+    score += 690;
     hasMatch = true;
   } else {
-    // Check multi-word query overlap
+    // 5. Multi-word overlap or fuzzy/phonetic match for local diary & watchlist entries
     const qWords = q.split(/\s+/).filter(w => w.length > 1);
     if(qWords.length > 1){
       const matchCount = qWords.filter(w => t.includes(w)).length;
       if(matchCount > 0){
-        score += (matchCount / qWords.length) * 200;
+        score += 500 + (matchCount / qWords.length) * 200;
         hasMatch = true;
+      }
+    }
+    if(!hasMatch && cleanQ.length >= 4){
+      const tp = clientPhoneticKey(t);
+      const qp = clientPhoneticKey(q);
+      if(tp && qp && tp === qp){
+        score += 640;
+        hasMatch = true;
+      } else {
+        const dist = clientDamerauDist(cleanQ, cleanNormT || cleanT);
+        const pDist = (tp && qp) ? clientDamerauDist(qp, tp) : 99;
+        const bestDist = Math.min(dist, pDist);
+        const maxLen = Math.max(cleanQ.length, (cleanNormT || cleanT).length);
+        if(bestDist <= 2 && maxLen >= 5){
+          score += Math.max(460, 620 - bestDist * 70);
+          hasMatch = true;
+        }
       }
     }
   }
 
-  // If there is no title match whatsoever, score is 0
   if(!hasMatch) return 0;
 
-  // Length penalty: concise exact titles beat verbose subtitle entries
   const lenDiff = Math.abs((cleanNormT || cleanT).length - (cleanNormQ || cleanQ).length);
-  score -= Math.min(80, lenDiff * 2);
+  score -= Math.min(70, lenDiff * 2);
 
-  // Popularity / Rating count bonus (tasteful boost for known titles)
   if(popScore && Number(popScore) > 0){
-    score += Math.min(60, Number(popScore) * 3);
+    score += Math.min(180, Math.round(Number(popScore) * 4));
   }
 
-  // Personal Logger Boost
-  if(isLogged) score += 180;
-  else if(isWatchlist) score += 90;
+  if(isLogged) score += 140;
+  else if(isWatchlist) score += 70;
 
   return Math.max(1, Math.round(score));
 }
@@ -20217,15 +21764,16 @@ function cleanFranchise(s) {
     .trim();
 }
 
-function renderUniversalSearchResults(query){
+function renderUniversalSearchResults(query, opts = {}){
   const resultsContainer = document.getElementById('diarySearchResults');
   const countEl = document.getElementById('diarySearchCount');
   const clearBtn = document.getElementById('diarySearchClearBtn');
   if(!resultsContainer) return;
 
-  const rawQ = (query || '').trim();
+  const rawVal = String(query || '');
+  const rawQ = rawVal.trim();
   const q = rawQ.toLowerCase();
-  clearBtn.style.display = rawQ.length > 0 ? 'flex' : 'none';
+  clearBtn.style.display = rawVal.length > 0 ? 'flex' : 'none';
 
   const currentSeq = ++_searchSequenceId;
   clearTimeout(_searchDebounceTimer);
@@ -20235,6 +21783,45 @@ function renderUniversalSearchResults(query){
   const localWL = getWL() || [];
 
   if(q.length < 2){
+    _lastRenderedSearchKey = '';
+    _savedQueryThisSearch = '';
+    _lastSearchQuery = '';
+    const historyEntries = loadSearchHistory()
+      .filter(h => h.kind === 'query' || _diarySearchFilter === 'all' || h.type === _diarySearchFilter);
+
+    if(historyEntries.length){
+      _currentSearchHistory = historyEntries;
+      _currentSearchResults = [];
+      if(countEl) countEl.textContent = `${historyEntries.length} recent`;
+      const secTitle = _diarySearchMode === 'log' ? 'Recent' : 'Search History';
+      const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const rowsHtml = historyEntries.map((entry, idx) => {
+        const isMedia = entry.kind === 'media';
+        const labelText = isMedia ? entry.title : (entry.query || entry.title);
+        const iconSvg = isMedia
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>'
+          : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>';
+        return `
+          <button type="button" class="diary-search-history-row" onclick="selectSearchHistoryItem(${idx})">
+            <span class="diary-search-history-left">
+              <span class="diary-search-history-ico">${iconSvg}</span>
+              <span class="diary-search-history-text">${esc(labelText)}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      resultsContainer.innerHTML = `
+        <div class="diary-search-sec-title"><span>${secTitle}</span></div>
+        <div class="diary-search-history-list">
+          ${rowsHtml}
+          <button type="button" class="diary-search-history-clear-row" onclick="event.stopPropagation(); clearSearchHistory()">Clear history</button>
+        </div>
+      `;
+      return;
+    }
+
+    _currentSearchHistory = [];
     _currentSearchResults = [];
     if(countEl) countEl.textContent = '';
     resultsContainer.innerHTML = `
@@ -20245,8 +21832,8 @@ function renderUniversalSearchResults(query){
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </div>
-        <div class="diary-search-empty-title">Search Everything</div>
-        <div class="diary-search-empty-sub">Movies, TV shows, games, franchises & your diary</div>
+        <div class="diary-search-empty-title">${_diarySearchMode === 'log' ? 'Log an Entry' : 'Search Everything'}</div>
+        <div class="diary-search-empty-sub">${_diarySearchMode === 'log' ? 'Search a movie, series, or game to log it' : 'Movies, TV shows, games, franchises & your diary'}</div>
       </div>
     `;
     return;
@@ -20264,21 +21851,28 @@ function renderUniversalSearchResults(query){
     </div>
   `;
 
-  // Debounced API search (TMDB Movies, TMDB Collections, TMDB Series, IGDB Games) + strictly matched local entries
+  // Debounced (or immediate on Enter/history tap) unified search
+  const debounceMs = (opts && opts.immediate) ? 0 : 220;
   _searchDebounceTimer = setTimeout(async () => {
       if(currentSeq !== _searchSequenceId) return;
+      _lastSearchQuery = rawQ;
+
+      if(_universalSearchAbort){ try{ _universalSearchAbort.abort(); }catch(_){} }
+      _universalSearchAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const sig = _universalSearchAbort ? _universalSearchAbort.signal : undefined;
 
     try {
-      // 1. Strictly matched local results
+      // 1. Local diary & watchlist matches (accent-folded + client phonetic/typo tolerant)
       const localByKey = new Map();
       const seenKeys = new Set();
+      const foldedQ = foldSearchTextClient(q);
 
       for(const item of localDiary){
         if(_diarySearchFilter !== 'all' && item.type !== _diarySearchFilter) continue;
         const title = item.title || '';
         const score = computeRelevanceScore(title, rawQ, item.type, item.rating ? 5 : 0, true, false);
 
-        if(score > 0 || title.toLowerCase().includes(q) || (!isRewatchedEntry(item) && item.notes && item.notes.toLowerCase().includes(q))){
+        if(score > 0 || foldSearchTextClient(title).includes(foldedQ) || (!isRewatchedEntry(item) && item.notes && item.notes.toLowerCase().includes(q))){
           const key = `${item.type}:${title.toLowerCase().trim()}`;
           const prev = localByKey.get(key);
           const itemIsRated = !isRewatchedEntry(item) && !!getEntryRatingKey(item);
@@ -20286,7 +21880,7 @@ function renderUniversalSearchResults(query){
           if(!prev || (itemIsRated && !prevIsRated) || (!isRewatchedEntry(item) && isRewatchedEntry(prev.raw))){
             seenKeys.add(key);
             const unified = normalizeToUnifiedModel(item, 'logger', item, null);
-            localByKey.set(key, { item: unified, score: Math.max(score, 60), raw: item });
+            localByKey.set(key, { item: unified, score: Math.max(score, 620), raw: item });
           }
         }
       }
@@ -20299,99 +21893,70 @@ function renderUniversalSearchResults(query){
         if(seenKeys.has(key)) continue;
 
         const score = computeRelevanceScore(title, rawQ, item.type, 0, false, true);
-        if(score > 0 || title.toLowerCase().includes(q)){
+        if(score > 0 || foldSearchTextClient(title).includes(foldedQ)){
           seenKeys.add(key);
           const unified = normalizeToUnifiedModel(item, 'logger', null, item);
-          localMatches.push({ item: unified, score: Math.max(score, 50) });
+          localMatches.push({ item: unified, score: Math.max(score, 580) });
         }
       }
 
-      // 2. Parallel External Search (TMDB Movies, TMDB Collections, TMDB Series, IGDB Games)
-      const fetchPromises = [];
+      // 2. Unified Backend Search (with short LRU client cache) + optional TMDB Collections
       const filter = _diarySearchFilter;
+      const cacheKey = `${filter}:${_diarySearchMode}:${q}`;
+      const fetchCollection = (_diarySearchMode !== 'log' && (filter === 'all' || filter === 'movie'));
 
-      if(filter === 'all' || filter === 'movie'){
-        fetchPromises.push(
-          fetch(`${API_BASE}/api/search/movie?query=${encodeURIComponent(rawQ)}`)
-            .then(r => r.json())
-            .then(d => (d.results||[]).slice(0, 10).map(x => ({
-              raw: x,
-              id: x.id,
-              tmdbId: x.id,
-              title: x.title || x.original_title,
-              type: 'movie',
-              year: x.release_date ? x.release_date.slice(0, 4) : '',
-              poster: x.poster_path ? `https://image.tmdb.org/t/p/w200${x.poster_path}` : '',
-              genre: (x.genre_ids||[]).slice(0,2).map(id=>TMDB_GENRES[id]).filter(Boolean).join(', '),
-              voteAverage: x.vote_average,
-              popularity: x.popularity,
-              overview: x.overview
-            })))
-            .catch(() => [])
-        );
-
-        fetchPromises.push(
-          fetch(`${API_BASE}/api/search/collection?query=${encodeURIComponent(rawQ)}`)
+      const collPromise = fetchCollection
+        ? fetch(`${API_BASE}/api/search/collection?query=${encodeURIComponent(rawQ)}`, { signal: sig })
             .then(r => r.json())
             .then(d => (d.results||[]).map(c => ({ ...c, _isCollection: true })))
-            .catch(() => [])
-        );
-      }
+            .catch(err => (err && err.name === 'AbortError' ? Promise.reject(err) : []))
+        : Promise.resolve([]);
 
-      if(filter === 'all' || filter === 'series'){
-        fetchPromises.push(
-          fetch(`${API_BASE}/api/search/tv?query=${encodeURIComponent(rawQ)}`)
-            .then(r => r.json())
-            .then(d => (d.results||[]).slice(0, 10).map(x => ({
-              raw: x,
-              id: x.id,
-              tmdbId: x.id,
-              title: x.name || x.original_name,
-              type: 'series',
-              year: x.first_air_date ? x.first_air_date.slice(0, 4) : '',
-              poster: x.poster_path ? `https://image.tmdb.org/t/p/w200${x.poster_path}` : '',
-              genre: (x.genre_ids||[]).slice(0,2).map(id=>TMDB_GENRES[id]).filter(Boolean).join(', '),
-              voteAverage: x.vote_average,
-              popularity: x.popularity,
-              overview: x.overview
-            })))
-            .catch(() => [])
-        );
-      }
+      const searchPromise = (async () => {
+        const cached = _universalSearchCache.get(cacheKey);
+        if(cached && (Date.now() - cached.ts) < 120000){
+          return cached.items;
+        }
+        try {
+          const uRes = await fetch(`${API_BASE}/api/search/universal?query=${encodeURIComponent(rawQ)}&type=${filter}&limit=32`, { signal: sig });
+          if(uRes.ok){
+            const uData = await uRes.json();
+            if(Array.isArray(uData.results)){
+              if(_universalSearchCache.size >= 60){
+                const oldestKey = _universalSearchCache.keys().next().value;
+                _universalSearchCache.delete(oldestKey);
+              }
+              _universalSearchCache.set(cacheKey, { ts: Date.now(), items: uData.results });
+              return uData.results;
+            }
+          }
+        } catch(err){
+          if(err && err.name === 'AbortError') throw err;
+        }
+        // Graceful fallback to parallel legacy endpoints if universal route is unavailable
+        const legacyTasks = [];
+        if(filter === 'all' || filter === 'movie'){
+          legacyTasks.push(fetch(`${API_BASE}/api/search/movie?query=${encodeURIComponent(rawQ)}`, { signal: sig }).then(r=>r.json()).then(d=>(d.results||[]).slice(0,12).map(x=>({...x,type:'movie',tmdbId:x.id,title:x.title||x.original_title,year:(x.release_date||'').slice(0,4),poster:x.poster_path?`https://image.tmdb.org/t/p/w200${x.poster_path}`:(x.poster||''),genre:(x.genre_ids||[]).slice(0,2).map(id=>TMDB_GENRES[id]).filter(Boolean).join(', ')}))).catch(()=>[]));
+        }
+        if(filter === 'all' || filter === 'series'){
+          legacyTasks.push(fetch(`${API_BASE}/api/search/tv?query=${encodeURIComponent(rawQ)}`, { signal: sig }).then(r=>r.json()).then(d=>(d.results||[]).slice(0,10).map(x=>({...x,type:'series',tmdbId:x.id,title:x.name||x.original_name,year:(x.first_air_date||'').slice(0,4),poster:x.poster_path?`https://image.tmdb.org/t/p/w200${x.poster_path}`:(x.poster||''),genre:(x.genre_ids||[]).slice(0,2).map(id=>TMDB_GENRES[id]).filter(Boolean).join(', ')}))).catch(()=>[]));
+        }
+        if(filter === 'all' || filter === 'game'){
+          legacyTasks.push(fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(rawQ)}&page_size=10`, { signal: sig }).then(r=>r.json()).then(d=>(d.results||[]).slice(0,10).map(x=>({...x,type:'game',igdbId:x.id,title:x.name,year:(x.released||'').slice(0,4),poster:x.background_image||'',genre:(x.genres||[]).slice(0,2).map(g=>g.name).join(', ')}))).catch(()=>[]));
+        }
+        const nested = await Promise.all(legacyTasks);
+        return nested.flat();
+      })();
 
-      if(filter === 'all' || filter === 'game'){
-        fetchPromises.push(
-          fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(rawQ)}&page_size=10`)
-            .then(r => r.json())
-            .then(d => (d.results||[]).slice(0, 10).map(x => ({
-              raw: x,
-              id: x.id,
-              igdbId: x.id,
-              title: x.name,
-              type: 'game',
-              year: x.released ? x.released.slice(0, 4) : '',
-              poster: x.background_image || '',
-              genre: (x.genres||[]).slice(0, 2).map(g => g.name).join(', '),
-              releaseDate: x.released || '',
-              rating: x.rating,
-              popularity: x.rating ? x.rating * 5 : 5
-            })))
-            .catch(() => [])
-        );
-      }
-
-      const resultsNested = await Promise.all(fetchPromises);
+      const [externalResults, rawCollections] = await Promise.all([searchPromise, collPromise]);
       if(currentSeq !== _searchSequenceId) return; // Discard stale request
 
-      const rawCollections = resultsNested.find(arr => arr.length && arr[0]._isCollection) || [];
-      const externalResults = resultsNested.flat().filter(x => !x._isCollection);
-
-      // Score and rank collections
+      // Score and rank collections (hidden when opened from + to log a title)
       const cleanQ = cleanFranchise(rawQ);
       let topCollection = null;
       let topCollectionScore = 0;
 
-      if(rawCollections.length){
+      if(_diarySearchMode !== 'log' && rawCollections.length){
         const scoredCollections = rawCollections.map(c => {
           const cClean = cleanFranchise(c.name);
           let score = 0;
@@ -20415,12 +21980,11 @@ function renderUniversalSearchResults(query){
       const combinedMap = new Map();
       const matchedDiaryIds = new Set();
 
-      // 1. Merge and score external results (keyed by media ID so same-title works never collide)
+      // 1. Merge external results while preserving backend fuzzy/popularity ranking + personal diary boost
       for(const ext of externalResults){
         const extId = ext.type === 'game' ? validMediaId(ext.igdbId || ext.id) : validMediaId(ext.tmdbId || ext.id);
         const key = extId ? `${ext.type}:id:${extId}` : `${ext.type}:${(ext.title||'').toLowerCase().trim()}:${ext.year||''}`;
-        
-        // Find existing local diary or watchlist entry
+
         const existingDiary = findMatchingLoggedEntry(ext, null);
         if(existingDiary && existingDiary.id) matchedDiaryIds.add(existingDiary.id);
         const existingWL = !existingDiary && localWL.find(x => {
@@ -20440,22 +22004,16 @@ function renderUniversalSearchResults(query){
         const isLogged = Boolean(existingDiary);
         const isWL = Boolean(existingWL);
 
-        const score = computeRelevanceScore(
-          ext.title,
-          rawQ,
-          ext.type,
-          (ext.voteAverage ? ext.voteAverage * 10 : (ext.popularity || 0)),
-          isLogged,
-          isWL
-        );
+        const baseBackendScore = (typeof ext.score === 'number' && !isNaN(ext.score))
+          ? Math.round(ext.score * 1000)
+          : computeRelevanceScore(ext.title, rawQ, ext.type, (typeof ext.popNorm === 'number' ? ext.popNorm * 40 : (ext.popularity || 0)), false, false);
+        const score = baseBackendScore + (isLogged ? 140 : (isWL ? 70 : 0));
 
         const unified = normalizeToUnifiedModel(ext, ext.type === 'game' ? 'igdb' : 'tmdb', existingDiary, existingWL);
 
         if(combinedMap.has(key)){
           const existing = combinedMap.get(key);
-          if(score > existing.score){
-            existing.score = score;
-          }
+          if(score > existing.score) existing.score = score;
           if(!existing.item.poster && unified.poster) existing.item.poster = unified.poster;
           if(!existing.item.year && unified.year) existing.item.year = unified.year;
           if(!existing.item.genre && unified.genre) existing.item.genre = unified.genre;
@@ -20479,7 +22037,6 @@ function renderUniversalSearchResults(query){
       }
 
       const combined = Array.from(combinedMap.values());
-      // Globally sort by relevance score descending
       combined.sort((a,b) => b.score - a.score || (b.item.year||'').localeCompare(a.item.year||''));
 
       // Broad franchise intent: user typed the franchise title (exact name match or high score with short query)
@@ -20492,6 +22049,7 @@ function renderUniversalSearchResults(query){
       countEl.textContent = `${totalItemsCount} results`;
 
       if(!combined.length && !topCollection){
+        reportSearchEvent('empty', { query: rawQ });
         const safeQ = rawQ.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         resultsContainer.innerHTML = `
           <div class="diary-search-empty">
@@ -20507,10 +22065,13 @@ function renderUniversalSearchResults(query){
 
       let html = '';
 
-      // 1. Featured Top Franchise Collection (if high-confidence match)
-      if(topCollection && (isBroadFranchiseIntent || topCollectionScore >= 700)){
+      // 1. Featured Franchise / Related Collection on top in main browse search
+      if(topCollection && topCollectionScore >= 300){
+        const collSectionLabel = (isBroadFranchiseIntent || topCollectionScore >= 700)
+          ? 'Franchise Collection'
+          : 'Related Collection';
         html += `
-          <div class="diary-search-sec-title"><span>Franchise Collection</span></div>
+          <div class="diary-search-sec-title"><span>${collSectionLabel}</span></div>
           ${renderSearchCollectionCard(topCollection)}
         `;
       }
@@ -20520,19 +22081,13 @@ function renderUniversalSearchResults(query){
         return renderSearchItemCard(item, idx, q);
       }).join('');
 
-      // 3. Secondary related collection at bottom if not already shown at top
-      if(!isBroadFranchiseIntent && topCollection && topCollectionScore >= 300 && topCollectionScore < 700){
-        html += `
-          <div class="diary-search-sec-title"><span>Related Collection</span></div>
-          ${renderSearchCollectionCard(topCollection)}
-        `;
-      }
-
       resultsContainer.innerHTML = html;
+      _lastRenderedSearchKey = `${_diarySearchFilter}:${_diarySearchMode}:${q}`;
     } catch(e) {
+      if(e && e.name === 'AbortError') return;
       console.warn('Universal search error:', e);
     }
-  }, 220);
+  }, debounceMs);
 }
 
 function renderSearchCategoryGroup(titleText, iconEmoji, items, categoryKey, query, isFilteredView = false) {
@@ -20692,18 +22247,76 @@ function renderSearchItemCard(e, index, q){
   `;
 }
 
+function selectSearchHistoryItem(index){
+  const entry = _currentSearchHistory && _currentSearchHistory[index];
+  if(!entry) return;
+  if(entry.kind === 'query'){
+    const qText = String(entry.query || entry.title || '').trim();
+    if(qText.length < 2) return;
+    pushSearchHistoryQuery(qText);
+    _savedQueryThisSearch = qText.toLowerCase();
+    const inp = document.getElementById('diarySearchInput');
+    if(inp) inp.value = qText;
+    dismissKeyboardUnified(document.getElementById('diarySearchOverlay'));
+    renderUniversalSearchResults(qText, { immediate: true });
+    return;
+  }
+  selectUniversalSearchResult(entry);
+}
+window.selectSearchHistoryItem = selectSearchHistoryItem;
+
 function selectUniversalSearchResult(itemDataStrOrIndex){
+  const isLogMode = (_diarySearchMode === 'log');
   closeDiarySearch();
   try {
     let item = null;
+    let rank = null;
     if(typeof itemDataStrOrIndex === 'number'){
       item = _currentSearchResults && _currentSearchResults[itemDataStrOrIndex];
+      rank = itemDataStrOrIndex + 1;
     } else if(typeof itemDataStrOrIndex === 'string'){
       item = JSON.parse(decodeURIComponent(itemDataStrOrIndex));
     } else {
       item = itemDataStrOrIndex;
     }
     if(!item) return;
+    const activeQueryLower = (_lastSearchQuery || '').trim().toLowerCase();
+    if(!activeQueryLower || _savedQueryThisSearch !== activeQueryLower || item.kind === 'media'){
+      pushSearchHistoryItem(item);
+    }
+    if(_lastSearchQuery){
+      reportSearchEvent('click', {
+        query: _lastSearchQuery,
+        id: item.tmdbId || item.igdbId || item.id,
+        type: item.type || item.mediaType || 'movie',
+        title: item.title || item.name || '',
+        rank,
+      });
+    }
+    if(isLogMode){
+      const extType = (item.type || item.mediaType || 'movie').toLowerCase();
+      const prefill = {
+        id: extType === 'game' ? (validMediaId(item.igdbId) || item.id) : (validMediaId(item.tmdbId) || item.id),
+        tmdbId: extType !== 'game' ? validMediaId(item.tmdbId || item.id) : null,
+        igdbId: extType === 'game' ? validMediaId(item.igdbId || item.id) : null,
+        title: item.title || item.name || '',
+        poster: item.poster || '',
+        year: item.year || '',
+        genre: item.genre || '',
+        type: extType,
+        releaseDate: item.releaseDate || ''
+      };
+      const deepOpen = typeof isOverlayVisible === 'function' && isOverlayVisible('deepOverlay', 'class');
+      if(deepOpen){
+        const deepSnap = buildMediaSnapshotFromDeep();
+        const sameAsDeep = deepSnap && getSearchHistoryItemKey(deepSnap) === getSearchHistoryItemKey(prefill);
+        if(!sameAsDeep && typeof closeAllBrowseOverlays === 'function'){
+          closeAllBrowseOverlays();
+        }
+      }
+      openModal(null, prefill);
+      return;
+    }
     const matchingLogged = findMatchingLoggedEntry(item, null);
     openDeepCard(matchingLogged || item);
   } catch(e){
@@ -23988,13 +25601,31 @@ document.getElementById('personOverlay')?.addEventListener('click', (e) => {
 });
 
 document.getElementById('toolbarSearchBtn')?.addEventListener('click', openDiarySearch);
-document.getElementById('diarySearchCancelBtn')?.addEventListener('click', closeDiarySearch);
+document.getElementById('diarySearchBackBtn')?.addEventListener('click', closeDiarySearch);
 document.getElementById('diarySearchClearBtn')?.addEventListener('click', () => {
   const inp = document.getElementById('diarySearchInput');
   if(inp){ inp.value = ''; inp.focus(); renderUniversalSearchResults(''); }
 });
 document.getElementById('diarySearchInput')?.addEventListener('input', (e) => {
+  _savedQueryThisSearch = '';
   renderUniversalSearchResults(e.target.value);
+});
+document.getElementById('diarySearchInput')?.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' || e.keyCode === 13){
+    e.preventDefault();
+    const rawQ = String(e.target?.value || '').trim();
+    const overlayEl = document.getElementById('diarySearchOverlay');
+    if(rawQ.length >= 2){
+      pushSearchHistoryQuery(rawQ);
+      _savedQueryThisSearch = rawQ.toLowerCase();
+      const curKey = `${_diarySearchFilter}:${_diarySearchMode}:${rawQ.toLowerCase()}`;
+      const hasRenderedCards = !!document.querySelector('#diarySearchResults .diary-search-card');
+      if(_lastRenderedSearchKey !== curKey || !hasRenderedCards){
+        renderUniversalSearchResults(rawQ, { immediate: true });
+      }
+    }
+    dismissKeyboardUnified(overlayEl);
+  }
 });
 document.getElementById('diarySearchOverlay')?.addEventListener('click', (e) => {
   if(e.target === document.getElementById('diarySearchOverlay')){
@@ -24031,6 +25662,12 @@ document.addEventListener('keydown', (e) => {
     const deepOverlay = document.getElementById('deepOverlay');
     if (deepOverlay && deepOverlay.classList.contains('show')) {
       closeDeepCard();
+      e.stopPropagation();
+      return;
+    }
+    const statsEntriesOverlay = document.getElementById('statsEntriesOverlay');
+    if (statsEntriesOverlay && statsEntriesOverlay.classList.contains('show')) {
+      closeStatsEntriesOverlay();
       e.stopPropagation();
     }
   }
@@ -24083,6 +25720,14 @@ window.setActivityRange    = setActivityRange;
 window.toggleNextActivityRange = toggleNextActivityRange;
 window.selectActivityMonth = selectActivityMonth;
 window.hoverActivityMonth  = hoverActivityMonth;
+window.setStatsFilter      = setStatsFilter;
+window.openStatsFavs       = openStatsFavs;
+window.openStatsBucket     = openStatsBucket;
+window.openStatsBucketItem = openStatsBucketItem;
+window.openStatsMonthEntries = openStatsMonthEntries;
+window.onStatsMonthBarClick  = onStatsMonthBarClick;
+window.closeStatsEntriesOverlay = closeStatsEntriesOverlay;
+window.handleStatsEntryTap = handleStatsEntryTap;
 window.openModal        = openModal;
 window.closeModal       = closeModal;
 window.renderLog        = renderLog;
