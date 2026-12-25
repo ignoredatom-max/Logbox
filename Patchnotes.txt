@@ -1,6 +1,274 @@
-LOGGER — Patch Notes
-Personal Media Diary by ATOMYN
+LOGBOX — Patch Notes
+Personal Media Diary by Logbox (ATOMYN)
 ————————————————————————————————————————
+2.2.25
+25 December 2026
+
+  - Zero-jitter GPU spring animations on bottom nav, Stats filter bar,
+    and Activity range bar (6M, 12M, All) with smoother tab transitions
+  - Updated Upcoming cards to 10px rounded corners with extended smooth
+    bottom blur fading evenly to the bottom edge
+  - Added seamless multi-stop cover gradient fade on Info Cards
+  - Redesigned Collection view with dark #111318 header, removed TMDB
+    rating clutter, and full-width Log it / Watchlist buttons
+  - Fixed Profile vs Stats Peak counter mismatch, unified Source Serif 4
+    body typography, bolded header logo without dot, updated filter
+    pills to soft borderless style, thinned inset media edge strips,
+    brightened muted text, added season shimmer skeleton, aligned Like
+    row, and made banners monochrome & dismissible
+  - Added subtle press shrink feedback, smooth poster fade-ins,
+    poster-to-detail opening transition, light haptics on rating/like,
+    5-second Undo toast after deleting, remembered tab scroll positions,
+    active-tab scroll-to-top, and fade shadows on truncated long titles
+
+2.2.24
+25 December 2026
+
+  - Added collapsing single-line sticky dark header when scrolling down
+    Media Info Cards and Cast/Director sheets
+  - Scheduled Planned Watch alerts at 10:00 AM and 3 release-day
+    reminders (morning, afternoon, evening) with persistent Dismiss
+  - Added soft bottom gradient and faint media type SVG beside Upcoming
+    counters; removed side stripes on Upcoming, Top Picks & Public cards
+  - Updated Best Month Stats sheet to colored rating text without boxes
+  - Added quick-log poster card above Search History when tapping + from
+    an Info Card without adding it to history
+  - Added spring pop reveal when rating from unrated state and restored
+    underdamped bounce on bottom nav tabs
+
+2.2.23
+25 December 2026
+
+  - Styled floating bottom navbar and + button as frosted glass
+    (24px blur + saturation) that hides cleanly behind the keyboard
+  - Reworked Universal Search with daily index, acronym expansion,
+    fuzzy + Indian phonetic matching, Search History, top-level
+    collections, Enter-to-search keyboard dismiss & faster + logging
+  - Redesigned Stats page with borderless layout: media filter, summary
+    type split bar, Peak poster shelf, rated-share bars, "unrated, rate
+    now" flow (excluding rewatches/replays), stacked Activity bars
+    (6M / 12M / All), aligned Genres, and Best Week / Best Month records
+  - Made Entry rating optional / deselectable (logged as Unrated)
+  - Fixed Stats font weight fallbacks and tightened 3-dots menu rows
+
+2.2.22
+25 December 2026
+
+  - Further increased New Entry / Edit Entry header height & top padding
+
+2.2.21
+25 December 2026
+
+  - Increased New Entry / Edit Entry header height and top breathing room
+
+2.2.20
+25 December 2026
+
+  - Converted Media Info, Cast/Director, Collection, and Entry detail
+    cards into full-screen pages with scroll-to-hide floating navbar
+  - Extended wide hero artwork edge-to-edge behind transparent Android
+    status bar icons
+  - Redesigned Log / Edit Entry dialog into a clean full-screen editor
+    with topbar controls, 50px rating bar beside Like, and bottom dock
+  - Sorted TBA Upcoming titles last, added Upcoming & Planned Watch
+    markers to Calendar, framed game start/finish posters with subtle
+    poster accents, and added native release & planned watch reminders
+  - Upgraded Diary/Settings menus into anchored popovers and added
+    monochrome doodle art to Launch and Media Wall splashes
+
+2.2.19
+25 December 2026
+
+  - Made Android poster widget rotate as a non-repeating cyclic shuffled
+    deck with full-deck background poster pre-warming
+  - Unified deduplicated unique-title counts across Main Header, Stats,
+    Activity, and Public Profiles
+  - Fixed Public Profile Top 5 Picks into a non-scrollable 1-row grid
+  - Fixed Edit Entry falsely locking edits behind a Rewatch prompt
+  - Added per-season TV Watchlist tracking & Upcoming season countdowns
+
+2.2.18
+22 December 2026
+
+  - Added resizable 2:3 Android home-screen Poster Widget rotating diary
+    posters (tap left/right to skip, center to open Info Card)
+  - Expanded Media Wall fullscreen with floating Share pill, enlarged
+    splash reveal, and diagonal poster cascade
+  - Shifted logical diary day boundary to 4:00 AM so late-night entries
+    count under the previous day
+  - Added inline YouTube trailer player, screenshot lightbox, clickable
+    India OTT app links, isolated Dev Mode seed, expandable header
+    counter, and inline reviews on Public Profile activity
+
+2.2.17
+12 December 2026
+
+  - Bumped Info Card content title sizes (+2px) and list title sizes
+    (+1px) while keeping header & date box sizes consistent
+  - Scaled Watchlist, Calendar, and Profile UI components (+1px)
+
+2.2.16
+12 December 2026
+
+  - Locked Classic Editorial Serif (Playfair Display + Source Serif 4) as
+    the permanent app typography
+  - Styled header logo as "logbox." with larger splash & optically
+    matched tab headers
+
+2.2.15
+12 December 2026
+
+  - Streamlined status tags (removed Dropped across all media & Watching
+    on Series; labeled repeat games as Replayed)
+  - Redesigned Game / Series Journey into a horizontal monochrome timeline
+    directly beneath personal reviews
+
+2.2.14
+10 December 2026
+
+  - Reordered bottom navigation bar to Diary, Watchlist, Calendar, Profile
+
+2.2.13
+08 December 2026
+
+  - Made Director names clickable on Info Cards with dedicated Director
+    Info Cards and 3/4-column filmography grids
+
+2.2.12
+08 December 2026
+
+  - Added borderless Google and Moctale links in Media Info Cards
+  - Upgraded Calendar day cells to 2x2 grids (up to 4 posters) and
+    3x2 grids (up to 6 posters) before +N overflow
+
+2.2.11
+01 December 2026
+
+  - Added clickable Cast Member Info Cards (bio, Socials & Links, details,
+    filterable filmography, portraits) with native app & Google links
+  - Appended newly added Watchlist entries to the bottom of the queue
+  - Added per-movie Watchlist collection pruning & restore drawer
+  - Hid system scrollbars across Web & Android and fixed Cast spacing
+
+2.2.10
+30 November 2026
+
+  - Fixed Android blank frame flash after long background resume
+  - Redesigned Universal Search and Collection views with inset dividers
+  - Made toasts, Support, and Settings borderless; moved Favourites button
+    below Profile header
+
+2.2.9
+30 November 2026
+
+  - Aligned header wordmark flush and enlarged borderless app icons
+
+2.2.8
+30 November 2026
+
+  - Rebranded app to Logbox across UI, Share Cards, Movie Wall, Android
+    package metadata, and repository docs; unified 76px page headers
+
+2.2.7
+29 November 2026
+
+  - Locked Diary date boxes to crisp 46x46px squares
+
+2.2.6
+29 November 2026
+
+  - Moved modal tools to bottom-right, flattened Favourites rows, and
+    deduplicated Top 5 Picks from Public Profile Overview Favourites
+
+2.2.5
+29 November 2026
+
+  - Added tabbed Public Profile stats/diary views and single-back Android
+    keyboard + modal dismissal
+
+2.2.4
+29 November 2026
+
+  - Removed top 1px gradient line and matched Launch Splash background
+
+2.2.3
+29 November 2026
+
+  - Matched Android status bar (#111318) and gesture bar (#191C20) colors
+
+2.2.2
+29 November 2026
+
+  - Adopted dark slate palette (#191C20), GPU + morph transition, inline
+    Calendar Today shortcut, and fixed Android Recents resume flash
+
+2.2.1
+29 November 2026
+
+  - Balanced 66px Diary/Watchlist row spacing & fixed Android keyboard
+    activation inside Log Entry modal
+
+2.2.0
+29 November 2026
+
+  - Minimalist editorial UI overhaul across Diary, Info Cards (Your Entry
+    above Overview, India-only Where to Watch, 3:4 Cast cards), full-screen
+    swipe Calendar, green/red Watchlist swipe, Profile, and full-bleed
+    Log Entry modal
+
+2.1.9
+28 November 2026
+
+  - Added native Android hardware waveform micro-haptics and eliminated
+    grey Android 12+ double splash on launch
+
+2.1.8
+28 November 2026
+
+  - Added Calendar Year (3x4 heatmap) & All Time archive views, squircle +
+    button, Movie Wall CORS/fallback reliability, launch logo splash with
+    48-poster warm-up, and compact 2x2 SVG Settings sheet
+
+2.1.7
+28 November 2026
+
+  - Added bounded elastic spring physics across bottom nav, filter bars,
+    and rating selector
+
+2.1.6
+28 November 2026
+
+  - Added Service Worker cache, Firestore persistent IndexedDB cache,
+    zero-delay tabs, 1px month seam fix, and Public Profile grid fixes
+
+2.1.5
+28 November 2026
+
+  - Enabled 90Hz/120Hz/144Hz high refresh rate display support on Android
+
+2.1.4
+28 November 2026
+
+  - Added signed custom F-Droid repo on GitHub Pages (/fdroid/repo),
+    auto-pruned GitHub Releases, Obtainium support & in-app updater
+
+2.1.3
+28 November 2026
+
+  - Packaged standalone Android APK (com.atomyn.logger) via Capacitor 8
+    with native Google Sign-In, Share, Clipboard, and Hardware Back support
+  - Fixed Android targetSdkVersion 36 status bar & cutout insets
+
+2.1.2 (Late Oct – Nov Web Updates)
+27 November 2026
+
+  - Fixed exact TMDB/IGDB media identity resolution across search, cards,
+    watchlist, and collections
+  - Enforced single rating per title with Rewatch jump to original review
+  - Completed full SVG icon overhaul (zero emojis), 4-tier rating bar
+    (Skip, Decent, Excellent, Peak), sliding white nav pills, Movie Wall
+    mosaic + snapshot export, dynamic page titles & Public Profile 404
+
 2.1.2
 29 October 2026
 
@@ -366,4 +634,4 @@ Personal Media Diary by ATOMYN
 
 
 ————————————————————————————————————————
-ATOMYN
+Logbox · ATOMYN
