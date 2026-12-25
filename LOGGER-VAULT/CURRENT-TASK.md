@@ -2,23 +2,28 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.23` (`versionCode 32`)**
+> **Current Production Version**: **`Logbox v2.2.24` (`versionCode 33`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.23` (`versionCode 32`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+All planned work for **`Logbox v2.2.24` (`versionCode 33`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2223`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.23.apk`, `versionCode 32`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.23` frosted-glass floating bottom navbar, soft IME navbar hide, fuzzy/phonetic search + search history, borderless Stats redesign, optional unrated logging, and `--font-display` serif fix.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2224`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.24.apk`, `versionCode 33`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.24` collapsing Info Card sticky headers, daytime plan scheduling & 3-slot release notifications with persistent Dismiss, Upcoming/Top Picks/Public poster card polish, unboxed Best Month rating text, isolated Info-Card `+` quick-log shortcut, and playful rating/nav spring physics.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.23`)
+## 2. Key Changes Inside Current Baseline (`v2.2.24`)
+1. **Collapsing Single-Line Info Card Header (`index.html`)**: Added fixed `54px` `.deep-sticky-hdr` (`#0d0f13` backing behind `--safe-top` and white status bar icons) inside `#deepSheet` & `#personSheet`, smoothly collapsing long/short hero titles into a single truncated header line on scroll down and restoring the wide hero cover at top.
+2. **Daytime Plan Timing, 3-Slot Release Reminders & Persistent Dismiss (`LogboxReminderManager.java`, `LogboxReminderReceiver.java`, `MainActivity.java`, `index.html`)**: Locked Planned Watch dates to `10:00 AM` (`PLAN_REMINDER_HOUR`), scheduled Morning (`09:30`), Afternoon (`14:00`), and Evening (`19:30`) release alerts (`RELEASE_REMINDER_SLOTS`), and added a **Dismiss** action across Android system shade & `#notifOverlay` that permanently cancels further notifications for that title.
+3. **Poster Cards, Best Month Text, Quick-Log Shortcut & Spring Physics (`index.html`)**: Matched `.upcoming-card` corners (`4px`) to list thumbs with a soft bottom gradient & `12px` faint SVG type icon around the counter, unified Top Picks & Public Profile corners (`8px`) without side color bars, stripped background pill boxes from `.stats-label-right` ratings in Best Month sheets, rendered `+` Info-Card quick-log (`Currently Viewing`) as a poster row above Search History without storing it in history, added playful center-pop spring reveal (`springEnter`) on unrated rating selection, and restored underdamped spring bounce (`240, 16.2`) on `#navIndicator`.
+
+### Previous (`v2.2.23` Baseline Highlights)
 1. **Stats Page Redesign & Optional Unrated Logging (`index.html`)**: Replaced the bordered Stats cards, breakdown donut, Best day/year, and numbered genres with a borderless 7-section editorial layout (`All`/`Films`/`Series`/`Games` filter, open Summary + type split bar without redundant Favourites button, Peak poster shelf, rated-share bars + non-rewatch `"unrated, rate now"` CTA, stacked type-colored `Activity` chart with `6M`/`12M`/`All`, fixed-column aligned `Top genres`, and 2-up `Best week`/`Best month` strip), unified drilldowns with standard Diary `.row` sheets + compact label-only `Best month` list, made New/Edit Entry rating optional/deselectable (`mRating = -1`), and defined `--font-display` with expanded Playfair Display / Source Serif 4 font weights.
 2. **Fuzzy & Phonetic Universal Search + Search History (`worker/src/search-engine.js`, `worker/src/index.js`, `server.js`, `index.html`)**: Added local/KV catalog index with aliases, acronym expansion, trigram + Jaro-Winkler + Indian phonetic key matching, live API fallback, compact text-only Search History, top-level collection results on main search vs log-mode `+` modal picker filtering, card `+` quick-pinning, and Enter-to-submit/dismiss keyboard.
 3. **Frosted-Glass Floating Bottom Nav & Mobile Polish (`index.html`, `MainActivity.java`)**: Updated `.nav-dock` & `+` button to translucent `rgba(34,36,40,0.5)` with `24px` backdrop blur + `180%` saturation, hid `.nav` behind the Android/web soft IME (`__onNativeImeVisibility`), tightened `#logMenuOverlay` three-dots menu rows, and bumped New/Edit Entry header padding (`v2.2.21`–`v2.2.22`).
@@ -78,7 +83,7 @@ There are **zero open half-finished code tasks** in the working tree.
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 33`** and **`v2.2.24`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/33.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 34`** and **`v2.2.25`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/34.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.

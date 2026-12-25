@@ -707,8 +707,18 @@ public class MainActivity extends BridgeActivity {
                     }
 
                     @JavascriptInterface
-                    public void showImmediateNotification(final String key, final String title, final String body, final String mediaJson) {
-                        LogboxReminderManager.showImmediateNotification(MainActivity.this, key, title, body, mediaJson);
+                    public void showImmediateNotification(final String key, final String title, final String body, final String mediaJson, final String itemKey, final boolean allowDismiss) {
+                        LogboxReminderManager.showImmediateNotification(MainActivity.this, key, title, body, mediaJson, itemKey, allowDismiss);
+                    }
+
+                    @JavascriptInterface
+                    public void dismissReminderItem(final String itemKey) {
+                        LogboxReminderManager.dismissItemNotifications(MainActivity.this, itemKey, 0);
+                    }
+
+                    @JavascriptInterface
+                    public String getDismissedReminderKeys() {
+                        return LogboxReminderManager.getDismissedKeysJson(MainActivity.this);
                     }
 
                     @JavascriptInterface

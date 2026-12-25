@@ -3926,6 +3926,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   padding:0 14px 12px;
 }
 #topPicksGrid .profile-card{flex:none;border-radius:8px;}
+#topPicksGrid .profile-card-type-bar{display:none !important;}
 #topPicksGrid .profile-card-info{padding:6px 5px 5px;}
 #topPicksGrid .profile-card-title{font-size:11.5px;line-height:1.2;margin-bottom:2px;-webkit-line-clamp:2;}
 #topPicksGrid .profile-card-badge{font-size:9.5px;padding:0;background:transparent !important;border-radius:0;font-weight:700;letter-spacing:0.1px;line-height:1.1;}
@@ -4777,6 +4778,10 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   color:var(--text3);
   flex-shrink:0;
   white-space:nowrap;
+  background:transparent !important;
+  border:none !important;
+  padding:0 !important;
+  border-radius:0 !important;
 }
 .stats-label-right.r-peak{ color:var(--purple); }
 .stats-label-right.r-excellent{ color:var(--green); }
@@ -4829,48 +4834,75 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 }
 .upcoming-grid::-webkit-scrollbar{display:none}
 .upcoming-card{
-  border-radius:16px;overflow:hidden;position:relative;
-  border:1px solid var(--border);
+  border-radius:4px;overflow:hidden;position:relative;
+  border:none;
   animation:fadeUp 0.3s ease both;
-  flex:0 0 130px;
+  flex:0 0 130px;width:130px;
+  aspect-ratio:2/3;
+  display:flex;flex-direction:column;justify-content:flex-end;
   background:var(--bg3);
 }
 .upcoming-poster-wrap{
   position:absolute;inset:0;width:100%;height:100%;overflow:hidden;
 }
-.upcoming-poster{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(0.45);}
+.upcoming-poster-wrap::after{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(
+    to top,
+    rgba(11,13,17,0.96) 0%,
+    rgba(11,13,17,0.82) 30%,
+    rgba(11,13,17,0.32) 54%,
+    rgba(11,13,17,0) 76%
+  );
+  pointer-events:none;
+  z-index:1;
+}
+.upcoming-poster{width:100%;height:100%;object-fit:cover;display:block;filter:none;}
 .upcoming-poster-ph{
   width:100%;height:100%;display:flex;align-items:center;
   justify-content:center;font-size:23px;background:var(--bg4);
 }
 .upcoming-type-bar{
-  position:absolute;top:0;right:0;bottom:0;width:3px;z-index:2;
+  display:none;
 }
-.upcoming-card.movie .upcoming-type-bar{background:var(--red);}
-.upcoming-card.series .upcoming-type-bar{background:var(--teal);}
-.upcoming-card.game .upcoming-type-bar{background:var(--green);}
-.upcoming-card.collection .upcoming-type-bar{background:var(--orange);}
-.upcoming-card.movie:hover .upcoming-type-bar,.upcoming-card.movie:active .upcoming-type-bar{}
-.upcoming-card.series:hover .upcoming-type-bar,.upcoming-card.series:active .upcoming-type-bar{}
-.upcoming-card.game:hover .upcoming-type-bar,.upcoming-card.game:active .upcoming-type-bar{}
 .upcoming-body{
-  position:relative;z-index:1;
-  padding:8px 10px 10px;
-  margin-top:72px;
-  background:rgba(20,20,20,0.55);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  border-radius:0 0 16px 16px;
+  position:relative;z-index:2;
+  padding:18px 9px 9px;
+  margin-top:auto;
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border-radius:0;
 }
 .upcoming-title{
   font-size:13px;font-weight:600;color:var(--text);
-  margin-bottom:6px;
+  margin-bottom:4px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  line-height:1.3;
-  height:2.6em;
+  line-height:1.25;
+  max-height:2.5em;
+}
+.upcoming-counter-row{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:6px;
 }
 .upcoming-countdown-num{
   font-size:23px;font-weight:800;color:var(--text);line-height:1;
+}
+.upcoming-type-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:rgba(255,255,255,0.42);
+  flex-shrink:0;
+  align-self:center;
+}
+.upcoming-type-ico svg{
+  width:12px;
+  height:12px;
+  display:block;
 }
 .upcoming-countdown-lbl{
   font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;
@@ -5001,7 +5033,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 }
 @media (min-width: 680px) {
   .deep-hero-content,
-  .deep-body{
+  .deep-body,
+  .deep-sticky-hdr-inner{
     max-width:780px;
     margin-left:auto;
     margin-right:auto;
@@ -5009,12 +5042,72 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   }
 }
 
-/* Pinned Close Button (Fixed Top-Right — Icon Only, Zero Box/Outline) */
-.deep-close{
+/* Collapsing Sticky Header Bar (Wide Cover <-> Solid Dark Single-Line Header) */
+.deep-sticky-hdr{
   position:absolute;
-  top:calc(14px + var(--safe-top, env(safe-area-inset-top, 0px)));
-  right:14px;
-  z-index:60;
+  top:0;
+  left:0;
+  right:0;
+  height:calc(54px + var(--safe-top, env(safe-area-inset-top, 0px)));
+  padding-top:var(--safe-top, env(safe-area-inset-top, 0px));
+  z-index:65;
+  box-sizing:border-box;
+  pointer-events:none;
+}
+.deep-sticky-hdr::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:#0d0f13;
+  opacity:var(--sticky-p, 0);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,0.08);
+  pointer-events:none;
+  z-index:0;
+  transition:opacity 0.08s linear;
+}
+.deep-sticky-hdr.is-active{
+  pointer-events:auto;
+}
+.deep-sticky-hdr-inner{
+  position:relative;
+  z-index:1;
+  height:54px;
+  padding:0 14px 0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  box-sizing:border-box;
+}
+@media (min-width: 680px){
+  .deep-sticky-hdr-inner{
+    padding:0 26px;
+  }
+}
+.deep-sticky-title{
+  flex:1;
+  min-width:0;
+  font-family:var(--font-brand);
+  font-size:18px;
+  font-weight:700;
+  line-height:1.2;
+  color:#ffffff;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  opacity:var(--sticky-title-p, 0);
+  transform:translate3d(0, calc((1 - var(--sticky-title-p, 0)) * 8px), 0);
+  will-change:opacity, transform;
+  pointer-events:none;
+  transition:opacity 0.08s linear, transform 0.08s linear;
+}
+
+/* Pinned Close Button inside Sticky Header (Always Accessible) */
+.deep-close{
+  position:relative;
+  top:auto;
+  right:auto;
+  z-index:2;
   width:34px;
   height:34px;
   border-radius:0;
@@ -5026,6 +5119,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   align-items:center;
   justify-content:center;
   cursor:pointer;
+  flex-shrink:0;
+  pointer-events:auto;
   backdrop-filter:none;
   -webkit-backdrop-filter:none;
   box-shadow:none;
@@ -7257,8 +7352,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   margin:0;
   padding:0;
 }
-.pub-favs-grid .pub-poster-card{ border-radius:7px; }
-.pub-favs-grid .pub-poster-type-bar{ width:2px; }
+.pub-favs-grid .pub-poster-card{ border-radius:8px; }
+.pub-favs-grid .pub-poster-type-bar{ display:none; }
 .pub-favs-grid .pub-card-top-tag{ display:none; }
 .pub-favs-grid .pub-poster-content{ padding:5px 4px 4px; }
 .pub-favs-grid .pub-poster-title{ font-size:9px; line-height:1.15; margin-bottom:1.5px; -webkit-line-clamp:2; }
@@ -7277,8 +7372,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   .pub-favs-grid{
     gap:10px;
   }
-  .pub-favs-grid .pub-poster-card{ border-radius:9px; }
-  .pub-favs-grid .pub-poster-type-bar{ width:3px; }
+  .pub-favs-grid .pub-poster-card{ border-radius:8px; }
+  .pub-favs-grid .pub-poster-type-bar{ display:none; }
   .pub-favs-grid .pub-poster-content{ padding:7px 6px 6px; }
   .pub-favs-grid .pub-poster-title{ font-size:10.5px; line-height:1.2; margin-bottom:2px; }
   .pub-favs-grid .pub-rating-badge{ font-size:8px; }
@@ -7402,12 +7497,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   z-index:1;
 }
 .pub-poster-type-bar{
-  position:absolute;
-  top:0;
-  right:0;
-  bottom:0;
-  width:3px;
-  z-index:2;
+  display:none;
 }
 .pub-poster-card.movie .pub-poster-type-bar{ background:var(--red); }
 .pub-poster-card.series .pub-poster-type-bar{ background:var(--teal); }
@@ -9145,6 +9235,30 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   background:#ffffff;
   flex-shrink:0;
 }
+.notif-row-right{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:center;
+  gap:8px;
+  flex-shrink:0;
+}
+.notif-dismiss-btn{
+  appearance:none;
+  -webkit-appearance:none;
+  background:transparent;
+  border:none;
+  padding:3px 2px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:600;
+  color:var(--text3);
+  cursor:pointer;
+}
+.notif-dismiss-btn:hover,
+.notif-dismiss-btn:active{
+  color:#ffffff;
+}
 .notif-empty{
   padding:42px 24px;
   text-align:center;
@@ -10420,11 +10534,16 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 <!-- COMPLETE DEEP MEDIA INFO CARD (ENCYCLOPEDIA MODE) -->
 <div class="deep-overlay" id="deepOverlay" style="display:none">
   <div class="deep-sheet" id="deepSheet">
+    <header class="deep-sticky-hdr" id="deepStickyHdr">
+      <div class="deep-sticky-hdr-inner">
+        <div class="deep-sticky-title" id="deepStickyTitle"></div>
+        <button class="deep-close" id="deepClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+    </header>
     <!-- Scrollable Body -->
     <div class="deep-scroll-body" id="deepScrollBody">
       <!-- HERO & BACKDROP -->
       <div class="deep-hero-wrap" id="deepHeroWrap">
-        <button class="deep-close" id="deepClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         <img class="deep-backdrop" id="deepBackdrop" src="" alt="" style="display:none">
         <div class="deep-backdrop-ph" id="deepBackdropPh"></div>
       </div>
@@ -10622,10 +10741,15 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 <!-- CAST / PERSON INFO CARD OVERLAY -->
 <div class="deep-overlay person-overlay" id="personOverlay" style="display:none">
   <div class="deep-sheet person-sheet" id="personSheet">
+    <header class="deep-sticky-hdr" id="personStickyHdr">
+      <div class="deep-sticky-hdr-inner">
+        <div class="deep-sticky-title" id="personStickyTitle"></div>
+        <button class="deep-close" id="personClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+    </header>
     <div class="deep-scroll-body" id="personScrollBody">
       <!-- HERO & BACKDROP -->
       <div class="deep-hero-wrap" id="personHeroWrap">
-        <button class="deep-close" id="personClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         <img class="deep-backdrop person-ambient-backdrop" id="personBackdrop" src="" alt="" style="display:none">
         <div class="deep-backdrop-ph person-backdrop-ph" id="personBackdropPh"></div>
       </div>
@@ -10936,7 +11060,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.23 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.24 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -11437,7 +11561,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.23';
+const NATIVE_APP_VERSION = '2.2.24';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -12303,6 +12427,36 @@ function getLocalTodayMidnight(){
   return d;
 }
 
+function getCalendarTodayMidnight(){
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+const PLAN_REMINDER_HOUR = 10;
+const PLAN_REMINDER_MINUTE = 0;
+const RELEASE_REMINDER_SLOTS = [
+  { id: 'morning', hour: 9, minute: 30, title: 'Out today', body: 'Releasing this morning · Tap to view' },
+  { id: 'afternoon', hour: 14, minute: 0, title: 'Released today', body: 'Out today from your Upcoming shelf' },
+  { id: 'evening', hour: 19, minute: 30, title: 'Out tonight', body: 'Released today · Still time to watch tonight' }
+];
+
+function getNotifMediaKey(item){
+  if(!item) return '';
+  const type = normalizeMediaType(item.type || item.mediaType || 'movie');
+  const season = getWatchlistSeason(item);
+  if(type === 'game'){
+    const gid = validMediaId(item.igdbId) || validMediaId(item.id);
+    if(gid) return `game:${gid}`;
+  } else {
+    const tid = validMediaId(item.tmdbId) || validMediaId(item.id);
+    if(tid) return (type === 'series' && season > 0) ? `series:${tid}:s${season}` : `${type}:${tid}`;
+  }
+  const clean = cleanTitle(item.title || item.mediaTitle || '');
+  if(!clean) return getWatchlistItemUid(item);
+  return (type === 'series' && season > 0) ? `${type}:${clean}:s${season}` : `${type}:${clean}`;
+}
+
 function formatYmdLocal(dt){
   if(!(dt instanceof Date) || isNaN(dt.getTime())) return '';
   return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
@@ -12376,6 +12530,11 @@ function getNotifSeenStorageKey(){
   const uid = currentUser?.uid || getLastUid();
   return uid ? `lgr_${uid}_notif_seen` : 'lgr_guest_notif_seen';
 }
+function getNotifDismissedStorageKey(){
+  if(IS_DEV_SESSION) return '';
+  const uid = currentUser?.uid || getLastUid();
+  return uid ? `lgr_${uid}_notif_dismissed` : 'lgr_guest_notif_dismissed';
+}
 function getNotifs(){
   if(IS_DEV_SESSION && _devMemory) return Array.isArray(_devMemory.notifications) ? [..._devMemory.notifications] : [];
   try {
@@ -12417,6 +12576,82 @@ function markNotifSeenKey(seenKey){
     try { localStorage.setItem(getNotifSeenStorageKey(), JSON.stringify(seen)); } catch(_){}
   }
 }
+function getNotifDismissedMap(){
+  if(IS_DEV_SESSION && _devMemory) return _devMemory.notifDismissed || (_devMemory.notifDismissed = {});
+  try {
+    const raw = localStorage.getItem(getNotifDismissedStorageKey());
+    const obj = raw ? JSON.parse(raw) : {};
+    return (obj && typeof obj === 'object') ? obj : {};
+  } catch(_){ return {}; }
+}
+function saveNotifDismissedMap(map){
+  const obj = (map && typeof map === 'object') ? map : {};
+  const keys = Object.keys(obj);
+  if(keys.length > 500){
+    keys.sort((a, b) => (obj[a] || 0) - (obj[b] || 0)).slice(0, keys.length - 500).forEach(k => delete obj[k]);
+  }
+  if(IS_DEV_SESSION && _devMemory){
+    _devMemory.notifDismissed = obj;
+  } else {
+    try { localStorage.setItem(getNotifDismissedStorageKey(), JSON.stringify(obj)); } catch(_){}
+  }
+}
+function syncNativeDismissedReminders(){
+  if(!IS_NATIVE_APP || PUBLIC_UID || IS_DEV_SESSION) return;
+  if(!window.LoggerNativeBridge || typeof window.LoggerNativeBridge.getDismissedReminderKeys !== 'function') return;
+  try {
+    const raw = window.LoggerNativeBridge.getDismissedReminderKeys();
+    const nativeObj = raw ? JSON.parse(raw) : {};
+    if(!nativeObj || typeof nativeObj !== 'object') return;
+    const localMap = getNotifDismissedMap();
+    let changed = false;
+    Object.keys(nativeObj).forEach(k => {
+      if(k && !localMap[k]){
+        localMap[k] = Number(nativeObj[k]) || Date.now();
+        changed = true;
+      }
+    });
+    if(changed){
+      saveNotifDismissedMap(localMap);
+      const filtered = getNotifs().filter(n => !localMap[n.itemKey || getNotifMediaKey(n.media)]);
+      if(filtered.length !== getNotifs().length){
+        saveNotifs(filtered);
+        if(document.getElementById('notifOverlay')?.classList.contains('show')) renderNotifSheet();
+      }
+    }
+  } catch(_){}
+}
+function isMediaNotifDismissed(itemOrKey){
+  if(!itemOrKey) return false;
+  syncNativeDismissedReminders();
+  const key = typeof itemOrKey === 'string' ? itemOrKey.trim() : getNotifMediaKey(itemOrKey);
+  if(!key) return false;
+  return !!getNotifDismissedMap()[key];
+}
+function dismissMediaNotifications(itemKey, notifId = '', ev = null){
+  if(ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+  const cleanKey = String(itemKey || '').trim();
+  if(cleanKey){
+    const map = getNotifDismissedMap();
+    map[cleanKey] = Date.now();
+    saveNotifDismissedMap(map);
+    try {
+      if(IS_NATIVE_APP && !IS_DEV_SESSION && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.dismissReminderItem === 'function'){
+        window.LoggerNativeBridge.dismissReminderItem(cleanKey);
+      }
+    } catch(_){}
+  }
+  const remaining = getNotifs().filter(n => {
+    if(notifId && n.id === notifId) return false;
+    if(cleanKey && (n.itemKey === cleanKey || getNotifMediaKey(n.media) === cleanKey)) return false;
+    return true;
+  });
+  saveNotifs(remaining);
+  renderNotifSheet();
+  syncAndroidNativeReminders();
+  toast('Notifications turned off for this title', 'neutral');
+}
+window.dismissMediaNotifications = dismissMediaNotifications;
 function updateNotifBellBadges(){
   const unread = getNotifs().filter(n => !n.read).length;
   document.querySelectorAll('.notif-dot').forEach(dot => {
@@ -12434,6 +12669,8 @@ function formatNotifRelTime(ts){
 }
 function pushAppNotification(notif){
   if(!notif || !notif.seenKey) return false;
+  const itemKey = String(notif.itemKey || getNotifMediaKey(notif.media) || '').trim();
+  if(itemKey && isMediaNotifDismissed(itemKey)) return false;
   const seen = getNotifSeenMap();
   if(seen[notif.seenKey]) return false;
   markNotifSeenKey(notif.seenKey);
@@ -12442,6 +12679,7 @@ function pushAppNotification(notif){
   const record = {
     id: `n_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     seenKey: notif.seenKey,
+    itemKey,
     kind: notif.kind || 'info',
     title: notif.title || 'Watchlist Update',
     mediaTitle: notif.mediaTitle || '',
@@ -12455,12 +12693,15 @@ function pushAppNotification(notif){
 
   // Fire native Android immediate notification OR browser Web Notification if granted
   try {
+    const allowDismiss = !!itemKey && (record.kind === 'release' || record.kind === 'announced' || record.kind === 'planned');
     if(IS_NATIVE_APP && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.showImmediateNotification === 'function'){
       window.LoggerNativeBridge.showImmediateNotification(
         record.seenKey,
         record.mediaTitle ? `${record.mediaTitle}` : record.title,
         record.body || record.title,
-        record.media ? JSON.stringify(record.media) : ''
+        record.media ? JSON.stringify(record.media) : '',
+        itemKey,
+        allowDismiss
       );
     } else if(!IS_DEV_SESSION && typeof Notification !== 'undefined' && Notification.permission === 'granted'){
       const n = new Notification(record.mediaTitle || record.title, {
@@ -12476,16 +12717,26 @@ function pushAppNotification(notif){
   return true;
 }
 
-function buildReminderPayloadForItem(item, kind, fireDateStr, titleText, bodyText){
-  const dt = parseLocalDateYmd(fireDateStr);
-  if(!dt) return null;
-  dt.setHours(9, 0, 0, 0); // 9:00 AM local reminder
-  if(dt.getTime() <= Date.now()) return null;
+function getSlotFireMs(dateStr, hour, minute = 0){
+  const dt = parseLocalDateYmd(dateStr);
+  if(!dt) return 0;
+  dt.setHours(hour, minute, 0, 0);
+  return dt.getTime();
+}
+
+function buildReminderPayloadForItem(item, kind, fireDateStr, hour, minute, slotId, titleText, bodyText, allowDismiss = false){
+  const fireAtMs = getSlotFireMs(fireDateStr, hour, minute);
+  if(!fireAtMs || fireAtMs <= Date.now()) return null;
   const uid = getWatchlistItemUid(item);
+  const itemKey = getNotifMediaKey(item);
+  if(itemKey && isMediaNotifDismissed(itemKey)) return null;
   const displayTitle = getWatchlistDisplayTitle(item);
   return {
-    key: `${kind}_${uid}_${fireDateStr}`,
-    fireAtMs: dt.getTime(),
+    key: `${kind}_${uid}_${fireDateStr}_${slotId || 'default'}`,
+    itemKey,
+    slot: slotId || 'default',
+    allowDismiss: !!allowDismiss,
+    fireAtMs,
     title: titleText,
     body: bodyText,
     mediaJson: JSON.stringify({
@@ -12506,18 +12757,47 @@ function syncAndroidNativeReminders(){
   if(!IS_NATIVE_APP || PUBLIC_UID || IS_DEV_SESSION) return;
   if(!window.LoggerNativeBridge || typeof window.LoggerNativeBridge.syncScheduledNotifications !== 'function') return;
   try {
+    syncNativeDismissedReminders();
     const wl = getWL();
     const reminders = [];
+    const todayCal = getCalendarTodayMidnight();
+    const todayCalStr = formatYmdLocal(todayCal);
+
     wl.forEach(item => {
       if(!item) return;
+      const itemKey = getNotifMediaKey(item);
+      if(itemKey && isMediaNotifDismissed(itemKey)) return;
+
       const displayTitle = getWatchlistDisplayTitle(item);
       if(item.watchDate){
-        const r = buildReminderPayloadForItem(item, 'planned', item.watchDate, displayTitle, 'Planned to watch today');
+        // Stable daytime reminder (10:00 AM) — never fires at midnight when a date rolls over
+        const r = buildReminderPayloadForItem(item, 'planned', item.watchDate, PLAN_REMINDER_HOUR, PLAN_REMINDER_MINUTE, 'day', displayTitle, 'Planned to watch today', true);
         if(r) reminders.push(r);
       }
-      if(item.releaseDate && isUpcomingReleaseDate(item.releaseDate)){
-        const r = buildReminderPayloadForItem(item, 'release', item.releaseDate, displayTitle, 'Out today from your Upcoming shelf');
-        if(r) reminders.push(r);
+      if(item.releaseDate){
+        const rel = parseLocalDateYmd(item.releaseDate);
+        if(rel && rel.getTime() >= todayCal.getTime()){
+          // 3 reminders across release day (morning 09:30, afternoon 14:00, evening 19:30)
+          RELEASE_REMINDER_SLOTS.forEach(slot => {
+            const r = buildReminderPayloadForItem(
+              item,
+              'release',
+              item.releaseDate,
+              slot.hour,
+              slot.minute,
+              slot.id,
+              displayTitle,
+              slot.body,
+              true
+            );
+            if(r) reminders.push(r);
+          });
+        } else if(item.releaseDate === todayCalStr){
+          RELEASE_REMINDER_SLOTS.forEach(slot => {
+            const r = buildReminderPayloadForItem(item, 'release', item.releaseDate, slot.hour, slot.minute, slot.id, displayTitle, slot.body, true);
+            if(r) reminders.push(r);
+          });
+        }
       }
     });
     window.LoggerNativeBridge.syncScheduledNotifications(JSON.stringify(reminders));
@@ -12538,15 +12818,19 @@ function maybeRequestNotificationPermission(){
 
 function evaluateWatchlistNotifications(opts = {}){
   if(PUBLIC_UID) return 0;
+  syncNativeDismissedReminders();
   const wl = getWL();
-  const today = getLocalTodayMidnight();
-  const todayStr = formatYmdLocal(today);
-  const todayMs = today.getTime();
+  const todayCal = getCalendarTodayMidnight();
+  const todayStr = formatYmdLocal(todayCal);
+  const nowMs = Date.now();
   let added = 0;
 
   wl.forEach(item => {
     if(!item || !item.title) return;
     const uid = getWatchlistItemUid(item);
+    const itemKey = getNotifMediaKey(item);
+    if(itemKey && isMediaNotifDismissed(itemKey)) return;
+
     const displayTitle = getWatchlistDisplayTitle(item);
     const mediaRef = {
       id: item.id || null,
@@ -12561,30 +12845,48 @@ function evaluateWatchlistNotifications(opts = {}){
       watchDate: item.watchDate || ''
     };
 
-    // 1. Planned Watch Date arrived today
+    // 1. Planned Watch Date arrived today — stable daytime timing (10:00 AM+), never at 12:00 AM midnight!
     if(item.watchDate === todayStr){
-      if(pushAppNotification({
-        seenKey: `planned:${uid}:${todayStr}`,
-        kind: 'planned',
-        title: 'Planned for today',
-        mediaTitle: displayTitle,
-        body: 'Scheduled on your calendar for today',
-        media: mediaRef
-      })) added++;
-    }
-
-    // 2. Upcoming countdown ended -> Released today (or released yesterday after countdown tracked)
-    if(item.releaseDate){
-      const rel = parseLocalDateYmd(item.releaseDate);
-      if(rel && rel.getTime() === todayMs){
+      const plannedFireMs = getSlotFireMs(todayStr, PLAN_REMINDER_HOUR, PLAN_REMINDER_MINUTE);
+      const createdToday = item.watchDateSetDay === todayStr;
+      if(!createdToday && nowMs >= plannedFireMs){
         if(pushAppNotification({
-          seenKey: `released:${uid}:${item.releaseDate}`,
-          kind: 'release',
-          title: 'Released today',
+          seenKey: `planned:${uid}:${todayStr}`,
+          itemKey,
+          kind: 'planned',
+          title: 'Planned for today',
           mediaTitle: displayTitle,
-          body: 'Countdown ended — out today',
+          body: 'Scheduled on your calendar for today',
           media: mediaRef
         })) added++;
+      }
+    }
+
+    // 2. Release day slots (morning 09:30, afternoon 14:00, evening 19:30) — never burst at midnight;
+    // when opening the app mid-day, catch up only the latest active slot so multiple alerts never stack at once
+    if(item.releaseDate === todayStr){
+      const passedSlots = RELEASE_REMINDER_SLOTS.filter(slot => {
+        const sMs = getSlotFireMs(todayStr, slot.hour, slot.minute);
+        return sMs > 0 && nowMs >= sMs;
+      });
+      if(passedSlots.length > 0){
+        const latestSlot = passedSlots[passedSlots.length - 1];
+        const latestKey = `released:${uid}:${todayStr}:${latestSlot.id}`;
+        const legacyKey = `released:${uid}:${todayStr}`;
+        const seenMap = getNotifSeenMap();
+        // Suppress earlier missed slots of today quietly so opening at 7 PM doesn't fire 3 popups together
+        passedSlots.slice(0, -1).forEach(s => markNotifSeenKey(`released:${uid}:${todayStr}:${s.id}`));
+        if(!seenMap[legacyKey] && !seenMap[latestKey]){
+          if(pushAppNotification({
+            seenKey: latestKey,
+            itemKey,
+            kind: 'release',
+            title: latestSlot.title,
+            mediaTitle: displayTitle,
+            body: latestSlot.body,
+            media: mediaRef
+          })) added++;
+        }
       }
     }
   });
@@ -12630,6 +12932,10 @@ function renderNotifSheet(){
     const mainTitle = n.mediaTitle || n.title || 'Update';
     const subLine = n.mediaTitle && n.body ? `${n.title ? `${n.title} · ` : ''}${n.body}` : (n.body || n.title || '');
     const kindLabel = n.kind === 'ott' ? 'India OTT' : (n.kind === 'planned' ? 'Calendar' : (n.kind === 'announced' ? 'Date Set' : 'Release'));
+    const itemKey = n.itemKey || getNotifMediaKey(n.media);
+    const dismissBtn = itemKey
+      ? `<button type="button" class="notif-dismiss-btn" onclick="dismissMediaNotifications('${escapeHtmlStr(itemKey).replace(/'/g, "\\'")}', '${escapeHtmlStr(n.id).replace(/'/g, "\\'")}', event)">Dismiss</button>`
+      : '';
     return `
       <div class="notif-row ${n.read ? 'is-read' : ''}" onclick="handleNotifClick('${escapeHtmlStr(n.id)}')">
         ${thumb}
@@ -12642,7 +12948,10 @@ function renderNotifSheet(){
             <span>${formatNotifRelTime(n.createdAt)}</span>
           </div>
         </div>
-        ${n.read ? '' : '<span class="notif-unread-mark" aria-hidden="true"></span>'}
+        <div class="notif-row-right">
+          ${n.read ? '' : '<span class="notif-unread-mark" aria-hidden="true"></span>'}
+          ${dismissBtn}
+        </div>
       </div>
     `;
   }).join('');
@@ -15279,6 +15588,7 @@ function assignCalPlanWatchlistItem(uidEncoded){
   const target = wl.find(x => getWatchlistItemUid(x) === uid);
   if(!target) return;
   target.watchDate = _calPlanTargetDate;
+  target.watchDateSetDay = formatYmdLocal(getCalendarTodayMidnight());
   saveWL(wl);
   const fmt = formatWatchDateCompact(_calPlanTargetDate);
   closeCalPlanOverlay();
@@ -15311,9 +15621,12 @@ function assignCalPlanRemoteResult(idx){
     watchDate: _calPlanTargetDate
   };
   const existing = wl.find(x => isSameWatchlistEntry(x, candidate));
+  const setDay = formatYmdLocal(getCalendarTodayMidnight());
   if(existing){
     existing.watchDate = _calPlanTargetDate;
+    existing.watchDateSetDay = setDay;
   } else {
+    candidate.watchDateSetDay = setDay;
     wl.push(candidate);
   }
   saveWL(wl);
@@ -15530,6 +15843,7 @@ function animateBoundSpringPill({
   targetHeight = null,
   btnSelector,
   immediate = false,
+  springEnter = false,
   stiffness = 240,
   damping = 16.2
 }){
@@ -15562,6 +15876,8 @@ function animateBoundSpringPill({
       v: 0,
       w: clampedTargetWidth,
       wv: 0,
+      s: 1,
+      sv: 0,
       tx: clampedTargetLeft,
       tw: clampedTargetWidth,
       y: targetTop,
@@ -15579,7 +15895,7 @@ function animateBoundSpringPill({
   st.minLeft = minLeft;
   st.maxRight = Math.max(minLeft + clampedTargetWidth, maxRight);
 
-  const applyFrame = (rawLeft, rawWidth) => {
+  const applyFrame = (rawLeft, rawWidth, rawScaleY = 1) => {
     const lo = st.minLeft;
     const hi = st.maxRight;
     const curW = Math.max(12, Math.min(hi - lo, rawWidth));
@@ -15605,12 +15921,15 @@ function animateBoundSpringPill({
     drawLeft = Math.max(lo, Math.min(drawLeft, hi - drawWidth));
     drawWidth = Math.max(1, Math.min(drawWidth, hi - drawLeft));
 
+    const clampedScaleY = Math.max(0.55, Math.min(1.12, rawScaleY));
     indicator.style.opacity = '1';
     indicator.style.width = `${drawWidth.toFixed(2)}px`;
-    indicator.style.transform = `translate3d(${drawLeft.toFixed(2)}px, ${st.y}px, 0)`;
+    indicator.style.transform = Math.abs(clampedScaleY - 1) > 0.002
+      ? `translate3d(${drawLeft.toFixed(2)}px, ${st.y}px, 0) scaleY(${clampedScaleY.toFixed(3)})`
+      : `translate3d(${drawLeft.toFixed(2)}px, ${st.y}px, 0)`;
   };
 
-  if(immediate || isFirstPaint){
+  if(immediate || (isFirstPaint && !springEnter)){
     if(st.rafId){
       cancelAnimationFrame(st.rafId);
       st.rafId = 0;
@@ -15619,8 +15938,22 @@ function animateBoundSpringPill({
     st.v = 0;
     st.w = clampedTargetWidth;
     st.wv = 0;
-    applyFrame(clampedTargetLeft, clampedTargetWidth);
+    st.s = 1;
+    st.sv = 0;
+    applyFrame(clampedTargetLeft, clampedTargetWidth, 1);
     return;
+  }
+
+  if(isFirstPaint && springEnter){
+    const startW = Math.max(16, clampedTargetWidth * 0.28);
+    const wvInit = clampedTargetWidth * 4.2;
+    st.w = startW;
+    st.wv = wvInit;
+    st.x = clampedTargetLeft + (clampedTargetWidth - startW) * 0.5;
+    st.v = -0.5 * wvInit;
+    st.s = 0.68;
+    st.sv = 4.6;
+    applyFrame(st.x, st.w, st.s);
   }
 
   if(st.rafId) return;
@@ -15642,25 +15975,33 @@ function animateBoundSpringPill({
       const aw = (st.tw - st.w) * stiffness - st.wv * damping;
       st.wv += aw * dt;
       st.w += st.wv * dt;
+
+      const as = (1 - (st.s ?? 1)) * stiffness - (st.sv ?? 0) * damping;
+      st.sv = (st.sv ?? 0) + as * dt;
+      st.s = (st.s ?? 1) + st.sv * dt;
     }
 
     const done =
       Math.abs(st.tx - st.x) < 0.08 &&
       Math.abs(st.v) < 0.4 &&
       Math.abs(st.tw - st.w) < 0.08 &&
-      Math.abs(st.wv) < 0.4;
+      Math.abs(st.wv) < 0.4 &&
+      Math.abs(1 - (st.s ?? 1)) < 0.004 &&
+      Math.abs(st.sv ?? 0) < 0.02;
 
     if(done){
       st.x = st.tx;
       st.v = 0;
       st.w = st.tw;
       st.wv = 0;
+      st.s = 1;
+      st.sv = 0;
       st.rafId = 0;
-      applyFrame(st.tx, st.tw);
+      applyFrame(st.tx, st.tw, 1);
       return;
     }
 
-    applyFrame(st.x, st.w);
+    applyFrame(st.x, st.w, st.s ?? 1);
     st.rafId = requestAnimationFrame(tick);
   };
 
@@ -15697,9 +16038,7 @@ function updateNavIndicator(targetBtn = null, immediate = false){
     targetWidth: width,
     targetHeight: height,
     btnSelector: '.nav-btn',
-    immediate,
-    stiffness: 420,
-    damping: 33.6
+    immediate
   });
 }
 window.updateNavIndicator = updateNavIndicator;
@@ -15982,7 +16321,7 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
 
 
 
-// Center Prominent Add Button -> Opens Search Tab in Log Picker Mode (pinning active Info Card media at top of Search History)
+// Center Prominent Add Button -> Opens Search Tab in Log Picker Mode (shows active Info Card movie as quick-log feature above history)
 const navAddBtn = document.getElementById('navAddBtn');
 if(navAddBtn){
   navAddBtn.addEventListener('click',()=>{
@@ -15995,9 +16334,6 @@ if(navAddBtn){
       !isOverlayVisible('collOverlay', 'class')
     ){
       quickLogItem = typeof buildMediaSnapshotFromDeep === 'function' ? buildMediaSnapshotFromDeep() : null;
-      if(quickLogItem && typeof pushSearchHistoryItem === 'function'){
-        pushSearchHistoryItem(quickLogItem);
-      }
     }
     openDiarySearch({ mode: 'log', priorityItem: quickLogItem });
   });
@@ -16125,6 +16461,7 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
   if(existingIdx >= 0){
     if(plannedDate){
       wl[existingIdx].watchDate = plannedDate;
+      wl[existingIdx].watchDateSetDay = formatYmdLocal(getCalendarTodayMidnight());
       saveWL(wl);
       closeModal();
       renderWL();
@@ -16139,7 +16476,10 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
     closeModal();
     return;
   }
-  if(plannedDate) item.watchDate = plannedDate;
+  if(plannedDate){
+    item.watchDate = plannedDate;
+    item.watchDateSetDay = formatYmdLocal(getCalendarTodayMidnight());
+  }
   wl.push(item);
   saveWL(wl);
   closeModal();
@@ -17210,12 +17550,21 @@ function updateSlider(val, immediate = false){
   });
 
   if(bar && indicator){
+    const wasHidden = indicator.style.opacity === '0' || !indicator.style.opacity;
     if(num < 0){
       if(indicator._springState && indicator._springState.rafId){
         cancelAnimationFrame(indicator._springState.rafId);
         indicator._springState.rafId = 0;
       }
-      indicator.style.transition = immediate ? 'none' : 'opacity 0.16s ease';
+      if(!immediate && !wasHidden){
+        const st = indicator._springState;
+        indicator.style.transition = 'opacity 0.14s ease, transform 0.18s cubic-bezier(0.32, 0, 0.25, 1)';
+        if(st){
+          indicator.style.transform = `translate3d(${st.tx.toFixed(2)}px, ${st.y}px, 0) scale(0.76)`;
+        }
+      } else {
+        indicator.style.transition = 'none';
+      }
       indicator.style.opacity = '0';
       return;
     }
@@ -17228,10 +17577,10 @@ function updateSlider(val, immediate = false){
     if(width > 0){
       const colorData = ratingIndicatorColors[num] || ratingIndicatorColors[1];
 
-      if(immediate){
+      if(immediate || wasHidden){
         indicator.style.transition = 'none';
       } else {
-        indicator.style.transition = 'background-color 0.28s ease, box-shadow 0.28s ease, opacity 0.2s ease';
+        indicator.style.transition = 'background-color 0.26s ease, box-shadow 0.26s ease, opacity 0.08s ease';
       }
 
       indicator.style.backgroundColor = colorData.bg;
@@ -17244,13 +17593,14 @@ function updateSlider(val, immediate = false){
         targetTop: 0,
         targetWidth: width,
         btnSelector: '.rating-btn',
-        immediate
+        immediate,
+        springEnter: wasHidden && !immediate
       });
 
-      if(immediate){
+      if(immediate || wasHidden){
         indicator.offsetHeight; // reflow
         requestAnimationFrame(() => {
-          indicator.style.transition = 'background-color 0.28s ease, box-shadow 0.28s ease, opacity 0.2s ease';
+          indicator.style.transition = 'background-color 0.26s ease, box-shadow 0.26s ease, opacity 0.08s ease';
         });
       }
     }
@@ -18879,7 +19229,7 @@ function animateStatCountUp(el, targetVal, duration = 420){
   requestAnimationFrame(tick);
 }
 
-function profileCard(e, removable){
+function profileCard(e, removable, hideTypeBar = false){
   const rKey = getEntryRatingKey(e);
   const isRewatch = isRewatchedEntry(e);
   const rCls = rKey ? (RATING_CLASS[rKey] || '') : '';
@@ -18893,10 +19243,11 @@ function profileCard(e, removable){
     ? `<img src="${e.poster}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">`
     : `<div class="profile-card-ph" style="background:var(--bg4);display:flex;align-items:center;justify-content:center;">${getMediaSvgIcon(e.type)}</div>`;
   const removeBtn = removable ? `<button class="profile-card-remove" onclick="removePick(${e.id},event)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>` : '';
+  const typeBarHtml = hideTypeBar ? '' : '<div class="profile-card-type-bar"></div>';
   return `<div class="profile-card ${e.type}" onclick="profileCardClick(${e.id})">
     ${poster}
     <div class="profile-card-overlay"></div>
-    <div class="profile-card-type-bar"></div>
+    ${typeBarHtml}
     ${removeBtn}
     <div class="profile-card-info">
       <div class="profile-card-title">${e.title}</div>
@@ -18913,7 +19264,7 @@ function renderTopPicks(){
   editBtn.style.display = currentUser ? 'block' : 'none';
   editBtn.textContent = editingPicks ? 'Done' : 'Edit';
 
-  let html = pickEntries.slice(0, 5).map(e=>profileCard(e, editingPicks)).join('');
+  let html = pickEntries.slice(0, 5).map(e=>profileCard(e, editingPicks, true)).join('');
 
   if(editingPicks && pickEntries.length < 5){
     html += `<div class="profile-card-add" onclick="openPickSelector()">
@@ -19086,15 +19437,18 @@ function renderUpcoming(){
     const lblDisplay = isTba ? 'date pending' : (days===1?'day away':days===0?'today':'days away');
     const displayTitle = getWatchlistDisplayTitle(item);
     const poster = renderPosterHtml(item.poster, displayTitle, item.type, 'upcoming-poster', 'upcoming-poster-ph');
+    const typeIconHtml = `<span class="upcoming-type-ico" aria-hidden="true">${getMediaSvgIcon(item.type)}</span>`;
     const genre = item.genre?`<div class="upcoming-genre">${item.genre.split(',')[0]}</div>`:'';
     return `<div class="upcoming-card ${item.type}${isTba ? ' is-tba' : ''}" style="cursor:pointer" onclick="openWatchlistItem('${encodeURIComponent(itemUid)}', event)">
       <div class="upcoming-poster-wrap">
         ${poster}
-        <div class="upcoming-type-bar"></div>
       </div>
       <div class="upcoming-body">
         <div class="upcoming-title">${displayTitle}</div>
-        <div class="upcoming-countdown-num">${numDisplay}</div>
+        <div class="upcoming-counter-row">
+          <div class="upcoming-countdown-num">${numDisplay}</div>
+          ${typeIconHtml}
+        </div>
         <div class="upcoming-countdown-lbl">${lblDisplay}</div>
         ${genre}
       </div>
@@ -21034,7 +21388,6 @@ function pubPosterCard(item, badgeText){
     <div class="pub-poster-card ${typeClass}" onclick="handlePublicCardClick('${encoded}')" role="button" tabindex="0" title="${safeTitle} (${year || type})">
       ${posterHtml}
       <div class="pub-poster-overlay"></div>
-      <div class="pub-poster-type-bar"></div>
       ${topTag}
       <div class="pub-poster-content">
         <div class="pub-poster-title">${title}</div>
@@ -21361,6 +21714,8 @@ let _lastSearchQuery = '';
 let _lastRenderedSearchKey = '';
 let _savedQueryThisSearch = '';
 let _currentSearchHistory = [];
+let _searchPriorityItem = null;
+let _searchPriorityUnified = null;
 const _universalSearchCache = new Map();
 const DEEP_CACHE = new Map();
 const SEARCH_HISTORY_MAX = 15;
@@ -21587,6 +21942,8 @@ function openDiarySearch(opts = {}){
   _diarySearchMode = (opts && opts.mode === 'log') ? 'log' : 'browse';
   _savedQueryThisSearch = '';
   _lastRenderedSearchKey = '';
+  _searchPriorityItem = (opts && opts.priorityItem && opts.priorityItem.title) ? opts.priorityItem : null;
+  _searchPriorityUnified = null;
   overlay.classList.toggle('is-log-mode', _diarySearchMode === 'log');
   _diarySearchFilter = 'all';
   input.placeholder = _diarySearchMode === 'log'
@@ -21616,6 +21973,8 @@ function closeDiarySearch(){
         overlay.style.display = 'none';
         overlay.classList.remove('is-log-mode');
         _diarySearchMode = 'browse';
+        _searchPriorityItem = null;
+        _searchPriorityUnified = null;
       }
     }, 240);
   }
@@ -21789,35 +22148,58 @@ function renderUniversalSearchResults(query, opts = {}){
     const historyEntries = loadSearchHistory()
       .filter(h => h.kind === 'query' || _diarySearchFilter === 'all' || h.type === _diarySearchFilter);
 
-    if(historyEntries.length){
+    // Build featured Info Card item (ephemeral — never stored inside Search History)
+    let priorityHtml = '';
+    _searchPriorityUnified = null;
+    if(_searchPriorityItem && _diarySearchMode === 'log'){
+      const pType = normalizeMediaType(_searchPriorityItem.type || _searchPriorityItem.mediaType || 'movie');
+      if(_diarySearchFilter === 'all' || pType === _diarySearchFilter){
+        const matchedDiary = localDiary.find(d => isSameMediaEntry(d, _searchPriorityItem.title, pType, _searchPriorityItem.tmdbId, _searchPriorityItem.igdbId));
+        const matchedWL = !matchedDiary ? localWL.find(w => isSameWatchlistEntry(w, _searchPriorityItem)) : null;
+        _searchPriorityUnified = normalizeToUnifiedModel(_searchPriorityItem, 'logger', matchedDiary || null, matchedWL || null);
+        priorityHtml = `
+          <div class="diary-search-sec-title"><span>Currently Viewing</span></div>
+          <div class="diary-search-priority-wrap">
+            ${renderSearchItemCard(_searchPriorityUnified, -1, '', { onclickAttr: 'selectPriorityLogItem()' })}
+          </div>
+        `;
+      }
+    }
+
+    if(priorityHtml || historyEntries.length){
       _currentSearchHistory = historyEntries;
       _currentSearchResults = [];
-      if(countEl) countEl.textContent = `${historyEntries.length} recent`;
+      if(countEl) countEl.textContent = historyEntries.length ? `${historyEntries.length} recent` : '';
       const secTitle = _diarySearchMode === 'log' ? 'Recent' : 'Search History';
       const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-      const rowsHtml = historyEntries.map((entry, idx) => {
-        const isMedia = entry.kind === 'media';
-        const labelText = isMedia ? entry.title : (entry.query || entry.title);
-        const iconSvg = isMedia
-          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>'
-          : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>';
-        return `
-          <button type="button" class="diary-search-history-row" onclick="selectSearchHistoryItem(${idx})">
-            <span class="diary-search-history-left">
-              <span class="diary-search-history-ico">${iconSvg}</span>
-              <span class="diary-search-history-text">${esc(labelText)}</span>
-            </span>
-          </button>
-        `;
-      }).join('');
+      let historyHtml = '';
+      if(historyEntries.length){
+        const rowsHtml = historyEntries.map((entry, idx) => {
+          const isMedia = entry.kind === 'media';
+          const labelText = isMedia ? entry.title : (entry.query || entry.title);
+          const iconSvg = isMedia
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>';
+          return `
+            <button type="button" class="diary-search-history-row" onclick="selectSearchHistoryItem(${idx})">
+              <span class="diary-search-history-left">
+                <span class="diary-search-history-ico">${iconSvg}</span>
+                <span class="diary-search-history-text">${esc(labelText)}</span>
+              </span>
+            </button>
+          `;
+        }).join('');
 
-      resultsContainer.innerHTML = `
-        <div class="diary-search-sec-title"><span>${secTitle}</span></div>
-        <div class="diary-search-history-list">
-          ${rowsHtml}
-          <button type="button" class="diary-search-history-clear-row" onclick="event.stopPropagation(); clearSearchHistory()">Clear history</button>
-        </div>
-      `;
+        historyHtml = `
+          <div class="diary-search-sec-title"><span>${secTitle}</span></div>
+          <div class="diary-search-history-list">
+            ${rowsHtml}
+            <button type="button" class="diary-search-history-clear-row" onclick="event.stopPropagation(); clearSearchHistory()">Clear history</button>
+          </div>
+        `;
+      }
+
+      resultsContainer.innerHTML = `${priorityHtml}${historyHtml}`;
       return;
     }
 
@@ -22178,7 +22560,7 @@ function renderSearchCollectionCard(c){
 
 let _currentSearchResults = [];
 
-function renderSearchItemCard(e, index, q){
+function renderSearchItemCard(e, index, q, cardOpts = {}){
   const typeNames = { movie: 'Film', series: 'Series', game: 'Game' };
   const icon = getMediaSvgIcon(e.type);
   const typeName = typeNames[e.type] || 'Film';
@@ -22225,9 +22607,10 @@ function renderSearchItemCard(e, index, q){
   }
 
   const metaParts = [e.year, e.genre ? e.genre.split(',')[0] : ''].filter(Boolean).join(' · ');
+  const clickExpr = cardOpts.onclickAttr || `selectUniversalSearchResult(${index})`;
 
   return `
-    <div class="diary-search-card ${e.type}" onclick="selectUniversalSearchResult(${index})">
+    <div class="diary-search-card ${e.type}" onclick="${clickExpr}">
       <div class="diary-search-thumb-wrap">${thumb}</div>
       <div class="diary-search-info">
         <div class="diary-search-title-row">
@@ -22265,7 +22648,14 @@ function selectSearchHistoryItem(index){
 }
 window.selectSearchHistoryItem = selectSearchHistoryItem;
 
-function selectUniversalSearchResult(itemDataStrOrIndex){
+function selectPriorityLogItem(){
+  const item = _searchPriorityUnified || _searchPriorityItem;
+  if(!item) return;
+  selectUniversalSearchResult(item, { skipHistory: true });
+}
+window.selectPriorityLogItem = selectPriorityLogItem;
+
+function selectUniversalSearchResult(itemDataStrOrIndex, opts = {}){
   const isLogMode = (_diarySearchMode === 'log');
   closeDiarySearch();
   try {
@@ -22281,7 +22671,7 @@ function selectUniversalSearchResult(itemDataStrOrIndex){
     }
     if(!item) return;
     const activeQueryLower = (_lastSearchQuery || '').trim().toLowerCase();
-    if(!activeQueryLower || _savedQueryThisSearch !== activeQueryLower || item.kind === 'media'){
+    if(!opts?.skipHistory && (!activeQueryLower || _savedQueryThisSearch !== activeQueryLower || item.kind === 'media')){
       pushSearchHistoryItem(item);
     }
     if(_lastSearchQuery){
@@ -22332,10 +22722,74 @@ let _activeDeepCastList = [];
 let _activeDeepDirectors = [];
 let _activeDeepCastContext = null;
 
+function updateHeroStickyHeader({ scrollBody, heroWrap, backdropEl, heroTitleEl, stickyHdr, baseScale = 1, active = true }){
+  if(!scrollBody || !stickyHdr) return;
+  const st = Math.max(0, scrollBody.scrollTop || 0);
+  const heroH = heroWrap?.offsetHeight || 246;
+  const hdrH = stickyHdr.offsetHeight || 54;
+  const start = Math.max(44, heroH - hdrH - 122);
+  const end = Math.max(start + 72, heroH - hdrH + 6);
+  const p = active ? Math.max(0, Math.min(1, (st - start) / (end - start))) : 0;
+  const titleP = active ? Math.max(0, Math.min(1, (p - 0.18) / 0.72)) : 0;
+
+  stickyHdr.style.setProperty('--sticky-p', p.toFixed(3));
+  stickyHdr.style.setProperty('--sticky-title-p', titleP.toFixed(3));
+  stickyHdr.classList.toggle('is-active', p > 0.55);
+
+  if(backdropEl && st >= 0 && st < 320){
+    const parallax = active ? st * 0.34 : 0;
+    const scale = active ? (baseScale + st * 0.0003) : baseScale;
+    backdropEl.style.transform = `translate3d(0, ${parallax}px, 0) scale(${scale})`;
+    backdropEl.style.opacity = String(Math.max(0, (1 - st / 240) * (1 - p * 0.45)));
+  } else if(backdropEl && !active){
+    backdropEl.style.transform = '';
+    backdropEl.style.opacity = '';
+  }
+
+  if(heroTitleEl){
+    const heroFade = active ? Math.max(0, 1 - p * 1.45) : 1;
+    heroTitleEl.style.opacity = heroFade.toFixed(3);
+  }
+
+  const collapsed = active && p >= 0.55;
+  if(scrollBody._stickyCollapsed !== collapsed){
+    scrollBody._stickyCollapsed = collapsed;
+    syncSystemBarColor(collapsed ? '#0d0f13' : '#191C20');
+  }
+}
+
+function resetHeroStickyHeader({ scrollBody, heroWrap, backdropEl, heroTitleEl, stickyHdr, stickyTitleEl, titleText, baseScale = 1 }){
+  if(stickyTitleEl && titleText !== undefined) stickyTitleEl.textContent = titleText;
+  if(scrollBody){
+    scrollBody.scrollTop = 0;
+    scrollBody._navLastScrollY = 0;
+    scrollBody._stickyCollapsed = false;
+  }
+  if(backdropEl){
+    backdropEl.style.transform = '';
+    backdropEl.style.opacity = '';
+  }
+  if(heroTitleEl) heroTitleEl.style.opacity = '1';
+  if(stickyHdr){
+    stickyHdr.style.setProperty('--sticky-p', '0');
+    stickyHdr.style.setProperty('--sticky-title-p', '0');
+    stickyHdr.classList.remove('is-active');
+  }
+  updateHeroStickyHeader({ scrollBody, heroWrap, backdropEl, heroTitleEl, stickyHdr, baseScale, active: true });
+}
+
 function closeDeepCard(){
   document.querySelector('.nav')?.classList.remove('hidden');
   stopDeepMediaVideo();
   closeDeepScreenshot();
+  const deepScrollBody = document.getElementById('deepScrollBody');
+  if(deepScrollBody) deepScrollBody._stickyCollapsed = false;
+  const deepStickyHdr = document.getElementById('deepStickyHdr');
+  if(deepStickyHdr){
+    deepStickyHdr.style.setProperty('--sticky-p', '0');
+    deepStickyHdr.style.setProperty('--sticky-title-p', '0');
+    deepStickyHdr.classList.remove('is-active');
+  }
   const overlay = document.getElementById('deepOverlay');
   if(overlay){
     overlay.classList.remove('show');
@@ -22373,8 +22827,32 @@ async function openDeepCard(mediaItem){
   const skeletonContainer = document.getElementById('deepSkeletonContainer');
   const contentContainer = document.getElementById('deepContentContainer');
 
-  if(scrollBody) scrollBody.scrollTop = 0;
-  if(scrollBody) scrollBody._navLastScrollY = 0;
+  const syncDeepSticky = () => updateHeroStickyHeader({
+    scrollBody,
+    heroWrap: document.getElementById('deepHeroWrap'),
+    backdropEl: document.getElementById('deepBackdrop'),
+    heroTitleEl: document.getElementById('deepTitle'),
+    stickyHdr: document.getElementById('deepStickyHdr'),
+    baseScale: 1,
+    active: true
+  });
+
+  if(scrollBody && !scrollBody._hasParallax){
+    scrollBody._hasParallax = true;
+    scrollBody.addEventListener('scroll', syncDeepSticky, { passive: true });
+  }
+
+  resetHeroStickyHeader({
+    scrollBody,
+    heroWrap: document.getElementById('deepHeroWrap'),
+    backdropEl: document.getElementById('deepBackdrop'),
+    heroTitleEl: document.getElementById('deepTitle'),
+    stickyHdr: document.getElementById('deepStickyHdr'),
+    stickyTitleEl: document.getElementById('deepStickyTitle'),
+    titleText: mediaItem.title || 'Loading…',
+    baseScale: 1
+  });
+
   document.querySelector('.nav')?.classList.remove('hidden');
   if(overlay){
     overlay.style.display = 'flex';
@@ -22384,6 +22862,7 @@ async function openDeepCard(mediaItem){
         scrollBody.scrollTop = 0;
         scrollBody._navLastScrollY = 0;
       }
+      syncDeepSticky();
       overlay.classList.add('show');
     });
   }
@@ -22393,21 +22872,6 @@ async function openDeepCard(mediaItem){
   const mediaType = mediaItem.type || mediaItem.mediaType || 'movie';
 
   if(sheet) sheet.className = 'deep-sheet ' + mediaType;
-
-  // Parallax scroll on hero backdrop
-  if(scrollBody && !scrollBody._hasParallax){
-    scrollBody._hasParallax = true;
-    scrollBody.addEventListener('scroll', () => {
-      const st = scrollBody.scrollTop;
-      const bd = document.getElementById('deepBackdrop');
-      if(bd && st >= 0 && st < 300){
-        bd.style.transform = `translate3d(0, ${st * 0.36}px, 0) scale(${1 + st * 0.0003})`;
-        bd.style.opacity = String(Math.max(0.15, 1 - st / 280));
-      }
-    }, { passive: true });
-  }
-  const heroBd = document.getElementById('deepBackdrop');
-  if(heroBd){ heroBd.style.transform = ''; heroBd.style.opacity = ''; }
 
   document.getElementById('deepTitle').textContent = mediaItem.title || 'Loading…';
   document.getElementById('deepOriginalTitle').style.display = 'none';
@@ -22771,6 +23235,8 @@ function renderDeepCard(data, initialItem){
 
   // Titles
   document.getElementById('deepTitle').textContent = mainTitle;
+  const stickyTitle = document.getElementById('deepStickyTitle');
+  if(stickyTitle) stickyTitle.textContent = mainTitle;
 
   const originalTitle = data.original_title || data.original_name;
   const origEl = document.getElementById('deepOriginalTitle');
@@ -24178,6 +24644,14 @@ function openDirectorMember(idx){
 
 function closePersonCard(){
   document.querySelector('.nav')?.classList.remove('hidden');
+  const personScrollBody = document.getElementById('personScrollBody');
+  if(personScrollBody) personScrollBody._stickyCollapsed = false;
+  const personStickyHdr = document.getElementById('personStickyHdr');
+  if(personStickyHdr){
+    personStickyHdr.style.setProperty('--sticky-p', '0');
+    personStickyHdr.style.setProperty('--sticky-title-p', '0');
+    personStickyHdr.classList.remove('is-active');
+  }
   const overlay = document.getElementById('personOverlay');
   if(overlay){
     overlay.classList.remove('show');
@@ -24195,7 +24669,12 @@ function closePersonCard(){
   _activePersonSocials = [];
 
   const deepVisible = isOverlayVisible('deepOverlay', 'either');
-  syncSystemBarColor(deepVisible ? '#191C20' : '#111318');
+  if(deepVisible){
+    const deepScrollBody = document.getElementById('deepScrollBody');
+    syncSystemBarColor(deepScrollBody?._stickyCollapsed ? '#0d0f13' : '#191C20');
+  } else {
+    syncSystemBarColor('#111318');
+  }
   if(deepVisible && _activeDeepItem?.title){
     const yr = _activeDeepItem.year ? ` (${_activeDeepItem.year})` : '';
     updateDocTitle(`${_activeDeepItem.title}${yr}`);
@@ -24249,20 +24728,32 @@ async function openPersonCard(personItem, context, opts = {}){
   const skeletonContainer = document.getElementById('personSkeletonContainer');
   const contentContainer = document.getElementById('personContentContainer');
 
+  const syncPersonSticky = () => updateHeroStickyHeader({
+    scrollBody,
+    heroWrap: document.getElementById('personHeroWrap'),
+    backdropEl: document.getElementById('personBackdrop'),
+    heroTitleEl: document.getElementById('personName'),
+    stickyHdr: document.getElementById('personStickyHdr'),
+    baseScale: 1.22,
+    active: true
+  });
+
   if(scrollBody){
-    scrollBody.scrollTop = 0;
     if(!scrollBody._hasParallax){
       scrollBody._hasParallax = true;
-      scrollBody.addEventListener('scroll', () => {
-        const st = scrollBody.scrollTop;
-        const bd = document.getElementById('personBackdrop');
-        if(bd && st >= 0 && st < 300){
-          bd.style.transform = `translate3d(0, ${st * 0.32}px, 0) scale(${1.22 + st * 0.0003})`;
-          bd.style.opacity = String(Math.max(0.15, 1 - st / 280));
-        }
-      }, { passive: true });
+      scrollBody.addEventListener('scroll', syncPersonSticky, { passive: true });
     }
   }
+  resetHeroStickyHeader({
+    scrollBody,
+    heroWrap: document.getElementById('personHeroWrap'),
+    backdropEl: document.getElementById('personBackdrop'),
+    heroTitleEl: document.getElementById('personName'),
+    stickyHdr: document.getElementById('personStickyHdr'),
+    stickyTitleEl: document.getElementById('personStickyTitle'),
+    titleText: name,
+    baseScale: 1.22
+  });
   const initialPortrait = personItem.profile_path
     ? `https://image.tmdb.org/t/p/w342${personItem.profile_path}`
     : (personItem.poster || '');
@@ -24594,6 +25085,8 @@ function renderPersonCard(data, initialPerson, context){
   const isDirMode = _activePersonMode === 'director';
   const name = data.name || initialPerson?.name || 'Unknown';
   document.getElementById('personName').textContent = name;
+  const personStickyTitle = document.getElementById('personStickyTitle');
+  if(personStickyTitle) personStickyTitle.textContent = name;
   updateDocTitle(name);
 
   // Hero Portrait
@@ -25321,6 +25814,7 @@ async function setDeepWatchDate(uidEncoded, dateStr){
 
   if(cleanDate && /^\d{4}-\d{2}-\d{2}$/.test(cleanDate)){
     target.watchDate = cleanDate;
+    target.watchDateSetDay = formatYmdLocal(getCalendarTodayMidnight());
     saveWL(wl);
     if(currentUser) await fsSaveWL(wl);
     evaluateWatchlistNotifications({ silentToast: true });
@@ -26939,6 +27433,11 @@ if (!PUBLIC_UID) {
   warmAppAssetsInBackground();
   drainPendingPosterWidgetTap();
   evaluateWatchlistNotifications({ silentToast: false });
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible'){
+      evaluateWatchlistNotifications({ silentToast: true });
+    }
+  });
   setTimeout(() => syncWatchlistMetadataBackground(false), 1600);
   if (typeof window.__notifyLoggerBootReady === 'function') {
     window.__notifyLoggerBootReady();

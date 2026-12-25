@@ -1,0 +1,6 @@
+- Collapsing solid dark sticky single-line header when scrolling down Info Cards (#deepOverlay & #personOverlay)
+- Stable daytime 10:00 AM scheduling for Planned Watch dates, 3x release-day notifications (morning/afternoon/evening), and persistent Dismiss action on system & in-app notifications
+- Upcoming shelf cards updated with 4px corners, soft bottom gradient, brighter cover art, faint type SVG icon beside countdown, and side bar removed across Upcoming, Top Picks, and Public Profile posters (with matching 8px corners)
+- Best Month Stats sheet shows colored rating text without background boxes
+- Clicking + from an Info Card pins a separate poster quick-log card above Search History without adding it to history
+- Playful spring pop animation when selecting a rating from unrated state and restored underdamped spring bounce on bottom navbar tab switching
