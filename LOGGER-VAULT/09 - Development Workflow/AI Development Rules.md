@@ -1,12 +1,12 @@
 # 🤖 AI Development Rules — Mandatory Coding Standards
 
 > **Tag**: `#workflow` `#rules` `#ai`
-> **Updated For**: `v2.2.25` (`versionCode 34`)
+> **Updated For**: `v2.2.26` (`versionCode 35`)
 > **Related Notes**: [[AI-START-HERE]], [[How to Add a Feature]], [[How to Modify a Component]], [[How to Release Changes]]
 
 ## Non-Negotiable Directives for AI Coding Assistants
 1. **Source Code Is Ground Truth**: Whenever docs conflict with `../index.html`, `../sw.js`, `../android/app/src/main/java/com/atomyn/logger/*.java`, `../worker/src/index.js`, or `../worker/src/search-engine.js`, trust the source code and keep `LOGGER-VAULT/` synchronized.
-2. **Preserve Single-File Architecture**: Never split `../index.html` (`28,168` lines) into frameworks or bundler modules unless explicitly instructed by Aditya.
+2. **Preserve Single-File Architecture**: Never split `../index.html` (`28,242` lines) into frameworks or bundler modules unless explicitly instructed by Aditya.
 3. **Export Inline-Called Helpers to `window`**: Because `<script type="module">` is module-scoped, every handler invoked from template-literal `onclick`/`onerror` attributes must be assigned on `window.*`.
 4. **Protect `position: sticky`, Frosted Glass & GPU Motion**:
    - Keep `body { overflow-x: hidden; overflow-x: clip; }`.

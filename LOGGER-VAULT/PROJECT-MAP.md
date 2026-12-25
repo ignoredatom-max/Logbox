@@ -1,10 +1,10 @@
 # 🗺️ Project Map — Codebase Topology & Verified Line Index
 
 > **Tag**: `#topology` `#code-map` `#architecture`
-> **Verified Against**: `v2.2.25` (`versionCode 34`, December 2026)
+> **Verified Against**: `v2.2.26` (`versionCode 35`, December 2026)
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[LOGGER-CONTEXT]], [[CURRENT-STATE]], [[System Architecture]]
 
-This document maps the real file layout and verified line anchors in `../index.html` (**28,168 lines**), `../sw.js` (**116 lines**), the 7 Java classes under `../android/app/src/main/java/com/atomyn/logger/`, `../worker/src/index.js` (**926 lines**), `../worker/src/search-engine.js` (**1,351 lines**), and `../server.js` (**745 lines**).
+This document maps the real file layout and verified line anchors in `../index.html` (**28,242 lines**), `../sw.js` (**116 lines**), the 7 Java classes under `../android/app/src/main/java/com/atomyn/logger/`, `../worker/src/index.js` (**926 lines**), `../worker/src/search-engine.js` (**1,351 lines**), and `../server.js` (**745 lines**).
 
 ---
 
@@ -13,16 +13,16 @@ This document maps the real file layout and verified line anchors in `../index.h
 ```text
 Logbox/
 │
-├── index.html                           # Single-file SPA (28,168 lines): CSS, HTML, Firebase, UI, Splash, Capacitor bridges
-├── sw.js                                # Service Worker (116 lines): SW_CACHE = 'logbox-cache-v2225'
+├── index.html                           # Single-file SPA (28,242 lines): CSS, HTML, Firebase, UI, Splash, Capacitor bridges
+├── sw.js                                # Service Worker (116 lines): SW_CACHE = 'logbox-cache-v2226'
 ├── server.js                            # Node.js local dev server & API proxy (745 lines, port 8080, LAN IP preview)
-├── package.json                         # Capacitor 8 plugins + sync/apk:build/apk:publish scripts (version 2.2.25)
+├── package.json                         # Capacitor 8 plugins + sync/apk:build/apk:publish scripts (version 2.2.26)
 ├── capacitor.config.json                # Capacitor 8 config (com.atomyn.logger, https scheme, backgroundColor #111318, SystemBars disable + DARK)
 ├── manifest.json                        # PWA web manifest (standalone display, #111318 theme / #191C20 background, 192/512 icons)
 ├── icon-192.png / icon-512.png          # App icons (512 used for Android mipmaps & Fastlane store icon)
 ├── logo.png                             # Wordmark graphic asset
 ├── AGENTS.md / GEMINI.md / .antigravityrules # Root AI entry points & rules
-├── Patchnotes.txt                       # User-facing release history (637 lines, v1.0.0 -> v2.2.25)
+├── Patchnotes.txt                       # User-facing release history (649 lines, v1.0.0 -> v2.2.26)
 ├── README.md                            # Public README: APK download, custom F-Droid repo, Obtainium, Web PWA
 ├── LICENSE                              # MIT License
 │
@@ -35,7 +35,7 @@ Logbox/
 │   ├── keystore.properties              # GITIGNORED release keystore credentials
 │   ├── logger-release.jks               # GITIGNORED release signing keystore (SHA-1: 46:78:69:C2:...)
 │   └── app/
-│       ├── build.gradle                 # versionCode 34, versionName "2.2.25", release signingConfig
+│       ├── build.gradle                 # versionCode 35, versionName "2.2.26", release signingConfig
 │       ├── google-services.json         # Tracked Firebase config (movie-logs, SHA-1s, default_web_client_id)
 │       └── src/main/
 │           ├── AndroidManifest.xml      # MainActivity, widget/job/content providers, reminder receiver, OTT <queries>
@@ -58,8 +58,8 @@ Logbox/
 │   ├── metadata/com.atomyn.logger.yml   # F-Droid app metadata
 │   └── repo-keystore.p12                # GITIGNORED repo signing key (mirrored in GitHub Secrets)
 │
-├── fastlane/metadata/android/en-US/     # Store listing + per-versionCode release notes (changelogs/2..34.txt)
-├── dist/                                # GITIGNORED output directory for verified signed APKs (Logbox-v2.2.25.apk)
+├── fastlane/metadata/android/en-US/     # Store listing + per-versionCode release notes (changelogs/2..35.txt)
+├── dist/                                # GITIGNORED output directory for verified signed APKs (Logbox-v2.2.26.apk)
 │
 ├── worker/
 │   ├── src/index.js                     # Cloudflare Worker API router (926 lines)
@@ -73,7 +73,7 @@ Logbox/
 
 ---
 
-## 2. Anatomy of `../index.html` (`28,168` Lines — Verified Anchors)
+## 2. Anatomy of `../index.html` (`28,242` Lines — Verified Anchors)
 
 ### 2A. `<head>`, CSS & Splash (`L1 – L10119`)
 
@@ -102,7 +102,7 @@ Logbox/
 
 | Section / Verified Symbols | Line Anchors | Responsibilities |
 |---|---|---|
-| **Native Capacitor Bridges & Version** | `L11607 – L12239` | Firebase `10.12.0` + `persistentLocalCache`, `IS_NATIVE_APP` (`L11640`), `performGoogleSignIn()` (`L11667`), `signOutUnified()` (`L11703`), `copyTextUnified()` (`L11711`), `nativeSaveOrShareFile()` (`L11723`), `initNativeBackHandler()` (`L11777`), `NATIVE_APP_VERSION = '2.2.25'` (`L11812`), `checkNativeAppUpdate()` (`L12065`) |
+| **Native Capacitor Bridges & Version** | `L11607 – L12239` | Firebase `10.12.0` + `persistentLocalCache`, `IS_NATIVE_APP` (`L11640`), `performGoogleSignIn()`, `signOutUnified()`, `copyTextUnified()`, `nativeSaveOrShareFile()`, `initNativeBackHandler()`, `NATIVE_APP_VERSION = '2.2.26'`, `checkNativeAppUpdate()` |
 | **Firestore, Constants & Counters** | `L12240 – L14030` | `fsLoad()` (`L12240`), `OWNER_UID` (`L12348`), `fsLoadPublic()` (`L12436`), `API_BASE` (`L12525`), `RATINGS` (`L12528`), `syncTruncatedTitleFades()` (`L13679`), `triggerLightHaptic()` (`L13720`), `getUniqueMediaCounts()` (`L13877`), `countUniquePeakMedia()` (`L13890`), 4:00 AM day helpers, Delete Undo toast helpers |
 | **Diary, Favourites, Watchlist & Calendar** | `L14031 – L16127` | `renderLog()` (`L14031`), `renderFavs()` (`L14176`), `renderWL()` (`L14336`), `renderCalendar()` (`L15682`), planned watch & upcoming calendar integration |
 | **Tab Switching & GPU Spring Engine** | `L16128 – L17401` | `activateAppPage()` (`L16128`), `playPageSwitchAnim()` (`L16146`), `switchAppPage()` (`L16182`), `animateBoundSpringPill()` (`L16230`), bottom nav, seg bar, `.stats-filter-indicator` & `.act-range-indicator` GPU spring pills |
@@ -117,7 +117,7 @@ Logbox/
 
 | Section | Lines | Behavior |
 |---|---|---|
-| `SW_CACHE = 'logbox-cache-v2225'` | `L1 – L22` | Shell assets (`./`, `./index.html`, `./manifest.json`, `./icon-192.png`, `./icon-512.png`, `./logo.png`) + immutable Firebase `10.12.0` & `html2canvas` `1.4.1` |
+| `SW_CACHE = 'logbox-cache-v2226'` | `L1 – L22` | Shell assets (`./`, `./index.html`, `./manifest.json`, `./icon-192.png`, `./icon-512.png`, `./logo.png`) + immutable Firebase `10.12.0` & `html2canvas` `1.4.1` |
 | `install` & `activate` | `L24 – L41` | `skipWaiting()`, `clients.claim()`, deletes stale cache generations |
 | `fetch` handlers | `L43 – L116` | Cache-First immutable CDN assets (`L50–L62`), Capacitor `https://localhost` bypass (`L65`), offline Google Fonts caching (`fonts.googleapis.com`/`fonts.gstatic.com`, `L68–L81`), exclusions for cross-origin/APIs/`/fdroid/` (`L84–L86`), Cache-First static assets (`L89–L98`), Network-First HTML shell with offline cache fallback (`L101–L115`) |
 

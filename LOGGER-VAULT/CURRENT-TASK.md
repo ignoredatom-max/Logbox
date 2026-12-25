@@ -2,23 +2,27 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.25` (`versionCode 34`)**
+> **Current Production Version**: **`Logbox v2.2.26` (`versionCode 35`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.25` (`versionCode 34`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+All planned work for **`Logbox v2.2.26` (`versionCode 35`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2225`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.25.apk`, `versionCode 34`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.25` GPU spring pills & Stats/Activity transitions, full-height Upcoming blur & Info Card seamless hero fade, Collection action button redesign, Peak count parity (`countUniquePeakMedia()`), unified Source Serif 4 typography, typography/strip/contrast/banner/Log-modal refinements, and interactive polish (haptics, Undo toast, scroll memory, poster FLIP/fade, title truncation shadows).
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2226`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.26.apk`, `versionCode 35`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.26` optical list title sizing, inline year-behind-fade shadows on overflowing titles, and faster tab switching (`content-visibility: auto`, `IntersectionObserver` title checks, scoped indicators, cached status bar IPC, async image decoding).
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.25`)
+## 2. Key Changes Inside Current Baseline (`v2.2.26`)
+1. **List Title Sizing & Behind-Shadow Inline Year (`index.html`)**: Tuned `.row-title`, `.wl-title`, `.fav-title`, and `.diary-search-title` (`17px -> 15.5px` in `Source Serif 4`, `.row-year` `12.5px` / Watchlist `13px`) back to clean optical proportions and restored inline `.row-title` + `.row-year` inside `.row-title-wrap.is-truncated` so overflowing titles & years fade together behind the right-edge gradient shadow.
+2. **Tab-Switch Optimization (`index.html`)**: Added `content-visibility: auto; contain-intrinsic-size: auto 66px; contain: layout style;` on `.row`, `.wl-card`, and `.fav-card`; removed `fadeUp` card animations on `.wl-card` and `.fav-card`; added `decoding="async"` on `renderPosterHtml()`; replaced synchronous per-element layout thrashing (`syncTruncatedTitleFades` + `document.body` MutationObserver) with batched `IntersectionObserver` checks (`observeTruncatedTitleWraps()`); cached `_lastSystemBarColor` in `syncSystemBarColor()` + fast-pathed `closeAllBrowseOverlays()`; scoped `.seg` indicator updates to the active tab; and lightened `playPageSwitchAnim()` to a `110ms` opacity dissolve without full-page transform layer stalls.
+
+### Previous (`v2.2.25` Baseline Highlights)
 1. **Smooth GPU Spring Pills & Tab Transitions (`index.html`)**: Replaced layout-thrashing width springs inside `animateBoundSpringPill()` with GPU `scaleX` + `translate3d`, split `activateAppPage()` + `playPageSwitchAnim()` so renders finish before WAAPI fade/slide, and added animated spring pills to `.stats-filter-indicator` (`All`/`Films`/`Series`/`Games`) and `.act-range-indicator` (`6M`/`12M`/`All`) with relaxed vertical spacing.
 2. **Cards, Covers, Lists & Typography Parity (`index.html`)**: Updated `.upcoming-card` to `10px` corners with overscanned full-height bottom gradient blur, smoothed `#deepHeroWrap` wide-cover fade into page surface, gave `#collOverlay` a `#111318` header and full-width `Log it` / `Watchlist` buttons without TMDB rating rows, extracted `countUniquePeakMedia()` so Profile & Stats Peak totals match identically, dropped `Tinos` in favor of `Playfair Display` + full-weight `Source Serif 4` across text & `--font-mono`, removed `.logo-period` dot & bolded `logbox` (`900`), unified `0.14` borderless filter pills, thinned inset media-type strips (`2px`), brightened muted text (`--text3`/`--text4`), added 4-pill season skeleton + centered `.fs-like-col`, and made banners monochrome & dismissible (`_pubPreviewActive` guard).
 3. **Interactive Tactile Polish (`index.html`)**: Added `:active` scale shrink on interactive rows/controls, smooth `.poster-fade` loading, FLIP poster-to-detail transitions (`openDeepCard`), `triggerLightHaptic()` on Rating & Like toggles, 5s `"Removed from Diary [Undo]"` toast (`softDeleteDiaryEntry`/`restoreDeletedDiaryEntry`), per-tab `_tabScrollY` scroll memory + active-tab smooth scroll-to-top, and right-edge fade shadows on truncated titles (`syncTruncatedTitleFades()`).
@@ -88,7 +92,7 @@ There are **zero open half-finished code tasks** in the working tree.
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 35`** and **`v2.2.26`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/35.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 36`** and **`v2.2.27`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/36.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.

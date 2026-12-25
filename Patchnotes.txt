@@ -1,6 +1,18 @@
 LOGBOX — Patch Notes
 Personal Media Diary by Logbox (ATOMYN)
 ————————————————————————————————————————
+2.2.26
+25 December 2026
+
+  - Tuned Diary, Watchlist, Favourites, and Search list titles back to
+    balanced 15.5px optical proportions
+  - Restored inline year placement behind the right-edge fade shadow on
+    long overflowing titles
+  - Optimized bottom nav tab switching speed with off-screen row layout
+    containment, IntersectionObserver title checks, async poster
+    decoding, scoped indicator updates, cached status-bar updates, and a
+    lighter page transition fade
+
 2.2.25
 25 December 2026
 

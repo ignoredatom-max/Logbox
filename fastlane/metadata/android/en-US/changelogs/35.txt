@@ -1,0 +1,3 @@
+- Restored optical list title proportions (15.5px Source Serif 4) across Diary, Watchlist, Favourites, and Search rows
+- Restored inline year behind the right-edge gradient shadow on long overflowing titles (never sitting in front of the fade)
+- Optimized bottom-tab switching latency with CSS content-visibility row containment, IntersectionObserver batched title checks, async image decoding, active-page indicator scoping, removed card entrance animations, cached status-bar IPC, and lighter page fade transitions

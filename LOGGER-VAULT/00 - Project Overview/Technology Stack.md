@@ -1,18 +1,18 @@
 # 🛠️ Technology Stack — Architectural Choices & Rationale
 
 > **Tag**: `#tech-stack` `#architecture`
-> **Updated For**: `v2.2.25` (`versionCode 34`, December 2026)
+> **Updated For**: `v2.2.26` (`versionCode 35`, December 2026)
 > **Related Notes**: [[System Architecture]], [[Frontend Architecture]], [[Backend Architecture]], [[Android APK and F-Droid]]
 
 ## Architecture Matrix
 
-- **Frontend Runtime**: Vanilla HTML5, CSS3, ES6+ Modules (`../index.html`, `28,168` lines). Zero bundler or framework overhead — single file copied directly to Capacitor `www/` and GitHub Pages `_site/`.
+- **Frontend Runtime**: Vanilla HTML5, CSS3, ES6+ Modules (`../index.html`, `28,242` lines). Zero bundler or framework overhead — single file copied directly to Capacitor `www/` and GitHub Pages `_site/`.
 - **Typography & Editorial Dark Palette**: Permanent **Playfair Display** (`--font-brand` / `--font-display`) paired with **Source Serif 4** (`--font-sans` and `--font-mono`, full `200..900` weights) over dark slate (`#191C20` canvas, `#111318` chrome/headers), translucent frosted-glass dock (`rgba(34,36,40,0.5)`, `24px` blur, `180%` saturate), and inset hairline dividers.
 - **Motion & Physics**:
   - **Sliding Pill Physics**: Shared GPU `scaleX` + `translate3d` spring solver (`animateBoundSpringPill()`, `stiffness = 300`, `damping = 21.0`) across bottom nav, Diary/Watchlist/Favs/Public seg bars, Rating bar, Stats filter bar, and Activity range bar.
   - **Page & Cover Transitions**: Decoupled `activateAppPage()` + WAAPI `playPageSwitchAnim()` (`195ms`, `fill: 'none'`), FLIP poster-to-detail opening transition (`openDeepCard()`), `:active` scale shrink feedback, and smooth `.poster-fade` image loading.
 - **Offline Caching & PWA Layer**:
-  - **Service Worker (`../sw.js`, `SW_CACHE = 'logbox-cache-v2225'`)**: `Cache-First` for Firebase `10.12.0`, `html2canvas` `1.4.1`, Google Fonts, and local icons; `Network-First` for HTML shell on Web PWA; explicit bypass for Capacitor `https://localhost`.
+  - **Service Worker (`../sw.js`, `SW_CACHE = 'logbox-cache-v2226'`)**: `Cache-First` for Firebase `10.12.0`, `html2canvas` `1.4.1`, Google Fonts, and local icons; `Network-First` for HTML shell on Web PWA; explicit bypass for Capacitor `https://localhost`.
   - **Firestore Local Persistence**: IndexedDB `persistentLocalCache` (`persistentMultipleTabManager` -> `persistentSingleTabManager` -> `getFirestore` fallback).
   - **Synchronous Local Cache**: `localStorage` keyed by `lgr_last_uid` + `lgr_cache_<uid>`.
 - **Authentication & Primary Database**: Firebase Authentication (`signInWithPopup` on Web PWA; native Google Credential Manager -> `signInWithCredential` in APK) + Cloud Firestore (`users/{uid}/entries`, `users/{uid}/meta/*`).
