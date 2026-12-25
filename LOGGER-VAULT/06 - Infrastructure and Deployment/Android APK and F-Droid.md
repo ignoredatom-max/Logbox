@@ -1,7 +1,7 @@
 # 📱 Android APK, Capacitor 8 & F-Droid Architecture
 
 > **Tag**: `#android` `#capacitor` `#fdroid` `#release` `#architecture`
-> **Updated For**: `v2.2.26` (`versionCode 35`, December 2026)
+> **Updated For**: `v2.2.27` (`versionCode 36`, December 2026)
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[LOGGER-CONTEXT]], [[PROJECT-MAP]], [[Deployment Workflows]], [[How to Release Changes]]
 
 Logbox packages its single-file frontend (`../index.html`) and `../sw.js` directly into an offline-bundled signed Android APK (**`com.atomyn.logger`**) using **Capacitor 8**, JDK 21, Android SDK 36 (`build-tools;36.0.0`), and Gradle `8.14.3` — with zero frontend bundlers.
@@ -78,4 +78,4 @@ Gated by `IS_NATIVE_APP` and wired via `window.Capacitor?.Plugins` plus `window.
 
 - **`.github/workflows/pages-and-fdroid.yml`**: Runs on `push` to `main` or `workflow_dispatch`; stages Web PWA files (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `logo.png`), downloads latest GitHub Release `.apk`, runs `fdroid update --create-metadata --pretty`, injects F-Droid fingerprint into `fdroid/index.html`, and deploys GitHub Pages.
 - **`.github/workflows/prune-releases.yml`**: Runs on `release: [published]`, deletes older releases (keeps latest 1), and dispatches `pages-and-fdroid.yml`.
-- **`fastlane/metadata/android/en-US/`** & **`LICENSE` (MIT)**: Store metadata and per-`versionCode` changelogs (`changelogs/2..35.txt`).
+- **`fastlane/metadata/android/en-US/`** & **`LICENSE` (MIT)**: Store metadata and per-`versionCode` changelogs (`changelogs/2..36.txt`).

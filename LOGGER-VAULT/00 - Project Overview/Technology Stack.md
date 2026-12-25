@@ -1,7 +1,7 @@
 # 🛠️ Technology Stack — Architectural Choices & Rationale
 
 > **Tag**: `#tech-stack` `#architecture`
-> **Updated For**: `v2.2.26` (`versionCode 35`, December 2026)
+> **Updated For**: `v2.2.27` (`versionCode 36`, December 2026)
 > **Related Notes**: [[System Architecture]], [[Frontend Architecture]], [[Backend Architecture]], [[Android APK and F-Droid]]
 
 ## Architecture Matrix
@@ -12,7 +12,7 @@
   - **Sliding Pill Physics**: Shared GPU `scaleX` + `translate3d` spring solver (`animateBoundSpringPill()`, `stiffness = 300`, `damping = 21.0`) across bottom nav, Diary/Watchlist/Favs/Public seg bars, Rating bar, Stats filter bar, and Activity range bar.
   - **Page & Cover Transitions**: Decoupled `activateAppPage()` + WAAPI `playPageSwitchAnim()` (`195ms`, `fill: 'none'`), FLIP poster-to-detail opening transition (`openDeepCard()`), `:active` scale shrink feedback, and smooth `.poster-fade` image loading.
 - **Offline Caching & PWA Layer**:
-  - **Service Worker (`../sw.js`, `SW_CACHE = 'logbox-cache-v2226'`)**: `Cache-First` for Firebase `10.12.0`, `html2canvas` `1.4.1`, Google Fonts, and local icons; `Network-First` for HTML shell on Web PWA; explicit bypass for Capacitor `https://localhost`.
+  - **Service Worker (`../sw.js`, `SW_CACHE = 'logbox-cache-v2227'`)**: `Cache-First` for Firebase `10.12.0`, `html2canvas` `1.4.1`, Google Fonts, and local icons; `Network-First` for HTML shell on Web PWA; explicit bypass for Capacitor `https://localhost`.
   - **Firestore Local Persistence**: IndexedDB `persistentLocalCache` (`persistentMultipleTabManager` -> `persistentSingleTabManager` -> `getFirestore` fallback).
   - **Synchronous Local Cache**: `localStorage` keyed by `lgr_last_uid` + `lgr_cache_<uid>`.
 - **Authentication & Primary Database**: Firebase Authentication (`signInWithPopup` on Web PWA; native Google Credential Manager -> `signInWithCredential` in APK) + Cloud Firestore (`users/{uid}/entries`, `users/{uid}/meta/*`).

@@ -1,7 +1,7 @@
 # 🤖 AI Development Rules — Mandatory Coding Standards
 
 > **Tag**: `#workflow` `#rules` `#ai`
-> **Updated For**: `v2.2.26` (`versionCode 35`)
+> **Updated For**: `v2.2.27` (`versionCode 36`)
 > **Related Notes**: [[AI-START-HERE]], [[How to Add a Feature]], [[How to Modify a Component]], [[How to Release Changes]]
 
 ## Non-Negotiable Directives for AI Coding Assistants

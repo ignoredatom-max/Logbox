@@ -2,7 +2,7 @@
 
 Welcome to the technical knowledge base and architecture vault for **Logbox** (`com.atomyn.logger`), a personal media diary Web PWA & Native Android application created by **Aditya Kachare (Logbox)**.
 
-This Obsidian vault serves as the permanent architectural blueprint, system documentation, and living memory for Logbox (`v2.2.26` / `versionCode 35`).
+This Obsidian vault serves as the permanent architectural blueprint, system documentation, and living memory for Logbox (`v2.2.27` / `versionCode 36`).
 
 ---
 
@@ -10,7 +10,7 @@ This Obsidian vault serves as the permanent architectural blueprint, system docu
 
 ### 🤖 For AI Coding Assistants
 > If you are an AI assistant starting a new pair-programming session (including after switching machines), **START HERE**:
-> 👉 **[[AI-START-HERE]]** — Orientation, 10-step session startup procedure, and guardrails (`v2.2.26`).
+> 👉 **[[AI-START-HERE]]** — Orientation, 10-step session startup procedure, and guardrails (`v2.2.27`).
 > 👉 **[[LOGGER-CONTEXT]]** — Durable project context, tech stack, visual rules, and invariants.
 > 👉 **[[PROJECT-MAP]]** — Physical repository layout and verified line-number anchors.
 > 👉 **[[CURRENT-STATE]]** — Verified feature status (`v2.2.25`), known limitations, and environment health.

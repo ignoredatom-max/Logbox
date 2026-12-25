@@ -2,23 +2,27 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.26` (`versionCode 35`)**
+> **Current Production Version**: **`Logbox v2.2.27` (`versionCode 36`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.26` (`versionCode 35`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+All planned work for **`Logbox v2.2.27` (`versionCode 36`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2226`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.26.apk`, `versionCode 35`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.26` optical list title sizing, inline year-behind-fade shadows on overflowing titles, and faster tab switching (`content-visibility: auto`, `IntersectionObserver` title checks, scoped indicators, cached status bar IPC, async image decoding).
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2227`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.27.apk`, `versionCode 36`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.27` app-wide Playfair Display typography for titles/ratings/dates, `62px` long-title fade shadow, and whole-series multi-season favourite parity.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.26`)
+## 2. Key Changes Inside Current Baseline (`v2.2.27`)
+1. **App-Wide Playfair Display Typography & `62px` Title Shadow (`index.html`)**: Applied `--font-brand` (`Playfair Display`) cleanly across list/card titles, rating badges/buttons/stats labels, and date boxes/dates (`lining-nums tabular-nums` on numerals, `.row-day` weight `400`), keeping body/reading copy and micro controls in `Source Serif 4`; expanded `.row-title-wrap.is-truncated` right-edge fade shadow to `62px`.
+2. **Whole-Series Multi-Season Favourites (`index.html`)**: Added `getFavMediaKeySet()`, `isEntryFavorited()`, and `getUpdatedSeriesSiblingsForFav()` across Diary (`renderLog`, `renderRow`), Favourites (`renderFavs`), Modal (`openModal`, `#saveBtn`), `toggleFav()`, `renderProfile()`, `showInfoCard()`, `renderDeepPersonalSection()`, `normalizeToUnifiedModel()`, and Public Profiles (`renderPublicProfile`, `pubDiaryRow`) so favoriting any season marks all seasons of that series hearted and toggles all seasons together, while `renderFavs()` displays the whole series name cleanly without `S1`/`S2` tags.
+
+### Previous (`v2.2.26` Baseline Highlights)
 1. **List Title Sizing & Behind-Shadow Inline Year (`index.html`)**: Tuned `.row-title`, `.wl-title`, `.fav-title`, and `.diary-search-title` (`17px -> 15.5px` in `Source Serif 4`, `.row-year` `12.5px` / Watchlist `13px`) back to clean optical proportions and restored inline `.row-title` + `.row-year` inside `.row-title-wrap.is-truncated` so overflowing titles & years fade together behind the right-edge gradient shadow.
 2. **Tab-Switch Optimization (`index.html`)**: Added `content-visibility: auto; contain-intrinsic-size: auto 66px; contain: layout style;` on `.row`, `.wl-card`, and `.fav-card`; removed `fadeUp` card animations on `.wl-card` and `.fav-card`; added `decoding="async"` on `renderPosterHtml()`; replaced synchronous per-element layout thrashing (`syncTruncatedTitleFades` + `document.body` MutationObserver) with batched `IntersectionObserver` checks (`observeTruncatedTitleWraps()`); cached `_lastSystemBarColor` in `syncSystemBarColor()` + fast-pathed `closeAllBrowseOverlays()`; scoped `.seg` indicator updates to the active tab; and lightened `playPageSwitchAnim()` to a `110ms` opacity dissolve without full-page transform layer stalls.
 
@@ -92,7 +96,7 @@ There are **zero open half-finished code tasks** in the working tree.
 ---
 
 ## 3. Ready-State Checklist for the Next Request
-- **Next APK Release Version**: Increment to **`versionCode 36`** and **`v2.2.27`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/36.txt`).
+- **Next APK Release Version**: Increment to **`versionCode 37`** and **`v2.2.28`** (unless minor/major version specified otherwise) across all 5 version locations (`android/app/build.gradle`, `package.json`, `index.html` `NATIVE_APP_VERSION` + `#checkUpdateSub`, `sw.js` `SW_CACHE` if shell assets change, and `fastlane/metadata/android/en-US/changelogs/37.txt`).
 - **QA Tip for Automated Browser Checks**:
   - Load `http://localhost:8080/?guest=1` to inspect `#launchSplash` boot animation + asset warm-up timing (`820–1600ms`).
   - Load `http://localhost:8080/?guest=1&test=1` to bypass `#launchSplash` & directional transition delays for rapid UI/DOM checks.

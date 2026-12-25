@@ -1,7 +1,7 @@
 # 🚢 How to Release Changes
 
 > **Tag**: `#workflow` `#release` `#deployment` `#android`
-> **Updated For**: `v2.2.26` (`versionCode 35`)
+> **Updated For**: `v2.2.27` (`versionCode 36`)
 > **Related Notes**: [[Deployment Workflows]], [[Android APK and F-Droid]], [[CURRENT-STATE]], [[CHANGELOG]]
 
 > [!IMPORTANT]

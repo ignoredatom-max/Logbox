@@ -1,6 +1,18 @@
 LOGBOX — Patch Notes
 Personal Media Diary by Logbox (ATOMYN)
 ————————————————————————————————————————
+2.2.27
+25 December 2026
+
+  - Applied Playfair Display (Info Card font) across list and card
+    titles, ratings, and date boxes/dates throughout the app with clean
+    baseline-aligned numerals
+  - Widened the right-edge fade shadow on long overflowing titles (40px
+    to 62px)
+  - Favoriting any TV series now hearts all seasons of that series
+    together across Diary and Detail views, and displays the whole series
+    name cleanly (without S1/S2 tags) in the Favourites tab
+
 2.2.26
 25 December 2026
 

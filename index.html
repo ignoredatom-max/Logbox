@@ -1406,7 +1406,7 @@ body::-webkit-scrollbar,
 .row.series::before {background:var(--teal);}
 .row.game::before   {background:var(--green);}
 
-/* Date box — exact 46x46 square proportions, no background fill, thin font */
+/* Date box — exact 46x46 square proportions, no background fill, clean serif numerals */
 .row-day{
   width:46px;height:46px;
   min-width:46px;min-height:46px;
@@ -1416,12 +1416,12 @@ body::-webkit-scrollbar,
   padding:0 4px;
   box-sizing:border-box;
   display:flex;align-items:center;justify-content:center;
-  font-size:19px;font-weight:300;
+  font-size:19px;font-weight:400;
   color:var(--text3);
   flex-shrink:0;
-  letter-spacing:-0.4px;
+  letter-spacing:-0.3px;
   line-height:1;
-  font-variant-numeric:tabular-nums;
+  font-variant-numeric:lining-nums tabular-nums;
   border:1px solid rgba(255,255,255,0.12);
 }
 
@@ -1516,8 +1516,8 @@ body::-webkit-scrollbar,
   text-decoration:none;
 }
 .row-title-wrap.is-truncated{
-  -webkit-mask-image:linear-gradient(to right, #000 0%, #000 calc(100% - 40px), rgba(0,0,0,0.52) calc(100% - 16px), transparent 100%);
-  mask-image:linear-gradient(to right, #000 0%, #000 calc(100% - 40px), rgba(0,0,0,0.52) calc(100% - 16px), transparent 100%);
+  -webkit-mask-image:linear-gradient(to right, #000 0%, #000 calc(100% - 62px), rgba(0,0,0,0.52) calc(100% - 24px), transparent 100%);
+  mask-image:linear-gradient(to right, #000 0%, #000 calc(100% - 62px), rgba(0,0,0,0.52) calc(100% - 24px), transparent 100%);
 }
 .row-year{font-size:12.5px;color:var(--text3);font-weight:400;margin-left:6px;white-space:nowrap;}
 .row-meta{display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap}
@@ -8675,21 +8675,83 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   font-family:var(--font-brand) !important;
   font-weight:700 !important;
 }
-/* Lists, dates & reading copy (Source Serif 4 body serif) */
+/* List & card titles, ratings, and dateboxes/dates everywhere (Playfair Display matching Info Card title) */
 .row-title,
 .wl-title,
 .fav-title,
-.row-day,
-.journey-horiz-val,
+.diary-search-title,
+.diary-search-coll-title,
+.info-title,
+.coll-header-title,
+.coll-film-title,
+.upcoming-title,
+.cal-day-wl-title,
+.cal-day-sheet-title,
 .cal-month-btn,
+.cal-month-name,
+.cal-year-name,
+.cal-picker-title,
+.person-credit-title,
+.profile-card-title,
+.pub-poster-title,
+.pub-diary-title,
+.stats-peak-name,
+.stats-label-title,
+.stats-sheet-title,
+.notif-item-title,
+.sc-title,
+.rating-badge,
+.rating-btn,
+#ratingBar .rating-btn,
+.overlay.is-fullscreen-log #ratingField .rating-btn,
+.stats-rating-lbl,
+.stats-label-right,
+.profile-card-badge,
+.pub-rating-badge,
+.info-rating-pill,
+.info-score,
+.sc-rating-badge,
+.sc-rating-word,
+.search-status-pill,
+.row-day,
+.row-year,
+.info-year,
+.info-diary-val,
+.stats-label-year,
+.cal-day-num,
+.cal-today-box,
+.cal-picker-cell,
+.cal-day-sheet-sub,
+.journey-horiz-val,
+.overlay.is-fullscreen-log .fs-date-display,
+.deep-personal-subline,
+.pub-date-badge,
+.pub-diary-date,
+.upcoming-countdown-num,
+.sc-meta{
+  font-family:var(--font-brand) !important;
+}
+.row-day,
+.row-year,
+.info-year,
+.info-diary-val,
+.stats-label-year,
+.cal-day-num,
+.cal-today-box,
+.cal-picker-cell,
+.journey-horiz-val,
+.overlay.is-fullscreen-log .fs-date-display,
+.deep-personal-subline,
+.pub-date-badge,
+.pub-diary-date,
+.upcoming-countdown-num{
+  font-variant-numeric:lining-nums tabular-nums !important;
+}
+/* Reading copy (Source Serif 4 body serif) */
 .deep-overview-text,
 .deep-personal-review,
 .person-bio-text,
-.person-credit-title,
-.diary-search-title,
-.deep-kv-val,
-.upcoming-title,
-.coll-film-title{
+.deep-kv-val{
   font-family:var(--font-sans) !important;
 }
 /* Submenus, nav dock, filters, month bars, counters & badges (Source Serif 4) */
@@ -8705,10 +8767,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .hero-app-link,
 .deep-kv-lbl,
 .journey-horiz-lbl,
-.rating-btn,
-.rating-badge,
 .row-status-label,
-.search-status-pill,
 .person-filter-btn,
 .person-social-btn,
 .person-credit-badge,
@@ -8717,8 +8776,6 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .pub-tab-btn,
 .pub-brand-badge,
 .cal-dow,
-.cal-num,
-.upcoming-days,
 .upcoming-unit,
 .lbl,
 .btn-save,
@@ -11309,7 +11366,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.26 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.27 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -11813,7 +11870,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.26';
+const NATIVE_APP_VERSION = '2.2.27';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -13898,6 +13955,50 @@ function getUniqueMediaKey(entry, titleToIdMap){
   return `${type}:title:${clean}`;
 }
 
+function getFavMediaKeySet(entries, prebuiltMap = null){
+  const list = Array.isArray(entries) ? entries : [];
+  const set = new Set();
+  if(!list.length) return set;
+  const titleToIdMap = prebuiltMap || buildTitleToIdMap(list);
+  for(const e of list){
+    if(!e || !e.fav) continue;
+    if(normalizeMediaType(e.type) !== 'series') continue;
+    const key = getUniqueMediaKey(e, titleToIdMap);
+    if(key) set.add(key);
+  }
+  return set;
+}
+
+function isEntryFavorited(entry, allEntriesRef = DATA, favSeriesKeySet = null, prebuiltMap = null){
+  if(!entry) return false;
+  if(entry.fav) return true;
+  if(normalizeMediaType(entry.type) !== 'series') return false;
+  const titleToIdMap = prebuiltMap || buildTitleToIdMap(allEntriesRef);
+  const set = favSeriesKeySet || getFavMediaKeySet(allEntriesRef, titleToIdMap);
+  if(!set.size) return false;
+  const key = getUniqueMediaKey(entry, titleToIdMap);
+  return !!key && set.has(key);
+}
+
+function getUpdatedSeriesSiblingsForFav(targetEntry, nextFav, allEntriesRef = DATA){
+  if(!targetEntry || normalizeMediaType(targetEntry.type) !== 'series') return [];
+  const list = Array.isArray(allEntriesRef) ? allEntriesRef : [];
+  const titleToIdMap = buildTitleToIdMap(list);
+  const targetKey = getUniqueMediaKey(targetEntry, titleToIdMap);
+  if(!targetKey) return [];
+  const updated = [];
+  for(const item of list){
+    if(!item || normalizeMediaType(item.type) !== 'series') continue;
+    if(getUniqueMediaKey(item, titleToIdMap) === targetKey){
+      if(!!item.fav !== !!nextFav){
+        item.fav = !!nextFav;
+        updated.push(item);
+      }
+    }
+  }
+  return updated;
+}
+
 function dedupeEntriesByUniqueMedia(entries, allEntriesRef = null){
   const list = Array.isArray(entries) ? entries : [];
   if(!list.length) return [];
@@ -14102,6 +14203,8 @@ function renderLog(){
     if(typeof syncNativePosterWidget === 'function') syncNativePosterWidget();refreshStats();return;
   }
   const byDate=sortBy==='new'||sortBy==='old';
+  const logTitleMap=buildTitleToIdMap(allData);
+  const logFavCtx={ titleToIdMap: logTitleMap, favSeriesKeySet: getFavMediaKeySet(allData, logTitleMap) };
   if(byDate){
     const groups={};
     list.forEach(e=>{
@@ -14111,18 +14214,18 @@ function renderLog(){
     let html='',idx=0;
     Object.entries(groups).forEach(([month,entries])=>{
       html+=`<div class="month-header"><span>${month}</span><span class="month-count">${entries.length}</span></div>`;
-      entries.forEach((e,eIdx)=>{html+=renderRow(e,idx++,eIdx===entries.length-1);});
+      entries.forEach((e,eIdx)=>{html+=renderRow(e,idx++,eIdx===entries.length-1,'',logFavCtx);});
     });
     container.innerHTML=html+FOOTER;
   } else {
-    container.innerHTML=list.map((e,i)=>renderRow(e,i,i===list.length-1)).join('')+FOOTER;
+    container.innerHTML=list.map((e,i)=>renderRow(e,i,i===list.length-1,'',logFavCtx)).join('')+FOOTER;
   }
   refreshStats();
   renderStats();
   if(typeof syncNativePosterWidget === 'function') syncNativePosterWidget();
 }
 
-function renderRow(e,i,hideSep=false,customClickExpr=''){
+function renderRow(e,i,hideSep=false,customClickExpr='',favCtx=null){
   const icon=getTypeIcon(e.type);
   const day=toDiaryDate(e.id).getDate();
   const thumb=renderPosterHtml(e.poster, e.title, e.type, 'row-thumb', 'row-thumb-ph');
@@ -14136,7 +14239,10 @@ function renderRow(e,i,hideSep=false,customClickExpr=''){
   const seasonTag=(e.type==='series' && Number(e.lastSeason)>0)?` S${Number(e.lastSeason)}`:'';
   const displayTitle=`${e.title}${seasonTag}`;
   const noteIco=(!isRewatch && e.notes && e.notes.trim())?`<span class="note-icon" aria-label="Has review"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="6.5" x2="10.5" y2="6.5"></line><line x1="2" y1="9.5" x2="14" y2="9.5"></line><line x1="2" y1="12.5" x2="8.5" y2="12.5"></line></svg></span>`:'';
-  const fav=e.fav?`<button class="row-fav-inline on" onclick="toggleFav(${e.id},event)" aria-label="Toggle Favourite">${renderFavHeartSvg(true, 11)}</button>`:'';
+  const isFavEntry = favCtx
+    ? isEntryFavorited(e, DATA, favCtx.favSeriesKeySet, favCtx.titleToIdMap)
+    : isEntryFavorited(e, DATA);
+  const fav=isFavEntry?`<button class="row-fav-inline on" onclick="toggleFav(${e.id},event)" aria-label="Toggle Favourite">${renderFavHeartSvg(true, 11)}</button>`:'';
   const clickHandler = customClickExpr
     ? `event.stopPropagation();${customClickExpr}`
     : `event.stopPropagation();openDeepCard(DATA.find(x=>x.id===${e.id})||{id:${e.id},title:'${e.title.replace(/'/g,String.fromCharCode(92,39))}',type:'${e.type}',year:'${e.year||''}',poster:'${(e.poster||'').replace(/'/g,String.fromCharCode(92,39))}',tmdbId:${e.tmdbId||'null'},igdbId:${e.igdbId||'null'}})`;
@@ -14157,13 +14263,24 @@ async function toggleFav(id,ev){
   if(ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
   if(document.body.classList.contains('readonly')) return;
   const e=DATA.find(x=>x.id===id);if(!e)return;
-  e.fav=!e.fav;
+  const nextFav = !isEntryFavorited(e, DATA);
+  let toSave = [];
+  if(normalizeMediaType(e.type) === 'series'){
+    toSave = getUpdatedSeriesSiblingsForFav(e, nextFav, DATA);
+    if(!toSave.length){
+      e.fav = nextFav;
+      toSave = [e];
+    }
+  } else {
+    e.fav = nextFav;
+    toSave = [e];
+  }
   triggerLightHaptic(10);
-  await fsSave(e);
+  await Promise.all(toSave.map(item => fsSave(item)));
   renderLog();renderFavs();
   if(document.getElementById('page-profile')?.classList.contains('on')) renderProfile();
   if(document.getElementById('page-calendar')?.classList.contains('on')) renderCalendar();
-  toast(e.fav ? 'Added to Favourites' : 'Removed from Favourites', e.fav ? 'heart' : 'neutral');
+  toast(nextFav ? 'Added to Favourites' : 'Removed from Favourites', nextFav ? 'heart' : 'neutral');
 }
 
 async function restoreDeletedDiaryEntry(backup){
@@ -14237,10 +14354,17 @@ function renderFavs(){
     else if(currentUser) sub.textContent = 'Stuff you loved';
     else sub.textContent = 'Stuff you loved';
   }
-  const allFavs = dedupeEntriesByUniqueMedia(
-    [...DATA].sort((a,b)=>b.id-a.id).filter(x => x.fav && shouldDisplayInLog(x, DATA)),
-    DATA
-  );
+  const favTitleMap = buildTitleToIdMap(DATA);
+  const favKeySet = getFavMediaKeySet(DATA, favTitleMap);
+  const favCandidates = [...DATA]
+    .filter(x => x && shouldDisplayInLog(x, DATA) && isEntryFavorited(x, DATA, favKeySet, favTitleMap))
+    .sort((a, b) => {
+      const aRated = (!isRewatchedEntry(a) && !!getEntryRatingKey(a)) ? 1 : 0;
+      const bRated = (!isRewatchedEntry(b) && !!getEntryRatingKey(b)) ? 1 : 0;
+      if(bRated !== aRated) return bRated - aRated;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    });
+  const allFavs = dedupeEntriesByUniqueMedia(favCandidates, DATA);
   const favs = allFavs.filter(x => favFilter === 'all' || normalizeMediaType(x.type) === favFilter);
   const el=document.getElementById('fav-list');
   if(!allFavs.length){
@@ -14257,8 +14381,8 @@ function renderFavs(){
     const statusTxt=isRewatch?getRepeatLabel(e.type):((e.type==='game'&&(sKey==='started'||sKey==='playing'))?'Started':(!isLegacyDone?getPillLabel(sKey,e.type,e):''));
     const rBadge=rKey?`<span class="rating-badge ${RATING_CLASS[rKey]}">${RATING_LABELS[rKey]}</span>`:(statusTxt?`<span class="row-status-label">${statusTxt}</span>`:'');
     const typeIco=`<span class="row-type-ico">${getTypeIcon(e.type)}</span>`;
-    const seasonTag=(e.type==='series' && Number(e.lastSeason)>0)?` S${Number(e.lastSeason)}`:'';
-    const displayTitle=`${e.title}${seasonTag}`;
+    // Favourites tab shows the whole series title without S1/S2 suffix
+    const displayTitle=e.title;
     const noteIco=(!isRewatch && e.notes && e.notes.trim())?`<span class="note-icon" aria-label="Has review"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="6.5" x2="10.5" y2="6.5"></line><line x1="2" y1="9.5" x2="14" y2="9.5"></line><line x1="2" y1="12.5" x2="8.5" y2="12.5"></line></svg></span>`:'';
     const thumb=renderPosterHtml(e.poster, e.title, e.type, 'fav-thumb', 'fav-ph');
     const hideSep=(i===favs.length-1);
@@ -18289,8 +18413,11 @@ function initRatingBar(){
 }
 
 // Fav
+let _modalInitialFav = false;
+let _modalFavTouched = false;
 document.getElementById('favBtn').addEventListener('click',()=>{
   mFav=!mFav;
+  _modalFavTouched = true;
   document.getElementById('favBtn').classList.toggle('on',mFav);
   triggerLightHaptic(10);
 });
@@ -18363,7 +18490,11 @@ function openModal(entry,prefill){
   mReleaseDate=entry?(entry.releaseDate||''):(prefill?prefill.releaseDate||'':'');
   mTmdbId=entry?validMediaId(entry.tmdbId):(prefill?(validMediaId(prefill.tmdbId)||(prefill.type==='game'?null:validMediaId(prefill.id))):null);
   mIgdbId=entry?validMediaId(entry.igdbId):(prefill?(validMediaId(prefill.igdbId)||(prefill.type==='game'?validMediaId(prefill.id):null)):null);
-  mFav=entry?!!entry.fav:false;
+  const favSourceItem = entry || (prefill ? { type: mType, title: mTitle, tmdbId: mTmdbId, igdbId: mIgdbId, fav: !!prefill.fav } : null);
+  const entryIsFav = favSourceItem ? isEntryFavorited(favSourceItem, DATA) : false;
+  mFav = entryIsFav;
+  _modalInitialFav = entryIsFav;
+  _modalFavTouched = false;
 
   mDateOverride = '';
   const dateRow = document.getElementById('dateRow');
@@ -18680,10 +18811,13 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
   }
 
   const isDupFinal = isRewatch;
+  const effectiveFav = (mType === 'series' && !_modalFavTouched && !isEditMode && isEntryFavorited({ type: mType, title, tmdbId: mTmdbId }, DATA))
+    ? true
+    : mFav;
   const entry={
     id:entryId,type:mType,title,poster:mPoster,genre:mGenre,year:mYear,
     status:statusVal,
-    rating:ratingKey,fav:mFav,rewatched:!!isDupFinal,
+    rating:ratingKey,fav:effectiveFav,rewatched:!!isDupFinal,
     notes:notesVal,
     lastSeason:mType==='series'?mLastSeason:0
   };
@@ -18695,11 +18829,18 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
 
   // Update DATA first so cacheWrite in fsSave captures the new entry
   if(editId) DATA=DATA.map(x=>x.id===editId?entry:x); else DATA.unshift(entry);
+  let siblingFavUpdates = [];
+  if(mType === 'series' && (_modalFavTouched || (isEditMode && effectiveFav !== _modalInitialFav) || (!isEditMode && effectiveFav))){
+    siblingFavUpdates = getUpdatedSeriesSiblingsForFav(entry, effectiveFav, DATA).filter(x => x.id !== entry.id);
+  }
   // If we moved dates, delete the old Firestore doc so it doesn't come back on refresh.
   if(movedFromId){
     try{ await fsDelete(movedFromId); }catch(e){}
   }
   await fsSave(entry);
+  if(siblingFavUpdates.length){
+    await Promise.all(siblingFavUpdates.map(sib => fsSave(sib)));
+  }
   if(movedFromId){
     // Update editId to the new id for the rest of this modal session
     editId = entryId;
@@ -19292,7 +19433,9 @@ function renderProfile(){
   const counts = getUniqueMediaCounts(DATA);
   const totalEntries = counts.total;
   const peaks = countUniquePeakMedia(DATA);
-  const favCount = countUniqueMedia(DATA.filter(x => x.fav && shouldDisplayInLog(x, DATA)), '', DATA);
+  const favTitleMap = buildTitleToIdMap(DATA);
+  const favKeySet = getFavMediaKeySet(DATA, favTitleMap);
+  const favCount = countUniqueMedia(DATA.filter(x => isEntryFavorited(x, DATA, favKeySet, favTitleMap) && shouldDisplayInLog(x, DATA)), '', DATA);
   document.getElementById('profileSub').textContent =
     totalEntries ? `${totalEntries} logged · ${peaks} peaks · ${favCount} favs` : 'Nothing logged yet';
   const favCountEl = document.getElementById('profileFavsCount');
@@ -20286,7 +20429,7 @@ function showInfoCard(entry, context){
   // Fav & Rewatch badges in header
   const isRewatch = isRewatchedEntry(entry);
   const favTag = document.getElementById('infoFavTag');
-  if(favTag) favTag.style.display = entry.fav ? 'inline-flex' : 'none';
+  if(favTag) favTag.style.display = isEntryFavorited(entry, DATA) ? 'inline-flex' : 'none';
   const rewatchTag = document.getElementById('infoRewatchTag');
   if(rewatchTag){
     const lbl = document.getElementById('infoRewatchTagLbl');
@@ -20920,6 +21063,21 @@ function buildDevSandboxSeed(){
       rewatched: false,
       notes: 'Razor-sharp sci-fi thriller that turns sterile office hallways into pure dread.',
       lastSeason: 2
+    },
+    {
+      id: devTs(36, 21, 0),
+      type: 'series',
+      tmdbId: 95396,
+      title: 'Severance',
+      year: '2022',
+      genre: 'Drama, Mystery',
+      poster: 'https://image.tmdb.org/t/p/w200/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg',
+      status: 'done',
+      rating: 'peak',
+      fav: false,
+      rewatched: false,
+      notes: 'Season 1 finale still has one of the best cliffhangers on TV.',
+      lastSeason: 1
     },
     {
       id: devTs(4, 21, 30),
@@ -21927,10 +22085,17 @@ function renderPublicProfile(explicitUid){
   const picks = getPubPicks(uid);
   const entries = (typeof DATA !== 'undefined' && Array.isArray(DATA)) ? DATA : [];
   const wlEntries = getPubWatchlist(uid);
-  const favs = dedupeEntriesByUniqueMedia(
-    [...entries].sort((a,b) => (b.id||0) - (a.id||0)).filter(x => x.fav && shouldDisplayInLog(x, entries)),
-    entries
-  );
+  const pubFavTitleMap = buildTitleToIdMap(entries);
+  const pubFavKeySet = getFavMediaKeySet(entries, pubFavTitleMap);
+  const favCandidates = [...entries]
+    .filter(x => x && shouldDisplayInLog(x, entries) && isEntryFavorited(x, entries, pubFavKeySet, pubFavTitleMap))
+    .sort((a, b) => {
+      const aRated = (!isRewatchedEntry(a) && !!getEntryRatingKey(a)) ? 1 : 0;
+      const bRated = (!isRewatchedEntry(b) && !!getEntryRatingKey(b)) ? 1 : 0;
+      if(bRated !== aRated) return bRated - aRated;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    });
+  const favs = dedupeEntriesByUniqueMedia(favCandidates, entries);
 
   // Update Hero
   const nameEl = document.getElementById('pubName');
@@ -22126,7 +22291,9 @@ function pubDiaryRow(entry, hideSep = false, showReview = false){
   const noteIco = (!hasInlineReview && reviewText)
     ? `<span class="note-icon" aria-label="Has review"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><line x1="2" y1="3.5" x2="14" y2="3.5"></line><line x1="2" y1="6.5" x2="10.5" y2="6.5"></line><line x1="2" y1="9.5" x2="14" y2="9.5"></line><line x1="2" y1="12.5" x2="8.5" y2="12.5"></line></svg></span>`
     : '';
-  const fav = entry.fav ? `<span class="row-fav-inline on" style="pointer-events:none" aria-label="Favourite">${renderFavHeartSvg(true, 11)}</span>` : '';
+  const allDataRef = (typeof DATA !== 'undefined' && Array.isArray(DATA)) ? DATA : (entries || []);
+  const entryFav = isEntryFavorited(entry, allDataRef);
+  const fav = entryFav ? `<span class="row-fav-inline on" style="pointer-events:none" aria-label="Favourite">${renderFavHeartSvg(true, 11)}</span>` : '';
   const reviewHtml = hasInlineReview ? `<div class="pub-recent-review">${escapeHtmlStr(reviewText)}</div>` : '';
   return `<div class="row ${rowType}${hasInlineReview ? ' has-pub-review' : ''}" onclick="handlePublicCardClick('${encoded}')" role="button" tabindex="0">
     <div class="row-day">${day}</div>
@@ -22698,7 +22865,7 @@ function normalizeToUnifiedModel(rawItem, source, localDiaryEntry, localWLEntry)
 
   const isLogged = Boolean(localDiaryEntry && localDiaryEntry.id && (localDiaryEntry.rating || localDiaryEntry.status));
   const isWatchlist = Boolean(!isLogged && localWLEntry);
-  const isFav = Boolean(localDiaryEntry && localDiaryEntry.fav);
+  const isFav = Boolean(localDiaryEntry && isEntryFavorited(localDiaryEntry, (typeof DATA !== 'undefined' && DATA.length) ? DATA : (window.DATA || [])));
 
   return {
     id: localDiaryEntry ? localDiaryEntry.id : (rawItem.id || tmdbId || igdbId),
@@ -26198,7 +26365,8 @@ function renderDeepPersonalSection(item, deepData){
     const rLabel = effectiveRKey ? (RATING_LABELS[effectiveRKey] || '') : '';
     const sKey = isRewatch ? 'rewatched' : (loggedEntry.status || 'done');
     const sLabel = getPillLabel(sKey, loggedEntry.type, loggedEntry);
-    const favBadge = loggedEntry.fav ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--text2);margin-left:6px"><svg viewBox="0 0 24 24" width="12" height="12" fill="var(--red,#ff4d42)" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>Favourite</span>' : '';
+    const isEntryFav = isEntryFavorited(loggedEntry, allData);
+    const favBadge = isEntryFav ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--text2);margin-left:6px"><svg viewBox="0 0 24 24" width="12" height="12" fill="var(--red,#ff4d42)" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>Favourite</span>' : '';
     const activePicksList = readonly ? getPubPicks(_pubActiveUid || PUBLIC_UID) : getPicks();
     const isTopPick = activePicksList.some(x => x.id === loggedEntry.id || (cleanTitle(x.title) === cleanTitle(loggedEntry.title) && x.type === loggedEntry.type));
     const topPickBadge = isTopPick ? '<span style="font-size:13px;color:var(--accent);margin-left:6px">Top Pick</span>' : '';
@@ -26239,7 +26407,7 @@ function renderDeepPersonalSection(item, deepData){
     const metaParts = [];
     if(rLabel && sLabel) metaParts.push(sLabel);
     if(dateLine) metaParts.push(dateLine);
-    const favMonoBadge = loggedEntry.fav ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="rgba(255,255,255,0.78)" stroke="none" aria-label="Favourite"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' : '';
+    const favMonoBadge = isEntryFav ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="rgba(255,255,255,0.78)" stroke="none" aria-label="Favourite"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>' : '';
 
     personalContent.innerHTML = `
       <div class="deep-personal-hero">
