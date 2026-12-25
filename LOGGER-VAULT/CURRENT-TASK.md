@@ -2,23 +2,26 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.28` (`versionCode 37`)**
+> **Current Production Version**: **`Logbox v2.2.29` (`versionCode 38`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.28` (`versionCode 37`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+All planned work for **`Logbox v2.2.29` (`versionCode 38`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2228`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.28.apk`, `versionCode 37`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.28` Log modal auto-focus on `#fNotes`, tuned `+` search ranking, inline 3-line expandable overview, Cast 4-card grid + expand, Where-to-Watch placement, Hero inline trailer embed, Calendar popup dismissal, Upcoming hairline borders, Actor grid & lightbox photos, and selective list-title Source Serif 4 revert.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2229`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.29.apk`, `versionCode 38`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.29` rating typography revert back to `Source Serif 4` while preserving `Playfair Display` on date boxes, headers, and Info Cards.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.28`)
+## 2. Key Changes Inside Current Baseline (`v2.2.29`)
+1. **Rating Typography Revert (`index.html`)**: Moved `.rating-badge`, `.rating-btn`, `#ratingBar .rating-btn`, `.overlay.is-fullscreen-log #ratingField .rating-btn`, `.stats-rating-lbl`, `.stats-label-right`, `.profile-card-badge`, `.pub-rating-badge`, `.info-rating-pill`, `.info-score`, `.sc-rating-badge`, `.sc-rating-word`, and `.search-status-pill` out of `--font-brand` back into `--font-mono` (`Source Serif 4`), matching list titles while keeping date boxes, headers, and Info Cards in `Playfair Display`.
+
+### Previous (`v2.2.28` Baseline Highlights)
 1. **Review Auto-Focus & Soft Keyboard (`index.html`, `MainActivity.java`)**: `openModal()` focuses `#fNotes` synchronously (`triggerNotesFocus()`) with native `LoggerNativeBridge.showKeyboard()`, removes `setTimeout` delays across log/edit openers, and skips keyboard dismissal inside `selectUniversalSearchResult()` in log mode.
 2. **Tuned `+` Log Search Ranking (`index.html`)**: Avoids `+140` / `620`-floor boosts for logged items in `_diarySearchMode === 'log'` and applies a gentle `score * 0.94 - 25` offset so logged items appear slightly below matching unlogged titles rather than #1 or at the bottom.
 3. **Info Card Layout, Overview Clamp, Cast Grid & Inline Hero Trailer (`index.html`)**: Clamps `#deepOverviewText` to 3 lines with inline tap toggle (`toggleDeepOverview()`), moves `#deepProvidersSec` below `#deepCastSec`, shows first 4 cast cards in `#deepCastRow.deep-cast-grid` with `#deepCastExpandBtn`, and adds `#deepTrailerBtn` beside `#deepGoogleBtn`/`#deepMoctaleBtn` playing YouTube inline inside `#deepHeroTrailerStage`.

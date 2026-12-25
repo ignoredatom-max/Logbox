@@ -1,0 +1,1 @@
+- Reverted rating badges, rating selector buttons, status pills, scores, and Stats rating labels back to Source Serif 4 while keeping date boxes, headers, and Info Cards on Playfair Display

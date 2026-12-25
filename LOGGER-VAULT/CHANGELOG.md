@@ -9,6 +9,9 @@ This document records the chronological development history of **Logbox** (Logbo
 
 ## 🏷️ Release History
 
+### December 2026 — Web PWA & Android APK `v2.2.29` (Rating Typography Revert to Source Serif 4)
+- **Rating Fonts Reverted (`index.html`, `sw.js`)**: Returned `.rating-badge`, `.rating-btn`, `#ratingBar .rating-btn`, `.overlay.is-fullscreen-log #ratingField .rating-btn`, `.stats-rating-lbl`, `.stats-label-right`, `.profile-card-badge`, `.pub-rating-badge`, `.info-rating-pill`, `.info-score`, `.sc-rating-badge`, `.sc-rating-word`, and `.search-status-pill` back to `Source Serif 4` while keeping date boxes, headers, and Info Cards on `Playfair Display` (`logbox-cache-v2229`).
+
 ### December 2026 — Web PWA & Android APK `v2.2.28` (Review Focus, Search Priority, Info/Actor Cards & List Title Font Revert)
 - **Log Modal Review Focus & Native IME (`index.html`, `MainActivity.java`)**: Focused `#fNotes` immediately on Log/Edit open (`triggerNotesFocus()`, `LoggerNativeBridge.showKeyboard()`), removed deferred `setTimeout` focus breaks across log/edit openers, and retained IME state when picking from `+` search.
 - **Tuned `+` Log Search Priority (`index.html`)**: Removed `+140` / `620` boosts for logged entries in log search mode and applied `score * 0.94 - 25` so already-logged matching titles sit modestly below matching unlogged results instead of first or last.

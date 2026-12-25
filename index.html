@@ -8764,7 +8764,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   font-family:var(--font-brand) !important;
   font-weight:700 !important;
 }
-/* Card titles, ratings, and dateboxes/dates (Playfair Display; list & upcoming titles reverted to Source Serif 4) */
+/* Card titles and dateboxes/dates (Playfair Display; list titles, upcoming titles & ratings reverted to Source Serif 4) */
 .info-title,
 .coll-header-title,
 .coll-film-title,
@@ -8779,19 +8779,6 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .stats-peak-name,
 .stats-sheet-title,
 .sc-title,
-.rating-badge,
-.rating-btn,
-#ratingBar .rating-btn,
-.overlay.is-fullscreen-log #ratingField .rating-btn,
-.stats-rating-lbl,
-.stats-label-right,
-.profile-card-badge,
-.pub-rating-badge,
-.info-rating-pill,
-.info-score,
-.sc-rating-badge,
-.sc-rating-word,
-.search-status-pill,
 .row-day,
 .row-year,
 .info-year,
@@ -8843,7 +8830,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .deep-kv-val{
   font-family:var(--font-sans) !important;
 }
-/* Submenus, nav dock, filters, month bars, counters & badges (Source Serif 4) */
+/* Submenus, nav dock, filters, month bars, counters, ratings & badges (Source Serif 4) */
 .nav-lbl,
 .seg-btn,
 .month-header,
@@ -8856,6 +8843,19 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .hero-app-link,
 .deep-kv-lbl,
 .journey-horiz-lbl,
+.rating-btn,
+#ratingBar .rating-btn,
+.overlay.is-fullscreen-log #ratingField .rating-btn,
+.rating-badge,
+.stats-rating-lbl,
+.stats-label-right,
+.profile-card-badge,
+.pub-rating-badge,
+.info-rating-pill,
+.info-score,
+.sc-rating-badge,
+.sc-rating-word,
+.search-status-pill,
 .row-status-label,
 .person-filter-btn,
 .person-social-btn,
@@ -11483,7 +11483,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.28 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.29 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -11987,7 +11987,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.28';
+const NATIVE_APP_VERSION = '2.2.29';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
