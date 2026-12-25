@@ -2,18 +2,15 @@
 
 ## AI Instructions & Knowledge Base
 
-Before undertaking any development tasks or architectural changes on Logbox, you **MUST** consult the official project documentation vault:
+Before undertaking any development tasks or architectural changes on Logbox (`v2.2.25` / `versionCode 34`), you **MUST** consult the project instructions and Obsidian knowledge base:
 
-👉 **[`LOGGER-VAULT/AI-START-HERE.md`](./LOGGER-VAULT/AI-START-HERE.md)**
-
-### Key Entry Points:
-1. **[[AI-START-HERE]]** (`LOGGER-VAULT/AI-START-HERE.md`): Development rules, 10-step fresh session procedure, and project overview.
-2. **[[LOGGER-CONTEXT]]** (`LOGGER-VAULT/LOGGER-CONTEXT.md`): Durable project context, tech stack, constraints, and conventions.
-3. **[[PROJECT-MAP]]** (`LOGGER-VAULT/PROJECT-MAP.md`): Physical code topology and line number mapping for `index.html` and `worker/src/index.js`.
-4. **[[CURRENT-STATE]]** (`LOGGER-VAULT/CURRENT-STATE.md`): Verified feature status, current limitations, and recent changes.
-5. **[[CURRENT-TASK]]** (`LOGGER-VAULT/CURRENT-TASK.md`): Active task handoff tracking.
+1. **[`AGENTS.md`](./AGENTS.md)**: Compact workspace rules, build/release commands, and machine setup invariants.
+2. **[`LOGGER-VAULT/AI-START-HERE.md`](./LOGGER-VAULT/AI-START-HERE.md)**: Mandatory 10-step session startup procedure and architectural guardrails.
+3. **[`LOGGER-VAULT/LOGGER-CONTEXT.md`](./LOGGER-VAULT/LOGGER-CONTEXT.md)**: Durable project context, tech stack, visual system, and constraints.
+4. **[`LOGGER-VAULT/PROJECT-MAP.md`](./LOGGER-VAULT/PROJECT-MAP.md)**: Code topology and verified line anchors for `index.html`, `sw.js`, Android Java files, and `worker/src/*.js`.
+5. **[`LOGGER-VAULT/CURRENT-STATE.md`](./LOGGER-VAULT/CURRENT-STATE.md)** & **[`LOGGER-VAULT/CURRENT-TASK.md`](./LOGGER-VAULT/CURRENT-TASK.md)**: Latest shipped feature baseline (`v2.2.25`) and release handoff state.
 
 ### Core Rules:
-- The source code in `index.html` and `worker/src/index.js` is the ground truth.
-- Do not split `index.html` into separate framework components or add bundlers without explicit user command.
-- Update the relevant documentation in `LOGGER-VAULT/` whenever you make material changes to features, components, or architecture.
+- Source code in `index.html`, `sw.js`, `android/app/src/main/java/com/atomyn/logger/*.java`, and `worker/src/*.js` is the ground truth.
+- Keep the single-file frontend architecture (`index.html`); do not introduce frameworks or bundlers unless explicitly instructed by Aditya.
+- Always follow the **Dual-Platform Release Rule** (`Web PWA` + `Signed Android APK`) on production updates and keep `LOGGER-VAULT/` + `Patchnotes.txt` synchronized.

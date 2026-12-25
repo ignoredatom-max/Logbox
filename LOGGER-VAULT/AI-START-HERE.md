@@ -1,22 +1,23 @@
 # 🚀 AI Start Here — Instruction Manual for Future Coding Sessions
 
-> **Audience**: AI Coding Assistants (Antigravity, Claude, Cursor, Copilot, ChatGPT, Gemini, etc.) entering a fresh session on this codebase.
-> **Last Updated**: November 2026 (`v2.1.8` / `versionCode 7`)
+> **Audience**: AI Coding Assistants (Antigravity, Claude Code, Codex, Cursor, Copilot, Gemini CLI, etc.) entering a fresh session on a new or existing machine.
+> **Last Updated**: December 2026 (`v2.2.25` / `versionCode 34`)
 > **Tag**: `#guide` `#ai-workflow`
 
 ---
 
 ## 1. Welcome to Logbox
 
-You are pairing with **Aditya Kachare (Logbox)** on **Logbox** (internal repository name: `Logbox`, Android application ID: `com.atomyn.logger`).
+You are pairing with **Aditya Kachare (Logbox)** on **Logbox** (repo: `Logbox`, Android package ID: `com.atomyn.logger`).
 
-Logbox is a dual-platform **personal media diary**: it ships simultaneously as a **Web PWA** (GitHub Pages) and an offline-bundled **Capacitor 8 Android APK** (GitHub Releases + custom F-Droid repo + Obtainium). Users log, rate, review, and organize **movies**, **TV series**, and **video games** they have watched, played, or queued on their watchlist.
+Logbox is a dual-platform **personal media diary**: it ships simultaneously as a **Web PWA** (`https://ignoredatom-max.github.io/Logbox/`) and an offline-bundled **Capacitor 8 Android APK** (GitHub Releases + custom F-Droid repo + Obtainium). Users log, rate (or leave unrated), review, schedule, and organize **movies**, **TV series** (per-season tracking), and **video games** they have watched, played, or queued on their watchlist.
 
 ### Core Philosophy
-1. **Zero-Framework, Single-File Simplicity**: The entire client frontend lives in `../index.html` (`17,457` lines of handcrafted HTML, CSS, and ES module JavaScript). There is no React, Vue, Svelte, Tailwind, Vite, or Webpack build step.
-2. **Instant Cold Boot & Background Asset Warm-Up**: Multi-tier `localStorage` caching (`lgr_last_uid` + `lgr_cache_<uid>`), Firestore IndexedDB `persistentLocalCache`, and `sw.js` (`logger-cache-v218`) hydrate the UI synchronously before network auth finishes, while the `#launchSplash` logo reveal (`820ms` min hold) masks parallel background poster decoding (`warmAppAssetsInBackground()`).
-3. **ISP DNS Immunity**: All external media requests (TMDB for movies/TV and IGDB for games) route through the Cloudflare Worker proxy (`../worker/src/index.js`) so mobile carriers with upstream DNS blocks never break search or images.
-4. **Native-Feeling Mobile & Desktop Parity**: Bounded underdamped spring sliding pills (`animateBoundSpringPill()`), directional `210ms` WAAPI page transitions (`switchAppPage()`), Android native IME dismissal (`LoggerNativeBridge.hideKeyboard()`), Capacitor 8 Google Sign-In/Filesystem/Share/Clipboard/Back bridges, `90–144Hz` high refresh rate display selection, and exact Android `WindowInsets` safe-area padding.
+1. **Zero-Framework, Single-File Simplicity**: The entire client frontend lives in `../index.html` (`28,168` lines of handcrafted HTML, CSS, and ES module JavaScript). No React, Vue, Svelte, Tailwind, Vite, or Webpack build step.
+2. **Editorial Monochrome Slate Aesthetic**: Permanent classic editorial serif typography (**Playfair Display** display headers + **Source Serif 4** across body/labels/UI controls) on dark slate surfaces (`#191C20` canvas, `#111318` chrome/headers), translucent frosted-glass floating bottom navigation (`rgba(34,36,40,0.5)` with `24px` blur), and color reserved strictly for media type strips (`Films` red, `Series` blue, `Games` green) and ratings (`Skip`/`Decent`/`Excellent`/`Peak`).
+3. **Instant Cold Boot & Native-Grade Polish**: Synchronous `localStorage` cache (`lgr_last_uid` + `lgr_cache_<uid>`), Firestore IndexedDB `persistentLocalCache`, Service Worker `sw.js` (`logbox-cache-v2225`), `#launchSplash` (`820ms` min hold) masking 48-poster `warmAppAssetsInBackground()`, GPU-only spring pills (`animateBoundSpringPill()`), poster fade-ins, FLIP poster-to-detail transitions, light rating/like haptics, 5s Undo delete toasts, and tab scroll memory.
+4. **ISP DNS Immunity & Fuzzy/Phonetic Worker Search**: All TMDB/IGDB calls route through the Cloudflare Worker (`../worker/src/index.js` + `../worker/src/search-engine.js`, backed by KV `SEARCH_INDEX` & daily cron), with normalized popularity ranking, acronym expansion (`gta`, `rdr2`, `lotr`), and Indian phonetic key matching.
+5. **Deep Native Android Capabilities**: Capacitor 8 bridges plus custom Java services for edge-to-edge transparent status bar hero bleed (`--native-safe-top` + collapsing sticky dark `.deep-sticky-hdr`), `90–144Hz` ARR (`enableHighRefreshRate()`), `PixelCopy` background resume veil, single-back IME dismissal (`__onNativeImeVisibility`), resizable `2:3` cycling Poster Widget (`PosterWidget*`), and daytime/3-slot release `AlarmManager` notifications (`LogboxReminder*`).
 
 ---
 
@@ -24,80 +25,72 @@ Logbox is a dual-platform **personal media diary**: it ships simultaneously as a
 
 ```text
 Logbox/
-├── index.html                  ← ENTIRE FRONTEND (17,457 lines): CSS, HTML, Firebase SDK, App UI, Launch Splash, Capacitor bridges
-├── sw.js                       ← Service Worker (99 lines): Cache-First for Firebase/html2canvas CDNs, Network-First HTML shell
-├── server.js                   ← Local Node.js dev server (port 8080) with mock/proxy routes & LAN IP preview
-├── package.json                ← Capacitor 8 CLI/plugins and APK sync/build/publish scripts (v2.1.8)
-├── capacitor.config.json       ← Capacitor config (com.atomyn.logger, SystemBars insetsHandling: disable + DARK)
-├── manifest.json               ← PWA manifest (standalone display, theme color #0d0d0f, icons)
-├── icon-192.png                ← PWA/favicon app icon (192x192)
-├── icon-512.png                ← Master app icon (512x512, source for Android mipmaps & Fastlane)
-├── logo.png                    ← Wordmark branding asset (header, share card, launch splash)
-├── AGENTS.md                   ← Compact machine quick-reference & dual-platform release checklist
-├── README.md                   ← Public README with install methods (APK, F-Droid, Obtainium, PWA)
+├── index.html                  ← ENTIRE FRONTEND (28,168 lines): CSS, HTML, Firebase SDK, App UI, Launch Splash, Capacitor bridges
+├── sw.js                       ← Service Worker (116 lines): SW_CACHE = 'logbox-cache-v2225'
+├── server.js                   ← Local Node.js dev server (745 lines, port 8080) with /api/* proxy/fallbacks & LAN URLs
+├── package.json                ← Capacitor 8 CLI/plugins and APK sync/build/publish scripts (v2.2.25)
+├── capacitor.config.json       ← Capacitor config (com.atomyn.logger, backgroundColor #111318, SystemBars disable + DARK)
+├── manifest.json               ← PWA manifest (standalone display, theme_color #111318, background_color #191C20)
+├── icon-192.png / icon-512.png ← App icons (512 used for Android mipmaps & Fastlane icon)
+├── logo.png                    ← Wordmark branding asset
+├── AGENTS.md / GEMINI.md       ← Compact root guides & dual-platform release rules
+├── Patchnotes.txt              ← Complete chronological user-facing patch notes (v1.0.0 -> v2.2.25)
+├── README.md                   ← Public README with install methods (Direct APK, F-Droid, Obtainium, Web PWA)
 ├── LICENSE                     ← MIT License
 ├── scripts/
 │   ├── sync-www.js             ← Copies index.html, manifest.json, sw.js, icon-192.png, icon-512.png, logo.png -> www/
-│   └── release-apk.ps1         ← Automated release pipeline: sync -> gradlew assembleRelease -> apksigner -> commit/tag/push -> GH Release -> prune
-├── android/                    ← Capacitor 8 Gradle project (MainActivity.java, variables.gradle, google-services.json, res/)
+│   └── release-apk.ps1         ← Release automation: sync -> gradlew assembleRelease -> apksigner -> commit/tag/push -> GH Release -> prune
+├── android/                    ← Capacitor 8 Gradle project (MainActivity.java, PosterWidget*, LogboxReminder*, google-services.json, res/)
 ├── fdroid/                     ← Custom F-Droid repo landing page & metadata (fdroid/metadata/com.atomyn.logger.yml)
-├── fastlane/metadata/android/  ← Store descriptions, icon, and release changelogs (en-US/changelogs/<versionCode>.txt)
+├── fastlane/metadata/android/  ← Store listing & release changelogs (en-US/changelogs/2..34.txt)
 ├── .github/workflows/
-│   ├── pages-and-fdroid.yml    ← Builds & deploys Web PWA (/) + signed F-Droid repo (/fdroid/repo) to GitHub Pages
-│   └── prune-releases.yml      ← Keeps only newest 1 GitHub Release and dispatches Pages/F-Droid rebuild
-├── worker/                     ← Cloudflare Worker serverless API proxy (TMDB, IGDB, /api/image)
-└── LOGGER-VAULT/               ← THIS OBSIDIAN VAULT (Complete living architecture & feature documentation)
+│   ├── pages-and-fdroid.yml    ← Builds & deploys Web PWA (_site/) + signed F-Droid repo (/fdroid/repo) to GitHub Pages
+│   └── prune-releases.yml      ← Keeps latest 1 GitHub Release and dispatches Pages/F-Droid refresh
+├── worker/                     ← Cloudflare Worker proxy (index.js 926 lines, search-engine.js 1,351 lines, wrangler.jsonc)
+└── LOGGER-VAULT/               ← THIS OBSIDIAN VAULT (architecture, ADRs, component specs, handoffs)
 ```
 
 ---
 
 ## 3. Orientation Trail (Read Before Coding)
 
-Do not read all ~65 notes blindly; follow this targeted sequence:
-
 1. **Orientation**:
+   - Read `[[CURRENT-STATE]]` and `[[CURRENT-TASK]]` first for the exact `v2.2.25` baseline and recent design choices.
    - Read `[[LOGGER-CONTEXT]]` for architecture, constraints, and runtime invariants.
-   - Read `[[PROJECT-MAP]]` for exact line-number anchors in `../index.html`, `../sw.js`, `../android/app/src/main/java/com/atomyn/logger/MainActivity.java`, and `../worker/src/index.js`.
-2. **Current State**:
-   - Read `[[CURRENT-STATE]]` to see verified features, recent fixes through `v2.1.8`, and intentional API omissions (such as why TMDB cannot reliably power a "Nude Scenes / Family Friendly" pill).
-   - Read `[[CURRENT-TASK]]` for the current release baseline and any pending work.
-3. **Target Subsystem**:
-   - Features in `02 - Features/`, UI components in `03 - Frontend/`, integrations in `04 - Backend and Integrations/`, release/APK internals in `06 - Infrastructure and Deployment/`.
+   - Read `[[PROJECT-MAP]]` for exact line-number anchors in `../index.html`, `../sw.js`, `MainActivity.java`, and `../worker/src/`.
+2. **Target Subsystem**:
+   - Mobile / Widget / Notifications / Keystores: `[[Android APK and F-Droid]]`, `[[How to Release Changes]]`
+   - Feature & UI notes: `02 - Features/`, `03 - Frontend/`, `04 - Backend and Integrations/` *(Note: inspect actual source in `index.html` / `MainActivity.java` / `worker/` whenever checking details beyond the latest changelog.)*
 
 ---
 
 ## 4. Non-Negotiable Architecture Rules & Technical Invariants
 
 > [!IMPORTANT]
-> **Source Code Is Ground Truth**: If any documentation contradicts `index.html`, `sw.js`, `MainActivity.java`, or `worker/src/index.js`, trust the source code and update the vault note.
+> **Source Code Is Ground Truth**: Always verify exact code in `../index.html`, `../sw.js`, `../android/app/src/main/java/com/atomyn/logger/*.java`, and `../worker/src/*.js`.
 
-1. **Single-File Frontend (`index.html`)**:
-   - Keep all UI CSS, markup, and client JS inside `index.html`. Never introduce frameworks or bundlers unless explicitly commanded by Aditya.
-2. **Inline HTML Handler Exports (`window.*`)**:
-   - Because the main `<script type="module">` executes in module scope, ANY function invoked from inline HTML attributes (`onclick=""`, `onerror=""`), such as `window.onPosterError`, `window.onWallPosterError`, `window.closeSheet`, `window.setCalViewMode`, or `window.openModal`, **MUST** be attached to `window.*`. Missing exports cause runtime `ReferenceError`s inside modals and image fallbacks.
-3. **Sticky Headers Must Never Break (`position: sticky`)**:
-   - `body` uses `overflow-x: hidden; overflow-x: clip;` (`index.html:93`). Never drop `overflow-x: clip` back to `overflow-x: hidden` alone, and never leave persistent CSS `transform`, `perspective`, or `filter` on `.page.on` or sticky ancestors.
-   - `.month-header` sits at `top: calc(var(--sticky-top, 96px) - 1px)` tucked behind `#logStickyHeader` (`z-index: 860`) and measured synchronously via `syncStickyTopNow()` + `ResizeObserver` so zero sub-pixel hairline gap ever appears during scroll.
-   - Page transitions in `switchAppPage()` use Web Animations API with `fill: 'none'` so no transform persists after the `210ms` slide finishes.
-4. **Bounded Sliding Pill Physics (`animateBoundSpringPill()`)**:
-   - Sliding indicators (`#navIndicator`, `.seg-indicator`, `#ratingIndicator`) run on an underdamped `requestAnimationFrame` spring (`stiffness = 240`, `damping = 16.2`, sub-stepped `dt <= 0.008`, `done` threshold `< 0.08px` & `< 0.4px/s`) with `tanh()` edge compression inside `overflow: hidden` tracks. Never re-enable unconstrained CSS `cubic-bezier(0.34, 1.56, 0.64, 1)` on `.nav-indicator`, `.seg-indicator`, or `#ratingIndicator`.
-5. **Movie Wall Poster Loading Contract (DO NOT RE-ADD `loading="lazy"` OR `crossorigin="anonymous"`)**:
-   - Movie Wall DOM `<img>` tiles (`renderMovieWall()`) intentionally OMIT both `loading="lazy"` and `crossorigin="anonymous"`. Sharing non-CORS cached URLs with CORS `<img>` tags poisons HTTP cache reads, while `loading="lazy"` inside fixed/clipped grids can leave scaled posters blank.
-   - Keep `_renderedWallSig` layout-only reuse, keep the 3-stage `onWallPosterError()` fallback (optimized -> raw URL -> Worker `/api/image?path=...&size=w200` -> `.wall-item-ph` SVG placeholder), and keep `notaint=1` inside `shareMovieWall()` when painting Canvas snapshots.
-6. **Android Keyboard & `inert` Focus Hygiene**:
-   - Always call `dismissKeyboardUnified(container)` **before** setting `inert` or removing `.show` on `#overlay` (`closeModal()`), `#diarySearchOverlay` (`closeDiarySearch()`), or other overlays, and cancel pending `_searchFocusTimer` timers so async auto-focus cannot reopen the keyboard after dismissal.
-   - On Android APK, `dismissKeyboardUnified()` invokes `window.LoggerNativeBridge.hideKeyboard()`, which calls `InputMethodManager.hideSoftInputFromWindow()` + `WindowInsetsControllerCompat.hide(ime())` in `MainActivity.java`.
-7. **`API_BASE` Dual-Environment Routing**:
-   - Inside Capacitor WebView (`IS_NATIVE_APP === true`), the origin is `https://localhost`. `API_BASE` explicitly checks `!IS_NATIVE_APP && (...)` before defaulting to `''`, guaranteeing native builds route media/image calls to `https://logger-proxy.ignoredatom.workers.dev` rather than broken local `/api/` routes.
-8. **Launch Splash & Background Asset Warm-Up**:
-   - `#launchSplash` (`MIN_MS = 820`, `MAX_MS = 1600`, `0.28s` fade-out, `pointer-events: none`) stays visible just long enough for `__notifyLoggerBootReady()` + `warmAppAssetsInBackground()` (`48`-poster parallel pre-decode batch across Diary, Watchlist, Top Picks, Profile avatar).
-   - It automatically skips on `?u=<uid>` (`is-public-profile`), `?test=1`, and `prefers-reduced-motion: reduce`.
-9. **Permanent Data & Signing Guardrails**:
-   - Never modify `OWNER_UID` (`'kFMRmHi4hzakOaQFx7ccanUsIbl1'`) or Firestore paths (`users/{uid}/entries`, `users/{uid}/meta/*`).
+1. **Single-File Frontend (`index.html`)**: Keep all CSS, markup, and client JS inside `../index.html` unless Aditya explicitly requests otherwise.
+2. **Inline HTML Handler Exports (`window.*`)**: Any function called from HTML attribute strings (`onclick`, `onerror`) inside the `<script type="module">` scope **MUST** be assigned on `window.*` (e.g., `window.onPosterError`, `window.onWallPosterError`, `window.closeSheet`).
+3. **Sticky Headers, Scroll Memory & GPU Transitions**:
+   - `body` uses `overflow-x: hidden; overflow-x: clip;`; never leave persistent CSS `transform`/`filter`/`perspective` on `.page.on` or scroll ancestors (except momentary `playPageSwitchAnim()` with `fill: 'none'`).
+   - Do not re-add per-frame `width` layout animations to sliding pills; `animateBoundSpringPill()` runs purely on GPU `scaleX` + `translate3d` inside `overflow: hidden` tracks.
+   - `.month-header` tucks `1px` beneath `#logStickyHeader` (`syncStickyTopNow()` + `ResizeObserver`), while `#page-log` / tabs maintain `_tabScrollY` across switches and active-tab scroll-to-top.
+4. **Movie Wall Poster Loading Contract**:
+   - Never add `loading="lazy"` or `crossorigin="anonymous"` to visible Movie Wall grid tiles (`renderMovieWall()`); keep 3-stage `onWallPosterError()` fallback and `notaint=1` confined to Canvas exports (`shareMovieWall()`).
+5. **Android Edge-to-Edge Status Bar & Keyboard/IME Hygiene**:
+   - Wide cover art bleeds behind the transparent status bar (`--native-safe-top`) while collapsing single-line `.deep-sticky-hdr` (`#0d0f13`) protects scrolled text.
+   - Always call `dismissKeyboardUnified(container)` **before** applying `inert` on modals/search overlays, and preserve `__onNativeImeVisibility` / `__onNativeImeHidden` for soft keyboard bottom-nav hiding and single-back dismissal.
+6. **`API_BASE` Dual-Environment Routing**: Preserve `!IS_NATIVE_APP && (...)` so Capacitor WebView (`https://localhost`) always routes requests to `https://logger-proxy.ignoredatom.workers.dev`.
+7. **Counters, Ratings, Rewatches & 4:00 AM Rollover**:
+   - Use `getUniqueMediaCounts()`, `countUniquePeakMedia()`, and `shouldDisplayInLog()` so `#ct`, Stats, Activity, and Public Profiles never double-count.
+   - Never let Edit Entry lock existing reviews behind Rewatch (`editId != null`); unrated logging (`mRating = -1`) is valid, and `"unrated, rate now"` excludes rewatches/replays.
+   - Logical diary day cutoff is `04:00 AM` (`toDiaryDate()`, `getDiaryNow()`, noon `dateToMidnightTs()`).
+8. **Permanent Data & Signing Guardrails**:
+   - Never modify `OWNER_UID` (`'kFMRmHi4hzakOaQFx7ccanUsIbl1'`) or Firestore collection paths (`users/{uid}/entries`, `users/{uid}/meta/*`).
    - Never commit `worker/.dev.vars`, `android/logger-release.jks`, `android/keystore.properties`, `fdroid/repo-keystore.p12`, `fdroid/config.yml`, or `dist/*.apk`.
-10. **Windows PowerShell & Dual-Platform Release Rule**:
-    - PowerShell blocks `npm.ps1` execution policy: invoke `& 'C:\Program Files\nodejs\npm.cmd'` and `& 'C:\Program Files\nodejs\npx.cmd'`. Windows PowerShell 5.1 does not support `&&` — use `; if ($LASTEXITCODE -eq 0) { ... }`.
-    - Whenever the user says **"update it"** / **"publish the update"**, ALWAYS ship **both** the Web PWA (`origin/main`) and a newly version-bumped signed Android APK (`npm run apk:publish` + verified CI `/fdroid/repo/index-v2.json`). See `[[How to Release Changes]]`.
+9. **Windows PowerShell & Dual-Platform Release Rule**:
+   - Invoke `& 'C:\Program Files\nodejs\npm.cmd'` / `npx.cmd` and use `; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }` (PowerShell 5.1 has no `&&`).
+   - Production updates MUST ship to **both** Web PWA (`origin/main`) and signed Android APK (`npm run apk:publish`), bumping all version references + `Patchnotes.txt` + `LOGGER-VAULT/` + `fastlane/.../<vc>.txt`.
 
 ---
 
@@ -105,24 +98,24 @@ Do not read all ~65 notes blindly; follow this targeted sequence:
 
 ```mermaid
 flowchart TD
-    A["1. Read AI-START-HERE, LOGGER-CONTEXT & CURRENT-TASK"] --> B["2. Check PROJECT-MAP & CURRENT-STATE"]
-    B --> C["3. Read Feature/Component Note in 02/ or 03/"]
-    C --> D["4. Read Exact Source Lines in index.html / worker / MainActivity"]
-    D --> E["5. Check CSS Sticky, Spring, CORS & IME Invariants"]
-    E --> F["6. Apply Targeted Edits"]
-    F --> G["7. Run Node vm.Script Validation on ALL Inline Scripts + sw.js"]
-    G --> H["8. Inspect Live Browser at localhost:8080/?guest=1 (+ ?test=1 if skipping splash)"]
-    H --> I["9. Update LOGGER-VAULT Notes Thoroughly"]
-    I --> J["10. Ship Both Web PWA & Android APK when releasing"]
+    A["1. Read AGENTS.md, AI-START-HERE, CURRENT-STATE & CURRENT-TASK"] --> B["2. Check LOGGER-CONTEXT & PROJECT-MAP"]
+    B --> C["3. Inspect Exact Source Lines (index.html / worker / Java)"]
+    C --> D["4. Verify Sticky, GPU Spring, IME, CORS & Counter Invariants"]
+    D --> E["5. Apply Surgical Edits"]
+    E --> F["6. Validate JS Syntax (node --experimental-vm-modules + node -c sw.js)"]
+    F --> G["7. Compile Java If android/ Changed (gradlew assembleRelease / compileReleaseJavaWithJavac)"]
+    G --> H["8. Mobile Browser QA at localhost:8080/?guest=1&test=1 (390x844)"]
+    H --> I["9. Update LOGGER-VAULT Notes + Patchnotes.txt"]
+    I --> J["10. Ship Web PWA + Signed APK (npm run apk:publish) & Verify Live CI"]
 ```
 
-1. **Orient**: Read `CURRENT-STATE`, `CURRENT-TASK`, and `PROJECT-MAP` before touching code.
-2. **Read target code**: Locate line numbers in `PROJECT-MAP`, read 50–100 lines around every edit target.
-3. **Check invariants**: Verify `window.*` exports, `overflow-x: clip`, `animateBoundSpringPill()`, `dismissKeyboardUnified()`, `API_BASE`, and `sw.js` `SW_CACHE` bump if cached assets change.
-4. **Edit surgically**: Never rewrite `index.html` whole; make exact targeted edits.
-5. **Validate syntax across ALL inline `<script>` tags + `sw.js`** using PowerShell + Node `vm.Script` (stripping ES `import ... from '...';` lines inside `<script type="module">`).
-6. **Verify Gradle if touching `android/`**: Run `.\gradlew.bat compileReleaseJavaWithJavac` inside `android/`.
-7. **Visually verify in Chromium** against `http://localhost:8080/?guest=1` (and `?test=1` to skip splash timers cleanly, or without `?test=1` when verifying `#launchSplash`) plus `?u=kFMRmHi4hzakOaQFx7ccanUsIbl1` for public profiles, verifying zero console errors and mobile `390×844` responsiveness.
-8. **Update `LOGGER-VAULT/`**: Document every new symbol, state flag, UI flow, CSS behavior, bug root cause, or constraint in rich detail (do not leave skeletal stubs).
-9. **Release dual-platform**: Bump all 5 version locations, create `fastlane/metadata/android/en-US/changelogs/<vc>.txt`, run `npm run apk:publish`, watch `pages-and-fdroid.yml`, and verify live GitHub Releases + Pages `/index.html` + `/sw.js` + `/fdroid/repo/index-v2.json`.
-10. **Report strictly observed facts**: Cite only verified paths, line ranges, build outputs, and live checks actually observed.
+1. **Orient**: Read `CURRENT-STATE`, `CURRENT-TASK`, `LOGGER-CONTEXT`, and `PROJECT-MAP`.
+2. **Locate & Read Source**: Use `PROJECT-MAP` line anchors or targeted search, reading exact functions in `index.html`, `worker/src/*.js`, or `MainActivity.java`.
+3. **Preserve Invariants**: Check `window.*` exports, GPU spring transforms, `position: sticky`, transparent cutout bleed, IME dismissal order, and deduplicated counters.
+4. **Edit Surgically**: Modify only targeted blocks; never rewrite `index.html` wholesale.
+5. **Validate Syntax**: Run Node `vm.SourceTextModule` / `vm.Script` (`node --experimental-vm-modules`) across all inline `<script>` blocks in `index.html` and `node -c sw.js`.
+6. **Verify Android Build (if Java/res/Gradle touched)**: Run `.\gradlew.bat compileReleaseJavaWithJavac` inside `android/`.
+7. **Browser & Visual QA**: Run `node server.js` and inspect `http://localhost:8080/?guest=1&test=1` (or `?guest=1` for `#launchSplash` tests and `?u=kFMRmHi4hzakOaQFx7ccanUsIbl1` for public profiles) at `390×844` mobile viewport with zero console/page errors.
+8. **Update Docs**: Update `LOGGER-VAULT/CURRENT-TASK.md`, `CURRENT-STATE.md`, `CHANGELOG.md`, `Patchnotes.txt`, and `fastlane/metadata/android/en-US/changelogs/<vc>.txt`.
+9. **Dual-Platform Release**: Run `& 'C:\Program Files\nodejs\npm.cmd' run apk:publish`, watch `pages-and-fdroid.yml` & `prune-releases.yml`, and verify live GitHub Releases + Web PWA (`sw.js`) + `/fdroid/repo/index-v2.json`.
+10. **Strict Reporting**: Cite only verified paths, symbol names, edits, and command outputs actually observed.

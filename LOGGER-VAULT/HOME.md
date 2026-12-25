@@ -1,26 +1,26 @@
 # 🧭 Logbox Second Brain — Knowledge Base Dashboard
 
-Welcome to the technical knowledge base and architecture vault for **Logbox** (also known as *Logbox*), a personal media diary application built by **Logbox** (creator: Aditya Kachare).
+Welcome to the technical knowledge base and architecture vault for **Logbox** (`com.atomyn.logger`), a personal media diary Web PWA & Native Android application created by **Aditya Kachare (Logbox)**.
 
-This Obsidian vault serves as the permanent architectural blueprint, system documentation, and living memory for Logger.
+This Obsidian vault serves as the permanent architectural blueprint, system documentation, and living memory for Logbox (`v2.2.25` / `versionCode 34`).
 
 ---
 
 ## ⚡ Quick Navigation
 
 ### 🤖 For AI Coding Assistants
-> If you are an AI assistant starting a new pair-programming session, **START HERE**:
-> 👉 **[[AI-START-HERE]]** — Orientation, discovery procedure, and development rules.
-> 👉 **[[LOGGER-CONTEXT]]** — Durable project context, tech stack, and key decisions.
-> 👉 **[[PROJECT-MAP]]** — Physical repository layout, file roles, and entry points.
-> 👉 **[[CURRENT-STATE]]** — Verified feature status, current capabilities, and debt.
-> 👉 **[[CURRENT-TASK]]** — Active task tracking and cross-session handoff.
+> If you are an AI assistant starting a new pair-programming session (including after switching machines), **START HERE**:
+> 👉 **[[AI-START-HERE]]** — Orientation, 10-step session startup procedure, and guardrails (`v2.2.25`).
+> 👉 **[[LOGGER-CONTEXT]]** — Durable project context, tech stack, visual rules, and invariants.
+> 👉 **[[PROJECT-MAP]]** — Physical repository layout and verified line-number anchors.
+> 👉 **[[CURRENT-STATE]]** — Verified feature status (`v2.2.25`), known limitations, and environment health.
+> 👉 **[[CURRENT-TASK]]** — Active release baseline and cross-session handoff.
 
 ---
 
 ### 📚 Knowledge Base Map
 
-```
+```text
 [[HOME]]
 ├── 00 - Project Overview
 │   ├── [[Project Overview]] · [[Product Vision]] · [[Feature Inventory]]
@@ -47,8 +47,7 @@ This Obsidian vault serves as the permanent architectural blueprint, system docu
 │   └── [[Local Storage Schemas]] · [[Data Lifecycle and Synchronization]]
 ├── 06 - Infrastructure & Deployment
 │   ├── [[Development Environment]] · [[Build and Execution Process]] · [[Deployment Workflows]]
-│   ├── [[Android APK and F-Droid]] · [[How to Release Changes]]
-│   └── [[Environment Variables and Secrets]] · [[PWA Configuration]]
+│   ├── [[Android APK and F-Droid]] · [[Environment Variables and Secrets]] · [[PWA Configuration]]
 ├── 07 - Quality & Performance
 │   ├── [[Testing Strategy]] · [[Performance Optimizations]] · [[Accessibility]]
 │   └── [[Known Issues]] · [[Technical Debt]]
@@ -56,9 +55,9 @@ This Obsidian vault serves as the permanent architectural blueprint, system docu
 │   ├── [[Feature Evolution]] · [[Bug Fix History]] · [[Key Design Decisions]] · [[Lessons Learned]]
 ├── 09 - Development Workflow
 │   ├── [[AI Development Rules]] · [[How to Add a Feature]] · [[How to Modify a Component]]
-│   └── [[How to Debug Logbox]] · [[How to Test Changes]] · [[How to Release Changes]]
+│   └── [[How to Debug Logger]] · [[How to Test Changes]] · [[How to Release Changes]]
 ├── 10 - Templates
-│   ├── [[Feature Template]] · [[Component Template]] · [[Architecture Decision Template]]
+│   └── [[Feature Template]] · [[Component Template]] · [[Architecture Decision Template]]
 └── 99 - Archive
     └── [[Archive Index]] · [[Obsidian Graph View Sunset]]
 ```
@@ -67,19 +66,14 @@ This Obsidian vault serves as the permanent architectural blueprint, system docu
 
 ## 🔍 How to Explore in Obsidian
 
-1. **Graph View (`Ctrl/Cmd + G`)**:
-   Open Obsidian's global graph to visualize relationships across features, APIs, database models, and components.
-2. **Local Graph**:
-   Open the right sidebar and view **Local Graph** while reading any note to inspect its immediate dependencies.
-3. **Quick Switcher (`Ctrl/Cmd + O`)**:
-   Jump directly to any feature, component, or decision record by name.
-4. **Tags**:
-   Filter notes by `#feature`, `#architecture`, `#component`, `#integration`, `#database`, `#decision`, or `#debt`.
+1. **Graph View (`Ctrl/Cmd + G`)**: Visualize relationships across frontend views, native Android classes, Worker routes, and Firebase collections.
+2. **Quick Switcher (`Ctrl/Cmd + O`)**: Jump directly to any feature, component, or ADR by name.
+3. **Rule of Ground Truth**: Start from [[CURRENT-STATE]] + [[PROJECT-MAP]], and verify specifics directly against `../index.html`, `../worker/src/*.js`, and `../android/app/src/main/java/com/atomyn/logger/*.java`.
 
 ---
 
 ## 📌 Document Metadata
-- **Project**: Logbox (Logbox)
+- **Project**: Logbox (`com.atomyn.logger`)
 - **Author**: Aditya Kachare (Logbox)
 - **Vault Location**: `LOGGER-VAULT/` inside repository root
-- **Primary Indexes**: [[DOCUMENTATION-INDEX]], [[CHANGELOG]]
+- **Primary Indexes**: [[DOCUMENTATION-INDEX]], [[CHANGELOG]], `../Patchnotes.txt`

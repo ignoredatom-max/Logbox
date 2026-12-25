@@ -1,10 +1,10 @@
 # 📱 Android APK, Capacitor 8 & F-Droid Architecture
 
 > **Tag**: `#android` `#capacitor` `#fdroid` `#release` `#architecture`
-> **Updated For**: `v2.1.9` (`versionCode 8`)
-> **Related Notes**: [[HOME]], [[AI-START-HERE]], [[LOGGER-CONTEXT]], [[Deployment Workflows]], [[How to Release Changes]], [[ADR-008 Capacitor Android Wrapper and Distribution]]
+> **Updated For**: `v2.2.25` (`versionCode 34`, December 2026)
+> **Related Notes**: [[HOME]], [[AI-START-HERE]], [[LOGGER-CONTEXT]], [[PROJECT-MAP]], [[Deployment Workflows]], [[How to Release Changes]]
 
-Logbox packages its single-file frontend (`../index.html`) and `../sw.js` directly into an offline-bundled Android APK (**`com.atomyn.logger`**) using **Capacitor 8**, with zero frontend bundlers.
+Logbox packages its single-file frontend (`../index.html`) and `../sw.js` directly into an offline-bundled signed Android APK (**`com.atomyn.logger`**) using **Capacitor 8**, JDK 21, Android SDK 36 (`build-tools;36.0.0`), and Gradle `8.14.3` — with zero frontend bundlers.
 
 ---
 
@@ -12,10 +12,10 @@ Logbox packages its single-file frontend (`../index.html`) and `../sw.js` direct
 
 ```mermaid
 flowchart LR
-    Src["index.html + sw.js + android/"] -->|"scripts/release-apk.ps1"| Apk["Signed Logger-vX.Y.Z.apk"]
-    Apk -->|"gh release create (latest 1)"| GH["GitHub Releases"]
+    Src["index.html + sw.js + android/"] -->|"scripts/release-apk.ps1"| Apk["Signed Logbox-vX.Y.Z.apk"]
+    Apk -->|"gh release create --latest"| GH["GitHub Releases (latest 1)"]
     GH -->|"Obtainium App"| Phone1["Auto-Update via Obtainium"]
-    GH -->|"In-App Updater (index.html)"| Phone2["Settings / Launch Prompt"]
+    GH -->|"checkNativeAppUpdate()"| Phone2["Settings & Launch Update Prompt"]
     GH -->|"pages-and-fdroid.yml + fdroidserver"| FD["GitHub Pages /fdroid/repo"]
     FD -->|"F-Droid / Droid-ify / Neo Store"| Phone3["Auto-Update via Custom F-Droid"]
     Main["main branch push"] -->|"pages-and-fdroid.yml"| PWA["GitHub Pages Web PWA (/)"]
@@ -23,49 +23,59 @@ flowchart LR
 
 ---
 
-## 2. Capacitor Plugins & WebView Bridges (`../index.html`)
+## 2. Capacitor Plugins & WebView Native Bridges (`../index.html`)
 
-Because Logbox runs without a bundler, Capacitor plugins are accessed dynamically via `window.Capacitor?.Plugins` gated by `IS_NATIVE_APP`.
+Gated by `IS_NATIVE_APP` and wired via `window.Capacitor?.Plugins` plus `window.LoggerNativeBridge` (`MainActivity.java`):
 
-| Feature | Web Behavior | Native Android Behavior (`IS_NATIVE_APP`) | Implementation |
-|---|---|---|---|
-| **API Routing** | `''` on localhost/LAN; Worker on GitHub Pages | Forces `https://logger-proxy.ignoredatom.workers.dev` (skips `localhost` local-dev shortcut) | `API_BASE` (`!IS_NATIVE_APP && ...`) |
-| **Google Sign-In / Out** | `signInWithPopup` / `signOut` | `@capacitor-firebase/authentication` (`signInWithGoogle`, fallback `{ useCredentialManager: false }`) -> `signInWithCredential` | `performGoogleSignIn()`, `signOutUnified()` |
-| **Native Hardware Haptics** | Micro touch pulse `(pointer: coarse)` only via `haptic()` (`2–4ms`) | Android `View.performHapticFeedback` waveforms via `LoggerNativeBridge.triggerHaptic()` (`SEGMENT_TICK`, `SEGMENT_FREQUENT_TICK`, `CONTEXT_CLICK`, `TOGGLE_ON/OFF`, `CONFIRM`, `REJECT`; **zero** motor buzzes / zero `VIBRATE` permission) | `haptic()`, `MainActivity.performNativeHaptic()` |
-| **Native IME Dismissal** | Blurs + `virtualKeyboard.hide()` | Cancels `_searchFocusTimer` -> blurs before `inert` -> invokes `window.LoggerNativeBridge.hideKeyboard()` (`IMM` + `WindowInsetsControllerCompat.hide(ime())`) | `dismissKeyboardUnified()` + `MainActivity.setupNativeImeBridge()` |
-| **Share Card / Movie Wall / Backup** | Browser download / `navigator.share` | Writes `Documents/Logbox/` + `Cache/`, opens Android Share Sheet (`@capacitor/filesystem` + `@capacitor/share`) | `nativeSaveOrShareFile()` |
-| **Profile Link Share** | Uses `window.location.origin` | Always builds `https://ignoredatom-max.github.io/Logbox/?u=<uid>` via `@capacitor/clipboard` / `@capacitor/share` | `copyTextUnified()`, `profileShareBtn` |
-| **Back Button** | Browser history / Escape key | `@capacitor/app` `backButton` closes open overlays top-down -> returns to Diary tab -> exits | `initNativeBackHandler()` |
-| **App Updates** | N/A (`#checkUpdateBtn` hidden) | Checks GitHub `releases/latest` every `6h` (`lgr_last_upd_chk`) or manually via Settings | `checkNativeAppUpdate()`, `NATIVE_APP_VERSION` |
-
----
-
-## 3. Native Android Layer (`../android/app/src/main/java/com/atomyn/logger/MainActivity.java`, `194` lines)
-
-1. **`ensureFirebaseInitialized()` (`L98–L118`)**: Runs **before** `super.onCreate()` and initializes default `FirebaseApp` programmatically if `FirebaseApp.getApps(this).isEmpty()`, preventing crashes even if `google-services.json` is absent.
-2. **`configureSystemWindow()` (`L121–L154`)**: Uses `WindowCompat.setDecorFitsSystemWindows(window, false)`, dark `#0d0d0f` bars (`styles.xml` matching), `webView.setBackgroundColor(darkBg)`, `SOFT_INPUT_ADJUST_RESIZE`, dark-icon appearance disabled (`setAppearanceLightStatusBars(false)`), and `ViewCompat.setOnApplyWindowInsetsListener` consuming `systemBars() | displayCutout()` and `ime()`. Combined with `capacitor.config.json` (`"backgroundColor": "#0d0d0f"`, `SystemBars: { insetsHandling: "disable", style: "DARK" }`), this eliminates both Android 15/16 status bar overlap and white/grey WebView pre-paint flashes.
-3. **Seamless Single-Stage Launch Window (`values/colors.xml`, `values/styles.xml`, `values-v31/styles.xml`, `drawable/launch_transparent.xml`)**: Sets `AppTheme.NoActionBarLaunch` (`Theme.SplashScreen`) explicit dark overrides (`windowSplashScreenBackground = #0d0d0f`, `windowSplashScreenAnimatedIcon = @drawable/launch_transparent`, `android:windowSplashScreenAnimationDuration = 0`, `postSplashScreenTheme = @style/AppTheme.NoActionBar`, `isLightTheme = false`, `android:windowLightNavigationBar = false`, `android:background = @null`). This prevents Android 12+ from rendering a grey OS starting window + static `@mipmap/ic_launcher` squircle before WebView paints `#launchSplash`.
-4. **`enableHighRefreshRate()` (`L49–L91`)**: Called on `onCreate()`, `onAttachedToWindow()`, and `onResume()`. Selects the peak `Display.Mode` matching native physical resolution (`preferredDisplayModeId`) and sets Android 15+ (`API 35+`) `View.REQUESTED_FRAME_RATE_CATEGORY_HIGH` on `DecorView` and `WebView` (`android:hardwareAccelerated="true"`).
-5. **`setupNativeImeBridge()` & `hideSoftKeyboardNative()` (`L157–L196`)**: Exposes `LoggerNativeBridge.hideKeyboard()` on WebView so closing modals dismisses Android IME immediately on the UI thread via both `InputMethodManager` and `WindowInsetsControllerCompat.hide(WindowInsetsCompat.Type.ime())`.
+| Feature | Native Android Behavior (`IS_NATIVE_APP`) | Implementation |
+|---|---|---|
+| **API Routing** | Forces `https://logger-proxy.ignoredatom.workers.dev` (skips `localhost` local-dev shortcut) | `API_BASE` (`!IS_NATIVE_APP && ...`) |
+| **Google Sign-In / Out** | `@capacitor-firebase/authentication` (`signInWithGoogle`, fallback `{ useCredentialManager: false }`) -> `signInWithCredential` | `performGoogleSignIn()`, `signOutUnified()` |
+| **Edge-to-Edge Status Bar & Cutout Bleed** | `TRANSPARENT` cutout-bleeding hero artwork behind white icons (`getStatusBarInsetCssPx()` -> `--native-safe-top`), dynamic overlay bar colors (`setStatusBarColor()`), collapsed sticky headers (`#0d0f13`) | `MainActivity.configureSystemWindow()`, `syncSystemBarColor()` |
+| **IME Visibility & Single-Back Dismissal** | Hides frosted bottom `.nav` behind open keyboard (`__onNativeImeVisibility`), supports single-back modal+keyboard dismissal (`__onNativeImeHidden`), blurs before `inert` + calls `hideKeyboard()` | `dismissKeyboardUnified()`, `MainActivity.setupNativeImeBridge()` |
+| **Share Card / Movie Wall / Backup** | Writes `Documents/Logbox/` + `Cache/`, opens Android Share Sheet (`@capacitor/filesystem` + `@capacitor/share`) | `nativeSaveOrShareFile()` |
+| **Profile Link Share** | Uses `https://ignoredatom-max.github.io/Logbox/?u=<uid>` via `@capacitor/clipboard` / `@capacitor/share` | `copyTextUnified()`, `profileShareBtn` |
+| **Native App / Google Deep Links** | Launches installed social/OTT/Moctale apps directly (`openAppOrUrl`, `openExternalUrl`, `openGoogleSearch`) with HTTPS fallback; declared in `AndroidManifest.xml` `<queries>` | `MainActivity.java` `L600–L690` |
+| **Hardware Back Navigation** | `@capacitor/app` `backButton` closes open sheets/overlays in z-order -> Diary tab -> exit | `initNativeBackHandler()` |
+| **2:3 Poster Widget Sync** | Exports formatted diary poster payloads (`syncNativePosterWidget()` -> `syncPosterWidgetEntries()`), handles widget center-tap launches (`consumePendingWidgetTap()`) | `PosterWidgetProvider/Manager/JobService/ContentProvider` |
+| **Release & Plan Notifications** | Syncs upcoming release & planned watch dates (`syncScheduledNotifications()`, `showImmediateNotification()`, `dismissReminderItem()`, `getDismissedReminderKeys()`, `requestNotificationPermission()`) | `LogboxReminderManager`, `LogboxReminderReceiver` |
+| **App Update Checker** | Compares `NATIVE_APP_VERSION` against GitHub `releases/latest` every `6h` or via `#checkUpdateBtn` | `checkNativeAppUpdate()` |
 
 ---
 
-## 4. Keystores, Firebase & GitHub Secrets
+## 3. Native Android Classes (`../android/app/src/main/java/com/atomyn/logger/`)
+
+1. **`MainActivity.java` (`767` lines)**:
+   - `ensureFirebaseInitialized()`: Initializes default `FirebaseApp` programmatically before `super.onCreate()` if needed.
+   - `configureSystemWindow()`: Handles edge-to-edge cutout insets, dual `#111318`/`#191C20` background painting, dynamic `setStatusBarColor(hex)`, and soft IME observer hooks (`__onNativeImeVisibility` / `__onNativeImeHidden`).
+   - `captureResumeSnapshot()` / `showResumeSnapshotOverlay()`: `API 26+` `PixelCopy` + `WebView.postVisualStateCallback` veil preventing blank/black flashes after multi-minute background pauses.
+   - `enableHighRefreshRate()`: Selects highest native-resolution `Display.Mode` (`preferredDisplayModeId`) + Android 15+ `REQUESTED_FRAME_RATE_CATEGORY_HIGH`.
+   - `setupNativeImeBridge()`: Exposes `@JavascriptInterface` `LoggerNativeBridge` methods (`L580–L742`).
+2. **`PosterWidgetProvider.java` (`70` lines), `PosterWidgetManager.java` (`813` lines), `PosterRotateJobService.java` (`68` lines), `PosterContentProvider.java` (`99` lines)**:
+   - Resizable edge-to-edge `2:3` poster widget rotating hourly and on Left/Right tap through a non-repeating shuffled cyclic full deck (`shuffleFreshCycle()`, `reconcileCycleOrder()`) pre-warmed via `PREWARM_EXECUTOR`; Center tap opens the entry's Deep Info Card inside `MainActivity` via `onCreate()`/`onNewIntent()`.
+3. **`LogboxReminderManager.java` (`372` lines) & `LogboxReminderReceiver.java` (`29` lines)**:
+   - `AlarmManager` notifications locked to `10:00 AM` local time for Planned Watch dates and 3 daily release slots (Morning/Afternoon/Evening), with persistent **Dismiss** actions canceling future alerts per title.
+
+---
+
+## 4. Keystores, Firebase Secrets & Moving Machines
 
 > [!CAUTION]
-> **Never commit `*.jks`, `*.p12`, `*.keystore`, `android/keystore.properties`, `fdroid/config.yml`, or `dist/*.apk`.**
+> **Gitignored Signing & API Secrets — Must Be Copied Manually When Switching Machines!**
+> `git clone` does **NOT** include `android/logger-release.jks`, `android/keystore.properties`, `fdroid/repo-keystore.p12`, or `worker/.dev.vars`. Always back them up securely before changing computers, and **never commit them**.
 
-| Asset / Secret | Purpose | Location / Storage |
+| Asset / Secret | Purpose | Location / Git Status |
 |---|---|---|
-| **APK Release Keystore** | Signs public APKs (`CN=Logbox, O=Logbox, C=IN`) | `android/logger-release.jks` + `android/keystore.properties` (local gitignored) |
-| **Firebase Android Config** | Bakes `default_web_client_id` & OAuth SHA-1s (`46:78:69...` release, `44:50:D7...` debug) | `android/app/google-services.json` |
-| **F-Droid Repo Keystore** | Signs `/fdroid/repo` `index-v1.jar` / `index-v2.json` | `fdroid/repo-keystore.p12` (local gitignored) + GitHub Secrets (`FDROID_KEYSTORE_B64`, `FDROID_KEYSTORE_PASS`, `FDROID_KEY_PASS`, `FDROID_KEY_ALIAS`) |
-| **F-Droid SHA-256 Fingerprint** | Verifies custom repo authenticity | `A645081C216FB21B849AD6F3FFE66E638C536DFD74842C9B81B046E211796916` |
+| **APK Release Keystore** | Signs release APKs (`CN=Logger, O=ATOMYN, C=IN`, SHA-1 `46:78:69:C2:4B:F7:D3:57:E0:0C:C5:3C:6C:D4:16:6B:49:0C:F9:AB`) | `android/logger-release.jks` + `android/keystore.properties` (**gitignored** — copy on machine move) |
+| **Firebase Android Config** | Bakes `default_web_client_id` & Release/Debug SHA-1s (`movie-logs`) | `android/app/google-services.json` (**tracked in Git**) |
+| **F-Droid Repo Keystore** | Signs `/fdroid/repo` (`SHA-256`: `A645081C216FB21B849AD6F3FFE66E638C536DFD74842C9B81B046E211796916`) | `fdroid/repo-keystore.p12` (**gitignored** locally + mirrored in GitHub Secrets `FDROID_KEYSTORE_B64`, `FDROID_KEYSTORE_PASS`, `FDROID_KEY_PASS`, `FDROID_KEY_ALIAS`) |
+| **Worker Local Secrets** | Local dev TMDB & Twitch secrets (`TMDB_API_KEY`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`) | `worker/.dev.vars` (**gitignored** — copy or recreate from Cloudflare secrets for local `worker` dev) |
+| **New Machine Toolchain** | JDK 21 (path in `scripts/release-apk.ps1`), Android SDK `platforms;android-36` + `build-tools;36.0.0`, Node.js, `gh auth login`, `wrangler login` | Machine-local CLI/SDK installs |
 
 ---
 
 ## 5. GitHub Actions Workflows & Store Metadata
 
-- **`.github/workflows/pages-and-fdroid.yml`**: Triggered on `push` to `main` or `workflow_dispatch`. Stages `index.html`, `manifest.json`, `sw.js`, icons, and `logo.png` into `_site/`, downloads latest GitHub Release APK, runs `fdroid update --create-metadata --pretty`, writes `_site/fdroid/index.html`, and deploys via `actions/deploy-pages@v4`. *(Tip: if `deploy-pages` ever fails with a transient artifact error, rerun the workflow via `gh run rerun <id>`.)*
-- **`.github/workflows/prune-releases.yml`**: Runs on `release: [published]`, deletes older releases (keeping only latest 1), and dispatches `pages-and-fdroid.yml`.
-- **`fastlane/metadata/android/en-US/`** & **`LICENSE` (MIT)**: Powers custom F-Droid listings and Obtainium release notes (`changelogs/<versionCode>.txt`).
+- **`.github/workflows/pages-and-fdroid.yml`**: Runs on `push` to `main` or `workflow_dispatch`; stages Web PWA files (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `logo.png`), downloads latest GitHub Release `.apk`, runs `fdroid update --create-metadata --pretty`, injects F-Droid fingerprint into `fdroid/index.html`, and deploys GitHub Pages.
+- **`.github/workflows/prune-releases.yml`**: Runs on `release: [published]`, deletes older releases (keeps latest 1), and dispatches `pages-and-fdroid.yml`.
+- **`fastlane/metadata/android/en-US/`** & **`LICENSE` (MIT)**: Store metadata and per-`versionCode` changelogs (`changelogs/2..34.txt`).
