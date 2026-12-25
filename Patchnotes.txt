@@ -1,6 +1,24 @@
 LOGBOX — Patch Notes
 Personal Media Diary by Logbox (ATOMYN)
 ————————————————————————————————————————
+2.2.28
+25 December 2026
+
+  - Opening Log It / Edit Entry now automatically focuses the review box
+    with cursor and keyboard ready
+  - Adjusted + log search so already-logged matching titles sit slightly
+    below unlogged matches rather than first or at the bottom
+  - Clamped Info Card overviews to 3 lines with inline tap-to-expand,
+    moved Where to Watch below Cast, showed first 4 cast cards with a
+    down-arrow reveal, and added a Hero Trailer button playing YouTube
+    inline right beneath the hero row
+  - Selecting a logged entry inside a Calendar date popup now closes the
+    popup automatically so the Info Card opens cleanly on top
+  - Added subtle borders on Upcoming poster cards without altering card
+    spacing, updated Actor filmography to match the Director grid with
+    clickable full-view portraits, and reverted list & Upcoming titles back
+    to Source Serif 4 while keeping date boxes, ratings, and Info Cards intact
+
 2.2.27
 25 December 2026
 

@@ -587,6 +587,11 @@ public class MainActivity extends BridgeActivity {
                     }
 
                     @JavascriptInterface
+                    public void showKeyboard() {
+                        runOnUiThread(() -> showSoftKeyboardNative());
+                    }
+
+                    @JavascriptInterface
                     public int getStatusBarInsetCssPx() {
                         return MainActivity.this.getStatusBarInsetCssPx();
                     }
@@ -762,6 +767,28 @@ public class MainActivity extends BridgeActivity {
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, decorView);
         if (controller != null) {
             controller.hide(WindowInsetsCompat.Type.ime());
+        }
+    }
+
+    private void showSoftKeyboardNative() {
+        Window window = getWindow();
+        View webView = (getBridge() != null) ? getBridge().getWebView() : null;
+        if (webView == null && window != null) {
+            webView = window.getDecorView();
+        }
+        if (webView == null) {
+            return;
+        }
+        webView.requestFocus();
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.showSoftInput(webView, InputMethodManager.SHOW_IMPLICIT);
+        }
+        if (window != null) {
+            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
+            if (controller != null) {
+                controller.show(WindowInsetsCompat.Type.ime());
+            }
         }
     }
 }

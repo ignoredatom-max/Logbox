@@ -1,0 +1,5 @@
+- Log / Edit Entry dialogs now open directly focused in the review box with the cursor and keyboard ready
+- + search places already-logged titles just below matching unlogged results instead of first or at the bottom
+- Info Cards now clamp overviews to 3 lines with inline tap-to-expand, display the first 4 cast members with a down-arrow reveal, place Where to Watch below Cast, and add an inline Hero Trailer player beside Google & Moctale
+- Opening a title from a Calendar day sheet now cleanly closes the date popup before showing the Info Card
+- Added subtle borders on Upcoming cards, switched Actor filmography to the 3-column grid with full-view clickable photos, and restored Source Serif 4 across Diary, Watchlist & Upcoming card titles while keeping ratings, date boxes, and Info Cards unchanged

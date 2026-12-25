@@ -2,23 +2,29 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.27` (`versionCode 36`)**
+> **Current Production Version**: **`Logbox v2.2.28` (`versionCode 37`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.27` (`versionCode 36`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+All planned work for **`Logbox v2.2.28` (`versionCode 37`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2227`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.27.apk`, `versionCode 36`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.27` app-wide Playfair Display typography for titles/ratings/dates, `62px` long-title fade shadow, and whole-series multi-season favourite parity.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2228`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.28.apk`, `versionCode 37`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.28` Log modal auto-focus on `#fNotes`, tuned `+` search ranking, inline 3-line expandable overview, Cast 4-card grid + expand, Where-to-Watch placement, Hero inline trailer embed, Calendar popup dismissal, Upcoming hairline borders, Actor grid & lightbox photos, and selective list-title Source Serif 4 revert.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.27`)
+## 2. Key Changes Inside Current Baseline (`v2.2.28`)
+1. **Review Auto-Focus & Soft Keyboard (`index.html`, `MainActivity.java`)**: `openModal()` focuses `#fNotes` synchronously (`triggerNotesFocus()`) with native `LoggerNativeBridge.showKeyboard()`, removes `setTimeout` delays across log/edit openers, and skips keyboard dismissal inside `selectUniversalSearchResult()` in log mode.
+2. **Tuned `+` Log Search Ranking (`index.html`)**: Avoids `+140` / `620`-floor boosts for logged items in `_diarySearchMode === 'log'` and applies a gentle `score * 0.94 - 25` offset so logged items appear slightly below matching unlogged titles rather than #1 or at the bottom.
+3. **Info Card Layout, Overview Clamp, Cast Grid & Inline Hero Trailer (`index.html`)**: Clamps `#deepOverviewText` to 3 lines with inline tap toggle (`toggleDeepOverview()`), moves `#deepProvidersSec` below `#deepCastSec`, shows first 4 cast cards in `#deepCastRow.deep-cast-grid` with `#deepCastExpandBtn`, and adds `#deepTrailerBtn` beside `#deepGoogleBtn`/`#deepMoctaleBtn` playing YouTube inline inside `#deepHeroTrailerStage`.
+4. **Calendar Popup Dismissal, Upcoming Border, Actor Photos & Selective Font Revert (`index.html`)**: Closes `#calDayOverlay` inside `openCalDayLoggedEntry()`/`openDeepCard()`, adds `1px solid rgba(255,255,255,0.10)` hairline border on `.upcoming-card`, switches `#personCreditsRow` to `.is-grid` for actors with `h632` `#deepImageLightbox` photo zoom (`openPersonPhoto()`), and reverts ONLY list & `.upcoming-title` fonts back to `Source Serif 4` while preserving Playfair Display on ratings, date boxes, and Info Cards.
+
+### Previous (`v2.2.27` Baseline Highlights)
 1. **App-Wide Playfair Display Typography & `62px` Title Shadow (`index.html`)**: Applied `--font-brand` (`Playfair Display`) cleanly across list/card titles, rating badges/buttons/stats labels, and date boxes/dates (`lining-nums tabular-nums` on numerals, `.row-day` weight `400`), keeping body/reading copy and micro controls in `Source Serif 4`; expanded `.row-title-wrap.is-truncated` right-edge fade shadow to `62px`.
 2. **Whole-Series Multi-Season Favourites (`index.html`)**: Added `getFavMediaKeySet()`, `isEntryFavorited()`, and `getUpdatedSeriesSiblingsForFav()` across Diary (`renderLog`, `renderRow`), Favourites (`renderFavs`), Modal (`openModal`, `#saveBtn`), `toggleFav()`, `renderProfile()`, `showInfoCard()`, `renderDeepPersonalSection()`, `normalizeToUnifiedModel()`, and Public Profiles (`renderPublicProfile`, `pubDiaryRow`) so favoriting any season marks all seasons of that series hearted and toggles all seasons together, while `renderFavs()` displays the whole series name cleanly without `S1`/`S2` tags.
 

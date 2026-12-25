@@ -8,7 +8,7 @@
 > All AI coding assistants starting a fresh session must first consult `LOGGER-VAULT/AI-START-HERE.md`, `LOGGER-VAULT/LOGGER-CONTEXT.md`, `LOGGER-VAULT/CURRENT-TASK.md`, `LOGGER-VAULT/CURRENT-STATE.md`, and (for mobile/release work) `LOGGER-VAULT/06 - Infrastructure and Deployment/Android APK and F-Droid.md` before modifying application code.
 
 > Technical reference for AI agents continuing work on this project.
-> Based on the verified `v2.2.27` codebase. Do not invent features.
+> Based on the verified `v2.2.28` codebase. Do not invent features.
 
 ---
 
@@ -33,14 +33,14 @@ The app runs across the **Web PWA** (GitHub Pages) and the offline-bundled **Cap
 ```
 Logbox/
 ├── index.html                  ← Entire frontend (28,242 lines): CSS, HTML overlays/pages, Firebase SDK, app state & Capacitor bridges
-├── sw.js                       ← Service Worker (116 lines, SW_CACHE = 'logbox-cache-v2227'): CDN + fonts + PWA shell caching
+├── sw.js                       ← Service Worker (116 lines, SW_CACHE = 'logbox-cache-v2228'): CDN + fonts + PWA shell caching
 ├── server.js                   ← Node.js local dev server & API proxy (port 8080, LAN IP preview)
-├── package.json                ← Capacitor 8 plugins and APK sync/build/publish scripts (v2.2.27)
+├── package.json                ← Capacitor 8 plugins and APK sync/build/publish scripts (v2.2.28)
 ├── capacitor.config.json       ← Capacitor config (com.atomyn.logger, backgroundColor #111318, SystemBars dark/disable, Google auth)
 ├── manifest.json               ← PWA manifest (icons, standalone display, theme_color #111318, background_color #191C20)
 ├── icon-192.png / icon-512.png ← App icons (512 used for Android mipmaps & Fastlane icon)
 ├── logo.png                    ← Wordmark graphic asset
-├── Patchnotes.txt              ← Complete chronological user-facing changelog (v1.0.0 -> v2.2.27)
+├── Patchnotes.txt              ← Complete chronological user-facing changelog (v1.0.0 -> v2.2.28)
 ├── README.md                   ← User overview & install methods (Direct APK, F-Droid, Obtainium, Web PWA)
 ├── .gitignore                  ← Excludes secrets, keystores (*.jks, *.p12, keystore.properties), dist/, www/, worker/.dev.vars
 ├── .github/workflows/
@@ -54,7 +54,7 @@ Logbox/
 │   ├── keystore.properties     ← GITIGNORED release keystore credentials (MUST back up for machine moves)
 │   ├── logger-release.jks      ← GITIGNORED APK release signing keystore (MUST back up for machine moves)
 │   └── app/
-│       ├── build.gradle        ← versionCode 36 / versionName "2.2.27", release signingConfig, google-services plugin
+│       ├── build.gradle        ← versionCode 37 / versionName "2.2.28", release signingConfig, google-services plugin
 │       ├── google-services.json← Tracked Firebase Android config (OAuth SHA-1s & default_web_client_id)
 │       └── src/main/
 │           ├── AndroidManifest.xml ← MainActivity, PosterWidgetProvider, PosterRotateJobService, PosterContentProvider, LogboxReminderReceiver, <queries>
@@ -71,7 +71,7 @@ Logbox/
 │   ├── index.html              ← F-Droid repo landing page (__FDROID_FINGERPRINT__ replaced at CI build time)
 │   ├── metadata/com.atomyn.logger.yml ← App metadata for fdroidserver
 │   └── repo-keystore.p12       ← GITIGNORED persistent F-Droid index signing keystore (mirrored in GitHub Secrets)
-├── fastlane/metadata/android/en-US/ ← Store listing & changelogs/<versionCode>.txt (through 36.txt)
+├── fastlane/metadata/android/en-US/ ← Store listing & changelogs/<versionCode>.txt (through 37.txt)
 ├── worker/
 │   ├── src/index.js            ← Cloudflare Worker production API router (926 lines)
 │   ├── src/search-engine.js    ← Daily KV index, acronym/trigram/Jaro-Winkler & Indian phonetic fuzzy search (1,351 lines)
@@ -178,4 +178,4 @@ cd worker
 
 ---
 
-Logbox v2.2.27 (`com.atomyn.logger`)
+Logbox v2.2.28 (`com.atomyn.logger`)

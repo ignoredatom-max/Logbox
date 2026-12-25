@@ -4950,7 +4950,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .upcoming-grid::-webkit-scrollbar{display:none}
 .upcoming-card{
   border-radius:10px;overflow:hidden;position:relative;
-  border:none;
+  border:1px solid rgba(255,255,255,0.10);box-sizing:border-box;
   animation:fadeUp 0.3s ease both;
   flex:0 0 130px;width:130px;
   aspect-ratio:2/3;
@@ -5201,6 +5201,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 }
 @media (min-width: 680px) {
   .deep-hero-content,
+  .deep-hero-trailer-stage,
   .deep-body,
   .deep-sticky-hdr-inner{
     max-width:780px;
@@ -5487,7 +5488,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .deep-hero-actions{
   display:flex;
   align-items:center;
-  gap:16px;
+  gap:10px;
   margin-top:10px;
   flex-wrap:wrap;
 }
@@ -5499,12 +5500,12 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   border-radius:0;
   padding:2px 0;
   color:rgba(255,255,255,0.9);
-  font-size:13.5px;
+  font-size:12.5px;
   font-weight:700;
   font-family:var(--font-sans);
   display:inline-flex;
   align-items:center;
-  gap:6px;
+  gap:5px;
   cursor:pointer;
   transition:opacity 0.15s ease, transform 0.14s ease, color 0.15s ease;
   line-height:1.2;
@@ -5517,8 +5518,18 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   transform:scale(0.95);
   opacity:0.75;
 }
+.hero-app-link.is-active{
+  color:#ffffff;
+  opacity:1;
+}
+.deep-hero-trailer-stage{
+  padding:2px 18px 16px;
+}
+.deep-hero-trailer-stage .deep-media-player-stage{
+  margin-bottom:0;
+}
 .hero-moctale-svg{
-  height:12px;
+  height:10.5px;
   width:auto;
   display:block;
   flex-shrink:0;
@@ -5615,6 +5626,17 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   line-height:1.7;
   color:var(--text);
   word-break:break-word;
+}
+.deep-overview-text.is-clamped{
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.deep-overview-text.is-expandable{
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
 }
 
 /* Age / Content Rating Badges Grid */
@@ -5736,6 +5758,60 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   scrollbar-width:none;
   padding:2px 4px 6px;
   margin:0 -4px;
+}
+.deep-cast-row.deep-cast-grid{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:14px 8px;
+  overflow-x:visible;
+  padding:2px 0 4px;
+  margin:0;
+}
+.deep-cast-row.deep-cast-grid .deep-cast-card{
+  width:auto;
+  min-width:0;
+  max-width:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+.deep-cast-row.deep-cast-grid:not(.is-expanded) .deep-cast-card:nth-child(n + 5){
+  display:none;
+}
+.deep-cast-row.deep-cast-grid .deep-cast-photo-wrap{
+  width:100%;
+  max-width:78px;
+  height:auto;
+  aspect-ratio:76 / 100;
+}
+.deep-cast-expand-btn{
+  appearance:none;
+  -webkit-appearance:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  padding:8px 0 2px;
+  margin-top:4px;
+  background:transparent;
+  border:none;
+  color:rgba(255,255,255,0.62);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:color 0.16s ease, transform 0.16s ease;
+}
+.deep-cast-expand-btn svg{
+  transition:transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.deep-cast-expand-btn.is-expanded svg{
+  transform:rotate(180deg);
+}
+.deep-cast-expand-btn:hover{
+  color:rgba(255,255,255,0.92);
+}
+.deep-cast-expand-btn:active{
+  transform:scale(0.95);
 }
 .deep-cast-row::-webkit-scrollbar{display:none}
 .deep-cast-card{
@@ -6086,12 +6162,25 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 }
 .person-photos-row::-webkit-scrollbar{display:none}
 .person-photo-item{
+  appearance:none;
+  -webkit-appearance:none;
+  border:none;
+  padding:0;
+  margin:0;
+  display:block;
   flex:0 0 82px;
   width:82px;
   height:112px;
   border-radius:12px;
   overflow:hidden;
   background:var(--bg3);
+  cursor:pointer;
+  transition:transform 0.15s ease, opacity 0.15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.person-photo-item:active{
+  transform:scale(0.95);
+  opacity:0.86;
 }
 .person-photo-item img{
   width:100%;
@@ -8675,17 +8764,10 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   font-family:var(--font-brand) !important;
   font-weight:700 !important;
 }
-/* List & card titles, ratings, and dateboxes/dates everywhere (Playfair Display matching Info Card title) */
-.row-title,
-.wl-title,
-.fav-title,
-.diary-search-title,
-.diary-search-coll-title,
+/* Card titles, ratings, and dateboxes/dates (Playfair Display; list & upcoming titles reverted to Source Serif 4) */
 .info-title,
 .coll-header-title,
 .coll-film-title,
-.upcoming-title,
-.cal-day-wl-title,
 .cal-day-sheet-title,
 .cal-month-btn,
 .cal-month-name,
@@ -8694,11 +8776,8 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .person-credit-title,
 .profile-card-title,
 .pub-poster-title,
-.pub-diary-title,
 .stats-peak-name,
-.stats-label-title,
 .stats-sheet-title,
-.notif-item-title,
 .sc-title,
 .rating-badge,
 .rating-btn,
@@ -8747,7 +8826,17 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .upcoming-countdown-num{
   font-variant-numeric:lining-nums tabular-nums !important;
 }
-/* Reading copy (Source Serif 4 body serif) */
+/* Reading copy, list titles & upcoming shelf titles (Source Serif 4 body serif) */
+.row-title,
+.wl-title,
+.fav-title,
+.diary-search-title,
+.diary-search-coll-title,
+.upcoming-title,
+.cal-day-wl-title,
+.pub-diary-title,
+.stats-label-title,
+.notif-item-title,
 .deep-overview-text,
 .deep-personal-review,
 .person-bio-text,
@@ -10875,6 +10964,31 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             <button type="button" class="hero-app-link" id="deepMoctaleBtn" onclick="openMoctaleApp()" aria-label="Open Moctale" style="display:none">
               <svg class="hero-moctale-svg" viewBox="0 0 3955 555" fill="none" aria-hidden="true"><path d="M473.458 23.4977L401.647 95.3093C370.456 126.5 319.784 126.5 288.593 95.3093L218.129 24.8449C186.627 -6.65682 135.54 -6.34597 104.453 25.4666L101.344 28.6789C-33.7815 167.017 -33.7815 388.047 101.344 526.386L104.453 529.598C135.54 561.41 186.731 561.721 218.129 530.22L288.593 459.755C319.784 428.564 370.456 428.564 401.647 459.755L473.458 531.567C504.442 562.55 554.596 562.861 585.891 532.188C728.892 392.503 728.892 162.458 585.891 22.7725C554.596 -7.79665 504.442 -7.58943 473.458 23.3942V23.4977Z" fill="currentColor"></path><path d="M1245.67 91.7861L1163.28 329.914L1064.43 91.7861H901.737L875.727 462.864H987.537L1004.84 225.046L1103.08 462.864H1210.23L1298.31 216.653L1322.04 462.864H1442.34L1409.49 91.7861H1245.67Z" fill="currentColor"></path><path d="M1888.96 137.381C1867.93 120.386 1842.64 107.433 1813.21 98.418C1783.68 89.4028 1750.63 84.9469 1713.84 84.9469C1664.41 84.9469 1621.82 92.8223 1586.07 108.573C1550.42 124.324 1523.17 146.603 1504.41 175.618C1485.66 204.633 1476.33 238.31 1476.33 276.859C1476.33 306.184 1481.72 332.712 1492.5 356.338C1503.27 380.068 1519.03 400.379 1539.65 417.58C1560.37 434.678 1585.34 447.838 1614.67 456.75C1644 465.765 1677.36 470.221 1714.87 470.221C1763.68 470.221 1805.96 462.242 1841.81 446.388C1877.67 430.533 1905.03 408.047 1923.99 379.032C1942.85 350.017 1952.38 315.925 1952.38 276.755C1952.38 247.74 1947.1 221.523 1936.53 198.001C1925.96 174.478 1910.1 154.271 1889.07 137.277L1888.96 137.381ZM1811.76 328.774C1802.96 343.282 1790.11 354.162 1773.32 361.416C1756.53 368.67 1736.64 372.297 1713.74 372.297C1697.16 372.297 1682.03 370.224 1668.45 366.182C1654.88 362.141 1642.96 355.924 1632.91 347.634C1622.86 339.344 1615.4 329.292 1610.63 317.376C1605.86 305.562 1603.48 292.195 1603.48 277.377C1603.48 257.585 1607.93 240.487 1616.74 226.186C1625.55 211.886 1638.3 201.006 1654.88 193.545C1671.46 186.084 1691.15 182.457 1713.74 182.457C1731.04 182.457 1746.58 184.53 1760.37 188.571C1774.15 192.612 1785.86 198.933 1795.6 207.43C1805.34 215.928 1812.59 225.979 1817.57 237.689C1822.54 249.398 1825.03 262.559 1825.03 277.48C1825.03 297.273 1820.57 314.371 1811.76 328.878V328.774Z" fill="currentColor"></path><path d="M2321.39 317.479C2318.17 328.049 2312.89 337.271 2305.74 344.94C2296.52 354.577 2284.81 361.727 2270.51 366.39C2256.21 371.053 2240.35 373.333 2222.53 373.333C2204.71 373.333 2189.37 371.053 2175.69 366.39C2162.01 361.727 2150.61 355.302 2141.08 346.805C2131.86 338.308 2124.71 328.153 2119.84 316.65C2115.28 304.941 2112.69 291.78 2112.69 276.755C2112.69 257.895 2117.04 241.212 2125.33 227.015C2133.83 212.923 2146.26 201.938 2162.95 193.545C2179.32 185.462 2199.11 181.317 2222.43 181.317C2240.15 181.317 2255.9 183.804 2269.89 188.675C2283.98 193.234 2295.48 201.109 2304.91 211.99C2312.47 220.798 2318.49 231.782 2322.63 244.942H2448.95C2445.01 212.197 2433.92 184.322 2415.48 161.525C2395.68 136.655 2368.64 117.692 2335.06 104.635C2301.18 91.4751 2262.74 85.0504 2219.11 85.0504C2183.88 85.0504 2151.75 89.4027 2122.95 98.2107C2094.14 107.226 2069.48 120.075 2048.96 137.173C2028.44 154.479 2012.79 174.789 2001.5 198.208C1990.41 221.731 1984.92 247.947 1984.92 276.859C1984.92 305.77 1990.41 332.919 2001.29 356.338C2012.38 380.068 2028.03 400.378 2048.75 417.373C2069.48 434.16 2094.14 447.32 2123.15 456.543C2152.17 465.765 2184.71 470.325 2220.66 470.325C2252.48 470.325 2281.7 467.113 2308.54 460.688C2335.27 454.47 2358.28 444.315 2378.17 430.74C2398.07 417.166 2413.92 400.275 2425.63 380.068C2435.99 362.038 2443.14 341.106 2446.36 317.583H2321.18L2321.39 317.479Z" fill="currentColor"></path><path d="M2821.58 91.7861H2468.53V190.954H2584.07V462.864H2707.08V190.954H2821.58V91.7861Z" fill="currentColor"></path><path d="M2942.92 91.7861L2785.52 462.864H2907.38L2934.63 393.436H3094.63L3120.43 462.864H3249.24L3087.06 91.7861H2942.92ZM3015.56 177.69L3064.99 311.262H2965.2L3015.67 177.69H3015.56Z" fill="currentColor"></path><path d="M3406.12 91.7861H3283.23V462.864H3584.77V362.659H3406.12V91.7861Z" fill="currentColor"></path><path d="M3954.19 181.421V91.7861H3630.37V462.864H3954.19V373.229H3750.16V314.474H3937.82V239.139H3750.16V181.421H3954.19Z" fill="currentColor"></path></svg>
             </button>
+            <button type="button" class="hero-app-link" id="deepTrailerBtn" onclick="toggleDeepHeroTrailer()" aria-label="Play Trailer" style="display:none">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              <span>Trailer</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- IN-PLACE HERO TRAILER PLAYER -->
+      <div class="deep-hero-trailer-stage" id="deepHeroTrailerStage" style="display:none">
+        <div class="deep-media-player-stage">
+          <div class="deep-media-player-frame-wrap">
+            <iframe class="deep-media-player-iframe" id="deepHeroTrailerIframe" src="" title="Trailer Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+          <div class="deep-media-player-bar">
+            <span class="deep-media-player-title" id="deepHeroTrailerTitle">Trailer</span>
+            <div class="deep-media-player-actions">
+              <button type="button" class="deep-media-mini-btn" onclick="openHeroTrailerExternal()" aria-label="Open on YouTube">
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                <span>YouTube</span>
+              </button>
+              <button type="button" class="deep-media-mini-btn is-close" onclick="stopDeepHeroTrailer()" aria-label="Close trailer player" title="Close player">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -10921,11 +11035,23 @@ body:not(.readonly) .profile-name{cursor:pointer;}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
               <span id="deepOverviewHdr">Overview</span>
             </div>
-            <div class="deep-overview-text" id="deepOverviewText"></div>
+            <div class="deep-overview-text is-clamped" id="deepOverviewText" onclick="toggleDeepOverview()"></div>
             <div class="deep-storyline-text" id="deepStorylineText" style="display:none;margin-top:10px;font-size:13.5px;color:var(--text2);line-height:1.6"></div>
           </div>
 
-          <!-- 4. WHERE TO WATCH (INDIA STREAMING OTT PROVIDERS ONLY) -->
+          <!-- 4. CAST & CREW (4-CARD GRID + EXPAND TOGGLE) -->
+          <div class="deep-sec" id="deepCastSec" style="display:none">
+            <div class="deep-sec-hdr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span id="deepCastHdr">Cast</span>
+            </div>
+            <div class="deep-cast-row deep-cast-grid" id="deepCastRow"></div>
+            <button type="button" class="deep-cast-expand-btn" id="deepCastExpandBtn" onclick="toggleDeepCastExpand()" aria-expanded="false" aria-label="Show full cast" style="display:none">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
+
+          <!-- 5. WHERE TO WATCH (INDIA STREAMING OTT PROVIDERS ONLY) -->
           <div class="deep-sec" id="deepProvidersSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
@@ -10933,15 +11059,6 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             </div>
             <div class="deep-providers-wrap" id="deepProvidersWrap"></div>
             <div class="deep-justwatch-attr">India OTT availability by <a href="https://www.justwatch.com" target="_blank">JustWatch</a> via TMDB</div>
-          </div>
-
-          <!-- 5. CAST & CREW (LARGER SQUIRCLE PORTRAITS) -->
-          <div class="deep-sec" id="deepCastSec" style="display:none">
-            <div class="deep-sec-hdr">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-              <span id="deepCastHdr">Cast</span>
-            </div>
-            <div class="deep-cast-row" id="deepCastRow"></div>
           </div>
 
           <!-- 6. DETAILS / METADATA GRID -->
@@ -11366,7 +11483,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.27 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.28 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -11843,9 +11960,9 @@ function initNativeBackHandler(){
     if(isOverlayVisible('aboutOverlay', 'display')){ if(typeof closeAbout === 'function') closeAbout(); return; }
     if(isOverlayVisible('shareOverlay', 'class')){ document.getElementById('shareOverlay').classList.remove('show'); return; }
     if(isOverlayVisible('diarySearchOverlay', 'class') && document.getElementById('diarySearchOverlay')?.classList.contains('is-log-mode')){ if(typeof closeDiarySearch === 'function') closeDiarySearch(); return; }
+    if(isOverlayVisible('deepImageLightbox', 'display')){ if(typeof closeDeepScreenshot === 'function') closeDeepScreenshot(); return; }
     if(isOverlayVisible('collOverlay', 'either')){ if(typeof closeCollectionOverlay === 'function') closeCollectionOverlay(); return; }
     if(isOverlayVisible('personOverlay', 'either')){ if(typeof closePersonCard === 'function') closePersonCard(); return; }
-    if(isOverlayVisible('deepImageLightbox', 'display')){ if(typeof closeDeepScreenshot === 'function') closeDeepScreenshot(); return; }
     if(isOverlayVisible('deepOverlay', 'either')){ if(typeof closeDeepCard === 'function') closeDeepCard(); return; }
     if(isOverlayVisible('infoOverlay', 'class')){ if(typeof closeInfoCard === 'function') closeInfoCard(); return; }
     if(isOverlayVisible('overlay', 'class')){ if(typeof closeModal === 'function') closeModal(); return; }
@@ -11870,7 +11987,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.27';
+const NATIVE_APP_VERSION = '2.2.28';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -15990,7 +16107,10 @@ function openCalendarDayOverlay(dateStr){
   let html = '';
   if(logged.length){
     if(startedGames.length || planned.length || upcoming.length) html += '<div class="cal-day-sec-lbl">Logged</div>';
-    html += logged.map((e, i) => renderRow(e, i, i === logged.length - 1)).join('');
+    html += logged.map((e, i) => {
+      const idArg = JSON.stringify(e.id).replace(/"/g, '&quot;');
+      return renderRow(e, i, i === logged.length - 1, `openCalDayLoggedEntry(${idArg})`);
+    }).join('');
   }
   if(startedGames.length){
     html += '<div class="cal-day-sec-lbl">Started Playthrough</div>';
@@ -16254,7 +16374,13 @@ function closeCalDayOverlay(){
   _calOpenDayStr = null;
   document.getElementById('calDayOverlay')?.classList.remove('show');
 }
+function openCalDayLoggedEntry(id){
+  closeCalDayOverlay();
+  const entry = DATA.find(x => String(x.id) === String(id));
+  if(entry) openDeepCard(entry);
+}
 window.closeCalDayOverlay = closeCalDayOverlay;
+window.openCalDayLoggedEntry = openCalDayLoggedEntry;
 
 function renderCalPickerModal(){
   const grid = document.getElementById('calPickerGrid');
@@ -18045,6 +18171,33 @@ function triggerSearchFocus(){
     if('virtualKeyboard' in navigator && typeof navigator.virtualKeyboard.show === 'function'){
       navigator.virtualKeyboard.show();
     }
+    if(window.LoggerNativeBridge && typeof window.LoggerNativeBridge.showKeyboard === 'function'){
+      window.LoggerNativeBridge.showKeyboard();
+    }
+  } catch(e){}
+}
+
+function triggerNotesFocus(focusRetry){
+  const notesEl = document.getElementById('fNotes');
+  const notesField = document.getElementById('notesField');
+  if(!notesEl || !notesField) return;
+  if(document.body.classList.contains('readonly')) return;
+  if(overlay && (!overlay.classList.contains('show') || overlay.hasAttribute('inert'))) return;
+  if(notesField.style.display === 'none' || notesEl.offsetParent === null) return;
+  try {
+    if(!focusRetry || document.activeElement !== notesEl){
+      notesEl.focus({ preventScroll: true });
+      const endPos = notesEl.value ? notesEl.value.length : 0;
+      if(typeof notesEl.setSelectionRange === 'function'){
+        notesEl.setSelectionRange(endPos, endPos);
+      }
+    }
+    if('virtualKeyboard' in navigator && typeof navigator.virtualKeyboard.show === 'function'){
+      navigator.virtualKeyboard.show();
+    }
+    if(window.LoggerNativeBridge && typeof window.LoggerNativeBridge.showKeyboard === 'function'){
+      window.LoggerNativeBridge.showKeyboard();
+    }
   } catch(e){}
 }
 
@@ -18564,6 +18717,9 @@ function openModal(entry,prefill){
 
   if(!entry && !prefill && searchInp){
     triggerSearchFocus();
+  } else {
+    triggerNotesFocus(false);
+    requestAnimationFrame(() => triggerNotesFocus(true));
   }
 
   if(canMorph){
@@ -19593,7 +19749,7 @@ function handleStatsEntryTap(idx){
   if(!entry) return;
   if(mode === 'rate' && prefix !== 'pub' && !document.body.classList.contains('readonly')){
     if(typeof openModal === 'function'){
-      setTimeout(() => openModal(entry, null), 60);
+      openModal(entry, null);
       return;
     }
   }
@@ -20536,7 +20692,7 @@ function showInfoCard(entry, context){
     logBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Log It';
     logBtn.onclick = () => {
       closeInfoCard();
-      setTimeout(() => openModal(null, {
+      openModal(null, {
         title: entry.title,
         type: entry.type || 'movie',
         year: entry.year,
@@ -20544,7 +20700,7 @@ function showInfoCard(entry, context){
         genre: entry.genre || '',
         tmdbId: entry.type !== 'game' ? (validMediaId(entry.tmdbId) || validMediaId(entry.id)) : null,
         igdbId: entry.type === 'game' ? (validMediaId(entry.igdbId) || validMediaId(entry.id)) : null
-      }), 120);
+      });
     };
     primaryRow.appendChild(logBtn);
 
@@ -20584,7 +20740,7 @@ function showInfoCard(entry, context){
     const editBtn = document.createElement('button');
     editBtn.className = 'info-btn-edit';
     editBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:-2px"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>${isRewatchedEntry(entry) ? 'Edit Entry' : 'Edit Review'}`;
-    editBtn.onclick = () => { closeInfoCard(); setTimeout(() => openModal(entry), 120); };
+    editBtn.onclick = () => { closeInfoCard(); openModal(entry); };
     primaryRow.appendChild(editBtn);
 
     const shareBtn = document.createElement('button');
@@ -22831,10 +22987,12 @@ function openDiarySearch(opts = {}){
   setTimeout(() => input.focus(), 140);
 }
 
-function closeDiarySearch(){
+function closeDiarySearch(opts = {}){
   document.querySelector('.nav')?.classList.remove('hidden');
   const overlay = document.getElementById('diarySearchOverlay');
-  dismissKeyboardUnified(overlay);
+  if(!opts?.skipKeyboardDismiss){
+    dismissKeyboardUnified(overlay);
+  }
   if(overlay){
     overlay.classList.remove('show');
     setTimeout(() => {
@@ -22977,8 +23135,12 @@ function computeRelevanceScore(title, rawQ, type, popScore, isLogged, isWatchlis
     score += Math.min(180, Math.round(Number(popScore) * 4));
   }
 
-  if(isLogged) score += 140;
-  else if(isWatchlist) score += 70;
+  if(_diarySearchMode !== 'log'){
+    if(isLogged) score += 140;
+    else if(isWatchlist) score += 70;
+  } else if(isWatchlist){
+    score += 40;
+  }
 
   return Math.max(1, Math.round(score));
 }
@@ -23131,7 +23293,7 @@ function renderUniversalSearchResults(query, opts = {}){
           if(!prev || (itemIsRated && !prevIsRated) || (!isRewatchedEntry(item) && isRewatchedEntry(prev.raw))){
             seenKeys.add(key);
             const unified = normalizeToUnifiedModel(item, 'logger', item, null);
-            localByKey.set(key, { item: unified, score: Math.max(score, 620), raw: item });
+            localByKey.set(key, { item: unified, score: (_diarySearchMode === 'log') ? score : Math.max(score, 620), raw: item });
           }
         }
       }
@@ -23258,7 +23420,7 @@ function renderUniversalSearchResults(query, opts = {}){
         const baseBackendScore = (typeof ext.score === 'number' && !isNaN(ext.score))
           ? Math.round(ext.score * 1000)
           : computeRelevanceScore(ext.title, rawQ, ext.type, (typeof ext.popNorm === 'number' ? ext.popNorm * 40 : (ext.popularity || 0)), false, false);
-        const score = baseBackendScore + (isLogged ? 140 : (isWL ? 70 : 0));
+        const score = baseBackendScore + (isLogged ? (_diarySearchMode === 'log' ? 0 : 140) : (isWL ? (_diarySearchMode === 'log' ? 40 : 70) : 0));
 
         const unified = normalizeToUnifiedModel(ext, ext.type === 'game' ? 'igdb' : 'tmdb', existingDiary, existingWL);
 
@@ -23288,6 +23450,13 @@ function renderUniversalSearchResults(query, opts = {}){
       }
 
       const combined = Array.from(combinedMap.values());
+      if(_diarySearchMode === 'log'){
+        combined.forEach(entry => {
+          if(entry && entry.item && entry.item.isLogged){
+            entry.score = Math.max(1, Math.round(entry.score * 0.94) - 25);
+          }
+        });
+      }
       combined.sort((a,b) => b.score - a.score || (b.item.year||'').localeCompare(a.item.year||''));
 
       // Broad franchise intent: user typed the franchise title (exact name match or high score with short query)
@@ -23526,7 +23695,7 @@ window.selectPriorityLogItem = selectPriorityLogItem;
 
 function selectUniversalSearchResult(itemDataStrOrIndex, opts = {}){
   const isLogMode = (_diarySearchMode === 'log');
-  closeDiarySearch();
+  closeDiarySearch({ skipKeyboardDismiss: isLogMode });
   try {
     let item = null;
     let rank = null;
@@ -23681,6 +23850,7 @@ function closeDeepCard(){
   cleanupDeepPosterFlip();
   document.querySelector('.nav')?.classList.remove('hidden');
   stopDeepMediaVideo();
+  stopDeepHeroTrailer();
   closeDeepScreenshot();
   const deepScrollBody = document.getElementById('deepScrollBody');
   if(deepScrollBody) deepScrollBody._stickyCollapsed = false;
@@ -23708,8 +23878,10 @@ function closeDeepCard(){
 
 async function openDeepCard(mediaItem){
   if(!mediaItem) return;
+  if(typeof closeCalDayOverlay === 'function' && document.getElementById('calDayOverlay')?.classList.contains('show')) closeCalDayOverlay();
   document.querySelector('.nav')?.classList.remove('hidden');
   stopDeepMediaVideo();
+  stopDeepHeroTrailer();
   closeDeepScreenshot();
   syncSystemBarColor('#191C20');
   if(mediaItem.title){
@@ -23864,6 +24036,7 @@ async function openDeepCard(mediaItem){
   if(deepGoogleBtn) deepGoogleBtn.style.display = mediaItem.title ? 'inline-flex' : 'none';
   const deepMoctaleBtn = document.getElementById('deepMoctaleBtn');
   if(deepMoctaleBtn) deepMoctaleBtn.style.display = (mediaType === 'movie' || mediaType === 'series') ? 'inline-flex' : 'none';
+  syncDeepHeroTrailerButton(null, mediaType);
 
   // Backdrop & Poster
   const posterEl = document.getElementById('deepPoster');
@@ -24777,6 +24950,7 @@ function renderDeepCard(data, initialItem){
   if(deepGoogleBtn) deepGoogleBtn.style.display = (mainTitle && mainTitle !== 'Loading…') ? 'inline-flex' : 'none';
   const deepMoctaleBtn = document.getElementById('deepMoctaleBtn');
   if(deepMoctaleBtn) deepMoctaleBtn.style.display = (type === 'movie' || type === 'series') ? 'inline-flex' : 'none';
+  syncDeepHeroTrailerButton(data, type);
 
   if(extLinks.length){
     websitesList.innerHTML = extLinks.map(l => {
@@ -24843,6 +25017,7 @@ function renderDeepCardFallback(item){
 
   const deepGoogleBtn = document.getElementById('deepGoogleBtn');
   if(deepGoogleBtn) deepGoogleBtn.style.display = item.title ? 'inline-flex' : 'none';
+  syncDeepHeroTrailerButton(null, type);
   const deepMoctaleBtn = document.getElementById('deepMoctaleBtn');
   if(deepMoctaleBtn) deepMoctaleBtn.style.display = (type === 'movie' || type === 'series') ? 'inline-flex' : 'none';
 
@@ -25516,11 +25691,181 @@ async function openCollectionSheet(collectionId, collectionName){
   return openCollectionOverlay(collectionId, collectionName);
 }
 
+let _activeDeepHeroTrailer = null;
+
+function selectBestHeroTrailer(data, type){
+  if(!data) return null;
+  if((type === 'movie' || type === 'series') && data.videos && Array.isArray(data.videos.results)){
+    const yt = data.videos.results.filter(v => v && v.site === 'YouTube' && v.key);
+    if(!yt.length) return null;
+    const officialTrailer = yt.find(v => v.type === 'Trailer' && (v.official === true || /official/i.test(v.name || '')));
+    const anyTrailer = yt.find(v => v.type === 'Trailer');
+    const anyTeaser = yt.find(v => v.type === 'Teaser');
+    const picked = officialTrailer || anyTrailer || anyTeaser || yt[0];
+    return picked ? { key: picked.key, name: picked.name || picked.type || 'Trailer' } : null;
+  }
+  if(Array.isArray(data.videos) && data.videos.length){
+    const valid = data.videos.filter(v => v && (v.id || v.video_id));
+    if(!valid.length) return null;
+    const trailer = valid.find(v => /trailer/i.test(v.name || ''));
+    const picked = trailer || valid[0];
+    const key = picked.id || picked.video_id;
+    return key ? { key, name: picked.name || 'Trailer' } : null;
+  }
+  return null;
+}
+
+function syncDeepHeroTrailerButton(data, type){
+  _activeDeepHeroTrailer = selectBestHeroTrailer(data, type);
+  const btn = document.getElementById('deepTrailerBtn');
+  if(btn) btn.style.display = _activeDeepHeroTrailer ? 'inline-flex' : 'none';
+}
+
+function stopDeepHeroTrailer(){
+  const stage = document.getElementById('deepHeroTrailerStage');
+  const iframe = document.getElementById('deepHeroTrailerIframe');
+  const btn = document.getElementById('deepTrailerBtn');
+  if(iframe && iframe.getAttribute('src')) iframe.setAttribute('src', 'about:blank');
+  if(stage) stage.style.display = 'none';
+  if(btn) btn.classList.remove('is-active');
+}
+window.stopDeepHeroTrailer = stopDeepHeroTrailer;
+
+function toggleDeepHeroTrailer(){
+  const stage = document.getElementById('deepHeroTrailerStage');
+  const iframe = document.getElementById('deepHeroTrailerIframe');
+  const titleEl = document.getElementById('deepHeroTrailerTitle');
+  const btn = document.getElementById('deepTrailerBtn');
+  if(!stage || !iframe) return;
+  if(stage.style.display !== 'none'){
+    stopDeepHeroTrailer();
+    return;
+  }
+  if(!_activeDeepHeroTrailer || !_activeDeepHeroTrailer.key) return;
+  if(typeof stopDeepMediaVideo === 'function') stopDeepMediaVideo();
+  if(titleEl) titleEl.textContent = _activeDeepHeroTrailer.name || 'Trailer';
+  const embedParams = new URLSearchParams({
+    autoplay: '1',
+    rel: '0',
+    playsinline: '1',
+    modestbranding: '1'
+  });
+  iframe.setAttribute('src', `https://www.youtube.com/embed/${encodeURIComponent(_activeDeepHeroTrailer.key)}?${embedParams.toString()}`);
+  stage.style.display = 'block';
+  if(btn) btn.classList.add('is-active');
+}
+window.toggleDeepHeroTrailer = toggleDeepHeroTrailer;
+
+function openHeroTrailerExternal(){
+  const key = _activeDeepHeroTrailer && _activeDeepHeroTrailer.key;
+  if(!key) return;
+  const ytUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(key)}`;
+  if(typeof openExternalUrl === 'function') openExternalUrl(ytUrl);
+  else window.open(ytUrl, '_blank', 'noopener');
+}
+window.openHeroTrailerExternal = openHeroTrailerExternal;
+
+function syncDeepOverviewState(){
+  const el = document.getElementById('deepOverviewText');
+  if(!el) return;
+  el.classList.add('is-clamped');
+  el.classList.remove('is-expandable');
+  el.removeAttribute('role');
+  el.removeAttribute('tabindex');
+  el.removeAttribute('aria-expanded');
+  el.onkeydown = null;
+  requestAnimationFrame(() => {
+    const ovSec = document.getElementById('deepOverviewSec');
+    const overlayEl = document.getElementById('deepOverlay');
+    if(!ovSec || ovSec.style.display === 'none' || !overlayEl?.classList.contains('show')) return;
+    if(el.scrollHeight > el.clientHeight + 2){
+      el.classList.add('is-expandable');
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-expanded', 'false');
+      el.onkeydown = (ev) => {
+        if(ev.key === 'Enter' || ev.key === ' '){
+          ev.preventDefault();
+          toggleDeepOverview();
+        }
+      };
+    } else {
+      el.classList.remove('is-clamped');
+    }
+  });
+}
+
+function toggleDeepOverview(){
+  const el = document.getElementById('deepOverviewText');
+  if(!el || !el.classList.contains('is-expandable')) return;
+  const nextExpanded = el.classList.contains('is-clamped');
+  el.classList.toggle('is-clamped', !nextExpanded);
+  el.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+}
+window.toggleDeepOverview = toggleDeepOverview;
+
+function syncDeepCastExpandState(){
+  const castRow = document.getElementById('deepCastRow');
+  const expandBtn = document.getElementById('deepCastExpandBtn');
+  if(!castRow || !expandBtn) return;
+  castRow.classList.remove('is-expanded');
+  expandBtn.classList.remove('is-expanded');
+  expandBtn.setAttribute('aria-expanded', 'false');
+  expandBtn.setAttribute('aria-label', 'Show full cast');
+  const totalCards = castRow.querySelectorAll('.deep-cast-card').length;
+  expandBtn.style.display = totalCards > 4 ? 'flex' : 'none';
+}
+
+function toggleDeepCastExpand(){
+  const castRow = document.getElementById('deepCastRow');
+  const expandBtn = document.getElementById('deepCastExpandBtn');
+  if(!castRow || !expandBtn) return;
+  const nextExpanded = !castRow.classList.contains('is-expanded');
+  castRow.classList.toggle('is-expanded', nextExpanded);
+  expandBtn.classList.toggle('is-expanded', nextExpanded);
+  expandBtn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+  expandBtn.setAttribute('aria-label', nextExpanded ? 'Show fewer cast' : 'Show full cast');
+}
+window.toggleDeepCastExpand = toggleDeepCastExpand;
+
+document.getElementById('deepMediaGallery')?.addEventListener('click', (ev) => {
+  if(ev.target && ev.target.closest && ev.target.closest('[data-media-vid-idx]')){
+    stopDeepHeroTrailer();
+  }
+}, true);
+
+let _activePersonPhotoUrls = [];
+
+function openPersonPhoto(idx){
+  const url = _activePersonPhotoUrls && _activePersonPhotoUrls[idx];
+  if(!url) return;
+  const lb = document.getElementById('deepImageLightbox');
+  const img = document.getElementById('deepImageLightboxImg');
+  if(!lb || !img) return;
+  img.removeAttribute('src');
+  img.onerror = () => {
+    const origUrl = url.replace('/t/p/h632', '/t/p/original');
+    if(img.src !== origUrl && !img.dataset.triedOrig){
+      img.dataset.triedOrig = '1';
+      img.src = origUrl;
+    } else {
+      const tinyUrl = url.replace('/t/p/h632', '/t/p/w185');
+      if(img.src !== tinyUrl) img.src = tinyUrl;
+    }
+  };
+  delete img.dataset.triedOrig;
+  img.src = url;
+  lb.style.display = 'flex';
+}
+window.openPersonPhoto = openPersonPhoto;
+
 function syncDeepSectionDividers(){
   const secs = [...document.querySelectorAll('#deepContentContainer > .deep-sec')].filter(s => s.style.display !== 'none');
   secs.forEach((s, idx) => {
     s.classList.toggle('has-top-divider', idx > 0);
   });
+  syncDeepOverviewState();
+  syncDeepCastExpandState();
 }
 
 // ── CAST / PERSON INFO CARD ──────────────────────────────
@@ -25969,7 +26314,7 @@ function renderPersonCredits(typeFilter){
   if(!creditsRow) return;
 
   const isDirMode = _activePersonMode === 'director';
-  creditsRow.classList.toggle('is-grid', isDirMode);
+  creditsRow.classList.add('is-grid');
 
   const filter = typeFilter || _activePersonCreditsFilter || 'all';
   const filtered = _activePersonCreditsAll.filter(c => {
@@ -25978,7 +26323,7 @@ function renderPersonCredits(typeFilter){
     return true;
   });
 
-  _activePersonCreditsVisible = filtered.slice(0, isDirMode ? 60 : 30);
+  _activePersonCreditsVisible = filtered.slice(0, 60);
   if(creditsHdr){
     if(isDirMode){
       creditsHdr.textContent = filter === 'series'
@@ -26251,11 +26596,13 @@ function renderPersonCard(data, initialPerson, context){
   const imagesRow = document.getElementById('personImagesRow');
   const rawProfiles = Array.isArray(data.images?.profiles) ? data.images.profiles : [];
   const uniquePaths = [...new Set(rawProfiles.map(p => p?.file_path).filter(Boolean))].slice(0, 12);
+  _activePersonPhotoUrls = [];
   if(!isDirMode && uniquePaths.length > 1 && imagesRow && imagesSec){
-    imagesRow.innerHTML = uniquePaths.map(path => `
-      <div class="person-photo-item">
+    _activePersonPhotoUrls = uniquePaths.map(path => `https://image.tmdb.org/t/p/h632${path}`);
+    imagesRow.innerHTML = uniquePaths.map((path, idx) => `
+      <button type="button" class="person-photo-item" onclick="openPersonPhoto(${idx})" aria-label="View photo ${idx + 1} of ${escapeHtmlStr(name)}">
         <img src="https://image.tmdb.org/t/p/w185${path}" loading="lazy" alt="${escapeHtmlStr(name)}">
-      </div>
+      </button>
     `).join('');
     imagesSec.style.display = 'block';
   } else if(imagesSec){
@@ -26414,7 +26761,7 @@ function renderDeepPersonalSection(item, deepData){
         <div class="deep-personal-rating-row">
           <span class="deep-rating-hero ${rClass}"${!rKey && firstWatch ? ` title="Rated on first watch (${formatLogDate(firstWatch.id)})"` : ''}>${heroMainText}</span>
           ${!readonly ? `
-          <button type="button" class="deep-mono-icon-btn" onclick="closeDeepCard(); setTimeout(() => openEdit(${loggedEntry.id}), 120)" aria-label="Edit rating & entry" title="Edit">
+          <button type="button" class="deep-mono-icon-btn" onclick="closeDeepCard(); openEdit(${loggedEntry.id})" aria-label="Edit rating & entry" title="Edit">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
           </button>
           ` : ''}
@@ -26571,7 +26918,7 @@ function renderDeepSeasonsSection(data, initialItem){
     let actionsHtml = '';
     if(!readonly){
       const logChip = loggedForSeason
-        ? `<button type="button" class="deep-season-btn is-logged" onclick="closeDeepCard();setTimeout(()=>openEdit(${loggedForSeason.id}),120)">✓ Logged</button>`
+        ? `<button type="button" class="deep-season-btn is-logged" onclick="closeDeepCard();openEdit(${loggedForSeason.id})">✓ Logged</button>`
         : `<button type="button" class="deep-season-btn" onclick="openLogSeasonModalFromDeep(${sNum})">+ Log S${sNum}</button>`;
       const wlLabel = inWl ? 'In Watchlist' : (isUp ? '+ Upcoming' : '+ Watchlist');
       const wlCls = ['deep-season-btn', inWl ? 'is-in-wl' : '', (!inWl && isUp) ? 'is-upcoming' : ''].filter(Boolean).join(' ');
@@ -26610,7 +26957,7 @@ function openLogSeasonModalFromDeep(seasonNum){
   const wlMatchIdx = wl.findIndex(x => isSameWatchlistEntry(x, { type: 'series', tmdbId: resolvedTmdb, title, season: sNum }));
   if(wlMatchIdx >= 0) wlLogIdx = wlMatchIdx;
   closeDeepCard();
-  setTimeout(() => openModal(null, {
+  openModal(null, {
     title,
     type: 'series',
     year,
@@ -26620,7 +26967,7 @@ function openLogSeasonModalFromDeep(seasonNum){
     tmdbId: resolvedTmdb,
     season: sNum,
     lastSeason: sNum
-  }), 120);
+  });
 }
 
 async function toggleDeepSeasonWL(seasonNum){
@@ -26690,7 +27037,7 @@ function openLogModalFromDeep(wlIndex){
     wlLogIdx = wlIndex;
   }
   closeDeepCard();
-  setTimeout(() => openModal(null, {
+  openModal(null, {
     title: item.title || item.name || data.title || data.name || '',
     type,
     year: resolvedYear,
@@ -26701,7 +27048,7 @@ function openLogModalFromDeep(wlIndex){
     igdbId: resolvedIgdb,
     season: resolvedSeason,
     lastSeason: resolvedSeason
-  }), 120);
+  });
 }
 
 async function quickAddDeepToWL(title, type, year, poster){
