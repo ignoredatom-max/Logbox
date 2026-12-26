@@ -1,6 +1,22 @@
 LOGBOX — Patch Notes
 Personal Media Diary by Logbox (ATOMYN)
 ————————————————————————————————————————
+2.2.32
+26 December 2026
+
+  - Fixed already-released 2026 movies sometimes showing "Add to Upcoming"
+    and landing on Upcoming with a TBA countdown until app refresh by
+    preserving exact YYYY-MM-DD release dates across search, modals, and
+    prioritized background metadata sync
+  - Simplified Watchlist rows for ongoing releasing TV series to show only
+    the series name, year, and genre below it (matching regular rows)
+  - New Watchlist additions now insert at the top of your Watchlist (newest
+    first) across Modal, Info Card, Collection, and Calendar Plan add paths
+  - Fixed switching back to a scrolled tab accidentally auto-hiding the
+    bottom navigation bar during scroll restoration
+  - Replaced the separate "Plan watch date" Info Card shelf with a compact
+    calendar icon picker inline on the Info Card
+
 2.2.31
 26 December 2026
 

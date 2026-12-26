@@ -1,0 +1,5 @@
+- Fixed released 2026 films mistakenly showing "Add to Upcoming" with a TBA countdown by preserving exact release dates across search, modal details, and background sync
+- Cleaned up Watchlist rows for releasing TV series to show only title, year, and genre (no duplicate episode date line)
+- New Watchlist additions now insert at the top of your Watchlist instead of the bottom
+- Switching back to a scrolled tab preserves scroll position without hiding the bottom navigation bar
+- Replaced the separate "Plan watch date" Info Card bar with a compact calendar icon button

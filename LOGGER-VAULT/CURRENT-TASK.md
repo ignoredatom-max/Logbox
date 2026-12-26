@@ -2,23 +2,28 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.31` (`versionCode 40`)**
+> **Current Production Version**: **`Logbox v2.2.32` (`versionCode 41`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.31` (`versionCode 40`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
-- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, `/api/tv/:id/season/:season`, `/api/streaming-links` (KV-cached Movie of the Night v4 + keyless Wikidata/Apple iTunes India fallback in `worker/src/streaming-links.js`), and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2231`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.31.apk`, `versionCode 40`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.31` hybrid OTT streaming links, Android deep-link bridge (`openDeepLinkOrApp`), Watchlist top-pinning & EP Upcoming cards, Game 3-line overview clamping, modal review keyboard fix, and filter-aware Diary header counter.
+All planned work for **`Logbox v2.2.32` (`versionCode 41`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js` with full `YYYY-MM-DD` `releaseDate` tracking), KV index (`SEARCH_INDEX`), `/api/person/:id`, `/api/tv/:id/season/:season`, `/api/streaming-links` (KV-cached Movie of the Night v4 + keyless Wikidata/Apple iTunes India fallback in `worker/src/streaming-links.js`), and allowlisted `?url=` image proxy support.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2232`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.32.apk`, `versionCode 41`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.32` release-date search preservation & TBA fix, Watchlist top-insertion (`unshift`), clean ongoing-series Watchlist rows, tab scroll-restore navbar baseline guard, and compact Info Card calendar date icon.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.31`)
+## 2. Key Changes Inside Current Baseline (`v2.2.32`)
+1. **Release-Date Search Preservation & Released/TBA Fix (`worker/src/search-engine.js`, `index.html`)**: Preserved exact `YYYY-MM-DD` `releaseDate` (`rd`) through `normalizeExternalApiResult()`, `toCompactRecord()`, `compileCatalogItem()`, `mergeAndRankUniversalResults()`, `toLegacySearchShape()`, and `normalizeToUnifiedModel()`; added `shouldMarkItemAsTba()`, `fetchAndSyncModalReleaseDate()` for Movies/Games missing dates, and undated-first prioritization in `syncWatchlistMetadataBackground()` so already-released current-year titles go directly to Watchlist rather than `Add to Upcoming` / `TBA`.
+2. **Watchlist Top-Insertion & Ongoing Series Row Cleanup (`index.html`)**: Updated all Watchlist insertion paths (`#modalWlBtn`, `quickAddDeepToWL()`, `toggleDeepSeasonWL()`, `setDeepWatchDate()`, `toggleActiveCollectionWL()`, `toggleMovieWLFromCollection()`, `assignCalPlanRemoteResult()`, and `#infoOverlay`) from `wl.push` to `wl.unshift` so newly added titles appear at the top (below pinned ongoing-episode series), and removed redundant `Ep N · Date` prefixes from `renderWatchlistCardHtml()` subtitles.
+3. **Tab Scroll-Restore Navbar Baseline Guard & Compact Info Card Date Icon (`index.html`)**: Added `syncNavScrollBaseline()` + `_suppressNavHideUntilTs` window on programmatic tab scroll restoration so returning to a previously scrolled tab keeps `.nav` visible instead of misreading the jump as downward scrolling; replaced the separate `.deep-plan-bar` shelf inside `renderDeepPersonalSection()` with the compact `32×32` `.deep-plan-icon-wrap` calendar SVG picker.
+
+### Previous (`v2.2.31` Baseline Highlights)
 1. **Hybrid Direct OTT Streaming Links & Android Deep-Link Bridge (`worker/src/streaming-links.js`, `worker/src/index.js`, `server.js`, `index.html`, `MainActivity.java`)**: Added `/api/streaming-links` with `mode=free` card-open warm-up (KV/disk cache check + keyless Wikidata SPARQL & Apple iTunes India lookup, spending zero MOTN quota on view) and `mode=full` on-tap resolution (supporting optional `MOTN_API_KEY` / `RAPIDAPI_KEY` cached 21 days in KV), falling back gracefully to OTT homepages and routing direct URLs through `LoggerNativeBridge.openDeepLinkOrApp()` inside installed Android OTT apps.
 2. **Watchlist Top-Pinning & Upcoming Episode Card Cleanup (`index.html`)**: Kept actively releasing TV series visible at index `0` of `#wl-list` as well as inside chronologically sorted `#upcomingGrid`, formatted series Upcoming card titles as `<Series> S<n> Ep <n>`, simplified the countdown subtitle to `days away`, and removed `.upcoming-genre` tags from Upcoming cards.
 3. **Game Logging Keyboard Fix, 3-Line Game Overview & Filter Header Counter (`index.html`)**: Fixed `openModal()`, `closeModal()`, `selectUniversalSearchResult()`, and `syncModalReviewKeyboardState()` so Started/Replayed/Rewatched entries dismiss prior search keyboards cleanly while review-enabled statuses focus `#fNotes`; merged Game `storyline` inline into `#deepOverviewText` (`.deep-overview-storyline`) for 3-line inline clamp/expand parity; and updated `refreshStats()` so `#ct` shows the active `Film`/`Series`/`Game` filter count cleanly.

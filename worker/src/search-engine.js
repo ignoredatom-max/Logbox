@@ -499,6 +499,7 @@ export function compileCatalogItem(raw) {
     originalTitle: orig || '',
     altTitles: altStrings,
     year: String(raw.y || raw.year || ''),
+    releaseDate: extractReleaseDateYmd(raw.rd || raw.releaseDate || raw.release_date || raw.first_air_date || raw.released),
     poster: raw.p || raw.poster || '',
     genre: raw.g || raw.genre || '',
     voteAverage: raw.va ?? raw.voteAverage ?? null,
@@ -933,10 +934,20 @@ export function scoreCandidate(itemOrRaw, rawQ, preQTok = null, preQPhon = null,
 /**
  * Normalize TMDB / IGDB live API item into Logbox unified raw shape with popularity preserved.
  */
+function extractReleaseDateYmd(val) {
+  if (!val) return '';
+  if (typeof val === 'number' && isFinite(val) && val > 0) {
+    try { return new Date(val * 1000).toISOString().slice(0, 10); } catch (_) { return ''; }
+  }
+  const s = String(val).trim().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+
 export function normalizeExternalApiResult(x, type) {
   if (type === 'movie') {
     const genreIds = Array.isArray(x.genre_ids) ? x.genre_ids : [];
     const genreStr = x.genre || genreIds.slice(0, 2).map(id => TMDB_GENRES[id]).filter(Boolean).join(', ');
+    const releaseDate = extractReleaseDateYmd(x.releaseDate || x.release_date);
     return {
       id: x.id,
       tmdbId: x.id,
@@ -944,7 +955,8 @@ export function normalizeExternalApiResult(x, type) {
       title: x.title || x.original_title || '',
       originalTitle: x.original_title || '',
       altTitles: x.altTitles || [],
-      year: x.year || (x.release_date ? x.release_date.slice(0, 4) : ''),
+      year: x.year || (releaseDate ? releaseDate.slice(0, 4) : ''),
+      releaseDate,
       poster: x.poster || (x.poster_path ? `https://image.tmdb.org/t/p/w200${x.poster_path}` : ''),
       genre: genreStr,
       voteAverage: x.vote_average ?? x.voteAverage ?? null,
@@ -957,6 +969,7 @@ export function normalizeExternalApiResult(x, type) {
   if (type === 'series') {
     const genreIds = Array.isArray(x.genre_ids) ? x.genre_ids : [];
     const genreStr = x.genre || genreIds.slice(0, 2).map(id => TMDB_GENRES[id]).filter(Boolean).join(', ');
+    const releaseDate = extractReleaseDateYmd(x.releaseDate || x.first_air_date);
     return {
       id: x.id,
       tmdbId: x.id,
@@ -964,7 +977,8 @@ export function normalizeExternalApiResult(x, type) {
       title: x.name || x.original_name || x.title || '',
       originalTitle: x.original_name || '',
       altTitles: x.altTitles || [],
-      year: x.year || (x.first_air_date ? x.first_air_date.slice(0, 4) : ''),
+      year: x.year || (releaseDate ? releaseDate.slice(0, 4) : ''),
+      releaseDate,
       poster: x.poster || (x.poster_path ? `https://image.tmdb.org/t/p/w200${x.poster_path}` : ''),
       genre: genreStr,
       voteAverage: x.vote_average ?? x.voteAverage ?? null,
@@ -985,9 +999,8 @@ export function normalizeExternalApiResult(x, type) {
     ? x.alternative_names.map(a => a.name).filter(Boolean)
     : (Array.isArray(x.altTitles) ? x.altTitles : [])
   ).filter(isCleanAltTitle);
-  const year = x.year
-    || (x.released ? x.released.slice(0, 4) : '')
-    || (x.first_release_date ? new Date(x.first_release_date * 1000).toISOString().slice(0, 4) : '');
+  const releaseDate = extractReleaseDateYmd(x.releaseDate || x.released || x.first_release_date);
+  const year = x.year || (releaseDate ? releaseDate.slice(0, 4) : '');
   return {
     id: x.id,
     igdbId: x.id,
@@ -996,6 +1009,7 @@ export function normalizeExternalApiResult(x, type) {
     originalTitle: '',
     altTitles: altNames,
     year: String(year || ''),
+    releaseDate,
     poster: posterUrl,
     genre: x.genre || genresArr.slice(0, 2).join(', '),
     voteAverage: x.rating ?? (x.total_rating ? Number((x.total_rating / 20).toFixed(1)) : null),
@@ -1019,6 +1033,7 @@ export function toCompactRecord(item) {
     ...(n.originalTitle && n.originalTitle !== n.title ? { ot: n.originalTitle } : {}),
     ...(n.altTitles && n.altTitles.length ? { alt: n.altTitles.slice(0, 5) } : {}),
     ...(n.year ? { y: n.year } : {}),
+    ...(n.releaseDate ? { rd: n.releaseDate } : {}),
     ...(n.poster ? { p: n.poster } : {}),
     ...(n.genre ? { g: n.genre } : {}),
     ...(n.voteCount ? { vc: n.voteCount } : {}),
@@ -1155,6 +1170,7 @@ export function mergeAndRankUniversalResults({ rawQ, indexHits = [], liveRawItem
       title: hit.title,
       originalTitle: hit.originalTitle || '',
       year: hit.year || '',
+      releaseDate: hit.releaseDate || '',
       poster: hit.poster || '',
       genre: hit.genre || '',
       voteAverage: hit.voteAverage ?? null,
@@ -1180,6 +1196,7 @@ export function mergeAndRankUniversalResults({ rawQ, indexHits = [], liveRawItem
     if (existing) {
       if (!existing.poster && norm.poster) existing.poster = norm.poster;
       if (!existing.year && norm.year) existing.year = norm.year;
+      if (!existing.releaseDate && norm.releaseDate) existing.releaseDate = norm.releaseDate;
       if (!existing.genre && norm.genre) existing.genre = norm.genre;
       if (!existing.overview && norm.overview) existing.overview = norm.overview;
       if (norm.popNorm > existing.popNorm) {
@@ -1200,6 +1217,7 @@ export function mergeAndRankUniversalResults({ rawQ, indexHits = [], liveRawItem
         title: norm.title,
         originalTitle: norm.originalTitle || '',
         year: norm.year || '',
+        releaseDate: norm.releaseDate || '',
         poster: norm.poster || '',
         genre: norm.genre || '',
         voteAverage: norm.voteAverage ?? null,
@@ -1264,7 +1282,8 @@ export function toLegacySearchShape(item) {
     return {
       id: item.id,
       name: item.title,
-      released: item.year ? `${item.year}-01-01` : '',
+      year: item.year || '',
+      released: item.releaseDate || '',
       background_image: item.poster || '',
       genres: (item.genre || '').split(',').map(s => s.trim()).filter(Boolean).map(name => ({ name })),
       rating: item.voteAverage,
@@ -1278,7 +1297,8 @@ export function toLegacySearchShape(item) {
       id: item.id,
       name: item.title,
       original_name: item.originalTitle || item.title,
-      first_air_date: item.year ? `${item.year}-01-01` : '',
+      year: item.year || '',
+      first_air_date: item.releaseDate || '',
       poster_path: posterPath,
       poster: item.poster || '',
       genre: item.genre || '',
@@ -1294,7 +1314,8 @@ export function toLegacySearchShape(item) {
     id: item.id,
     title: item.title,
     original_title: item.originalTitle || item.title,
-    release_date: item.year ? `${item.year}-01-01` : '',
+    year: item.year || '',
+    release_date: item.releaseDate || '',
     poster_path: posterPath,
     poster: item.poster || '',
     genre: item.genre || '',

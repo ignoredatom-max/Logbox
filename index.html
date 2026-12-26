@@ -9635,54 +9635,62 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 }
 .cal-plan-search-inp:focus{ border-color:rgba(255,255,255,0.28); }
 
-/* ── DEEP CARD WATCH DATE CONTROL ─────────────── */
-.deep-plan-bar{
-  margin-top:12px;
-  padding-top:10px;
-  border-top:1px solid rgba(255,255,255,0.07);
-  display:flex;
+/* ── DEEP CARD COMPACT WATCH DATE ICON ─────────── */
+.deep-plan-icon-wrap{
+  position:relative;
+  display:inline-flex;
   align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
+  justify-content:center;
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  color:rgba(255,255,255,0.68);
+  transition:color 0.15s ease, transform 0.14s ease, background 0.15s ease;
+  flex-shrink:0;
 }
-.deep-plan-status{
-  font-family:var(--font-sans);
-  font-size:12.5px;
-  color:rgba(255,255,255,0.72);
+.deep-plan-icon-wrap:hover{
+  color:#ffffff;
+  background:rgba(255,255,255,0.06);
+}
+.deep-plan-icon-wrap:active{
+  transform:scale(0.9);
+}
+.deep-plan-icon-wrap.is-planned{
+  color:#ffffff;
+  background:rgba(255,255,255,0.10);
+}
+.deep-plan-icon-inp{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+  border:none;
+  margin:0;
+  padding:0;
+  color-scheme:dark;
+}
+.deep-plan-inline-meta{
   display:inline-flex;
   align-items:center;
   gap:6px;
+  font-family:var(--font-sans);
+  font-size:11.5px;
+  color:rgba(255,255,255,0.62);
 }
-.deep-plan-controls{
-  display:inline-flex;
-  align-items:center;
-  gap:12px;
-}
-.deep-plan-link{
+.deep-plan-clear-btn{
   background:transparent;
   border:none;
-  padding:2px 0;
-  color:rgba(255,255,255,0.88);
+  padding:0 2px;
+  color:var(--text3);
   font-family:var(--font-sans);
-  font-size:12.5px;
-  font-weight:600;
+  font-size:11.5px;
   cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
+  text-decoration:underline;
+  text-underline-offset:2px;
 }
-.deep-plan-link.is-muted{ color:var(--text3); font-weight:500; }
-.deep-plan-date-inp{
-  background:rgba(255,255,255,0.06);
-  border:1px solid rgba(255,255,255,0.12);
-  border-radius:8px;
-  color:var(--text);
-  font-family:var(--font-sans);
-  font-size:12px;
-  padding:4px 8px;
-  color-scheme:dark;
-}
+.deep-plan-clear-btn:hover{ color:var(--text); }
 
 /* ── MINIMALIST EDITORIAL NOTIFICATION BELL & OVERLAY ── */
 .notif-dot{
@@ -11712,7 +11720,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.31 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.32 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -12216,7 +12224,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.31';
+const NATIVE_APP_VERSION = '2.2.32';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -13242,7 +13250,7 @@ function todayVal(){
 let DATA=[],filter='all',sortBy='new';
 window.DATA = DATA;
 let _initialRenderDone = false;
-let editId=null,mType='movie',mRating=-1,mPoster='',mTitle='',mFav=false,mGenre='',mYear='',mReleaseDate='';
+let editId=null,mType='movie',mRating=-1,mPoster='',mTitle='',mFav=false,mGenre='',mYear='',mReleaseDate='',mReleaseStatus='';
 let mTmdbId=null,mIgdbId=null;
 let mDateOverride=''; // yyyy-mm-dd
 let searchTmr=null,dropData=[];
@@ -13311,15 +13319,42 @@ function isUpcomingReleaseDate(dateStr){
   return rel.getTime() > getLocalTodayMidnight().getTime();
 }
 
+function shouldMarkItemAsTba({ releaseDate = '', year = '', status = '', season = 0, explicitTba = false } = {}){
+  if(releaseDate && parseLocalDateYmd(releaseDate)) return false;
+  if(Number(season || 0) > 0) return true;
+  const st = String(status || '').trim();
+  if(st){
+    if(/released|ended|returning/i.test(st)) return false;
+    if(/in production|post production|planned|rumored/i.test(st)) return true;
+  }
+  const yr = parseInt(year || '', 10);
+  const curYr = getLocalTodayMidnight().getFullYear();
+  if(!isNaN(yr)){
+    if(yr > curYr) return true;
+    if(yr <= curYr) return false;
+  }
+  if(explicitTba) return true;
+  return !year;
+}
+
 function isTbaWatchlistItem(item){
   if(!item) return false;
   if(item.releaseDate && parseLocalDateYmd(item.releaseDate)) return false;
-  if(item.tba === true) return true;
   if(getWatchlistSeason(item) > 0) return true;
   if(item.type === 'collection') return false;
+  const st = String(item.releaseStatus || '').trim();
+  if(st){
+    if(/released|ended|returning/i.test(st)) return false;
+    if(/in production|post production|planned|rumored/i.test(st)) return true;
+  }
   const yr = parseInt(item.year || '', 10);
   const curYr = getLocalTodayMidnight().getFullYear();
-  if(!isNaN(yr) && yr >= curYr) return true;
+  if(!isNaN(yr)){
+    if(yr > curYr) return true;
+    if(yr < curYr) return false;
+    return false;
+  }
+  if(item.tba === true) return true;
   if(!item.year) return true;
   return false;
 }
@@ -14027,8 +14062,17 @@ async function syncWatchlistMetadataBackground(force = false){
   let anyNotifAdded = 0;
 
   try {
-    const candidates = wl.filter(x => x && x.type !== 'collection' && (isTbaWatchlistItem(x) || isUpcomingReleaseDate(x.releaseDate) || x.type === 'movie' || x.type === 'series'));
-    for(const item of candidates.slice(0, 18)){
+    const candidates = wl
+      .filter(x => x && x.type !== 'collection' && (isTbaWatchlistItem(x) || !x.releaseDate || isUpcomingReleaseDate(x.releaseDate) || x.type === 'movie' || x.type === 'series'))
+      .sort((a, b) => {
+        const aNeedDate = (isTbaWatchlistItem(a) || !a.releaseDate) ? 0 : 1;
+        const bNeedDate = (isTbaWatchlistItem(b) || !b.releaseDate) ? 0 : 1;
+        if(aNeedDate !== bNeedDate) return aNeedDate - bNeedDate;
+        const aUp = isUpcomingReleaseDate(a.releaseDate) ? 0 : 1;
+        const bUp = isUpcomingReleaseDate(b.releaseDate) ? 0 : 1;
+        return aUp - bUp;
+      });
+    for(const item of candidates.slice(0, 24)){
       try {
         const type = normalizeMediaType(item.type);
         let id = type === 'game' ? validMediaId(item.igdbId) : validMediaId(item.tmdbId);
@@ -14070,6 +14114,10 @@ async function syncWatchlistMetadataBackground(force = false){
           resolvedRelDate = data.release_date || data.first_air_date || '';
         }
 
+        if(data.status && data.status !== item.releaseStatus){
+          item.releaseStatus = data.status;
+          anyChanged = true;
+        }
         if(resolvedRelDate && resolvedRelDate !== item.releaseDate){
           const wasTbaOrUnset = !item.releaseDate || item.tba;
           item.releaseDate = resolvedRelDate;
@@ -14102,6 +14150,14 @@ async function syncWatchlistMetadataBackground(force = false){
               })) anyNotifAdded++;
             }
           }
+        } else if(item.tba && !shouldMarkItemAsTba({
+          releaseDate: item.releaseDate,
+          year: item.year,
+          status: data.status || item.releaseStatus,
+          season: seasonNum
+        })){
+          item.tba = false;
+          anyChanged = true;
         }
 
         if(type === 'series'){
@@ -15132,12 +15188,6 @@ function renderWatchlistCardHtml(item, targetIdx, relIdx = 0, hideSep = false){
     subMeta = partsText;
   } else {
     subMeta = item.genre || '';
-  }
-  const nextEp = !isColl ? getWatchlistNextEpisodeInfo(item) : null;
-  if(nextEp && nextEp.episodeNumber > 0){
-    const epDateTxt = formatWatchDateCompact(nextEp.airDate);
-    const epPrefix = epDateTxt ? `Ep ${nextEp.episodeNumber} · ${epDateTxt}` : `Ep ${nextEp.episodeNumber}`;
-    subMeta = subMeta ? `${epPrefix} · ${subMeta}` : epPrefix;
   }
   if(item.watchDate){
     const fmtPlan = formatWatchDateCompact(item.watchDate);
@@ -16888,7 +16938,7 @@ function assignCalPlanRemoteResult(idx){
     season: 0,
     lastSeason: 0,
     releaseDate: r.releaseDate || '',
-    tba: !r.releaseDate && (!r.year || parseInt(r.year, 10) >= getLocalTodayMidnight().getFullYear()),
+    tba: shouldMarkItemAsTba({ releaseDate: r.releaseDate || '', year: r.year || '' }),
     watchDate: _calPlanTargetDate
   };
   const existing = wl.find(x => isSameWatchlistEntry(x, candidate));
@@ -16898,7 +16948,7 @@ function assignCalPlanRemoteResult(idx){
     existing.watchDateSetDay = setDay;
   } else {
     candidate.watchDateSetDay = setDay;
-    wl.push(candidate);
+    wl.unshift(candidate);
   }
   saveWL(wl);
   const fmt = formatWatchDateCompact(_calPlanTargetDate);
@@ -17116,6 +17166,7 @@ function openFavsFromProfile(){
     const { prevId, nextId } = activateAppPage(page);
     if(_tabDirty.favs) renderFavs();
     document.querySelector('.nav')?.classList.remove('hidden');
+    if(typeof syncNavScrollBaseline === 'function') syncNavScrollBaseline(0);
     if((window.scrollY || document.documentElement.scrollTop || 0) !== 0) window.scrollTo(0,0);
     if(page.scrollTop !== 0) page.scrollTop = 0;
     updateActivePageSegIndicators(page);
@@ -17722,7 +17773,9 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
       }
     }
     const restoreY = Object.prototype.hasOwnProperty.call(_tabScrollY, p) ? (_tabScrollY[p] || 0) : 0;
+    if(typeof syncNavScrollBaseline === 'function') syncNavScrollBaseline(restoreY);
     if(curY !== restoreY) window.scrollTo(0, restoreY);
+    _lastScrollY = Math.max(0, Number(window.scrollY) || restoreY || 0);
     if(page.scrollTop !== 0) page.scrollTop = 0;
     if(typeof updateStuckMonthHeaders === 'function'){
       if(p === 'log' && restoreY > 2) updateStuckMonthHeaders();
@@ -17836,7 +17889,8 @@ function getModalWatchlistTarget(titleOverride){
     season: 0,
     lastSeason: 0,
     releaseDate: mReleaseDate || '',
-    tba: !mReleaseDate && (!mYear || parseInt(mYear, 10) >= getLocalTodayMidnight().getFullYear())
+    releaseStatus: mReleaseStatus || '',
+    tba: shouldMarkItemAsTba({ releaseDate: mReleaseDate, year: mYear, status: mReleaseStatus, season: 0 })
   };
 }
 
@@ -17942,7 +17996,7 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
     item.watchDate = plannedDate;
     item.watchDateSetDay = formatYmdLocal(getCalendarTodayMidnight());
   }
-  wl.push(item);
+  wl.unshift(item);
   saveWL(wl);
   closeModal();
   renderWL();
@@ -18286,7 +18340,7 @@ async function apiSearch(q, signal){
       id: x.id,
       igdbId: x.id,
       title:x.name,
-      year:x.released?x.released.slice(0,4):'',
+      year:x.year || (x.released?x.released.slice(0,4):''),
       poster:x.background_image||'',
       genre:(x.genres||[]).slice(0,2).map(g=>g.name).join(', '),
       releaseDate:x.released||''
@@ -18299,8 +18353,8 @@ async function apiSearch(q, signal){
     id: x.id,
     tmdbId: x.id,
     title:x.title||x.name||'',
-    year:(x.release_date||x.first_air_date||'').slice(0,4),
-    poster:x.poster_path?TMDB_IMG+x.poster_path:'',
+    year:x.year || (x.release_date||x.first_air_date||'').slice(0,4),
+    poster:x.poster_path?TMDB_IMG+x.poster_path:(x.poster||''),
     genre:(x.genre_ids||[]).slice(0,2).map(id=>TMDB_GENRES[id]).filter(Boolean).join(', '),
     releaseDate:x.release_date||x.first_air_date||''
   }));
@@ -18473,7 +18527,7 @@ function checkDup(title){
 
 searchInp.addEventListener('input',()=>{
   const q=searchInp.value.trim();
-  mTitle='';mPoster='';mGenre='';mYear='';mReleaseDate='';mTmdbId=null;mIgdbId=null;mSeasons=0;mSeasonsData=[];mLastSeason=0;hidePreview();
+  mTitle='';mPoster='';mGenre='';mYear='';mReleaseDate='';mReleaseStatus='';mTmdbId=null;mIgdbId=null;mSeasons=0;mSeasonsData=[];mLastSeason=0;hidePreview();
   checkDup(q);
   if(!q) updateStatusDependentFields();
   updateModalWlButtonState();
@@ -18503,7 +18557,7 @@ async function runSearch(q){
 }
 
 function pickResult(r){
-  closeDD();mTitle=r.title;mPoster=r.poster||'';mGenre=r.genre||'';mYear=r.year||'';mReleaseDate=r.releaseDate||'';
+  closeDD();mTitle=r.title;mPoster=r.poster||'';mGenre=r.genre||'';mYear=r.year||'';mReleaseDate=r.releaseDate||'';mReleaseStatus=r.releaseStatus||'';
   mTmdbId=r.tmdbId||(r.type!=='game'?r.id:null);
   mIgdbId=r.igdbId||(r.type==='game'?r.id:null);
   mLastSeason=0; mSeasons=0; mSeasonsData=[];
@@ -18511,6 +18565,7 @@ function pickResult(r){
   showPreview(mPoster,mTitle,[r.year,r.genre].filter(Boolean).join(' · '));
   updateModalWlButtonState();
   if(mType==='series'){ fetchAndRenderSeasons(r.title, mLastSeason); }
+  else if(!mReleaseDate){ fetchAndSyncModalReleaseDate(mType, mType === 'game' ? mIgdbId : mTmdbId, mTitle); }
 }
 function showPreview(poster,title,sub){
   const img=document.getElementById('selImg');
@@ -18526,7 +18581,7 @@ function hidePreview(){
 }
 document.getElementById('selClear').addEventListener('click',()=>{
   const isEditing = (editId !== null && editId !== undefined && editId !== '');
-  mTitle='';mPoster='';mGenre='';mYear='';mReleaseDate='';mTmdbId=null;mIgdbId=null;mSeasons=0;mSeasonsData=[];mLastSeason=0;searchInp.value='';hidePreview();
+  mTitle='';mPoster='';mGenre='';mYear='';mReleaseDate='';mReleaseStatus='';mTmdbId=null;mIgdbId=null;mSeasons=0;mSeasonsData=[];mLastSeason=0;searchInp.value='';hidePreview();
   updateStatusDependentFields();
   updateModalWlButtonState();
   if(!isEditing){
@@ -18589,7 +18644,7 @@ function setMediaType(type, triggerSearch = true){
   if(triggerSearch){
     const q = searchInp ? searchInp.value.trim() : '';
     if(q.length >= 2){
-      mTitle = ''; mPoster = ''; mGenre = ''; mYear = ''; mTmdbId = null; mIgdbId = null; hidePreview();
+      mTitle = ''; mPoster = ''; mGenre = ''; mYear = ''; mReleaseDate = ''; mReleaseStatus = ''; mTmdbId = null; mIgdbId = null; hidePreview();
       runSearch(q);
     }
     checkDup(q);
@@ -19083,6 +19138,36 @@ function updateStatusDependentFields(){
   updateModalWlButtonState();
 }
 
+const _modalDetailReleaseCache = new Map();
+async function fetchAndSyncModalReleaseDate(expectedType, mediaId, expectedTitle){
+  const id = validMediaId(mediaId);
+  if(!id || (expectedType !== 'movie' && expectedType !== 'game')) return;
+  const cacheKey = `${expectedType}:${id}`;
+  const applyDetail = (det) => {
+    if(!det || !det.id) return;
+    const curId = expectedType === 'game' ? validMediaId(mIgdbId) : validMediaId(mTmdbId);
+    if(mType !== expectedType || (curId && curId !== id) || (expectedTitle && cleanTitle(mTitle) !== cleanTitle(expectedTitle))) return;
+    const rel = expectedType === 'game' ? (det.released || '') : (det.release_date || '');
+    if(rel && !mReleaseDate) mReleaseDate = String(rel).slice(0, 10);
+    if(det.status && !mReleaseStatus) mReleaseStatus = String(det.status);
+    if(!mYear && mReleaseDate) mYear = mReleaseDate.slice(0, 4);
+    updateModalWlButtonState();
+  };
+  if(_modalDetailReleaseCache.has(cacheKey)){
+    applyDetail(_modalDetailReleaseCache.get(cacheKey));
+    return;
+  }
+  try {
+    const res = await fetch(`${API_BASE}/api/${expectedType}/${id}`);
+    if(!res.ok) return;
+    const det = await res.json();
+    if(det && det.id){
+      _modalDetailReleaseCache.set(cacheKey, det);
+      applyDetail(det);
+    }
+  } catch(_){}
+}
+
 async function fetchAndRenderSeasons(title, existingLastSeason){
   if(mType!=='series'||!title) return;
   try{
@@ -19428,6 +19513,7 @@ function openModal(entry,prefill){
   mGenre=entry?(entry.genre||''):(prefill?prefill.genre||'':'');
   mYear=entry?(entry.year||''):(prefill?prefill.year||'':'');
   mReleaseDate=entry?(entry.releaseDate||''):(prefill?prefill.releaseDate||'':'');
+  mReleaseStatus=entry?(entry.releaseStatus||''):(prefill?prefill.releaseStatus||'':'');
   mTmdbId=entry?validMediaId(entry.tmdbId):(prefill?(validMediaId(prefill.tmdbId)||(prefill.type==='game'?null:validMediaId(prefill.id))):null);
   mIgdbId=entry?validMediaId(entry.igdbId):(prefill?(validMediaId(prefill.igdbId)||(prefill.type==='game'?validMediaId(prefill.id):null)):null);
   const favSourceItem = entry || (prefill ? { type: mType, title: mTitle, tmdbId: mTmdbId, igdbId: mIgdbId, fav: !!prefill.fav } : null);
@@ -19461,6 +19547,8 @@ function openModal(entry,prefill){
     const noteEl = document.getElementById('seasonInfoNote');
     if(noteEl) noteEl.style.display = 'none';
     fetchAndRenderSeasons(mTitle, mLastSeason);
+  } else if(!entry && mTitle && !mReleaseDate && (mType === 'movie' || mType === 'game')){
+    fetchAndSyncModalReleaseDate(mType, mType === 'game' ? mIgdbId : mTmdbId, mTitle);
   }
   initRatingBar();
   updateStatusDependentFields();
@@ -21518,7 +21606,7 @@ function showInfoCard(entry, context){
     wlBtn.onclick = async () => {
       const wl = getWL();
       if(!wl.some(x => x.title.toLowerCase() === entry.title.toLowerCase() && x.type === entry.type)){
-        wl.push({
+        wl.unshift({
           id: entry.id || entry.tmdbId || entry.igdbId,
           tmdbId: entry.tmdbId || (entry.type !== 'game' ? entry.id : null),
           igdbId: entry.igdbId || (entry.type === 'game' ? entry.id : null),
@@ -22582,8 +22670,20 @@ function handleNavScrollPosition(y, prevY){
 }
 let _lastScrollY = 0;
 let _scrollTimer = null;
+let _suppressNavHideUntilTs = 0;
+function syncNavScrollBaseline(y){
+  _lastScrollY = Math.max(0, Number(y) || 0);
+  _suppressNavHideUntilTs = Date.now() + 200;
+  _nav?.classList.remove('hidden');
+}
 window.addEventListener('scroll', () => {
-  _lastScrollY = handleNavScrollPosition(window.scrollY, _lastScrollY);
+  const cur = Math.max(0, Number(window.scrollY) || 0);
+  if(Date.now() < _suppressNavHideUntilTs){
+    _lastScrollY = cur;
+    _nav?.classList.remove('hidden');
+    return;
+  }
+  _lastScrollY = handleNavScrollPosition(cur, _lastScrollY);
 }, { passive: true });
 function bindNavScrollContainer(el){
   if(!el) return;
@@ -23831,7 +23931,8 @@ function closeDiarySearch(opts = {}){
 function normalizeToUnifiedModel(rawItem, source, localDiaryEntry, localWLEntry){
   const mediaType = rawItem.type || rawItem.mediaType || 'movie';
   const title = rawItem.title || rawItem.name || '';
-  const year = rawItem.year || (rawItem.release_date ? rawItem.release_date.slice(0,4) : (rawItem.first_air_date ? rawItem.first_air_date.slice(0,4) : (rawItem.released ? rawItem.released.slice(0,4) : '')));
+  const year = rawItem.year || (rawItem.releaseDate ? String(rawItem.releaseDate).slice(0,4) : (rawItem.release_date ? rawItem.release_date.slice(0,4) : (rawItem.first_air_date ? rawItem.first_air_date.slice(0,4) : (rawItem.released ? rawItem.released.slice(0,4) : ''))));
+  const releaseDate = String(rawItem.releaseDate || rawItem.release_date || rawItem.first_air_date || rawItem.released || '').slice(0, 10);
   const poster = rawItem.poster || rawItem.background_image || (typeof rawItem.cover === 'string' ? rawItem.cover : (rawItem.cover?.image_id ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${rawItem.cover.image_id}.jpg` : '')) || (rawItem.poster_path ? `https://image.tmdb.org/t/p/w200${rawItem.poster_path}` : '');
   
   let tmdbId = mediaType !== 'game' ? (validMediaId(rawItem.tmdbId) || (source === 'tmdb' ? validMediaId(rawItem.id) : null)) : null;
@@ -23855,6 +23956,7 @@ function normalizeToUnifiedModel(rawItem, source, localDiaryEntry, localWLEntry)
     mediaType: mediaType,
     title,
     year: String(year || ''),
+    releaseDate: /^\d{4}-\d{2}-\d{2}$/.test(releaseDate) ? releaseDate : '',
     poster,
     genre: rawItem.genre || '',
     overview: rawItem.overview || rawItem.summary || (localDiaryEntry ? localDiaryEntry.notes : '') || '',
@@ -24170,13 +24272,13 @@ function renderUniversalSearchResults(query, opts = {}){
         // Graceful fallback to parallel legacy endpoints if universal route is unavailable
         const legacyTasks = [];
         if(filter === 'all' || filter === 'movie'){
-          legacyTasks.push(fetch(`${API_BASE}/api/search/movie?query=${encodeURIComponent(rawQ)}`, { signal: sig }).then(r=>r.json()).then(d=>(d.results||[]).slice(0,12).map(x=>({...x,type:'movie',tmdbId:x.id,title:x.title||x.original_title,year:(x.release_date||'').slice(0,4),poster:x.poster_path?`https://image.tmdb.org/t/p/w200${x.poster_path}`:(x.poster||''),genre:(x.genre_ids||[]).slice(0,2).map(id=>TMDB_GENRES[id]).filter(Boolean).join(', ')}))).catch(()=>[]));
+          legacyTasks.push(fetch(`${API_BASE}/api/search/movie?query=${encodeURIComponent(rawQ)}`, { signal: sig }).then(r=>r.json()).then(d=>(d.results||[]).slice(0,12).map(x=>({...x,type:'movie',tmdbId:x.id,title:x.title||x.original_title,year:x.year||(x.release_date||'').slice(0,4),releaseDate:x.release_date||'',poster:x.poster_path?`https://image.tmdb.org/t/p/w200${x.poster_path}`:(x.poster||''),genre:x.genre||(x.genre_ids||[]).slice(0,2).map(id=>TMDB_GENRES[id]).filter(Boolean).join(', ')}))).catch(()=>[]));
         }
         if(filter === 'all' || filter === 'series'){
-          legacyTasks.push(fetch(`${API_BASE}/api/search/tv?query=${encodeURIComponent(rawQ)}`, { signal: sig }).then(r=>r.json()).then(d=>(d.results||[]).slice(0,10).map(x=>({...x,type:'series',tmdbId:x.id,title:x.name||x.original_name,year:(x.first_air_date||'').slice(0,4),poster:x.poster_path?`https://image.tmdb.org/t/p/w200${x.poster_path}`:(x.poster||''),genre:(x.genre_ids||[]).slice(0,2).map(id=>TMDB_GENRES[id]).filter(Boolean).join(', ')}))).catch(()=>[]));
+          legacyTasks.push(fetch(`${API_BASE}/api/search/tv?query=${encodeURIComponent(rawQ)}`, { signal: sig }).then(r=>r.json()).then(d=>(d.results||[]).slice(0,10).map(x=>({...x,type:'series',tmdbId:x.id,title:x.name||x.original_name,year:x.year||(x.first_air_date||'').slice(0,4),releaseDate:x.first_air_date||'',poster:x.poster_path?`https://image.tmdb.org/t/p/w200${x.poster_path}`:(x.poster||''),genre:x.genre||(x.genre_ids||[]).slice(0,2).map(id=>TMDB_GENRES[id]).filter(Boolean).join(', ')}))).catch(()=>[]));
         }
         if(filter === 'all' || filter === 'game'){
-          legacyTasks.push(fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(rawQ)}&page_size=10`, { signal: sig }).then(r=>r.json()).then(d=>(d.results||[]).slice(0,10).map(x=>({...x,type:'game',igdbId:x.id,title:x.name,year:(x.released||'').slice(0,4),poster:x.background_image||'',genre:(x.genres||[]).slice(0,2).map(g=>g.name).join(', ')}))).catch(()=>[]));
+          legacyTasks.push(fetch(`${API_BASE}/api/search/game?query=${encodeURIComponent(rawQ)}&page_size=10`, { signal: sig }).then(r=>r.json()).then(d=>(d.results||[]).slice(0,10).map(x=>({...x,type:'game',igdbId:x.id,title:x.name,year:x.year||(x.released||'').slice(0,4),releaseDate:x.released||'',poster:x.background_image||'',genre:(x.genres||[]).slice(0,2).map(g=>g.name).join(', ')}))).catch(()=>[]));
         }
         const nested = await Promise.all(legacyTasks);
         return nested.flat();
@@ -24250,6 +24352,7 @@ function renderUniversalSearchResults(query, opts = {}){
           if(score > existing.score) existing.score = score;
           if(!existing.item.poster && unified.poster) existing.item.poster = unified.poster;
           if(!existing.item.year && unified.year) existing.item.year = unified.year;
+          if(!existing.item.releaseDate && unified.releaseDate) existing.item.releaseDate = unified.releaseDate;
           if(!existing.item.genre && unified.genre) existing.item.genre = unified.genre;
         } else {
           combinedMap.set(key, { item: unified, score });
@@ -26076,7 +26179,7 @@ async function toggleCollectionWL(collectionData){
       excludedIds: [],
       releaseDate: ''
     };
-    wl.push(item);
+    wl.unshift(item);
     saveWL(wl);
     renderWL();
     renderUpcoming();
@@ -26132,7 +26235,7 @@ function toggleMovieWLFromCollection(tmdbId, title, poster, year, releaseDate){
     renderUpcoming();
     toast('Removed from Watchlist', 'neutral');
   } else {
-    wl.push({
+    wl.unshift({
       id: tmdbId,
       tmdbId: tmdbId,
       title: title,
@@ -27684,10 +27787,21 @@ function renderDeepPersonalSection(item, deepData){
         : ((isUp || isTba) ? `${wlSeasonText} is scheduled on your Upcoming shelf.` : `${wlSeasonText} is in your watchlist. Log it once you have finished watching or playing.`));
     const activeWlUid = encodeURIComponent(getWatchlistItemUid(wlItem || item));
     const currentWatchDate = wlItem?.watchDate || '';
-    const planLabel = currentWatchDate ? `Planned · ${formatWatchDateCompact(currentWatchDate)}` : 'Plan watch date';
+    const planIconHtml = !readonly ? `
+      <span class="deep-plan-icon-wrap ${currentWatchDate ? 'is-planned' : ''}" title="${currentWatchDate ? `Planned ${formatWatchDateCompact(currentWatchDate)}` : 'Plan watch date'}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <input type="date" class="deep-plan-date-inp deep-plan-icon-inp" value="${escapeHtmlStr(currentWatchDate)}" onchange="setDeepWatchDate('${activeWlUid}', this.value)" aria-label="Choose planned watch date">
+      </span>` : '';
+    const plannedInlineHtml = (!readonly && currentWatchDate)
+      ? `<span class="deep-plan-inline-meta"><span>Planned ${formatWatchDateCompact(currentWatchDate)}</span><button type="button" class="deep-plan-clear-btn" onclick="setDeepWatchDate('${activeWlUid}', '')">Clear</button></span>`
+      : '';
     personalContent.innerHTML = `
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-        <span class="search-status-pill wl">${wlPillText}</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0">
+          <span class="search-status-pill wl">${wlPillText}</span>
+          ${plannedInlineHtml}
+        </div>
+        ${planIconHtml}
       </div>
       <div style="font-size:13px;color:var(--text3);margin-bottom:12px">${wlNote}</div>
       <div class="deep-personal-actions" style="display:flex;gap:10px;flex-wrap:wrap">
@@ -27703,24 +27817,12 @@ function renderDeepPersonalSection(item, deepData){
         </button>
         ` : ''}
       </div>
-      ${!readonly ? `
-      <div class="deep-plan-bar">
-        <div class="deep-plan-status">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          <span>${planLabel}</span>
-        </div>
-        <div class="deep-plan-controls">
-          <input type="date" class="deep-plan-date-inp" value="${escapeHtmlStr(currentWatchDate)}" onchange="setDeepWatchDate('${activeWlUid}', this.value)" aria-label="Choose planned watch date">
-          ${currentWatchDate ? `<button type="button" class="deep-plan-link is-muted" onclick="setDeepWatchDate('${activeWlUid}', '')">Clear</button>` : ''}
-        </div>
-      </div>
-      ` : ''}
     `;
 
     renderJourneySection(item, 'watchlist');
 
   } else {
-    // Unlogged title — compact with Log It + Watchlist actions + optional direct plan date
+    // Unlogged title — compact with Log It + Watchlist actions + inline watch date icon
     const safeTitle = (item.title || item.name || '').replace(/'/g, "\\'");
     const safePoster = (item.poster || '').replace(/'/g, "\\'");
     const unloggedMsg = readonly
@@ -27730,7 +27832,7 @@ function renderDeepPersonalSection(item, deepData){
       <div style="font-size:13.5px;color:var(--text2);margin-bottom:12px">
         ${unloggedMsg}
       </div>
-      <div class="deep-personal-actions" style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="deep-personal-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         ${!readonly ? `
         <button class="deep-action-btn btn-log" onclick="openLogModalFromDeep(-1)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -27740,19 +27842,12 @@ function renderDeepPersonalSection(item, deepData){
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
           + Watchlist
         </button>
+        <span class="deep-plan-icon-wrap" title="Plan watch date">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <input type="date" class="deep-plan-date-inp deep-plan-icon-inp" onchange="setDeepWatchDate('', this.value)" aria-label="Schedule watch date">
+        </span>
         ` : ''}
       </div>
-      ${!readonly ? `
-      <div class="deep-plan-bar">
-        <div class="deep-plan-status">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          <span>Plan watch date</span>
-        </div>
-        <div class="deep-plan-controls">
-          <input type="date" class="deep-plan-date-inp" onchange="setDeepWatchDate('', this.value)" aria-label="Schedule watch date">
-        </div>
-      </div>
-      ` : ''}
     `;
 
     renderJourneySection(item, 'unlogged');
@@ -28120,7 +28215,7 @@ async function toggleDeepSeasonWL(seasonNum){
     syncAndroidNativeReminders();
     toast(`Removed S${sNum} from Watchlist`, 'neutral');
   } else {
-    wl.push(target);
+    wl.unshift(target);
     saveWL(wl);
     renderWL();
     renderUpcoming();
@@ -28184,21 +28279,21 @@ async function quickAddDeepToWL(title, type, year, poster){
   const igdbId = normType === 'game' ? (validMediaId(_activeDeepItem?.igdbId) || validMediaId(data.id) || validMediaId(_activeDeepItem?.id)) : null;
   const season = normType === 'series' ? getWatchlistSeason(_activeDeepItem) : 0;
   const genre = _activeDeepItem?.genre || (Array.isArray(data.genres) ? data.genres.slice(0, 2).map(g => g.name).filter(Boolean).join(', ') : '');
-  const releaseDate = _activeDeepItem?.releaseDate || data.release_date || data.first_air_date || data.released || '';
+  const releaseDate = data.release_date || data.first_air_date || data.released || _activeDeepItem?.releaseDate || '';
   const ottList = (normType === 'movie' || normType === 'series') ? extractIndiaOttProviders(data) : [];
   const trSeason = normType === 'series' ? selectTrackedTvSeasonFromShow(data, season) : 0;
   const cachedSeasonData = (normType === 'series' && tmdbId && trSeason > 0) ? SEASON_EPISODES_CACHE.get(`${tmdbId}:s${trSeason}`) : null;
   const candidate = {
     id: (normType === 'series' && season > 0) ? `${tmdbId || cleanTitle(title)}_s${season}` : (tmdbId || igdbId || undefined),
-    title, type: normType, year, poster, genre, releaseDate, tmdbId, igdbId,
+    title, type: normType, year, poster, genre, releaseDate, releaseStatus: data.status || '', tmdbId, igdbId,
     season, lastSeason: season,
-    tba: !releaseDate && (!year || parseInt(year, 10) >= getLocalTodayMidnight().getFullYear()),
+    tba: shouldMarkItemAsTba({ releaseDate, year, status: data.status, season }),
     knownOttProviders: ottList,
     ottBaselineCaptured: !!((normType === 'movie' || normType === 'series') && data && data.id)
   };
   if(normType === 'series') syncSeriesItemEpisodeMeta(candidate, data, cachedSeasonData);
   if(!wl.some(x => isSameWatchlistEntry(x, candidate))){
-    wl.push(candidate);
+    wl.unshift(candidate);
     saveWL(wl);
     if(currentUser) await fsSaveWL(wl);
     renderWL();
@@ -28244,7 +28339,7 @@ async function setDeepWatchDate(uidEncoded, dateStr){
     const tmdbId = normType !== 'game' ? (validMediaId(item.tmdbId) || validMediaId(data.id) || validMediaId(item.id)) : null;
     const igdbId = normType === 'game' ? (validMediaId(item.igdbId) || validMediaId(data.id) || validMediaId(item.id)) : null;
     const season = normType === 'series' ? getWatchlistSeason(item) : 0;
-    const relDate = item.releaseDate || data.release_date || data.first_air_date || data.released || '';
+    const relDate = data.release_date || data.first_air_date || data.released || item.releaseDate || '';
     const yr = item.year || (relDate ? relDate.slice(0, 4) : '');
     const poster = item.poster || (normType !== 'game' && data.poster_path ? TMDB_IMG + data.poster_path : (data.background_image || ''));
     const genre = item.genre || (Array.isArray(data.genres) ? data.genres.slice(0, 2).map(g => g.name).filter(Boolean).join(', ') : '');
@@ -28253,13 +28348,13 @@ async function setDeepWatchDate(uidEncoded, dateStr){
       if(!cleanDate) return;
       target = {
         id: (normType === 'series' && season > 0) ? `${tmdbId || cleanTitle(title)}_s${season}` : (tmdbId || igdbId || undefined),
-        title, type: normType, year: yr, poster, genre, releaseDate: relDate, tmdbId, igdbId,
+        title, type: normType, year: yr, poster, genre, releaseDate: relDate, releaseStatus: data.status || '', tmdbId, igdbId,
         season, lastSeason: season,
-        tba: !relDate && (!yr || parseInt(yr, 10) >= getLocalTodayMidnight().getFullYear()),
+        tba: shouldMarkItemAsTba({ releaseDate: relDate, year: yr, status: data.status, season }),
         knownOttProviders: (normType === 'movie' || normType === 'series') ? extractIndiaOttProviders(data) : [],
         ottBaselineCaptured: !!((normType === 'movie' || normType === 'series') && data && data.id)
       };
-      wl.push(target);
+      wl.unshift(target);
     }
   }
   if(!target) return;
