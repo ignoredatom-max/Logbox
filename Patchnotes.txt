@@ -1,6 +1,22 @@
 LOGBOX — Patch Notes
 Personal Media Diary by Logbox (ATOMYN)
 ————————————————————————————————————————
+2.2.33
+27 December 2026
+
+  - Added underlined equidistant tabs under Search (Media, Cast / Crew, and Users)
+    so Cast/Crew and Member searches never interfere with Universal Media Search
+  - Added Cast / Crew search powered by TMDB people lookup, opening interactive
+    Person Info Cards with filmography sorted newest release date first
+  - Added Logbox Users search backed by Firestore public_users directory sync,
+    opening full public profiles safely in-app with non-destructive Back return
+  - Unified Search History across Media, Cast / Crew, and Users in browse mode
+    while hiding Cast / Crew and User entries when logging via the + button
+  - Made the floating bottom navigation bar remain pinned smoothly on scroll and
+    cleaned up abandoned nav-hide and unused category group code
+  - Simplified airing TV series tracking so ongoing seasons stay exclusively on
+    the Upcoming shelf until the season finishes dropping, then move to Watchlist
+
 2.2.32
 26 December 2026
 

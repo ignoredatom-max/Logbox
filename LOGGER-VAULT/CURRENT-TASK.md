@@ -2,23 +2,28 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.32` (`versionCode 41`)**
+> **Current Production Version**: **`Logbox v2.2.33` (`versionCode 42`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.32` (`versionCode 41`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
-- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js` with full `YYYY-MM-DD` `releaseDate` tracking), KV index (`SEARCH_INDEX`), `/api/person/:id`, `/api/tv/:id/season/:season`, `/api/streaming-links` (KV-cached Movie of the Night v4 + keyless Wikidata/Apple iTunes India fallback in `worker/src/streaming-links.js`), and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2232`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.32.apk`, `versionCode 41`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.32` release-date search preservation & TBA fix, Watchlist top-insertion (`unshift`), clean ongoing-series Watchlist rows, tab scroll-restore navbar baseline guard, and compact Info Card calendar date icon.
+All planned work for **`Logbox v2.2.33` (`versionCode 42`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js` with full `YYYY-MM-DD` `releaseDate` tracking), KV index (`SEARCH_INDEX`), `/api/search/person`, `/api/person/:id`, `/api/tv/:id/season/:season`, `/api/streaming-links` (KV-cached Movie of the Night v4 + keyless Wikidata/Apple iTunes India fallback in `worker/src/streaming-links.js`), and allowlisted `?url=` image proxy support.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2233`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.33.apk`, `versionCode 42`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.33` 3-tab underlined search (`Media` | `Cast / Crew` | `Users`), newest-first person filmography, sticky always-visible bottom navbar cleanup, unified browse/filtered-log search history, and Upcoming-only airing TV series.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.32`)
+## 2. Key Changes Inside Current Baseline (`v2.2.33`)
+1. **Underlined Search Category Tabs (`Media` | `Cast / Crew` | `Users`), Shared History & Filtering (`index.html`, `worker/src/index.js`, `server.js`)**: Replaced the pill bar under `#diarySearchInput` with equidistant 3-column text tabs (`#diarySearchTabsRow` + `#diarySearchTabInk`) hidden in `+` log mode; added `/api/search/person` for TMDB people lookup (`Person Info Cards` with `releaseDate` newest-first filmography sorting up to 150 credits); added `public_users` directory sync + fallback UID resolution (`searchLogboxUsers()`, `syncPublicUserDirectoryDoc()`, non-destructive `_inAppPublicView` in `openUserPublicProfileInApp()` / `exitPublicPreview()`); and unified browse search history across all 3 tabs while filtering Cast/Crew and User history entries out of `+` log search.
+2. **Always-Pinned Bottom Navbar & Dead Code Cleanup (`index.html`)**: Removed `.nav.hidden` scroll-hide CSS/JS (`handleNavScrollPosition`, `syncNavScrollBaseline`, `bindNavScrollContainer`, `_navLastScrollY`, `.nav?.classList.remove('hidden')` callers) alongside unused leftovers (`renderSearchCategoryGroup`, `toggleSearchSectionMore`, `.diary-search-more-btn`, `attachProfileMiniHeaderObserver`) while keeping keyboard and public-profile hiding intact.
+3. **Upcoming-Only Airing TV Series (`index.html`)**: Updated `renderWL()`, `undoWatchlistRemoval()`, `renderDeepPersonalSection()`, and `renderDeepSeasonsSection()` so airing series stay strictly on `#upcomingSection` until all episodes in the season drop, transitioning into `#wl-list` automatically afterward.
+
+### Previous (`v2.2.32` Baseline Highlights)
 1. **Release-Date Search Preservation & Released/TBA Fix (`worker/src/search-engine.js`, `index.html`)**: Preserved exact `YYYY-MM-DD` `releaseDate` (`rd`) through `normalizeExternalApiResult()`, `toCompactRecord()`, `compileCatalogItem()`, `mergeAndRankUniversalResults()`, `toLegacySearchShape()`, and `normalizeToUnifiedModel()`; added `shouldMarkItemAsTba()`, `fetchAndSyncModalReleaseDate()` for Movies/Games missing dates, and undated-first prioritization in `syncWatchlistMetadataBackground()` so already-released current-year titles go directly to Watchlist rather than `Add to Upcoming` / `TBA`.
 2. **Watchlist Top-Insertion & Ongoing Series Row Cleanup (`index.html`)**: Updated all Watchlist insertion paths (`#modalWlBtn`, `quickAddDeepToWL()`, `toggleDeepSeasonWL()`, `setDeepWatchDate()`, `toggleActiveCollectionWL()`, `toggleMovieWLFromCollection()`, `assignCalPlanRemoteResult()`, and `#infoOverlay`) from `wl.push` to `wl.unshift` so newly added titles appear at the top (below pinned ongoing-episode series), and removed redundant `Ep N · Date` prefixes from `renderWatchlistCardHtml()` subtitles.
 3. **Tab Scroll-Restore Navbar Baseline Guard & Compact Info Card Date Icon (`index.html`)**: Added `syncNavScrollBaseline()` + `_suppressNavHideUntilTs` window on programmatic tab scroll restoration so returning to a previously scrolled tab keeps `.nav` visible instead of misreading the jump as downward scrolling; replaced the separate `.deep-plan-bar` shelf inside `renderDeepPersonalSection()` with the compact `32×32` `.deep-plan-icon-wrap` calendar SVG picker.

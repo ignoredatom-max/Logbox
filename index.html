@@ -11772,7 +11772,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.32 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.33 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -12277,7 +12277,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.32';
+const NATIVE_APP_VERSION = '2.2.33';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -23840,8 +23840,7 @@ function getSearchHistoryStorageKey(){
 function getSearchHistoryItemKey(item){
   if(!item) return '';
   if(item.kind === 'query'){
-    const tabScope = item.tab || 'media';
-    return `q:${tabScope}:${String(item.query || item.title || '').trim().toLowerCase()}`;
+    return `q:${String(item.query || item.title || '').trim().toLowerCase()}`;
   }
   if(item.kind === 'person'){
     const pid = validMediaId(item.id || item.personId);
@@ -23918,15 +23917,18 @@ function pushSearchHistoryQuery(rawQuery, tab = _diarySearchTab){
   const activeTab = (_diarySearchMode === 'log') ? 'media' : (['media', 'person', 'users'].includes(tab) ? tab : 'media');
   const minLen = activeTab === 'users' ? 1 : 2;
   if(qText.length < minLen) return;
+  const key = `q:${qText.toLowerCase()}`;
+  const existingList = loadSearchHistory();
+  const prevMatch = existingList.find(x => getSearchHistoryItemKey(x) === key);
+  const resolvedTab = (prevMatch && prevMatch.tab === 'media') ? 'media' : activeTab;
   const entry = {
     kind: 'query',
-    tab: activeTab,
+    tab: resolvedTab,
     query: qText,
     title: qText,
     savedAt: Date.now()
   };
-  const key = getSearchHistoryItemKey(entry);
-  const prev = loadSearchHistory().filter(x => getSearchHistoryItemKey(x) !== key);
+  const prev = existingList.filter(x => getSearchHistoryItemKey(x) !== key);
   prev.unshift(entry);
   saveSearchHistory(prev);
 }
@@ -24721,15 +24723,14 @@ function renderUniversalSearchResults(query, opts = {}){
     _lastRenderedSearchKey = '';
     _savedQueryThisSearch = '';
     _lastSearchQuery = '';
+    const isLogMode = _diarySearchMode === 'log';
     const historyEntries = loadSearchHistory().filter(h => {
-      if(activeTab === 'person'){
-        return h.kind === 'person' || (h.kind === 'query' && h.tab === 'person');
+      if(isLogMode){
+        if(h.kind === 'person' || h.kind === 'user') return false;
+        if(h.kind === 'query' && (h.tab === 'person' || h.tab === 'users')) return false;
+        return _diarySearchFilter === 'all' || h.kind !== 'media' || h.type === _diarySearchFilter;
       }
-      if(activeTab === 'users'){
-        return h.kind === 'user' || (h.kind === 'query' && h.tab === 'users');
-      }
-      if(h.kind === 'query') return !h.tab || h.tab === 'media';
-      return h.kind === 'media' && (_diarySearchFilter === 'all' || h.type === _diarySearchFilter);
+      return true;
     });
 
     // Build featured Info Card item (ephemeral — never stored inside Search History)
@@ -24766,8 +24767,10 @@ function renderUniversalSearchResults(query, opts = {}){
           const iconSvg = isQuery
             ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>'
             : (entry.kind === 'user'
-                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>'
-                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>');
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>'
+                : (entry.kind === 'person'
+                    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>'
+                    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>'));
           return `
             <button type="button" class="diary-search-history-row" onclick="selectSearchHistoryItem(${idx})">
               <span class="diary-search-history-left">

@@ -1,0 +1,6 @@
+- Added underlined equidistant search tabs (Media, Cast / Crew, Users) while keeping universal media search intact
+- Added Cast / Crew person search opening Person Info Cards, with filmography sorted newest release date first
+- Added Logbox User search opening public profiles safely in-app without affecting your own diary, backed by public_users directory sync
+- Unified search history across all three browse tabs while hiding Cast / Crew and Users history in + log search
+- Made the bottom navigation bar stay pinned smoothly on scroll and removed legacy scroll-hide and unused category code
+- Scoped airing TV series exclusively to Upcoming until the full season releases, moving to Watchlist afterward
