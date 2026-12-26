@@ -9,6 +9,10 @@ This document records the chronological development history of **Logbox** (Logbo
 
 ## 🏷️ Release History
 
+### December 2026 — Web PWA & Android APK `v2.2.34` (New-User Top Picks Edit Fix & One-Click Info Card Favourite Button)
+- **New-User Top Picks Edit Fix & Picker Layer (`index.html`)**: Ensured `onAuthStateChanged` (`markTabsDirty()` + `renderAllTabs()`) and `loadUserProfile()` refresh Profile tabs even on fresh zero-entry accounts so `#editPicksBtn` appears right away, enabled Top Picks editing in Dev Mode, and raised `#pickSheet` `z-index` (`990`) above the pinned `.nav`.
+- **One-Click Info Card Favourite Button (`index.html`, `sw.js`)**: Added `toggleDeepEntryFav()` and placed a compact Favourite heart button beside Share and Delete in `renderDeepPersonalSection()` (`logbox-cache-v2234`).
+
 ### December 2026 — Web PWA & Android APK `v2.2.33` (3-Tab Underlined Search, Cast/Crew & Member Directory Search, Newest-First Filmography, Pinned Navbar & Upcoming-Only Series)
 - **3-Tab Underlined Search (`Media` | `Cast / Crew` | `Users`) (`index.html`, `worker/src/index.js`, `server.js`)**: Replaced the pill filter under `#diarySearchInput` with equidistant 3-column underlined tabs (`#diarySearchTabsRow` + `#diarySearchTabInk`, hidden in `+` log mode), added `/api/search/person` for TMDB people lookup, added `public_users` sync + `searchLogboxUsers()` with non-destructive `_inAppPublicView` profile browsing (`openUserPublicProfileInApp()`, `exitPublicPreview()`), and unified browse Search History while hiding Cast/Crew and Users entries in `+` log search.
 - **Newest-First Cast & Crew Filmography (`index.html`)**: Updated `renderPersonCard()` + `renderPersonCredits()` to sort filmography chronologically newest release date first (undated items last) across up to 150 credits.

@@ -11772,7 +11772,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.33 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.34 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -12277,7 +12277,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.33';
+const NATIVE_APP_VERSION = '2.2.34';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -13096,7 +13096,11 @@ onAuthStateChanged(auth, async user=>{
     hideTutorial();
     setReadOnly(false);
     updateHeaderAvatar(getPfp(), getDisplayName());
+    markTabsDirty();
     await Promise.all([loadUserProfile(), fsLoad()]);
+    if(!_inAppPublicView && !PUBLIC_UID && typeof renderAllTabs === 'function'){
+      renderAllTabs();
+    }
   } else {
     const _isUrlDev = new URLSearchParams(window.location.search).get('guest') === '1' || new URLSearchParams(window.location.search).get('dev') === '1';
     if(IS_DEV_SESSION){
@@ -15144,6 +15148,16 @@ async function toggleFav(id,ev){
   if(document.getElementById('page-calendar')?.classList.contains('on')) renderCalendar();
   toast(nextFav ? 'Added to Favourites' : 'Removed from Favourites', nextFav ? 'heart' : 'neutral');
 }
+
+async function toggleDeepEntryFav(entryId, ev){
+  if(ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+  if(document.body.classList.contains('readonly')) return;
+  await toggleFav(entryId, ev);
+  if(_activeDeepItem && typeof renderDeepPersonalSection === 'function'){
+    renderDeepPersonalSection(_activeDeepItem, _activeDeepData || {});
+  }
+}
+window.toggleDeepEntryFav = toggleDeepEntryFav;
 
 async function restoreDeletedDiaryEntry(backup){
   if(!backup) return;
@@ -20525,8 +20539,8 @@ async function loadUserProfile(){
     }
   }catch(e){}
   updateHeaderAvatar(getPfp(), getDisplayName());
-  if(profileChanged){
-    markTabsDirty('profile');
+  markTabsDirty('profile');
+  if(profileChanged || document.getElementById('page-profile')?.classList?.contains('on')){
     if(typeof renderProfile === 'function') renderProfile();
   }
   syncPublicUserDirectoryDoc().catch(()=>{});
@@ -21185,7 +21199,7 @@ function renderTopPicks(){
   const grid = document.getElementById('topPicksGrid');
   const editBtn = document.getElementById('editPicksBtn');
 
-  editBtn.style.display = currentUser ? 'block' : 'none';
+  editBtn.style.display = (currentUser || IS_DEV_SESSION) ? 'block' : 'none';
   editBtn.textContent = editingPicks ? 'Done' : 'Edit';
 
   let html = pickEntries.slice(0, 5).map(e=>profileCard(e, editingPicks, true)).join('');
@@ -21216,7 +21230,7 @@ function openPickSelector(){
 
   const sheet = document.createElement('div');
   sheet.id = 'pickSheet';
-  sheet.style.cssText = `position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.7);display:flex;align-items:flex-end;`;
+  sheet.style.cssText = `position:fixed;inset:0;z-index:990;background:rgba(0,0,0,0.7);display:flex;align-items:flex-end;`;
   sheet.innerHTML = `
     <div style="background:var(--bg2);width:100%;border-radius:20px 20px 0 0;padding:16px;max-height:75vh;display:flex;flex-direction:column;">
       <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;">Add to Top Picks</div>
@@ -28414,6 +28428,9 @@ function renderDeepPersonalSection(item, deepData){
         </div>
         ${!readonly ? `
         <div class="deep-personal-icon-actions">
+          <button type="button" class="deep-mono-icon-btn ${isEntryFav ? 'is-fav-on' : ''}" onclick="toggleDeepEntryFav(${loggedEntry.id}, event)" aria-label="${isEntryFav ? 'Remove from Favourites' : 'Add to Favourites'}" aria-pressed="${isEntryFav ? 'true' : 'false'}" title="${isEntryFav ? 'Remove from Favourites' : 'Add to Favourites'}">
+            ${renderFavHeartSvg(isEntryFav, 15)}
+          </button>
           <button type="button" class="deep-mono-icon-btn" onclick="closeDeepCard(); setTimeout(() => openShareCard(${loggedEntry.id}), 120)" aria-label="Share card" title="Share Card">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
           </button>

@@ -1,0 +1,3 @@
+- Fixed brand-new signed-in users not seeing the Top Picks Edit button on Profile until favouriting a title first
+- Added a one-click Favourite heart button beside Share and Delete on logged entry Info Cards
+- Raised the Top Picks picker sheet above the pinned bottom navigation bar

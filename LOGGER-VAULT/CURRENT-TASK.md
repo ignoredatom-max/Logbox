@@ -2,23 +2,27 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.33` (`versionCode 42`)**
+> **Current Production Version**: **`Logbox v2.2.34` (`versionCode 43`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.33` (`versionCode 42`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+All planned work for **`Logbox v2.2.34` (`versionCode 43`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
 - **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js` with full `YYYY-MM-DD` `releaseDate` tracking), KV index (`SEARCH_INDEX`), `/api/search/person`, `/api/person/:id`, `/api/tv/:id/season/:season`, `/api/streaming-links` (KV-cached Movie of the Night v4 + keyless Wikidata/Apple iTunes India fallback in `worker/src/streaming-links.js`), and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2233`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.33.apk`, `versionCode 42`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.33` 3-tab underlined search (`Media` | `Cast / Crew` | `Users`), newest-first person filmography, sticky always-visible bottom navbar cleanup, unified browse/filtered-log search history, and Upcoming-only airing TV series.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2234`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.34.apk`, `versionCode 43`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.34` new-user Top Picks Edit button fix, elevated `#pickSheet` modal layer, and one-click Info Card Favourite button beside Share & Delete.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.33`)
+## 2. Key Changes Inside Current Baseline (`v2.2.34`)
+1. **New-User Top Picks Edit Visibility Fix (`index.html`)**: Fixed `onAuthStateChanged` + `loadUserProfile()` failing to dirty/re-render Profile tabs on fresh 0-entry accounts (`markTabsDirty()` + `renderAllTabs()` on sign-in, unconditional `markTabsDirty('profile')` in `loadUserProfile()`), enabled `renderTopPicks()` Edit button for both `currentUser` and `IS_DEV_SESSION`, and raised `#pickSheet` `z-index` to `990` above the pinned bottom `.nav`.
+2. **One-Click Info Card Favourite Button (`index.html`)**: Added `toggleDeepEntryFav()` and placed a compact Favourite heart `.deep-mono-icon-btn` directly beside Share and Delete in `renderDeepPersonalSection()`.
+
+### Previous (`v2.2.33` Baseline Highlights)
 1. **Underlined Search Category Tabs (`Media` | `Cast / Crew` | `Users`), Shared History & Filtering (`index.html`, `worker/src/index.js`, `server.js`)**: Replaced the pill bar under `#diarySearchInput` with equidistant 3-column text tabs (`#diarySearchTabsRow` + `#diarySearchTabInk`) hidden in `+` log mode; added `/api/search/person` for TMDB people lookup (`Person Info Cards` with `releaseDate` newest-first filmography sorting up to 150 credits); added `public_users` directory sync + fallback UID resolution (`searchLogboxUsers()`, `syncPublicUserDirectoryDoc()`, non-destructive `_inAppPublicView` in `openUserPublicProfileInApp()` / `exitPublicPreview()`); and unified browse search history across all 3 tabs while filtering Cast/Crew and User history entries out of `+` log search.
 2. **Always-Pinned Bottom Navbar & Dead Code Cleanup (`index.html`)**: Removed `.nav.hidden` scroll-hide CSS/JS (`handleNavScrollPosition`, `syncNavScrollBaseline`, `bindNavScrollContainer`, `_navLastScrollY`, `.nav?.classList.remove('hidden')` callers) alongside unused leftovers (`renderSearchCategoryGroup`, `toggleSearchSectionMore`, `.diary-search-more-btn`, `attachProfileMiniHeaderObserver`) while keeping keyboard and public-profile hiding intact.
 3. **Upcoming-Only Airing TV Series (`index.html`)**: Updated `renderWL()`, `undoWatchlistRemoval()`, `renderDeepPersonalSection()`, and `renderDeepSeasonsSection()` so airing series stay strictly on `#upcomingSection` until all episodes in the season drop, transitioning into `#wl-list` automatically afterward.

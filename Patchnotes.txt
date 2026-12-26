@@ -1,6 +1,15 @@
 LOGBOX — Patch Notes
 Personal Media Diary by Logbox (ATOMYN)
 ————————————————————————————————————————
+2.2.34
+27 December 2026
+
+  - Fixed brand-new signed-in users not seeing the Top Picks "Edit" button on
+    the Profile page until they added a title to Favourites first (plus raised
+    the Top Picks picker sheet cleanly above the pinned bottom navbar)
+  - Added a one-click Favourite heart button right beside Share and Delete inside
+    the logged entry Info Card
+
 2.2.33
 27 December 2026
 
