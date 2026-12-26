@@ -1,6 +1,20 @@
 LOGBOX — Patch Notes
 Personal Media Diary by Logbox (ATOMYN)
 ————————————————————————————————————————
+2.2.30
+26 December 2026
+
+  - Added a Series Episode Timeline shelf directly below Cast on Series
+    Info Cards with season tabs and full air-date/runtime schedules
+  - Actively releasing TV series in Watchlist now remain on the top
+    Upcoming shelf until the season finale airs, with an automatic
+    next-episode countdown (e.g., EP 3 · days away) that rolls forward
+    after each episode releases
+  - Added subtle faint release dates above genre tags on Upcoming cards
+  - Locked cursor focus and soft keyboard cleanly inside the Log/Edit
+    review editor across Rating, Like, and Watchlist taps unless Back or
+    an explicit picker/exit control is pressed
+
 2.2.29
 25 December 2026
 

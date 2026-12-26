@@ -9,6 +9,11 @@ This document records the chronological development history of **Logbox** (Logbo
 
 ## 🏷️ Release History
 
+### December 2026 — Web PWA & Android APK `v2.2.30` (Series Episode Timeline, Releasing Watchlist Episode Counter & Sticky Review Keyboard)
+- **Series Episode Timeline & Season Endpoint (`worker/src/index.js`, `server.js`, `index.html`)**: Added `/api/tv/:id/season/:season` route + local dev fallback and built `#deepEpisodesSec` directly below `#deepCastSec` with season pill switching, vertical timeline rail, air dates, runtimes, next-episode halo highlights, Season Finale tags, and chevron expand/collapse.
+- **Releasing Series Watchlist Retention, Episode Counters & Faint Release Dates (`index.html`)**: Added `getWatchlistNextEpisodeInfo()` + `syncSeriesItemEpisodeMeta()` so releasing series stay on the top Upcoming shelf until the final episode of the season airs, displaying an auto-advancing `EP N · days away` counter and subtle faint `.upcoming-rel-date` above genre tags, with matching Calendar & reminder support.
+- **Sticky Review Cursor & Soft Keyboard (`index.html`)**: Added `initOverlayStickyKeyboard()` and `_modalReviewKeyboardLocked` guards so Rating, Like, and Watchlist taps keep cursor focus & soft keyboard active inside `#fNotes` unless Back, Save, Close, or another input picker is tapped (`logbox-cache-v2230`).
+
 ### December 2026 — Web PWA & Android APK `v2.2.29` (Rating Typography Revert to Source Serif 4)
 - **Rating Fonts Reverted (`index.html`, `sw.js`)**: Returned `.rating-badge`, `.rating-btn`, `#ratingBar .rating-btn`, `.overlay.is-fullscreen-log #ratingField .rating-btn`, `.stats-rating-lbl`, `.stats-label-right`, `.profile-card-badge`, `.pub-rating-badge`, `.info-rating-pill`, `.info-score`, `.sc-rating-badge`, `.sc-rating-word`, and `.search-status-pill` back to `Source Serif 4` while keeping date boxes, headers, and Info Cards on `Playfair Display` (`logbox-cache-v2229`).
 

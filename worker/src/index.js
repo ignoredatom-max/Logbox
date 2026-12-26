@@ -511,6 +511,7 @@ export default {
             '/api/search/metrics',
             '/api/movie/:id',
             '/api/tv/:id',
+            '/api/tv/:id/season/:season',
             '/api/person/:id',
             '/api/game/:id',
             '/api/image?path=...',
@@ -781,6 +782,26 @@ export default {
           return jsonResponse(mainResp, 200, corsHeaders);
         } catch (e) {
           return errorResponse(`Movie details error: ${e.message}`, 500, corsHeaders);
+        }
+      }
+
+      // 5a. TV Season Episodes Details (TMDB) — matched before /api/tv/:id
+      const tvSeasonMatch = pathname.match(/^\/api\/tv\/(\d+)\/season\/(\d+)$/);
+      if (tvSeasonMatch) {
+        const id = tvSeasonMatch[1];
+        const seasonNum = tvSeasonMatch[2];
+        const tmdbKey = env.TMDB_API_KEY;
+        if (!tmdbKey) return errorResponse('TMDB_API_KEY secret not configured', 500, corsHeaders);
+
+        const tmdbUrl = `https://api.themoviedb.org/3/tv/${id}/season/${seasonNum}?api_key=${tmdbKey}`;
+        try {
+          const seasonResp = await fetch(tmdbUrl, {
+            ...fetchOpts,
+            cf: { cacheTtl: 1800, cacheEverything: true },
+          }).then(r => r.json());
+          return jsonResponse(seasonResp, 200, corsHeaders);
+        } catch (e) {
+          return errorResponse(`TV season details error: ${e.message}`, 500, corsHeaders);
         }
       }
 

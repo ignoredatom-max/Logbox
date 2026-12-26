@@ -2,23 +2,28 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.29` (`versionCode 38`)**
+> **Current Production Version**: **`Logbox v2.2.30` (`versionCode 39`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.29` (`versionCode 38`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
-- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2229`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.29.apk`, `versionCode 38`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.29` rating typography revert back to `Source Serif 4` while preserving `Playfair Display` on date boxes, headers, and Info Cards.
+All planned work for **`Logbox v2.2.30` (`versionCode 39`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, `/api/tv/:id/season/:season` (episode air-date schedules), and allowlisted `?url=` image proxy support.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2230`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.30.apk`, `versionCode 39`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.30` Series Episode Timeline shelf, ongoing Watchlist top retention + automatic next-episode rollover counters, subtle faint card release dates, and sticky modal review keyboard guard.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.29`)
+## 2. Key Changes Inside Current Baseline (`v2.2.30`)
+1. **Series Episode Timeline & Worker Endpoint (`worker/src/index.js`, `server.js`, `index.html`)**: Added `/api/tv/:id/season/:season` endpoint + local proxy fallback and `#deepEpisodesSec` directly below `#deepCastSec` with season selector pills, vertical timeline rail (`E1`..`Season Finale`), countdown/runtime badges, and chevron expand/collapse.
+2. **Ongoing Series Watchlist Retention, Episode Counters & Faint Release Dates (`index.html`)**: Added `getWatchlistNextEpisodeInfo()`, `getEffectiveUpcomingDate()`, `syncSeriesItemEpisodeMeta()`, and `SEASON_EPISODES_CACHE` so releasing TV series stay in `#upcomingSection` at the top of Watchlist with an `EP N · days away` counter that auto-advances episode-by-episode until the final episode of the season airs, accompanied by `.upcoming-rel-date` above `.upcoming-genre`, plus Calendar & notification integration.
+3. **Sticky Review Keyboard & Cursor Guard (`index.html`)**: Added `_modalReviewKeyboardLocked`, `initOverlayStickyKeyboard()` (`mousedown.preventDefault()`, `#fNotes` blur/touch restoration, non-closing fullscreen modal backdrop), and Back-only unlock in `window.__onNativeImeHidden` & `visualViewport.resize` so Rating, Like, and modal control taps keep focus & keyboard pinned in `#fNotes`.
+
+### Previous (`v2.2.29` Baseline Highlights)
 1. **Rating Typography Revert (`index.html`)**: Moved `.rating-badge`, `.rating-btn`, `#ratingBar .rating-btn`, `.overlay.is-fullscreen-log #ratingField .rating-btn`, `.stats-rating-lbl`, `.stats-label-right`, `.profile-card-badge`, `.pub-rating-badge`, `.info-rating-pill`, `.info-score`, `.sc-rating-badge`, `.sc-rating-word`, and `.search-status-pill` out of `--font-brand` back into `--font-mono` (`Source Serif 4`), matching list titles while keeping date boxes, headers, and Info Cards in `Playfair Display`.
 
 ### Previous (`v2.2.28` Baseline Highlights)

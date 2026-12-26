@@ -1,0 +1,4 @@
+- Added interactive Season & Episode Timeline shelf below Cast on Series Info Cards backed by TMDB season episode schedules
+- Releasing TV series in Watchlist now stay at the top in Upcoming until the season's final episode airs, with an automatic next-episode counter (e.g. EP 3 · days away) that rolls forward as episodes release
+- Added subtle faint release dates directly above genre labels on Upcoming cards
+- Kept the review input cursor and soft keyboard sticky in Log/Edit Entry modals across Rating and Like interactions unless Back, Save, Close, or another input control is tapped

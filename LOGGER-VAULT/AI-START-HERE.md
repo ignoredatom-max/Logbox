@@ -1,7 +1,7 @@
 # 🚀 AI Start Here — Instruction Manual for Future Coding Sessions
 
 > **Audience**: AI Coding Assistants (Antigravity, Claude Code, Codex, Cursor, Copilot, Gemini CLI, etc.) entering a fresh session on a new or existing machine.
-> **Last Updated**: December 2026 (`v2.2.29` / `versionCode 38`)
+> **Last Updated**: December 2026 (`v2.2.30` / `versionCode 39`)
 > **Tag**: `#guide` `#ai-workflow`
 
 ---
@@ -15,7 +15,7 @@ Logbox is a dual-platform **personal media diary**: it ships simultaneously as a
 ### Core Philosophy
 1. **Zero-Framework, Single-File Simplicity**: The entire client frontend lives in `../index.html` (`28,242` lines of handcrafted HTML, CSS, and ES module JavaScript). No React, Vue, Svelte, Tailwind, Vite, or Webpack build step.
 2. **Editorial Monochrome Slate Aesthetic**: Permanent classic editorial serif typography (**Playfair Display** display headers + **Source Serif 4** across body/labels/UI controls) on dark slate surfaces (`#191C20` canvas, `#111318` chrome/headers), translucent frosted-glass floating bottom navigation (`rgba(34,36,40,0.5)` with `24px` blur), and color reserved strictly for media type strips (`Films` red, `Series` blue, `Games` green) and ratings (`Skip`/`Decent`/`Excellent`/`Peak`).
-3. **Instant Cold Boot & Native-Grade Polish**: Synchronous `localStorage` cache (`lgr_last_uid` + `lgr_cache_<uid>`), Firestore IndexedDB `persistentLocalCache`, Service Worker `sw.js` (`logbox-cache-v2229`), `#launchSplash` (`820ms` min hold) masking 48-poster `warmAppAssetsInBackground()`, GPU-only spring pills (`animateBoundSpringPill()`), poster fade-ins, FLIP poster-to-detail transitions, light rating/like haptics, 5s Undo delete toasts, and tab scroll memory.
+3. **Instant Cold Boot & Native-Grade Polish**: Synchronous `localStorage` cache (`lgr_last_uid` + `lgr_cache_<uid>`), Firestore IndexedDB `persistentLocalCache`, Service Worker `sw.js` (`logbox-cache-v2230`), `#launchSplash` (`820ms` min hold) masking 48-poster `warmAppAssetsInBackground()`, GPU-only spring pills (`animateBoundSpringPill()`), poster fade-ins, FLIP poster-to-detail transitions, light rating/like haptics, 5s Undo delete toasts, and tab scroll memory.
 4. **ISP DNS Immunity & Fuzzy/Phonetic Worker Search**: All TMDB/IGDB calls route through the Cloudflare Worker (`../worker/src/index.js` + `../worker/src/search-engine.js`, backed by KV `SEARCH_INDEX` & daily cron), with normalized popularity ranking, acronym expansion (`gta`, `rdr2`, `lotr`), and Indian phonetic key matching.
 5. **Deep Native Android Capabilities**: Capacitor 8 bridges plus custom Java services for edge-to-edge transparent status bar hero bleed (`--native-safe-top` + collapsing sticky dark `.deep-sticky-hdr`), `90–144Hz` ARR (`enableHighRefreshRate()`), `PixelCopy` background resume veil, single-back IME dismissal (`__onNativeImeVisibility`), resizable `2:3` cycling Poster Widget (`PosterWidget*`), and daytime/3-slot release `AlarmManager` notifications (`LogboxReminder*`).
 
@@ -26,15 +26,15 @@ Logbox is a dual-platform **personal media diary**: it ships simultaneously as a
 ```text
 Logbox/
 ├── index.html                  ← ENTIRE FRONTEND (28,242 lines): CSS, HTML, Firebase SDK, App UI, Launch Splash, Capacitor bridges
-├── sw.js                       ← Service Worker (116 lines): SW_CACHE = 'logbox-cache-v2229'
+├── sw.js                       ← Service Worker (116 lines): SW_CACHE = 'logbox-cache-v2230'
 ├── server.js                   ← Local Node.js dev server (745 lines, port 8080) with /api/* proxy/fallbacks & LAN URLs
-├── package.json                ← Capacitor 8 CLI/plugins and APK sync/build/publish scripts (v2.2.29)
+├── package.json                ← Capacitor 8 CLI/plugins and APK sync/build/publish scripts (v2.2.30)
 ├── capacitor.config.json       ← Capacitor config (com.atomyn.logger, backgroundColor #111318, SystemBars disable + DARK)
 ├── manifest.json               ← PWA manifest (standalone display, theme_color #111318, background_color #191C20)
 ├── icon-192.png / icon-512.png ← App icons (512 used for Android mipmaps & Fastlane icon)
 ├── logo.png                    ← Wordmark branding asset
 ├── AGENTS.md / GEMINI.md       ← Compact root guides & dual-platform release rules
-├── Patchnotes.txt              ← Complete chronological user-facing patch notes (v1.0.0 -> v2.2.29)
+├── Patchnotes.txt              ← Complete chronological user-facing patch notes (v1.0.0 -> v2.2.30)
 ├── README.md                   ← Public README with install methods (Direct APK, F-Droid, Obtainium, Web PWA)
 ├── LICENSE                     ← MIT License
 ├── scripts/
@@ -42,7 +42,7 @@ Logbox/
 │   └── release-apk.ps1         ← Release automation: sync -> gradlew assembleRelease -> apksigner -> commit/tag/push -> GH Release -> prune
 ├── android/                    ← Capacitor 8 Gradle project (MainActivity.java, PosterWidget*, LogboxReminder*, google-services.json, res/)
 ├── fdroid/                     ← Custom F-Droid repo landing page & metadata (fdroid/metadata/com.atomyn.logger.yml)
-├── fastlane/metadata/android/  ← Store listing & release changelogs (en-US/changelogs/2..38.txt)
+├── fastlane/metadata/android/  ← Store listing & release changelogs (en-US/changelogs/2..39.txt)
 ├── .github/workflows/
 │   ├── pages-and-fdroid.yml    ← Builds & deploys Web PWA (_site/) + signed F-Droid repo (/fdroid/repo) to GitHub Pages
 │   └── prune-releases.yml      ← Keeps latest 1 GitHub Release and dispatches Pages/F-Droid refresh

@@ -575,6 +575,36 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // Direct TMDB fallback for TV season episode schedules
+    const tvSeasonMatch = pathname.match(/^\/api\/tv\/(\d+)\/season\/(\d+)$/);
+    if (tvSeasonMatch) {
+      const id = tvSeasonMatch[1];
+      const seasonNum = tvSeasonMatch[2];
+      try {
+        const upstreamRes = await fetch(`${UPSTREAM_PROXY}${req.url}`, {
+          headers: { 'Accept': 'application/json', 'User-Agent': 'Logger-Dev-Server/1.0' }
+        });
+        if (upstreamRes.ok) {
+          const upJson = await upstreamRes.json();
+          if (upJson && Array.isArray(upJson.episodes)) {
+            res.writeHead(200);
+            res.end(JSON.stringify(upJson));
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
+        const tmdbRes = await fetch(`https://api.themoviedb.org/3/tv/${id}/season/${seasonNum}?api_key=${TMDB_API_KEY}`);
+        const tmdbJson = await tmdbRes.json();
+        res.writeHead(tmdbRes.status || 200);
+        res.end(JSON.stringify(tmdbJson));
+      } catch (e) {
+        res.writeHead(502);
+        res.end(JSON.stringify({ error: e.message }));
+      }
+      return;
+    }
+
     try {
       const upstreamUrl = `${UPSTREAM_PROXY}${req.url}`;
       const upstreamRes = await fetch(upstreamUrl, {

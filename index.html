@@ -5064,7 +5064,20 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .upcoming-card.movie .upcoming-countdown-lbl{color:var(--red);}
 .upcoming-card.series .upcoming-countdown-lbl{color:var(--teal);}
 .upcoming-card.game .upcoming-countdown-lbl{color:var(--green);}
-.upcoming-genre{font-size:10px;color:var(--text3);margin-top:4px;}
+.upcoming-rel-date{
+  font-size:9px;
+  font-weight:500;
+  color:rgba(255,255,255,0.46);
+  letter-spacing:0.2px;
+  line-height:1.15;
+  margin-top:3px;
+  font-variant-numeric:lining-nums tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.upcoming-genre{font-size:10px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.upcoming-countdown-lbl + .upcoming-genre{margin-top:4px;}
 
 /* ── UNIVERSAL SEARCH STATUS PILLS ────────────── */
 .search-status-pill{
@@ -6782,6 +6795,181 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   background:rgba(48,209,88,0.14);
   color:#30d158;
   border-color:rgba(48,209,88,0.34);
+}
+
+/* Series Episode Timeline Shelf */
+.deep-ep-hdr-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.deep-ep-hdr-left{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-shrink:0;
+}
+.deep-ep-season-tabs{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  max-width:65%;
+  padding:1px 0;
+}
+.deep-ep-season-tabs::-webkit-scrollbar{display:none;}
+.deep-ep-season-pill{
+  appearance:none;
+  -webkit-appearance:none;
+  background:transparent;
+  border:none;
+  border-radius:999px;
+  padding:4px 9px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:700;
+  color:rgba(255,255,255,0.52);
+  cursor:pointer;
+  flex-shrink:0;
+  transition:background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+.deep-ep-season-pill.on{
+  background:rgba(255,255,255,0.14);
+  color:#ffffff;
+}
+.deep-ep-season-pill:active{transform:scale(0.94);}
+.deep-ep-timeline{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  padding:2px 0;
+}
+.deep-ep-timeline:not(.is-expanded) .deep-ep-row.is-collapsed-ep{
+  display:none;
+}
+.deep-ep-row{
+  display:flex;
+  align-items:stretch;
+  gap:12px;
+  min-height:46px;
+}
+.deep-ep-rail{
+  position:relative;
+  width:14px;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.deep-ep-rail::before{
+  content:'';
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:50%;
+  width:1px;
+  transform:translateX(-50%);
+  background:rgba(255,255,255,0.11);
+}
+.deep-ep-row.is-first-visible .deep-ep-rail::before{
+  top:14px;
+}
+.deep-ep-row.is-last-visible .deep-ep-rail::before{
+  bottom:calc(100% - 14px);
+}
+.deep-ep-dot{
+  position:relative;
+  z-index:1;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-top:11px;
+  background:rgba(255,255,255,0.34);
+  transition:transform 0.15s ease;
+}
+.deep-ep-row.is-upcoming .deep-ep-dot{
+  background:var(--bg);
+  border:1.5px solid rgba(255,255,255,0.48);
+}
+.deep-ep-row.is-tba .deep-ep-dot{
+  background:var(--bg);
+  border:1.5px solid rgba(255,255,255,0.22);
+}
+.deep-ep-row.is-next .deep-ep-dot{
+  width:9px;
+  height:9px;
+  margin-top:10px;
+  background:#ffffff;
+  border:none;
+  box-shadow:0 0 0 4px rgba(45,212,191,0.24);
+}
+.deep-ep-content{
+  flex:1;
+  min-width:0;
+  padding:5px 0 13px;
+}
+.deep-ep-top{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+.deep-ep-title-line{
+  min-width:0;
+  flex:1;
+  font-size:13.5px;
+  line-height:1.35;
+  color:var(--text);
+}
+.deep-ep-num{
+  font-weight:700;
+  color:rgba(255,255,255,0.62);
+  margin-right:6px;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.deep-ep-row.is-next .deep-ep-num{
+  color:var(--teal);
+}
+.deep-ep-name{
+  font-weight:600;
+  color:rgba(255,255,255,0.92);
+}
+.deep-ep-row.is-upcoming .deep-ep-name,
+.deep-ep-row.is-tba .deep-ep-name{
+  color:rgba(255,255,255,0.74);
+}
+.deep-ep-badge{
+  font-size:10.5px;
+  font-weight:700;
+  white-space:nowrap;
+  flex-shrink:0;
+  color:rgba(255,255,255,0.44);
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.deep-ep-row.is-next .deep-ep-badge{
+  color:var(--teal);
+}
+.deep-ep-meta{
+  margin-top:2px;
+  font-size:11px;
+  color:rgba(255,255,255,0.46);
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.deep-ep-loading{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:4px 0;
+}
+.deep-ep-skel{
+  height:32px;
+  border-radius:8px;
+  background:linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background-size:200% 100%;
+  animation:shimmerLoad 1.2s infinite;
 }
 .deep-season-btn.is-in-wl{
   background:rgba(255,255,255,0.14);
@@ -8820,6 +9008,9 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .diary-search-title,
 .diary-search-coll-title,
 .upcoming-title,
+.upcoming-rel-date,
+.deep-ep-name,
+.deep-ep-meta,
 .cal-day-wl-title,
 .pub-diary-title,
 .stats-label-title,
@@ -11051,7 +11242,22 @@ body:not(.readonly) .profile-name{cursor:pointer;}
             </button>
           </div>
 
-          <!-- 5. WHERE TO WATCH (INDIA STREAMING OTT PROVIDERS ONLY) -->
+          <!-- 5. EPISODES TIMELINE (FOR SERIES, BELOW CAST) -->
+          <div class="deep-sec" id="deepEpisodesSec" style="display:none">
+            <div class="deep-sec-hdr deep-ep-hdr-row">
+              <div class="deep-ep-hdr-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+                <span id="deepEpisodesHdr">Episodes</span>
+              </div>
+              <div class="deep-ep-season-tabs" id="deepEpisodesSeasonTabs"></div>
+            </div>
+            <div class="deep-ep-timeline" id="deepEpisodesTimeline"></div>
+            <button type="button" class="deep-cast-expand-btn" id="deepEpisodesExpandBtn" onclick="toggleDeepEpisodesExpand()" aria-expanded="false" aria-label="Show all episodes" style="display:none">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
+
+          <!-- 6. WHERE TO WATCH (INDIA STREAMING OTT PROVIDERS ONLY) -->
           <div class="deep-sec" id="deepProvidersSec" style="display:none">
             <div class="deep-sec-hdr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
@@ -11483,7 +11689,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.29 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.30 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -11987,7 +12193,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.29';
+const NATIVE_APP_VERSION = '2.2.30';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -12918,8 +13124,142 @@ function isTbaWatchlistItem(item){
   return false;
 }
 
+function parseEpisodeDatesList(episodes){
+  if(!Array.isArray(episodes)) return [];
+  const byEp = new Map();
+  episodes.forEach(ep => {
+    const n = Number(ep?.episode_number || ep?.n || 0);
+    const d = String(ep?.air_date || ep?.d || '').slice(0, 10);
+    if(n > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)){
+      byEp.set(n, { n, d });
+    }
+  });
+  return Array.from(byEp.values()).sort((a, b) => a.n - b.n || a.d.localeCompare(b.d));
+}
+
+function selectTrackedTvSeasonFromShow(data, requestedSeason = 0){
+  const req = Number(requestedSeason || 0);
+  if(req > 0) return req;
+  const nextEpSeason = Number(data?.next_episode_to_air?.season_number || 0);
+  if(nextEpSeason > 0) return nextEpSeason;
+  const seasons = typeof getEffectiveTvSeasons === 'function' ? getEffectiveTvSeasons(data) : [];
+  if(seasons.length) return Number(seasons[seasons.length - 1].season_number || 0);
+  return 0;
+}
+
+function getWatchlistNextEpisodeInfo(item, today = getLocalTodayMidnight()){
+  if(!item || normalizeMediaType(item.type) !== 'series') return null;
+  const todayStr = formatYmdLocal(today);
+  const epDates = parseEpisodeDatesList(item.epDates);
+  if(epDates.length){
+    const nextEp = epDates.find(e => e.d >= todayStr);
+    if(nextEp){
+      const lastEp = epDates[epDates.length - 1];
+      return {
+        episodeNumber: nextEp.n,
+        airDate: nextEp.d,
+        totalEpisodes: Number(item.totalEpisodes || epDates.length),
+        isFinale: nextEp.n === lastEp.n && epDates.length > 1,
+        isReleasing: true
+      };
+    }
+    return null;
+  }
+  const nextEpNum = Number(item.nextEpisodeNumber || 0);
+  const nextEpDate = String(item.nextEpisodeDate || '').slice(0, 10);
+  if(nextEpNum > 0 && /^\d{4}-\d{2}-\d{2}$/.test(nextEpDate) && nextEpDate >= todayStr){
+    return {
+      episodeNumber: nextEpNum,
+      airDate: nextEpDate,
+      totalEpisodes: Number(item.totalEpisodes || 0),
+      isFinale: false,
+      isReleasing: true
+    };
+  }
+  return null;
+}
+
+function getEffectiveUpcomingDate(item, today = getLocalTodayMidnight()){
+  const nextEp = getWatchlistNextEpisodeInfo(item, today);
+  if(nextEp && nextEp.airDate) return nextEp.airDate;
+  return item?.releaseDate || '';
+}
+
+function syncSeriesItemEpisodeMeta(wlItem, showData, seasonData){
+  if(!wlItem || normalizeMediaType(wlItem.type) !== 'series') return false;
+  let changed = false;
+  const reqSeason = getWatchlistSeason(wlItem);
+  const trackedSeason = selectTrackedTvSeasonFromShow(showData, reqSeason);
+  if(trackedSeason > 0 && Number(wlItem.trackedSeason || 0) !== trackedSeason){
+    wlItem.trackedSeason = trackedSeason;
+    changed = true;
+  }
+
+  let nextEpDates = seasonData && Array.isArray(seasonData.episodes)
+    ? parseEpisodeDatesList(seasonData.episodes)
+    : parseEpisodeDatesList(wlItem.epDates);
+
+  const apiNext = showData?.next_episode_to_air;
+  if(apiNext && Number(apiNext.episode_number || 0) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(apiNext.air_date || '').slice(0, 10))){
+    const apiSeason = Number(apiNext.season_number || 0);
+    if(reqSeason <= 0 || apiSeason === reqSeason || apiSeason === trackedSeason){
+      const epN = Number(apiNext.episode_number);
+      const epD = String(apiNext.air_date).slice(0, 10);
+      const idx = nextEpDates.findIndex(x => x.n === epN);
+      if(idx >= 0) nextEpDates[idx] = { n: epN, d: epD };
+      else nextEpDates.push({ n: epN, d: epD });
+      nextEpDates.sort((a, b) => a.n - b.n || a.d.localeCompare(b.d));
+    }
+  }
+
+  if(seasonData && Array.isArray(seasonData.episodes)){
+    const nextStr = JSON.stringify(nextEpDates);
+    const prevStr = JSON.stringify(parseEpisodeDatesList(wlItem.epDates));
+    if(nextStr !== prevStr){
+      wlItem.epDates = nextEpDates;
+      changed = true;
+    }
+    const tot = seasonData.episodes.length;
+    if(tot > 0 && Number(wlItem.totalEpisodes || 0) !== tot){
+      wlItem.totalEpisodes = tot;
+      changed = true;
+    }
+  } else if(nextEpDates.length){
+    const nextStr = JSON.stringify(nextEpDates);
+    const prevStr = JSON.stringify(parseEpisodeDatesList(wlItem.epDates));
+    if(nextStr !== prevStr){
+      wlItem.epDates = nextEpDates;
+      changed = true;
+    }
+  }
+
+  const nextInfo = getWatchlistNextEpisodeInfo(wlItem);
+  const nextEpNum = nextInfo ? nextInfo.episodeNumber : 0;
+  const nextEpDate = nextInfo ? nextInfo.airDate : '';
+  if(Number(wlItem.nextEpisodeNumber || 0) !== nextEpNum){
+    wlItem.nextEpisodeNumber = nextEpNum;
+    changed = true;
+  }
+  if(String(wlItem.nextEpisodeDate || '') !== nextEpDate){
+    wlItem.nextEpisodeDate = nextEpDate;
+    changed = true;
+  }
+  const hasFutureEp = !!(nextInfo && nextInfo.isReleasing);
+  if(hasFutureEp && wlItem.tba){
+    wlItem.tba = false;
+    changed = true;
+  }
+  const releasingFlag = hasFutureEp;
+  if(Boolean(wlItem.isReleasingSeries) !== releasingFlag){
+    wlItem.isReleasingSeries = releasingFlag;
+    changed = true;
+  }
+  return changed;
+}
+
 function isUpcomingOrTbaWatchlistItem(item){
   if(!item) return false;
+  if(getWatchlistNextEpisodeInfo(item)) return true;
   return isUpcomingReleaseDate(item.releaseDate) || isTbaWatchlistItem(item);
 }
 
@@ -13211,27 +13551,26 @@ function syncAndroidNativeReminders(){
         const r = buildReminderPayloadForItem(item, 'planned', item.watchDate, PLAN_REMINDER_HOUR, PLAN_REMINDER_MINUTE, 'day', displayTitle, 'Planned to watch today', true);
         if(r) reminders.push(r);
       }
-      if(item.releaseDate){
-        const rel = parseLocalDateYmd(item.releaseDate);
-        if(rel && rel.getTime() >= todayCal.getTime()){
+      const nextEp = getWatchlistNextEpisodeInfo(item, todayCal);
+      const effReleaseDate = getEffectiveUpcomingDate(item, todayCal);
+      if(effReleaseDate){
+        const rel = parseLocalDateYmd(effReleaseDate);
+        const epTitleSuffix = (nextEp && nextEp.episodeNumber > 0) ? ` (Ep ${nextEp.episodeNumber})` : '';
+        if((rel && rel.getTime() >= todayCal.getTime()) || effReleaseDate === todayCalStr){
           // 3 reminders across release day (morning 09:30, afternoon 14:00, evening 19:30)
           RELEASE_REMINDER_SLOTS.forEach(slot => {
+            const slotTitle = epTitleSuffix ? `${slot.title}${epTitleSuffix}` : slot.title;
             const r = buildReminderPayloadForItem(
               item,
               'release',
-              item.releaseDate,
+              effReleaseDate,
               slot.hour,
               slot.minute,
               slot.id,
               displayTitle,
-              slot.body,
+              nextEp ? `Episode ${nextEp.episodeNumber} out today` : slot.body,
               true
             );
-            if(r) reminders.push(r);
-          });
-        } else if(item.releaseDate === todayCalStr){
-          RELEASE_REMINDER_SLOTS.forEach(slot => {
-            const r = buildReminderPayloadForItem(item, 'release', item.releaseDate, slot.hour, slot.minute, slot.id, displayTitle, slot.body, true);
             if(r) reminders.push(r);
           });
         }
@@ -13301,7 +13640,9 @@ function evaluateWatchlistNotifications(opts = {}){
 
     // 2. Release day slots (morning 09:30, afternoon 14:00, evening 19:30) — never burst at midnight;
     // when opening the app mid-day, catch up only the latest active slot so multiple alerts never stack at once
-    if(item.releaseDate === todayStr){
+    const nextEp = getWatchlistNextEpisodeInfo(item, todayCal);
+    const effReleaseDate = getEffectiveUpcomingDate(item, todayCal);
+    if(effReleaseDate === todayStr){
       const passedSlots = RELEASE_REMINDER_SLOTS.filter(slot => {
         const sMs = getSlotFireMs(todayStr, slot.hour, slot.minute);
         return sMs > 0 && nowMs >= sMs;
@@ -13318,10 +13659,10 @@ function evaluateWatchlistNotifications(opts = {}){
             seenKey: latestKey,
             itemKey,
             kind: 'release',
-            title: latestSlot.title,
+            title: (nextEp && nextEp.episodeNumber > 0) ? `${latestSlot.title} · Ep ${nextEp.episodeNumber}` : latestSlot.title,
             mediaTitle: displayTitle,
-            body: latestSlot.body,
-            media: mediaRef
+            body: (nextEp && nextEp.episodeNumber > 0) ? `Episode ${nextEp.episodeNumber} releases today` : latestSlot.body,
+            media: { ...mediaRef, releaseDate: effReleaseDate }
           })) added++;
         }
       }
@@ -13560,6 +13901,28 @@ async function syncWatchlistMetadataBackground(force = false){
                 media: { ...item, releaseDate: resolvedRelDate }
               })) anyNotifAdded++;
             }
+          }
+        }
+
+        if(type === 'series'){
+          const trackedSeason = selectTrackedTvSeasonFromShow(data, seasonNum);
+          const hasStoredEps = Array.isArray(item.epDates) && item.epDates.length > 0;
+          const shouldFetchSeason = trackedSeason > 0 && (
+            seasonNum > 0 ||
+            !!data.next_episode_to_air ||
+            !!data.in_production ||
+            hasStoredEps ||
+            isUpcomingReleaseDate(resolvedRelDate || item.releaseDate) ||
+            item.tba
+          );
+          let seasonData = null;
+          if(shouldFetchSeason){
+            try {
+              seasonData = await fetchTvSeasonEpisodes(id, trackedSeason);
+            } catch(_){}
+          }
+          if(syncSeriesItemEpisodeMeta(item, data, seasonData)){
+            anyChanged = true;
           }
         }
 
@@ -14641,8 +15004,10 @@ function renderWL(){
   const matchingAll = wl.filter(x => isWlTypeMatch(x.type, wlFilter));
   updateWlCounter(matchingAll.length, wlFilter);
 
-  // Released items matching current filter (exclude dated upcoming and TBA upcoming)
-  const released = matchingAll.filter(x => !isUpcomingOrTbaWatchlistItem(x));
+  // Released items matching current filter (exclude dated upcoming, releasing series & TBA upcoming)
+  const released = matchingAll
+    .filter(x => !isUpcomingOrTbaWatchlistItem(x))
+    .sort((a, b) => (b?.isReleasingSeries ? 1 : 0) - (a?.isReleasingSeries ? 1 : 0));
 
   if(!released.length){
     if(!wl.length){
@@ -15572,7 +15937,15 @@ function getCalendarDateMap(){
     if(item.watchDate && /^\d{4}-\d{2}-\d{2}$/.test(item.watchDate)){
       ensureDay(item.watchDate).planned.push({ ...item, _wlIdx: idx, _calKind: 'planned' });
     }
-    if(item.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(item.releaseDate)){
+    const epDates = normalizeMediaType(item.type) === 'series' ? parseEpisodeDatesList(item.epDates) : [];
+    const futureEps = epDates.filter(ep => ep.d >= todayStr);
+    if(futureEps.length){
+      futureEps.forEach(ep => {
+        if(item.watchDate !== ep.d){
+          ensureDay(ep.d).upcoming.push({ ...item, releaseDate: ep.d, _wlIdx: idx, _calKind: 'upcoming', _calEpNumber: ep.n });
+        }
+      });
+    } else if(item.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(item.releaseDate)){
       if(item.releaseDate >= todayStr && item.watchDate !== item.releaseDate){
         ensureDay(item.releaseDate).upcoming.push({ ...item, _wlIdx: idx, _calKind: 'upcoming' });
       }
@@ -16040,7 +16413,8 @@ function renderCalDayWlRow(item, kind, dateStr, todayStr){
     const rel = parseLocalDateYmd(item.releaseDate);
     const todayMs = parseLocalDateYmd(todayStr)?.getTime() || 0;
     const days = rel ? Math.round((rel.getTime() - todayMs) / (1000 * 60 * 60 * 24)) : 0;
-    const relText = days === 0 ? 'Releases today' : (days === 1 ? 'Tomorrow' : `In ${days} days`);
+    const epPrefix = Number(item._calEpNumber || 0) > 0 ? `Ep ${Number(item._calEpNumber)} · ` : '';
+    const relText = days === 0 ? `${epPrefix}Releases today` : (days === 1 ? `${epPrefix}Tomorrow` : `${epPrefix}In ${days} days`);
     sub = `${typeLabel} · ${relText}`;
   }
   const posterHtml = item.poster
@@ -17279,6 +17653,8 @@ function updateModalWlButtonState(){
     return;
   }
   const target = getModalWatchlistTarget(title);
+  const cachedSeason = target.type === 'series' ? SEASON_EPISODES_CACHE.get(`${target.tmdbId}:s${target.season || 0}`) : null;
+  if(cachedSeason) syncSeriesItemEpisodeMeta(target, _tvSeasonsCache.get(target.tmdbId), cachedSeason);
   const inWl = getWL().some(x => isSameWatchlistEntry(x, target));
   const isFullscreenLog = document.getElementById('overlay')?.classList.contains('is-fullscreen-log');
   const dateRowVisible = isFullscreenLog || document.getElementById('dateRow')?.classList.contains('show');
@@ -17308,6 +17684,12 @@ document.getElementById('modalWlBtn')?.addEventListener('click', () => {
   }
   const wl = getWL();
   const item = getModalWatchlistTarget(title);
+  if(item.type === 'series' && item.tmdbId){
+    const tvData = _tvSeasonsCache.get(item.tmdbId) || null;
+    const trSeason = selectTrackedTvSeasonFromShow(tvData, item.season);
+    const cachedSeason = trSeason > 0 ? SEASON_EPISODES_CACHE.get(`${item.tmdbId}:s${trSeason}`) : null;
+    syncSeriesItemEpisodeMeta(item, tvData, cachedSeason);
+  }
   const isFullscreenLog = document.getElementById('overlay')?.classList.contains('is-fullscreen-log');
   const dateRowVisible = isFullscreenLog || document.getElementById('dateRow')?.classList.contains('show');
   const plannedDate = dateRowVisible ? (document.getElementById('dateInp')?.value || mDateOverride || '') : '';
@@ -18031,15 +18413,38 @@ document.addEventListener('click', (e) => {
 let _searchFocusTimer = null;
 
 let _lastModalNonInputTouchMs = 0;
+let _lastStickyKeepTouchMs = 0;
 let _lastProgrammaticImeHideMs = 0;
+let _modalReviewKeyboardLocked = false;
+const _MODAL_ALLOW_BLUR_SELECTOR = '#searchInp, #dateInp, #dateBtn, #fsDateRow, #dateRow, #fStatus, select, #selClear, #modalCloseBtn, #cancelBtn, #saveBtn, #deleteEntryBtn, #modalDeleteBtn, #shareBtn, #confirmOverlay';
+
+function isModalNotesVisible(){
+  const notesEl = document.getElementById('fNotes');
+  const notesField = document.getElementById('notesField');
+  return !!(notesEl && notesField && notesField.style.display !== 'none' && notesEl.offsetParent !== null && !document.body.classList.contains('readonly'));
+}
 
 document.addEventListener('pointerdown', (ev) => {
   if(!isOverlayVisible('overlay', 'class')) return;
   const target = ev.target;
   if(target && typeof target.closest === 'function'){
+    if(target.closest('#fNotes, #notesField')){
+      if(!target.closest('#notesField .lbl')) _modalReviewKeyboardLocked = true;
+      else _modalReviewKeyboardLocked = true;
+      return;
+    }
+    if(target.closest(_MODAL_ALLOW_BLUR_SELECTOR)){
+      _modalReviewKeyboardLocked = false;
+      _lastModalNonInputTouchMs = performance.now();
+      return;
+    }
     if(target.closest('input, textarea, select, [contenteditable="true"]')) return;
   }
-  _lastModalNonInputTouchMs = performance.now();
+  const now = performance.now();
+  _lastModalNonInputTouchMs = now;
+  if(_modalReviewKeyboardLocked && isModalNotesVisible()){
+    _lastStickyKeepTouchMs = now;
+  }
 }, { capture: true, passive: true });
 
 let _keyboardBlurTimer = null;
@@ -18114,6 +18519,9 @@ window.__onNativeImeVisibility = function(visible){
         setKeyboardOpenState(true);
       } else if(_vvShrunkForFocus || !isEditableTextElement(document.activeElement)){
         _vvShrunkForFocus = false;
+        if(isOverlayVisible('overlay', 'class') && (performance.now() - _lastModalNonInputTouchMs) >= 850){
+          _modalReviewKeyboardLocked = false;
+        }
         if(!_nativeImeOpen) setKeyboardOpenState(false);
       }
     }, { passive: true });
@@ -18128,8 +18536,18 @@ window.__onNativeImeHidden = function(){
   if(document.visibilityState !== 'visible') return;
   const now = performance.now();
   if(now - _lastProgrammaticImeHideMs < 900) return;
-  if(now - _lastModalNonInputTouchMs < 900) return;
-  if(typeof closeModal === 'function') closeModal();
+  if(now - _lastModalNonInputTouchMs < 900){
+    if(_modalReviewKeyboardLocked && isModalNotesVisible()){
+      triggerNotesFocus(false);
+    }
+    return;
+  }
+  // OS Back / IME dismiss button pressed: disarm sticky lock cleanly while keeping modal open
+  _modalReviewKeyboardLocked = false;
+  try {
+    const notesEl = document.getElementById('fNotes');
+    if(notesEl && document.activeElement === notesEl) notesEl.blur();
+  } catch(_){}
 };
 
 function dismissKeyboardUnified(containerEl = null){
@@ -18184,6 +18602,7 @@ function triggerNotesFocus(focusRetry){
   if(document.body.classList.contains('readonly')) return;
   if(overlay && (!overlay.classList.contains('show') || overlay.hasAttribute('inert'))) return;
   if(notesField.style.display === 'none' || notesEl.offsetParent === null) return;
+  _modalReviewKeyboardLocked = true;
   try {
     if(!focusRetry || document.activeElement !== notesEl){
       notesEl.focus({ preventScroll: true });
@@ -18200,6 +18619,74 @@ function triggerNotesFocus(focusRetry){
     }
   } catch(e){}
 }
+
+(function initOverlayStickyKeyboard(){
+  const ovEl = document.getElementById('overlay');
+  const notesEl = document.getElementById('fNotes');
+  const notesField = document.getElementById('notesField');
+  if(!ovEl || !notesEl) return;
+
+  ovEl.addEventListener('mousedown', (ev) => {
+    if(!isOverlayVisible('overlay', 'class') || !_modalReviewKeyboardLocked || !isModalNotesVisible()) return;
+    const target = ev.target;
+    if(!target || target === notesEl || (typeof target.closest === 'function' && target.closest(_MODAL_ALLOW_BLUR_SELECTOR))) return;
+    ev.preventDefault();
+  }, { capture: true });
+
+  ovEl.addEventListener('click', (ev) => {
+    if(!isOverlayVisible('overlay', 'class')) return;
+    const target = ev.target;
+    if(target && typeof target.closest === 'function'){
+      if(target.closest(_MODAL_ALLOW_BLUR_SELECTOR)) return;
+      if(target.closest('#notesField') && !isModalNotesVisible()) return;
+      if(target.closest('#notesField')){
+        _modalReviewKeyboardLocked = true;
+        if(document.activeElement !== notesEl) triggerNotesFocus(false);
+        return;
+      }
+    }
+    if(_modalReviewKeyboardLocked && isModalNotesVisible() && document.activeElement !== notesEl){
+      triggerNotesFocus(false);
+    }
+  }, { capture: false });
+
+  ovEl.addEventListener('pointerup', (ev) => {
+    if(!isOverlayVisible('overlay', 'class') || !_modalReviewKeyboardLocked || !isModalNotesVisible()) return;
+    const target = ev.target;
+    if(!target || typeof target.closest !== 'function') return;
+    if(target.closest(_MODAL_ALLOW_BLUR_SELECTOR)) return;
+    if(target.closest('#ratingBar, #favBtn, #modalWlBtn, #notesField, .season-pill')){
+      if(document.activeElement !== notesEl) triggerNotesFocus(false);
+    }
+  }, { capture: false, passive: true });
+
+  notesEl.addEventListener('focus', () => {
+    if(isOverlayVisible('overlay', 'class') && isModalNotesVisible()){
+      _modalReviewKeyboardLocked = true;
+    }
+  });
+
+  notesEl.addEventListener('blur', () => {
+    if(!isOverlayVisible('overlay', 'class') || !_modalReviewKeyboardLocked || !isModalNotesVisible()) return;
+    const now = performance.now();
+    if(now - _lastStickyKeepTouchMs < 450){
+      queueMicrotask(() => {
+        if(!isOverlayVisible('overlay', 'class') || !_modalReviewKeyboardLocked || !isModalNotesVisible()) return;
+        const active = document.activeElement;
+        if(active && typeof active.matches === 'function' && active.matches('#searchInp, #dateInp, #fStatus, select')) return;
+        triggerNotesFocus(false);
+      });
+    }
+  });
+
+  if(notesField){
+    notesField.addEventListener('click', (ev) => {
+      if(ev.target !== notesEl && isModalNotesVisible()){
+        triggerNotesFocus(false);
+      }
+    });
+  }
+})();
 
 function getModalRewatchState(){
   const status = document.getElementById('fStatus')?.value;
@@ -18776,6 +19263,7 @@ function openModal(entry,prefill){
 }
 
 function closeModal(){
+  _modalReviewKeyboardLocked = false;
   wlLogIdx = -1;
   closeDD();
   closeTypeDropdown();
@@ -18878,6 +19366,7 @@ document.getElementById('openBtn')?.addEventListener('click',()=>openModal(null)
 document.getElementById('modalCloseBtn')?.addEventListener('click',closeModal);
 document.getElementById('cancelBtn')?.addEventListener('click',closeModal);
 overlay.addEventListener('click', e => {
+  if(overlay.classList.contains('is-fullscreen-log')) return;
   const modalEl = overlay.querySelector('.modal');
   if(e.target === overlay || e.target === modalEl){
     closeModal();
@@ -20343,14 +20832,14 @@ document.getElementById('pfpInput').addEventListener('change', e=>{
   e.target.value='';
 });
 
-// ── UPCOMING RELEASES (Dated first, TBA last) ─────────────
+// ── UPCOMING RELEASES (Dated & releasing episodes first, TBA last) ──
 function renderUpcoming(){
   const wl = getWL();
   const today = getLocalTodayMidnight();
   const datedUpcoming = wl
-    .filter(x => isUpcomingReleaseDate(x.releaseDate))
-    .sort((a, b) => (parseLocalDateYmd(a.releaseDate)?.getTime() || 0) - (parseLocalDateYmd(b.releaseDate)?.getTime() || 0));
-  const tbaUpcoming = wl.filter(x => !isUpcomingReleaseDate(x.releaseDate) && isTbaWatchlistItem(x));
+    .filter(x => isUpcomingReleaseDate(getEffectiveUpcomingDate(x, today)))
+    .sort((a, b) => (parseLocalDateYmd(getEffectiveUpcomingDate(a, today))?.getTime() || 0) - (parseLocalDateYmd(getEffectiveUpcomingDate(b, today))?.getTime() || 0));
+  const tbaUpcoming = wl.filter(x => !isUpcomingReleaseDate(getEffectiveUpcomingDate(x, today)) && isTbaWatchlistItem(x));
   let upcoming = [...datedUpcoming, ...tbaUpcoming];
 
   if(wlFilter !== 'all'){
@@ -20367,11 +20856,21 @@ function renderUpcoming(){
 
   grid.innerHTML = upcoming.map((item,i)=>{
     const itemUid = getWatchlistItemUid(item);
-    const isTba = !isUpcomingReleaseDate(item.releaseDate);
-    const rel = !isTba ? parseLocalDateYmd(item.releaseDate) : null;
+    const nextEp = getWatchlistNextEpisodeInfo(item, today);
+    const effDateStr = nextEp ? nextEp.airDate : item.releaseDate;
+    const isTba = !isUpcomingReleaseDate(effDateStr);
+    const rel = !isTba ? parseLocalDateYmd(effDateStr) : null;
     const days = rel ? Math.max(0, Math.round((rel.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))) : 0;
     const numDisplay = isTba ? 'TBA' : (days===1?'1':String(days));
-    const lblDisplay = isTba ? 'date pending' : (days===1?'day away':days===0?'today':'days away');
+    let lblDisplay = '';
+    if(nextEp && nextEp.episodeNumber > 0 && !isTba){
+      const epTag = `EP ${nextEp.episodeNumber}`;
+      lblDisplay = days===1 ? `${epTag} · day away` : (days===0 ? `${epTag} · today` : `${epTag} · days away`);
+    } else {
+      lblDisplay = isTba ? 'date pending' : (days===1?'day away':days===0?'today':'days away');
+    }
+    const relDateText = (!isTba && effDateStr) ? formatReleaseDateShort(effDateStr) : '';
+    const relDateHtml = relDateText ? `<div class="upcoming-rel-date">${escapeHtmlStr(relDateText)}</div>` : '';
     const displayTitle = getWatchlistDisplayTitle(item);
     const poster = renderPosterHtml(item.poster, displayTitle, item.type, 'upcoming-poster', 'upcoming-poster-ph');
     const blurPoster = item.poster
@@ -20391,6 +20890,7 @@ function renderUpcoming(){
           ${typeIconHtml}
         </div>
         <div class="upcoming-countdown-lbl">${lblDisplay}</div>
+        ${relDateHtml}
         ${genre}
       </div>
     </div>`;
@@ -21488,12 +21988,25 @@ function buildDevSandboxSeed(){
       tmdbId: 95396,
       title: 'Severance',
       type: 'series',
-      year: String(now.getFullYear() + 1),
+      year: String(now.getFullYear()),
       genre: 'Drama, Mystery',
       poster: 'https://image.tmdb.org/t/p/w200/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg',
       season: 3,
       lastSeason: 3,
-      releaseDate: devYmdOffset(18)
+      trackedSeason: 3,
+      releaseDate: devYmdOffset(-14),
+      totalEpisodes: 6,
+      nextEpisodeNumber: 3,
+      nextEpisodeDate: devYmdOffset(5),
+      isReleasingSeries: true,
+      epDates: [
+        { n: 1, d: devYmdOffset(-14) },
+        { n: 2, d: devYmdOffset(-7) },
+        { n: 3, d: devYmdOffset(5) },
+        { n: 4, d: devYmdOffset(12) },
+        { n: 5, d: devYmdOffset(19) },
+        { n: 6, d: devYmdOffset(26) }
+      ]
     },
     {
       id: 'dev_wl_6_tba',
@@ -24032,6 +24545,8 @@ async function openDeepCard(mediaItem){
   document.getElementById('deepAgeChip').style.display = 'none';
   document.getElementById('deepRuntimeChip').style.display = 'none';
   document.getElementById('deepScoreChip').style.display = 'none';
+  const epSecReset = document.getElementById('deepEpisodesSec');
+  if(epSecReset) epSecReset.style.display = 'none';
   const deepGoogleBtn = document.getElementById('deepGoogleBtn');
   if(deepGoogleBtn) deepGoogleBtn.style.display = mediaItem.title ? 'inline-flex' : 'none';
   const deepMoctaleBtn = document.getElementById('deepMoctaleBtn');
@@ -24356,6 +24871,30 @@ function renderDeepCard(data, initialItem){
                 });
               }
             }
+            if(syncSeriesItemEpisodeMeta(wlItem, data, null)){
+              wlChanged = true;
+            }
+            if(wlItem.type === 'series' && resolvedId){
+              const trSeason = selectTrackedTvSeasonFromShow(data, sNum);
+              if(trSeason > 0){
+                fetchTvSeasonEpisodes(resolvedId, trSeason).then(seasonData => {
+                  if(!seasonData) return;
+                  const curWl = getWL();
+                  const targetWl = curWl.find(x => isSameWatchlistEntry(x, wlItem));
+                  if(targetWl && syncSeriesItemEpisodeMeta(targetWl, data, seasonData)){
+                    saveWL(curWl);
+                    renderWL();
+                    renderUpcoming();
+                    if(document.getElementById('page-calendar')?.classList.contains('on')) renderCalendar();
+                    evaluateWatchlistNotifications({ silentToast: true });
+                    syncAndroidNativeReminders();
+                    if(_activeDeepItem && _activeDeepData && validMediaId(_activeDeepData.id) === resolvedId){
+                      renderDeepPersonalSection(_activeDeepItem, _activeDeepData);
+                    }
+                  }
+                }).catch(() => {});
+              }
+            }
             if(reconcileItemOttProviders(wlItem, data, true)){
               wlChanged = true;
             }
@@ -24633,8 +25172,9 @@ function renderDeepCard(data, initialItem){
     castSec.style.display = 'none';
   }
 
-  // 7. SEASONS (FOR SERIES)
+  // 7. SEASONS & EPISODE TIMELINE (FOR SERIES)
   renderDeepSeasonsSection(data, initialItem);
+  renderDeepEpisodesSection(data, initialItem);
 
   // 8. COLLECTION / FRANCHISE / EXPANSIONS
   // 8. COLLECTION / FRANCHISE / EXPANSIONS
@@ -25020,6 +25560,10 @@ function renderDeepCardFallback(item){
   syncDeepHeroTrailerButton(null, type);
   const deepMoctaleBtn = document.getElementById('deepMoctaleBtn');
   if(deepMoctaleBtn) deepMoctaleBtn.style.display = (type === 'movie' || type === 'series') ? 'inline-flex' : 'none';
+  const epSecFb = document.getElementById('deepEpisodesSec');
+  if(epSecFb) epSecFb.style.display = 'none';
+  const seasSecFb = document.getElementById('deepSeasonsSec');
+  if(seasSecFb) seasSecFb.style.display = 'none';
 
   const websitesSec = document.getElementById('deepWebsitesSec');
   const websitesList = document.getElementById('deepWebsitesList');
@@ -26790,14 +27334,19 @@ function renderDeepPersonalSection(item, deepData){
     const realWlIdx = wlIdx >= 0 ? wlIdx : allWL.findIndex(x => x.type === itemType && cleanTitle(x.title) === cleanTitle(itemTitle));
     const wlSeason = getWatchlistSeason(wlItem || item);
     const wlSeasonText = (normalizeMediaType(itemType) === 'series' && wlSeason > 0) ? `Season ${wlSeason}` : 'This title';
-    const relDateStr = (wlItem && wlItem.releaseDate) || item.releaseDate || '';
-    const isUp = isUpcomingReleaseDate(relDateStr);
+    const nextEp = getWatchlistNextEpisodeInfo(wlItem || item);
+    const effRelStr = nextEp ? nextEp.airDate : ((wlItem && wlItem.releaseDate) || item.releaseDate || '');
+    const isUp = !!(nextEp || isUpcomingReleaseDate(effRelStr));
     const isTba = !isUp && isTbaWatchlistItem(wlItem || item);
-    const fmtRel = isUp ? formatReleaseDateShort(relDateStr) : '';
-    const wlPillText = isUp ? (fmtRel ? `Upcoming · ${fmtRel}` : 'Upcoming') : (isTba ? 'Upcoming · TBA' : 'Saved in Watchlist');
+    const fmtRel = isUp ? formatReleaseDateShort(effRelStr) : '';
+    const epTag = (nextEp && nextEp.episodeNumber > 0) ? `Ep ${nextEp.episodeNumber}` : '';
+    const wlPillText = isUp
+      ? ([`Upcoming`, epTag, fmtRel].filter(Boolean).join(' · '))
+      : (isTba ? 'Upcoming · TBA' : 'Saved in Watchlist');
     const wlNote = readonly
       ? `${wlSeasonText} is on ${activeName}'s ${(isUp || isTba) ? 'upcoming list' : 'watchlist'}.`
-      : ((isUp || isTba) ? `${wlSeasonText} is scheduled on your Upcoming shelf.` : `${wlSeasonText} is in your watchlist. Log it once you have finished watching or playing.`);
+      : (nextEp ? `${wlSeasonText} has Episode ${nextEp.episodeNumber}${fmtRel ? ` releasing ${fmtRel}` : ' releasing soon'}. Stays on Upcoming until season finishes.`
+        : ((isUp || isTba) ? `${wlSeasonText} is scheduled on your Upcoming shelf.` : `${wlSeasonText} is in your watchlist. Log it once you have finished watching or playing.`));
     const activeWlUid = encodeURIComponent(getWatchlistItemUid(wlItem || item));
     const currentWatchDate = wlItem?.watchDate || '';
     const planLabel = currentWatchDate ? `Planned · ${formatWatchDateCompact(currentWatchDate)}` : 'Plan watch date';
@@ -26873,6 +27422,231 @@ function renderDeepPersonalSection(item, deepData){
 
     renderJourneySection(item, 'unlogged');
   }
+}
+
+const SEASON_EPISODES_CACHE = new Map();
+let _activeDeepEpisodeSeason = 0;
+
+async function fetchTvSeasonEpisodes(tvId, seasonNum){
+  const tId = validMediaId(tvId);
+  const sNum = Number(seasonNum || 0);
+  if(!tId || sNum <= 0) return null;
+  const cacheKey = `${tId}:s${sNum}`;
+  if(SEASON_EPISODES_CACHE.has(cacheKey)) return SEASON_EPISODES_CACHE.get(cacheKey);
+  try {
+    const resp = await fetch(`${API_BASE}/api/tv/${tId}/season/${sNum}`);
+    if(!resp.ok) return null;
+    const json = await resp.json();
+    if(json && Array.isArray(json.episodes)){
+      SEASON_EPISODES_CACHE.set(cacheKey, json);
+      return json;
+    }
+  } catch(_){}
+  return null;
+}
+
+function renderDeepEpisodesTimelineRows(seasonData, showData){
+  const timelineEl = document.getElementById('deepEpisodesTimeline');
+  const expandBtn = document.getElementById('deepEpisodesExpandBtn');
+  if(!timelineEl) return;
+  const episodes = Array.isArray(seasonData?.episodes)
+    ? [...seasonData.episodes].filter(Boolean).sort((a, b) => Number(a.episode_number || 0) - Number(b.episode_number || 0))
+    : [];
+  if(!episodes.length){
+    timelineEl.innerHTML = `<div style="font-size:12.5px;color:var(--text3);padding:4px 0">Episode schedule unavailable.</div>`;
+    if(expandBtn) expandBtn.style.display = 'none';
+    syncDeepSectionDividers();
+    return;
+  }
+
+  const today = getLocalTodayMidnight();
+  const todayStr = formatYmdLocal(today);
+  const todayMs = today.getTime();
+  const nextIdx = episodes.findIndex(ep => {
+    const d = String(ep.air_date || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= todayStr;
+  });
+
+  const useCollapse = episodes.length > 8;
+  let winStart = 0;
+  let winEnd = episodes.length;
+  if(useCollapse){
+    if(nextIdx >= 5){
+      winStart = Math.max(0, Math.min(episodes.length - 6, nextIdx - 2));
+      winEnd = Math.min(episodes.length, winStart + 6);
+    } else {
+      winStart = 0;
+      winEnd = 6;
+    }
+  }
+
+  timelineEl.classList.remove('is-expanded');
+  if(expandBtn){
+    expandBtn.classList.remove('is-expanded');
+    expandBtn.setAttribute('aria-expanded', 'false');
+    expandBtn.setAttribute('aria-label', `Show all ${episodes.length} episodes`);
+    expandBtn.style.display = useCollapse ? 'flex' : 'none';
+  }
+
+  const lastIdx = episodes.length - 1;
+  timelineEl.innerHTML = episodes.map((ep, idx) => {
+    const epNum = Number(ep.episode_number || (idx + 1));
+    const airStr = String(ep.air_date || '').slice(0, 10);
+    const hasValidDate = /^\d{4}-\d{2}-\d{2}$/.test(airStr);
+    const rel = hasValidDate ? parseLocalDateYmd(airStr) : null;
+    const isNext = idx === nextIdx;
+    const isUpcoming = hasValidDate && airStr >= todayStr;
+    const isAired = hasValidDate && airStr < todayStr;
+    const stateCls = isNext ? 'is-next' : (isUpcoming ? 'is-upcoming' : (isAired ? 'is-aired' : 'is-tba'));
+    const collapsedCls = (useCollapse && (idx < winStart || idx >= winEnd)) ? ' is-collapsed-ep' : '';
+    const isFirstVis = idx === (useCollapse ? winStart : 0);
+    const isLastVis = idx === (useCollapse ? winEnd - 1 : lastIdx);
+
+    let badgeText = 'TBA';
+    if(hasValidDate && rel){
+      const dDiff = Math.round((rel.getTime() - todayMs) / (1000 * 60 * 60 * 24));
+      if(dDiff === 0) badgeText = 'Today';
+      else if(dDiff === 1) badgeText = 'Tomorrow';
+      else if(dDiff > 1) badgeText = `In ${dDiff}d`;
+      else badgeText = Number(ep.runtime) > 0 ? `${Number(ep.runtime)}m` : 'Aired';
+    }
+
+    const metaParts = [];
+    if(hasValidDate && rel){
+      metaParts.push(formatReleaseDateShort(airStr));
+    } else {
+      metaParts.push('Date TBA');
+    }
+    if(isUpcoming && Number(ep.runtime) > 0) metaParts.push(`${Number(ep.runtime)}m`);
+    if(idx === lastIdx && episodes.length > 1 && (ep.episode_type === 'finale' || isUpcoming || episodes.length >= 4)){
+      metaParts.push('Season Finale');
+    }
+
+    return `
+      <div class="deep-ep-row ${stateCls}${collapsedCls}${isFirstVis ? ' is-first-visible' : ''}${isLastVis ? ' is-last-visible' : ''}" data-ep-idx="${idx}">
+        <div class="deep-ep-rail" aria-hidden="true"><span class="deep-ep-dot"></span></div>
+        <div class="deep-ep-content">
+          <div class="deep-ep-top">
+            <div class="deep-ep-title-line">
+              <span class="deep-ep-num">E${epNum}</span><span class="deep-ep-name">${escapeHtmlStr(ep.name || `Episode ${epNum}`)}</span>
+            </div>
+            <span class="deep-ep-badge">${escapeHtmlStr(badgeText)}</span>
+          </div>
+          <div class="deep-ep-meta">${escapeHtmlStr(metaParts.join(' · '))}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  syncDeepSectionDividers();
+}
+
+function toggleDeepEpisodesExpand(){
+  const timelineEl = document.getElementById('deepEpisodesTimeline');
+  const expandBtn = document.getElementById('deepEpisodesExpandBtn');
+  if(!timelineEl || !expandBtn) return;
+  const nextExpanded = !timelineEl.classList.contains('is-expanded');
+  timelineEl.classList.toggle('is-expanded', nextExpanded);
+  expandBtn.classList.toggle('is-expanded', nextExpanded);
+  expandBtn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+  expandBtn.setAttribute('aria-label', nextExpanded ? 'Show fewer episodes' : 'Show all episodes');
+  const rows = [...timelineEl.querySelectorAll('.deep-ep-row')];
+  const visibleRows = nextExpanded ? rows : rows.filter(r => !r.classList.contains('is-collapsed-ep'));
+  rows.forEach(r => r.classList.remove('is-first-visible', 'is-last-visible'));
+  if(visibleRows.length){
+    visibleRows[0].classList.add('is-first-visible');
+    visibleRows[visibleRows.length - 1].classList.add('is-last-visible');
+  }
+}
+window.toggleDeepEpisodesExpand = toggleDeepEpisodesExpand;
+
+async function selectDeepEpisodeSeason(seasonNum){
+  const data = _activeDeepData || {};
+  const item = _activeDeepItem || {};
+  const showTmdbId = validMediaId(data.id) || validMediaId(item.tmdbId) || validMediaId(item.id);
+  const sNum = Number(seasonNum || 0);
+  const timelineEl = document.getElementById('deepEpisodesTimeline');
+  const tabsEl = document.getElementById('deepEpisodesSeasonTabs');
+  const expandBtn = document.getElementById('deepEpisodesExpandBtn');
+  if(!showTmdbId || sNum <= 0 || !timelineEl) return;
+
+  _activeDeepEpisodeSeason = sNum;
+  if(tabsEl){
+    tabsEl.querySelectorAll('.deep-ep-season-pill').forEach(btn => {
+      btn.classList.toggle('on', Number(btn.dataset.season) === sNum);
+    });
+  }
+
+  const cacheKey = `${showTmdbId}:s${sNum}`;
+  if(SEASON_EPISODES_CACHE.has(cacheKey)){
+    renderDeepEpisodesTimelineRows(SEASON_EPISODES_CACHE.get(cacheKey), data);
+    return;
+  }
+
+  if(expandBtn) expandBtn.style.display = 'none';
+  timelineEl.innerHTML = `<div class="deep-ep-loading"><div class="deep-ep-skel"></div><div class="deep-ep-skel"></div><div class="deep-ep-skel"></div></div>`;
+  const seasonData = await fetchTvSeasonEpisodes(showTmdbId, sNum);
+  if(!_activeDeepData || validMediaId(_activeDeepData.id) !== showTmdbId || _activeDeepEpisodeSeason !== sNum) return;
+  renderDeepEpisodesTimelineRows(seasonData, data);
+  if(seasonData && !document.body.classList.contains('readonly') && !PUBLIC_UID){
+    const curWl = getWL();
+    let changed = false;
+    curWl.forEach(w => {
+      if(isSameMediaEntry(w, item.title || data.name || '', 'series', showTmdbId, null)){
+        const ws = getWatchlistSeason(w);
+        if((ws === sNum || (ws === 0 && selectTrackedTvSeasonFromShow(data, 0) === sNum)) && syncSeriesItemEpisodeMeta(w, data, seasonData)){
+          changed = true;
+        }
+      }
+    });
+    if(changed){
+      saveWL(curWl);
+      renderWL();
+      renderUpcoming();
+      if(document.getElementById('page-calendar')?.classList.contains('on')) renderCalendar();
+      syncAndroidNativeReminders();
+      renderDeepPersonalSection(item, data);
+    }
+  }
+}
+window.selectDeepEpisodeSeason = selectDeepEpisodeSeason;
+
+function renderDeepEpisodesSection(data, initialItem){
+  const sec = document.getElementById('deepEpisodesSec');
+  const tabsEl = document.getElementById('deepEpisodesSeasonTabs');
+  const timelineEl = document.getElementById('deepEpisodesTimeline');
+  const expandBtn = document.getElementById('deepEpisodesExpandBtn');
+  if(!sec || !tabsEl || !timelineEl) return;
+
+  const item = initialItem || _activeDeepItem || {};
+  const type = normalizeMediaType(item.type || item.mediaType || 'movie');
+  const validSeasons = type === 'series' ? getEffectiveTvSeasons(data) : [];
+  const showTmdbId = validMediaId(data.id) || validMediaId(item.tmdbId) || validMediaId(item.id);
+  if(type !== 'series' || !validSeasons.length || !showTmdbId){
+    sec.style.display = 'none';
+    _activeDeepEpisodeSeason = 0;
+    return;
+  }
+
+  const reqSeason = getWatchlistSeason(item);
+  const nextEpSeason = Number(data?.next_episode_to_air?.season_number || 0);
+  let defaultSeason = 0;
+  if(reqSeason > 0 && validSeasons.some(s => s.season_number === reqSeason)){
+    defaultSeason = reqSeason;
+  } else if(nextEpSeason > 0 && validSeasons.some(s => s.season_number === nextEpSeason)){
+    defaultSeason = nextEpSeason;
+  } else {
+    defaultSeason = validSeasons[validSeasons.length - 1].season_number;
+  }
+
+  tabsEl.innerHTML = validSeasons.map(s => `
+    <button type="button" class="deep-ep-season-pill${s.season_number === defaultSeason ? ' on' : ''}" data-season="${s.season_number}" onclick="selectDeepEpisodeSeason(${s.season_number})">S${s.season_number}</button>
+  `).join('');
+  tabsEl.style.display = validSeasons.length > 1 ? 'flex' : 'none';
+  if(expandBtn) expandBtn.style.display = 'none';
+  sec.style.display = 'block';
+  syncDeepSectionDividers();
+  selectDeepEpisodeSeason(defaultSeason);
 }
 
 function renderDeepSeasonsSection(data, initialItem){
@@ -26982,6 +27756,7 @@ async function toggleDeepSeasonWL(seasonNum){
   if(!title || sNum <= 0) return;
 
   const wl = getWL();
+  const cachedSeasonData = (tmdbId && sNum > 0) ? SEASON_EPISODES_CACHE.get(`${tmdbId}:s${sNum}`) : null;
   const target = {
     id: `${tmdbId || cleanTitle(title) || 'series'}_s${sNum}`,
     tmdbId: tmdbId || null,
@@ -26998,6 +27773,7 @@ async function toggleDeepSeasonWL(seasonNum){
     knownOttProviders: extractIndiaOttProviders(data),
     ottBaselineCaptured: !!(data && data.id)
   };
+  syncSeriesItemEpisodeMeta(target, data, cachedSeasonData);
 
   const existingIdx = wl.findIndex(x => isSameWatchlistEntry(x, target));
   if(existingIdx >= 0){
@@ -27017,6 +27793,20 @@ async function toggleDeepSeasonWL(seasonNum){
     if(isUpcomingOrTbaWatchlistItem(target)) maybeRequestNotificationPermission();
     syncAndroidNativeReminders();
     toast(isUpcomingOrTbaWatchlistItem(target) ? `Added S${sNum} to Upcoming` : `Added S${sNum} to Watchlist`, 'watchlist');
+    if(!cachedSeasonData && tmdbId && sNum > 0){
+      fetchTvSeasonEpisodes(tmdbId, sNum).then(sd => {
+        if(!sd) return;
+        const cur = getWL();
+        const found = cur.find(x => isSameWatchlistEntry(x, target));
+        if(found && syncSeriesItemEpisodeMeta(found, data, sd)){
+          saveWL(cur);
+          renderWL();
+          renderUpcoming();
+          if(document.getElementById('page-calendar')?.classList.contains('on')) renderCalendar();
+          syncAndroidNativeReminders();
+        }
+      }).catch(() => {});
+    }
   }
   renderDeepSeasonsSection(data, item);
   renderDeepPersonalSection(item, data);
@@ -27061,6 +27851,8 @@ async function quickAddDeepToWL(title, type, year, poster){
   const genre = _activeDeepItem?.genre || (Array.isArray(data.genres) ? data.genres.slice(0, 2).map(g => g.name).filter(Boolean).join(', ') : '');
   const releaseDate = _activeDeepItem?.releaseDate || data.release_date || data.first_air_date || data.released || '';
   const ottList = (normType === 'movie' || normType === 'series') ? extractIndiaOttProviders(data) : [];
+  const trSeason = normType === 'series' ? selectTrackedTvSeasonFromShow(data, season) : 0;
+  const cachedSeasonData = (normType === 'series' && tmdbId && trSeason > 0) ? SEASON_EPISODES_CACHE.get(`${tmdbId}:s${trSeason}`) : null;
   const candidate = {
     id: (normType === 'series' && season > 0) ? `${tmdbId || cleanTitle(title)}_s${season}` : (tmdbId || igdbId || undefined),
     title, type: normType, year, poster, genre, releaseDate, tmdbId, igdbId,
@@ -27069,6 +27861,7 @@ async function quickAddDeepToWL(title, type, year, poster){
     knownOttProviders: ottList,
     ottBaselineCaptured: !!((normType === 'movie' || normType === 'series') && data && data.id)
   };
+  if(normType === 'series') syncSeriesItemEpisodeMeta(candidate, data, cachedSeasonData);
   if(!wl.some(x => isSameWatchlistEntry(x, candidate))){
     wl.push(candidate);
     saveWL(wl);
@@ -27080,6 +27873,21 @@ async function quickAddDeepToWL(title, type, year, poster){
     syncAndroidNativeReminders();
     toast(isUpcomingOrTbaWatchlistItem(candidate) ? 'Added to Upcoming' : 'Added to Watchlist', 'watchlist');
     if(_activeDeepItem) renderDeepPersonalSection(_activeDeepItem, data);
+    if(normType === 'series' && !cachedSeasonData && tmdbId && trSeason > 0){
+      fetchTvSeasonEpisodes(tmdbId, trSeason).then(sd => {
+        if(!sd) return;
+        const cur = getWL();
+        const found = cur.find(x => isSameWatchlistEntry(x, candidate));
+        if(found && syncSeriesItemEpisodeMeta(found, data, sd)){
+          saveWL(cur);
+          renderWL();
+          renderUpcoming();
+          if(document.getElementById('page-calendar')?.classList.contains('on')) renderCalendar();
+          syncAndroidNativeReminders();
+          if(_activeDeepItem) renderDeepPersonalSection(_activeDeepItem, data);
+        }
+      }).catch(() => {});
+    }
   } else {
     toast('Already in Watchlist', 'neutral');
   }
