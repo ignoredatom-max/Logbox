@@ -534,6 +534,32 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Handle person search route (Cast & Crew via TMDB)
+    if (pathname === '/api/search/person') {
+      const rawQ = String(parsedUrl.query.query || '').trim();
+      if (!rawQ) {
+        res.writeHead(200);
+        res.end(JSON.stringify({ results: [] }));
+        return;
+      }
+      try {
+        const tmdbData = await fetchTmdbDirect('/search/person', { query: rawQ, include_adult: 'false' });
+        if (tmdbData && Array.isArray(tmdbData.results)) {
+          const cleanResults = tmdbData.results
+            .filter(p => p && p.id && !p.adult && p.name)
+            .slice(0, 24);
+          res.writeHead(200);
+          res.end(JSON.stringify({ results: cleanResults }));
+          return;
+        }
+      } catch (e) {
+        // fall through to clean empty array
+      }
+      res.writeHead(200);
+      res.end(JSON.stringify({ results: [] }));
+      return;
+    }
+
     // Handle collection search route
     if (pathname === '/api/search/collection') {
       const query = parsedUrl.query.query || '';

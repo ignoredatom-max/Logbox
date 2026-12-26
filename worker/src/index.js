@@ -530,6 +530,7 @@ export default {
             '/api/search/universal?query=...&type=all|movie|series|game',
             '/api/search/movie?query=...',
             '/api/search/tv?query=...',
+            '/api/search/person?query=...',
             '/api/search/game?query=...',
             '/api/search/event (POST)',
             '/api/search/metrics',
@@ -785,6 +786,36 @@ export default {
 
         const tmdbUrl = `https://api.themoviedb.org/3/search/collection?query=${encodeURIComponent(query)}&api_key=${tmdbKey}`;
         return await fetchJsonSafe(tmdbUrl, fetchOpts, corsHeaders);
+      }
+
+      // 1c. Search Cast & Crew / People (TMDB)
+      if (pathname === '/api/search/person') {
+        const rawQ = (searchParams.get('query') || '').trim();
+        if (!rawQ) return errorResponse('Missing "query" parameter', 400, corsHeaders);
+
+        const tmdbKey = env.TMDB_API_KEY;
+        if (!tmdbKey) return errorResponse('TMDB_API_KEY secret not configured', 500, corsHeaders);
+
+        const tmdbUrl = `https://api.themoviedb.org/3/search/person?query=${encodeURIComponent(rawQ)}&include_adult=false&api_key=${tmdbKey}`;
+        try {
+          const resp = await fetch(tmdbUrl, {
+            ...fetchOpts,
+            cf: { cacheTtl: 1800, cacheEverything: true },
+          });
+          if (!resp.ok) {
+            return errorResponse(`Person search error (${resp.status})`, resp.status, corsHeaders);
+          }
+          const data = await resp.json();
+          const cleanResults = (Array.isArray(data?.results) ? data.results : [])
+            .filter(p => p && p.id && !p.adult && p.name)
+            .slice(0, 24);
+          return jsonResponse({ results: cleanResults }, 200, {
+            'Cache-Control': 'public, max-age=1800, s-maxage=1800',
+            ...corsHeaders,
+          });
+        } catch (e) {
+          return errorResponse(`Person search error: ${e.message}`, 500, corsHeaders);
+        }
       }
 
       // 2. Search TV Series (Hybrid KV Index + TMDB)

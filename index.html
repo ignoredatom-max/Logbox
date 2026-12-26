@@ -64,6 +64,7 @@ html.is-public-profile #page-log,
 html.is-public-profile .nav,
 html.is-public-profile #tutorialOverlay,
 html.is-public-profile .readonly-banner,
+html.is-public-profile #guestBanner,
 html.is-public-profile #launchSplash {
   display: none !important;
 }
@@ -117,11 +118,6 @@ input, textarea{font-family:var(--font-sans)}
   position:fixed;
   left:0;right:0;bottom:0;
   z-index:922;
-  pointer-events:none;
-  transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
-}
-.nav.hidden{
-  transform:translateY(calc(100% + 28px));
   pointer-events:none;
 }
 html.keyboard-open .nav{
@@ -3234,9 +3230,10 @@ body.readonly .row{cursor:default}
 }
 .diary-search-header{
   display:flex;
-  align-items:center;
-  gap:12px;
-  padding:calc(12px + var(--safe-top, env(safe-area-inset-top, 0px))) 16px 12px;
+  flex-direction:column;
+  align-items:stretch;
+  gap:6px;
+  padding:calc(12px + var(--safe-top, env(safe-area-inset-top, 0px))) 16px 0;
   background:#111318;
   border-bottom:1px solid rgba(255,255,255,0.08);
   backdrop-filter:none;
@@ -3250,8 +3247,68 @@ body.readonly .row{cursor:default}
   transform:translateY(0);
   opacity:1;
 }
+.diary-search-overlay.is-log-mode .diary-search-header{
+  padding-bottom:12px;
+}
+.diary-search-tabs-row{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  align-items:stretch;
+  width:100%;
+  max-width:720px;
+  margin:2px auto 0;
+  padding:0;
+  position:relative;
+}
+.diary-search-overlay.is-log-mode .diary-search-tabs-row{
+  display:none !important;
+}
+.diary-search-tab-btn{
+  background:none;
+  border:none;
+  border-radius:0;
+  color:rgba(255,255,255,0.52);
+  font-family:var(--font-sans);
+  font-size:13.5px;
+  font-weight:500;
+  padding:9px 4px 11px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  cursor:pointer;
+  position:relative;
+  white-space:nowrap;
+  min-width:0;
+  transition:color 0.18s ease, opacity 0.15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.diary-search-tab-btn:hover{
+  color:rgba(255,255,255,0.84);
+}
+.diary-search-tab-btn:active{
+  opacity:0.72;
+}
+.diary-search-tab-btn.on{
+  color:#ffffff;
+  font-weight:700;
+}
+.diary-search-tab-ink{
+  position:absolute;
+  left:0;
+  bottom:-1px;
+  height:2px;
+  width:0;
+  background:#ffffff;
+  border-radius:2px;
+  pointer-events:none;
+  transform:translate3d(0, 0, 0);
+  transition:transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
 .diary-search-input-wrap{
-  flex:1;
+  width:100%;
+  max-width:720px;
+  margin:0 auto;
   position:relative;
   display:flex;
   align-items:center;
@@ -3399,6 +3456,23 @@ body.readonly .row{cursor:default}
   object-fit:cover;
   display:block;
 }
+.diary-search-card.person .diary-search-thumb{
+  object-position:center 18%;
+}
+.diary-search-card.user .diary-search-thumb-wrap{
+  width:52px;
+  height:52px;
+  border-radius:50%;
+}
+.diary-search-card.user .diary-search-thumb-ph{
+  font-size:19px;
+  font-weight:700;
+  color:var(--text2);
+  font-family:var(--font-brand);
+}
+.diary-search-card.user:not(:last-child)::after{
+  left:64px;
+}
 .diary-search-thumb-ph{
   width:100%;
   height:100%;
@@ -3537,34 +3611,6 @@ body.readonly .row{cursor:default}
   height:1px;
   background:rgba(255,255,255,0.07);
 }
-
-/* View More Category Button */
-.diary-search-more-btn{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  width:100%;
-  height:36px;
-  padding:0 14px;
-  margin:4px 0 12px;
-  background:transparent;
-  border:none;
-  border-radius:0;
-  color:rgba(255,255,255,0.78);
-  font-size:12px;
-  font-weight:600;
-  font-family:var(--font-sans);
-  cursor:pointer;
-  transition:color 0.15s ease;
-}
-.diary-search-more-btn:hover{
-  color:#ffffff;
-}
-.diary-search-more-btn:active{
-  transform:scale(0.985);
-}
-
 /* ── UNIVERSAL SEARCH COLLECTION & SECTION HEADERS ────── */
 .diary-search-sec-title{
   font-size:10.5px;
@@ -11054,7 +11100,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 
 <!-- UNIVERSAL DIARY SEARCH (FULL SCREEN iOS VIEW) -->
 <div class="diary-search-overlay" id="diarySearchOverlay" style="display:none">
-  <!-- Header with Back Button & Search Input -->
+  <!-- Header with Search Input & Category Switcher -->
   <div class="diary-search-header">
     <div class="diary-search-input-wrap">
       <button class="diary-search-back-btn" id="diarySearchBackBtn" type="button" aria-label="Back" title="Back">
@@ -11065,6 +11111,12 @@ body:not(.readonly) .profile-name{cursor:pointer;}
       </button>
       <input class="diary-search-input" id="diarySearchInput" type="search" enterkeyhint="search" placeholder="Search movies, series, games, or diary..." autocomplete="off" spellcheck="false">
       <button class="diary-search-clear" id="diarySearchClearBtn" type="button" aria-label="Clear search" style="display:none"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    </div>
+    <div class="diary-search-tabs-row" id="diarySearchTabsRow" role="tablist" aria-label="Search category">
+      <button type="button" class="diary-search-tab-btn on" role="tab" aria-selected="true" data-search-tab="media"><span class="diary-search-tab-lbl">Media</span></button>
+      <button type="button" class="diary-search-tab-btn" role="tab" aria-selected="false" data-search-tab="person"><span class="diary-search-tab-lbl">Cast / Crew</span></button>
+      <button type="button" class="diary-search-tab-btn" role="tab" aria-selected="false" data-search-tab="users"><span class="diary-search-tab-lbl">Users</span></button>
+      <span class="diary-search-tab-ink" id="diarySearchTabInk" aria-hidden="true"></span>
     </div>
   </div>
   <div class="diary-search-count" id="diarySearchCount" style="display:none"></div>
@@ -12021,7 +12073,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 import { initializeApp }                          from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged }
                                                    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, persistentSingleTabManager, doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch }
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, persistentSingleTabManager, doc, getDoc, setDoc, collection, getDocs, deleteDoc, writeBatch, query as fsQuery, orderBy, startAt, endAt, limit as fsLimit }
                                                    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -12213,6 +12265,7 @@ function initNativeBackHandler(){
     if(typeof isWallMorphOpen === 'function' && isWallMorphOpen()){ if(typeof closeWallMorphCard === 'function') closeWallMorphCard(); return; }
     if(isOverlayVisible('movieWallOverlay', 'either')){ if(typeof closeMovieWall === 'function') closeMovieWall(); return; }
     if(isOverlayVisible('diarySearchOverlay', 'either')){ if(typeof closeDiarySearch === 'function') closeDiarySearch(); return; }
+    if(_inAppPublicView){ if(typeof exitPublicPreview === 'function') exitPublicPreview(); return; }
     if(isOverlayVisible('tutorialOverlay', 'display')){ if(typeof hideTutorial === 'function') hideTutorial(); return; }
 
     const logPage = document.getElementById('page-log');
@@ -12740,16 +12793,59 @@ function resetDevMemory(seed){
   };
 }
 
+let _inAppPublicView = null;
+let _lastPublicDirectorySig = '';
+
+function normalizeUserSearchName(str){
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function syncPublicUserDirectoryDoc(force = false){
+  if(typeof IS_DEV_SESSION !== 'undefined' && IS_DEV_SESSION) return;
+  if(!currentUser || PUBLIC_UID || _inAppPublicView) return;
+  const counts = typeof getUniqueMediaCounts === 'function'
+    ? getUniqueMediaCounts(DATA)
+    : { total: 0, movies: 0, series: 0, games: 0 };
+  const name = (typeof getDisplayName === 'function' ? getDisplayName() : '') || currentUser.displayName || currentUser.email?.split('@')[0] || 'Member';
+  const pfp = (typeof getPfp === 'function' ? getPfp() : '') || '';
+  const bio = (typeof getBio === 'function' ? getBio() : '') || '';
+  const nameLower = normalizeUserSearchName(name);
+  const sig = JSON.stringify([currentUser.uid, name, pfp, bio, counts.total, counts.movies, counts.series, counts.games]);
+  if(!force && sig === _lastPublicDirectorySig) return;
+  _lastPublicDirectorySig = sig;
+  try {
+    await setDoc(doc(db_fs, 'public_users', currentUser.uid), {
+      uid: currentUser.uid,
+      displayName: name,
+      nameLower,
+      pfp,
+      bio: bio.slice(0, 160),
+      totalCount: counts.total,
+      moviesCount: counts.movies,
+      seriesCount: counts.series,
+      gamesCount: counts.games,
+      updatedAt: Date.now()
+    }, { merge: true });
+  } catch(_){}
+}
+
 // ── SAVE entry to Firestore ──────────────────────────────
 async function fsSave(entry){
   markTabsDirty('log', 'favs', 'calendar', 'profile');
-  if(IS_DEV_SESSION || !currentUser) return;
+  if(IS_DEV_SESSION || !currentUser || _inAppPublicView) return;
   await setDoc(doc(db_fs,`users/${currentUser.uid}/entries/${entry.id}`), entry);
   cacheWrite(DATA);
   flashCloud();
+  syncPublicUserDirectoryDoc(true).catch(()=>{});
 }
 // ── DELETE entry from Firestore ──────────────────────────
 async function fsDelete(id){
+  if(_inAppPublicView) return;
   DATA = DATA.filter(x=>x.id!==id);
   if(IS_DEV_SESSION){
     markTabsDirty('log', 'favs', 'calendar', 'profile');
@@ -12760,10 +12856,11 @@ async function fsDelete(id){
   try{
     await deleteDoc(doc(db_fs,`users/${currentUser.uid}/entries/${id}`));
   }catch(e){}
+  syncPublicUserDirectoryDoc(true).catch(()=>{});
 }
 // ── SAVE watchlist to Firestore ──────────────────────────
 async function fsWLSave(wl){
-  if(IS_DEV_SESSION || !currentUser) return;
+  if(IS_DEV_SESSION || !currentUser || _inAppPublicView) return;
   try {
     await setDoc(docWL(),{items: wl});
   } catch(e){}
@@ -12810,7 +12907,7 @@ function cacheKey(){
   return uid ? `lgr_cache_${uid}` : CACHE_KEY;
 }
 function cacheWrite(entries){
-  if(IS_DEV_SESSION){
+  if(IS_DEV_SESSION || _inAppPublicView){
     markTabsDirty('log', 'favs', 'calendar', 'profile');
     return;
   }
@@ -12898,6 +12995,7 @@ async function fsLoad(){
       renderAllTabs();
       if(typeof warmAppAssetsInBackground === 'function') warmAppAssetsInBackground();
     }
+    syncPublicUserDirectoryDoc().catch(()=>{});
     flashCloud();
     hydrateMissingMediaArtwork();
     evaluateWatchlistNotifications({ silentToast: false });
@@ -12975,6 +13073,14 @@ if(PUBLIC_UID){
 
 onAuthStateChanged(auth, async user=>{
   currentUser = user;
+  if(typeof _userDirectoryCache === 'object' && _userDirectoryCache){
+    _userDirectoryCache.permissionDenied = false;
+    _userDirectoryCache.ts = 0;
+    _userDirectoryCache.docs = [];
+  }
+  if(typeof _resolvedUserProfileCache !== 'undefined' && _resolvedUserProfileCache?.clear){
+    _resolvedUserProfileCache.clear();
+  }
   updateAuthUI();
   if(PUBLIC_UID){
     if(user && user.uid === PUBLIC_UID){
@@ -13025,9 +13131,19 @@ document.getElementById('authBtn').addEventListener('click', async()=>{
 });
 
 // Load public entries and watchlist for a given UID
-async function fsLoadPublic(uid){
+async function fsLoadPublic(uid, loadOpts = {}){
+  const expectInAppUid = (loadOpts && loadOpts.inApp) ? uid : null;
+  if(loadOpts && loadOpts.summary){
+    try {
+      const s = loadOpts.summary;
+      if(s.displayName) localStorage.setItem(`lgr_${uid}_name`, s.displayName);
+      if(s.pfp) localStorage.setItem(`lgr_${uid}_pfp`, s.pfp);
+      if(typeof s.bio === 'string' && s.bio) localStorage.setItem(`lgr_${uid}_bio`, s.bio);
+    } catch(_){}
+  }
+  let snapProfile = null;
   try{
-    const [_, snapEntries, snapWL, snapProfile] = await Promise.all([
+    const [_, snapEntries, snapWL, fetchedProfile] = await Promise.all([
       loadPublicProfile(uid),
       getDocs(collection(db_fs, `users/${uid}/entries`)).catch(err => {
         console.warn('Could not fetch public entries from Firestore:', err);
@@ -13041,6 +13157,8 @@ async function fsLoadPublic(uid){
         return null;
       })
     ]);
+    snapProfile = fetchedProfile;
+    if(expectInAppUid && (!_inAppPublicView || _inAppPublicView.targetUid !== expectInAppUid)) return;
     DATA = (snapEntries && snapEntries.docs) ? snapEntries.docs.map(d => d.data()) : [];
     migrateRatings(DATA);
     window.DATA = DATA;
@@ -13102,12 +13220,16 @@ async function fsLoadPublic(uid){
     window.PUBLIC_WL = PUBLIC_WL;
   }
 
+  if(expectInAppUid && (!_inAppPublicView || _inAppPublicView.targetUid !== expectInAppUid)) return;
+
   // 404 check: If no profile exists, no entries, no watchlist, and no local cache for this uid
+  const hasSnapProfile = !!(snapProfile && (typeof snapProfile.exists === 'function' ? snapProfile.exists() : !!snapProfile.exists));
   const hasLocalName = !!localStorage.getItem(`lgr_${uid}_name`);
   const hasLocalWL = !!(PUBLIC_WL && PUBLIC_WL.length > 0);
   const hasLocalEntries = !!(DATA && DATA.length > 0);
   const isOwnerViewing = !!(currentUser && currentUser.uid === uid);
-  window._pubProfileNotFound = !hasLocalName && !hasLocalWL && !hasLocalEntries && !isOwnerViewing;
+  const isKnownDirectoryUser = !!(loadOpts && loadOpts.knownUser);
+  window._pubProfileNotFound = !hasSnapProfile && !hasLocalName && !hasLocalWL && !hasLocalEntries && !isOwnerViewing && !isKnownDirectoryUser;
 
   renderPublicProfile(uid);
   showPublicProfilePage();
@@ -15264,22 +15386,8 @@ function renderWL(){
   const matchingAll = wl.filter(x => isWlTypeMatch(x.type, wlFilter));
   updateWlCounter(matchingAll.length, wlFilter);
 
-  // Released items matching current filter (keep releasing series visible on top of Watchlist as well as Upcoming)
-  const released = matchingAll
-    .filter(x => !isUpcomingOrTbaWatchlistItem(x) || Boolean(getWatchlistNextEpisodeInfo(x, today)))
-    .sort((a, b) => {
-      const aEp = getWatchlistNextEpisodeInfo(a, today);
-      const bEp = getWatchlistNextEpisodeInfo(b, today);
-      const aRel = aEp ? 1 : 0;
-      const bRel = bEp ? 1 : 0;
-      if(aRel !== bRel) return bRel - aRel;
-      if(aRel && bRel){
-        const aTs = parseLocalDateYmd(aEp.airDate)?.getTime() || 0;
-        const bTs = parseLocalDateYmd(bEp.airDate)?.getTime() || 0;
-        if(aTs !== bTs) return aTs - bTs;
-      }
-      return 0;
-    });
+  // Released items matching current filter (ongoing airing & upcoming/TBA titles stay strictly on Upcoming shelf until finished)
+  const released = matchingAll.filter(x => !isUpcomingOrTbaWatchlistItem(x));
 
   if(!released.length){
     if(!wl.length){
@@ -15581,7 +15689,6 @@ function undoWatchlistRemoval(item, originalIdx){
   }
 
   const isUpcoming = isUpcomingOrTbaWatchlistItem(item);
-  const isReleasingSeries = Boolean(getWatchlistNextEpisodeInfo(item));
   if(isUpcoming){
     renderUpcoming();
   }
@@ -15590,9 +15697,7 @@ function undoWatchlistRemoval(item, originalIdx){
 
   // Restore into DOM smoothly if on watchlist view and visible in #wl-list
   const container = document.getElementById('wl-list');
-  if(isReleasingSeries){
-    renderWL();
-  } else if(container && !isUpcoming){
+  if(container && !isUpcoming){
     const emptyEl = container.querySelector('.empty');
     if(emptyEl) emptyEl.remove();
 
@@ -17165,8 +17270,6 @@ function openFavsFromProfile(){
   if(page){
     const { prevId, nextId } = activateAppPage(page);
     if(_tabDirty.favs) renderFavs();
-    document.querySelector('.nav')?.classList.remove('hidden');
-    if(typeof syncNavScrollBaseline === 'function') syncNavScrollBaseline(0);
     if((window.scrollY || document.documentElement.scrollTop || 0) !== 0) window.scrollTo(0,0);
     if(page.scrollTop !== 0) page.scrollTop = 0;
     updateActivePageSegIndicators(page);
@@ -17696,7 +17799,6 @@ function closeAllBrowseOverlays(){
   _activeCollectionData = null;
   _activeCollectionRawParts = [];
   _activeCollectionCurrentMovieId = null;
-  document.querySelector('.nav')?.classList.remove('hidden');
   syncSystemBarColor('#111318');
   return true;
 }
@@ -17708,8 +17810,6 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
     const prevPage = document.querySelector('.page.on');
     const prevId = prevPage ? prevPage.id.replace('page-', '') : '';
     const page = document.getElementById('page-'+p);
-    const navEl = document.querySelector('.nav');
-    if(navEl && navEl.classList.contains('hidden')) navEl.classList.remove('hidden');
     const curY = window.scrollY || document.documentElement.scrollTop || 0;
 
     // Tapping the currently active bottom tab scrolls smoothly back to the top
@@ -17757,8 +17857,6 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
     if(p==='calendar' && (_tabDirty.calendar || !document.getElementById('calMonthsStack')?.children.length)){ renderCalendar(); }
     if(p==='favs' && _tabDirty.favs){ renderFavs(); }
     if(p==='profile'){
-      const mini = document.getElementById('profileMiniHeader');
-      if(mini) mini.classList.remove('visible');
       if(_tabDirty.profile){
         renderProfile();
         _needsStatsResizeSync = false;
@@ -17773,9 +17871,7 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
       }
     }
     const restoreY = Object.prototype.hasOwnProperty.call(_tabScrollY, p) ? (_tabScrollY[p] || 0) : 0;
-    if(typeof syncNavScrollBaseline === 'function') syncNavScrollBaseline(restoreY);
     if(curY !== restoreY) window.scrollTo(0, restoreY);
-    _lastScrollY = Math.max(0, Number(window.scrollY) || restoreY || 0);
     if(page.scrollTop !== 0) page.scrollTop = 0;
     if(typeof updateStuckMonthHeaders === 'function'){
       if(p === 'log' && restoreY > 2) updateStuckMonthHeaders();
@@ -20331,7 +20427,10 @@ function savePfp(url){
   localStorage.setItem(profileKey('pfp'), url);
   markTabsDirty('profile');
   updateHeaderAvatar(url, getDisplayName());
-  if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{pfp:url},{merge:true});
+  if(currentUser && !_inAppPublicView){
+    setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{pfp:url},{merge:true});
+    syncPublicUserDirectoryDoc(true).catch(()=>{});
+  }
 }
 function getCustomName(){
   if(IS_DEV_SESSION && _devMemory) return _devMemory.name || '';
@@ -20345,7 +20444,10 @@ function saveCustomName(n){
   }
   localStorage.setItem(profileKey('name'), n);
   markTabsDirty('profile');
-  if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{displayName:n},{merge:true});
+  if(currentUser && !_inAppPublicView){
+    setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{displayName:n},{merge:true});
+    syncPublicUserDirectoryDoc(true).catch(()=>{});
+  }
 }
 function getBio(){
   if(IS_DEV_SESSION && _devMemory) return _devMemory.bio || '';
@@ -20359,7 +20461,10 @@ function saveBio(b){
   }
   localStorage.setItem(profileKey('bio'), b);
   markTabsDirty('profile');
-  if(currentUser) setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{bio:b},{merge:true});
+  if(currentUser && !_inAppPublicView){
+    setDoc(doc(db_fs,`users/${currentUser.uid}/meta/profile`),{bio:b},{merge:true});
+    syncPublicUserDirectoryDoc(true).catch(()=>{});
+  }
 }
 function getPickExtras(){
   if(IS_DEV_SESSION && _devMemory) return [..._devMemory.extras];
@@ -20424,6 +20529,7 @@ async function loadUserProfile(){
     markTabsDirty('profile');
     if(typeof renderProfile === 'function') renderProfile();
   }
+  syncPublicUserDirectoryDoc().catch(()=>{});
 }
 
 // Load profile data for a public UID (visitor viewing someone's ?u= link)
@@ -20445,11 +20551,6 @@ async function loadPublicProfile(uid){
       }
     }
   }catch(e){}
-}
-
-function attachProfileMiniHeaderObserver(){
-  if(window._profileObserver){ window._profileObserver.disconnect(); window._profileObserver = null; }
-  clearTimeout(window._profileObserverTimer);
 }
 
 function renderProfile(){
@@ -21426,7 +21527,6 @@ function findFirstWatchEntry(entry, allData){
 }
 
 function showInfoCard(entry, context){
-  document.querySelector('.nav')?.classList.remove('hidden');
   if(entry && entry.title){
     const yr = entry.year ? ` (${entry.year})` : '';
     updateDocTitle(`${entry.title}${yr}`);
@@ -21953,7 +22053,6 @@ function updateInfoCard(info){
 }
 
 function closeInfoCard(){
-  document.querySelector('.nav')?.classList.remove('hidden');
   document.getElementById('infoOverlay').classList.remove('show');
   _infoEntry = null;
   updateDocTitle();
@@ -22651,55 +22750,6 @@ document.getElementById('supportBtn').addEventListener('click',()=>{ closeSheet(
 window.openAbout = openAbout;
 window.closeAbout = closeAbout;
 
-// ── NAV HIDE ON SCROLL (MAIN SCREEN + INFO/SEARCH PAGES) ──
-const _nav = document.querySelector('.nav');
-function handleNavScrollPosition(y, prevY){
-  const cur = Math.max(0, Number(y) || 0);
-  const prev = Math.max(0, Number(prevY) || 0);
-  const dy = cur - prev;
-  if(cur < 60){
-    _nav?.classList.remove('hidden');
-  } else if(dy > 4){
-    // Scrolling down — hide
-    _nav?.classList.add('hidden');
-  } else if(dy < -4){
-    // Scrolling up — show
-    _nav?.classList.remove('hidden');
-  }
-  return cur;
-}
-let _lastScrollY = 0;
-let _scrollTimer = null;
-let _suppressNavHideUntilTs = 0;
-function syncNavScrollBaseline(y){
-  _lastScrollY = Math.max(0, Number(y) || 0);
-  _suppressNavHideUntilTs = Date.now() + 200;
-  _nav?.classList.remove('hidden');
-}
-window.addEventListener('scroll', () => {
-  const cur = Math.max(0, Number(window.scrollY) || 0);
-  if(Date.now() < _suppressNavHideUntilTs){
-    _lastScrollY = cur;
-    _nav?.classList.remove('hidden');
-    return;
-  }
-  _lastScrollY = handleNavScrollPosition(cur, _lastScrollY);
-}, { passive: true });
-function bindNavScrollContainer(el){
-  if(!el) return;
-  if(!el._navScrollBound){
-    el._navScrollBound = true;
-    el._navLastScrollY = el.scrollTop || 0;
-    el.addEventListener('scroll', () => {
-      el._navLastScrollY = handleNavScrollPosition(el.scrollTop, el._navLastScrollY);
-    }, { passive: true });
-  }
-  el._navLastScrollY = el.scrollTop || 0;
-}
-['deepScrollBody', 'personScrollBody', 'collScroll', 'diarySearchResults', 'infoScrollBody'].forEach(id => {
-  bindNavScrollContainer(document.getElementById(id));
-});
-
 // ── PROFILE ACTIVITY GRAPH LOGIC ────────────────────────
 let profileActivityRange = '6m'; // '6m' | '12m' | 'all'
 let profileSelectedMonthKey = null;
@@ -23098,7 +23148,8 @@ function getPubPfp(uid){
 
 function getPubBio(uid){
   const u = uid || _pubActiveUid || PUBLIC_UID || OWNER_UID;
-  if(_pubPreviewActive || (currentUser && currentUser.uid === u) || (!currentUser && u === OWNER_UID && !PUBLIC_UID)){
+  const isInAppOther = !!(_inAppPublicView && _inAppPublicView.targetUid === u && (!currentUser || currentUser.uid !== u));
+  if(!isInAppOther && (_pubPreviewActive || (currentUser && currentUser.uid === u) || (!currentUser && u === OWNER_UID && !PUBLIC_UID && !_inAppPublicView))){
     const localBio = (typeof getBio === 'function') ? getBio() : '';
     if(localBio) return localBio;
   }
@@ -23107,7 +23158,8 @@ function getPubBio(uid){
 
 function getPubPicks(uid){
   const u = uid || _pubActiveUid || PUBLIC_UID || OWNER_UID;
-  if(_pubPreviewActive || (currentUser && currentUser.uid === u) || (!currentUser && u === OWNER_UID && !PUBLIC_UID)){
+  const isInAppOther = !!(_inAppPublicView && _inAppPublicView.targetUid === u && (!currentUser || currentUser.uid !== u));
+  if(!isInAppOther && (_pubPreviewActive || (currentUser && currentUser.uid === u) || (!currentUser && u === OWNER_UID && !PUBLIC_UID && !_inAppPublicView))){
     return getPicks().slice(0, 5);
   }
   try{
@@ -23221,14 +23273,19 @@ function renderPublicProfile(explicitUid){
   }
 
   // Preview banner & CTA button handling
-  const isPreview = _pubPreviewActive || (currentUser && currentUser.uid === uid);
+  const isInAppVisit = !!(_inAppPublicView && _inAppPublicView.targetUid === uid);
+  const isOwnUid = !!(currentUser && currentUser.uid === uid);
+  const isPreview = _pubPreviewActive || (!isInAppVisit && isOwnUid);
   const previewBanner = document.getElementById('pubPreviewBanner');
   const exitBtn = document.getElementById('pubExitPreviewBtn');
   const ctaBtn = document.getElementById('pubCtaBtn');
 
   if(previewBanner) previewBanner.style.display = isPreview ? 'flex' : 'none';
-  if(exitBtn) exitBtn.style.display = isPreview ? 'inline-block' : 'none';
-  if(ctaBtn) ctaBtn.style.display = isPreview ? 'none' : 'inline-block';
+  if(exitBtn){
+    exitBtn.style.display = (isPreview || isInAppVisit) ? 'inline-block' : 'none';
+    exitBtn.textContent = isInAppVisit ? '← Back' : 'Exit Preview';
+  }
+  if(ctaBtn) ctaBtn.style.display = (isPreview || isInAppVisit) ? 'none' : 'inline-block';
 
   // Render tabs content
   renderPublicOverview(favs, entries, picks);
@@ -23608,7 +23665,106 @@ function openMyPublicProfilePreview(){
   showPublicProfilePage();
 }
 
+function openUserPublicProfileInApp(uid, summaryObj = null){
+  const targetUid = String(uid || '').trim();
+  if(!targetUid) return;
+
+  const inp = document.getElementById('diarySearchInput');
+  const prevPageEl = document.querySelector('.page.on:not(#page-public-profile)');
+  const prevData = Array.isArray(window.DATA) ? [...window.DATA] : (Array.isArray(DATA) ? [...DATA] : []);
+  const prevPublicWl = Array.isArray(window.PUBLIC_WL) ? [...window.PUBLIC_WL] : (Array.isArray(PUBLIC_WL) ? [...PUBLIC_WL] : []);
+
+  _inAppPublicView = {
+    targetUid,
+    prevData,
+    prevPublicWl,
+    prevPageId: prevPageEl ? prevPageEl.id : 'page-log',
+    prevReadOnly: document.body?.classList?.contains('readonly') || false,
+    searchTab: _diarySearchTab || 'users',
+    searchQuery: inp ? String(inp.value || '') : (_lastSearchQuery || '')
+  };
+
+  closeDiarySearch();
+
+  window._pubProfileNotFound = false;
+  _pubPreviewActive = false;
+  _pubActiveTab = 'overview';
+  _pubDiaryFilter = 'all';
+  _pubActiveUid = targetUid;
+  document.documentElement?.classList?.add('is-public-profile');
+  setReadOnly(true);
+
+  if(summaryObj){
+    try {
+      if(summaryObj.displayName) localStorage.setItem(`lgr_${targetUid}_name`, summaryObj.displayName);
+      if(summaryObj.pfp) localStorage.setItem(`lgr_${targetUid}_pfp`, summaryObj.pfp);
+      if(typeof summaryObj.bio === 'string' && summaryObj.bio) localStorage.setItem(`lgr_${targetUid}_bio`, summaryObj.bio);
+    } catch(_){}
+  }
+
+  // Paint instant hero skeleton immediately while Firestore entries load
+  const heroEl = document.getElementById('pubHero');
+  const tabsEl = document.getElementById('pubTabsBar');
+  const notFoundEl = document.getElementById('pubNotFound');
+  if(notFoundEl) notFoundEl.style.display = 'none';
+  if(heroEl) heroEl.style.display = '';
+  if(tabsEl) tabsEl.style.display = '';
+  const nameEl = document.getElementById('pubName');
+  const initName = (summaryObj && summaryObj.displayName) || getPubDisplayName(targetUid) || 'Member';
+  if(nameEl) nameEl.textContent = initName;
+  const avatarEl = document.getElementById('pubAvatar');
+  const initPfp = (summaryObj && summaryObj.pfp) || getPubPfp(targetUid);
+  if(avatarEl){
+    if(initPfp){
+      avatarEl.innerHTML = `<img src="${escapeHtmlStr(initPfp)}" alt="${escapeHtmlStr(initName)}" style="width:100%;height:100%;object-fit:cover">`;
+    } else {
+      avatarEl.textContent = initName ? initName[0].toUpperCase() : '?';
+    }
+  }
+  const previewBanner = document.getElementById('pubPreviewBanner');
+  const exitBtn = document.getElementById('pubExitPreviewBtn');
+  const ctaBtn = document.getElementById('pubCtaBtn');
+  if(previewBanner) previewBanner.style.display = 'none';
+  if(ctaBtn) ctaBtn.style.display = 'none';
+  if(exitBtn){
+    exitBtn.style.display = 'inline-block';
+    exitBtn.textContent = '← Back';
+  }
+  renderPublicSkeleton();
+  showPublicProfilePage();
+  fsLoadPublic(targetUid, { inApp: true, knownUser: !!summaryObj, summary: summaryObj });
+}
+
 function exitPublicPreview(){
+  if(_inAppPublicView){
+    const snap = _inAppPublicView;
+    _inAppPublicView = null;
+    _pubPreviewActive = false;
+    _pubActiveUid = null;
+    window._pubProfileNotFound = false;
+    document.documentElement?.classList?.remove('is-public-profile');
+
+    DATA = Array.isArray(snap.prevData) ? snap.prevData : [];
+    window.DATA = DATA;
+    PUBLIC_WL = Array.isArray(snap.prevPublicWl) ? snap.prevPublicWl : [];
+    window.PUBLIC_WL = PUBLIC_WL;
+    setReadOnly(!!snap.prevReadOnly);
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+    const restorePage = document.getElementById(snap.prevPageId || 'page-log') || document.getElementById('page-log');
+    if(restorePage) restorePage.classList.add('on');
+    updateDocTitle('Logbox');
+    markTabsDirty();
+    renderAllTabs();
+    openDiarySearch({
+      mode: 'browse',
+      tab: snap.searchTab || 'users',
+      query: snap.searchQuery || '',
+      skipFocus: true
+    });
+    return;
+  }
+
   _pubPreviewActive = false;
   document.documentElement?.classList?.remove('is-public-profile');
   if(currentUser){
@@ -23616,6 +23772,7 @@ function exitPublicPreview(){
     document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
     const profilePage = document.getElementById('page-profile');
     if(profilePage) profilePage.classList.add('on');
+    updateDocTitle('Logbox');
     renderProfile();
   } else {
     // If visitor, reset to public profile or tutorial
@@ -23626,6 +23783,7 @@ function exitPublicPreview(){
       setReadOnly(false);
       document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
       document.getElementById('page-log').classList.add('on');
+      updateDocTitle('Logbox');
       showTutorial();
     }
   }
@@ -23637,14 +23795,14 @@ function openPublicGetStarted(){
 }
 
 function handlePubBrandClick(){
-  if(currentUser && !_pubPreviewActive){
+  if(_inAppPublicView || _pubPreviewActive){
+    exitPublicPreview();
+  } else if(currentUser && !_pubPreviewActive){
     document.documentElement?.classList?.remove('is-public-profile');
     setReadOnly(false);
     document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
     document.getElementById('page-log').classList.add('on');
     fsLoad();
-  } else if(_pubPreviewActive){
-    exitPublicPreview();
   } else {
     openPublicGetStarted();
   }
@@ -23653,6 +23811,7 @@ function handlePubBrandClick(){
 // ── UNIVERSAL GLOBAL SEARCH & DEEP MEDIA DETAILS ────────
 let _diarySearchFilter = 'all';
 let _diarySearchMode = 'browse';
+let _diarySearchTab = 'media';
 let _searchDebounceTimer = null;
 let _searchSequenceId = 0;
 let _universalSearchAbort = null;
@@ -23660,6 +23819,11 @@ let _lastSearchQuery = '';
 let _lastRenderedSearchKey = '';
 let _savedQueryThisSearch = '';
 let _currentSearchHistory = [];
+let _currentPersonResults = [];
+let _currentUserResults = [];
+const _personSearchCache = new Map();
+const _userDirectoryCache = { ts: 0, docs: [], permissionDenied: false, pending: null };
+const _resolvedUserProfileCache = new Map();
 let _searchPriorityItem = null;
 let _searchPriorityUnified = null;
 const _universalSearchCache = new Map();
@@ -23676,7 +23840,15 @@ function getSearchHistoryStorageKey(){
 function getSearchHistoryItemKey(item){
   if(!item) return '';
   if(item.kind === 'query'){
-    return `q:${String(item.query || item.title || '').trim().toLowerCase()}`;
+    const tabScope = item.tab || 'media';
+    return `q:${tabScope}:${String(item.query || item.title || '').trim().toLowerCase()}`;
+  }
+  if(item.kind === 'person'){
+    const pid = validMediaId(item.id || item.personId);
+    return pid ? `person:id:${pid}` : `person:name:${cleanTitle(item.name || item.title || '')}`;
+  }
+  if(item.kind === 'user'){
+    return `user:uid:${String(item.uid || '').trim()}`;
   }
   const rawType = (item.type || item.mediaType || 'movie').toLowerCase();
   const normType = rawType === 'film' ? 'movie' : rawType;
@@ -23696,9 +23868,35 @@ function loadSearchHistory(){
     return parsed
       .map(x => {
         if(!x) return null;
-        if(x.kind === 'query' || (x.query && !x.tmdbId && !x.igdbId && !x.type)){
+        if(x.kind === 'query' || (x.query && !x.tmdbId && !x.igdbId && !x.type && x.kind !== 'person' && x.kind !== 'user')){
           const qText = String(x.query || x.title || '').trim();
-          return qText ? { kind: 'query', query: qText, title: qText, savedAt: x.savedAt || 0 } : null;
+          const tabScope = ['media', 'person', 'users'].includes(x.tab) ? x.tab : 'media';
+          return qText ? { kind: 'query', tab: tabScope, query: qText, title: qText, savedAt: x.savedAt || 0 } : null;
+        }
+        if(x.kind === 'person' && (x.name || x.title)){
+          return {
+            kind: 'person',
+            id: validMediaId(x.id || x.personId) || x.id,
+            name: String(x.name || x.title).trim(),
+            profile_path: x.profile_path || '',
+            known_for_department: x.known_for_department || '',
+            knownForText: x.knownForText || '',
+            savedAt: x.savedAt || 0
+          };
+        }
+        if(x.kind === 'user' && x.uid && x.displayName){
+          return {
+            kind: 'user',
+            uid: String(x.uid).trim(),
+            displayName: String(x.displayName).trim(),
+            pfp: x.pfp || '',
+            bio: x.bio || '',
+            totalCount: Number(x.totalCount) || 0,
+            moviesCount: Number(x.moviesCount) || 0,
+            seriesCount: Number(x.seriesCount) || 0,
+            gamesCount: Number(x.gamesCount) || 0,
+            savedAt: x.savedAt || 0
+          };
         }
         const t = (x.type || 'movie').toLowerCase();
         return (x.title && ['movie', 'series', 'game'].includes(t)) ? { ...x, kind: 'media', type: t } : null;
@@ -23715,13 +23913,58 @@ function saveSearchHistory(list){
   } catch(_){}
 }
 
-function pushSearchHistoryQuery(rawQuery){
+function pushSearchHistoryQuery(rawQuery, tab = _diarySearchTab){
   const qText = String(rawQuery || '').trim();
-  if(qText.length < 2) return;
+  const activeTab = (_diarySearchMode === 'log') ? 'media' : (['media', 'person', 'users'].includes(tab) ? tab : 'media');
+  const minLen = activeTab === 'users' ? 1 : 2;
+  if(qText.length < minLen) return;
   const entry = {
     kind: 'query',
+    tab: activeTab,
     query: qText,
     title: qText,
+    savedAt: Date.now()
+  };
+  const key = getSearchHistoryItemKey(entry);
+  const prev = loadSearchHistory().filter(x => getSearchHistoryItemKey(x) !== key);
+  prev.unshift(entry);
+  saveSearchHistory(prev);
+}
+
+function pushSearchHistoryPerson(person){
+  if(!person) return;
+  const name = String(person.name || person.title || '').trim();
+  const pid = validMediaId(person.id || person.personId);
+  if(!name || !pid) return;
+  const entry = {
+    kind: 'person',
+    id: pid,
+    name,
+    profile_path: person.profile_path || '',
+    known_for_department: person.known_for_department || '',
+    knownForText: person.knownForText || '',
+    savedAt: Date.now()
+  };
+  const key = getSearchHistoryItemKey(entry);
+  const prev = loadSearchHistory().filter(x => getSearchHistoryItemKey(x) !== key);
+  prev.unshift(entry);
+  saveSearchHistory(prev);
+}
+
+function pushSearchHistoryUser(userObj){
+  if(!userObj || !userObj.uid) return;
+  const displayName = String(userObj.displayName || '').trim();
+  if(!displayName) return;
+  const entry = {
+    kind: 'user',
+    uid: String(userObj.uid).trim(),
+    displayName,
+    pfp: userObj.pfp || '',
+    bio: userObj.bio || '',
+    totalCount: Number(userObj.totalCount) || 0,
+    moviesCount: Number(userObj.moviesCount) || 0,
+    seriesCount: Number(userObj.seriesCount) || 0,
+    gamesCount: Number(userObj.gamesCount) || 0,
     savedAt: Date.now()
   };
   const key = getSearchHistoryItemKey(entry);
@@ -23879,37 +24122,104 @@ function updateStickyHeaderHeight(){
 }
 window.addEventListener('resize', updateStickyTop);
 
+function getSearchPlaceholderForTab(tab){
+  if(_diarySearchMode === 'log') return 'Search film, series, or game to log…';
+  if(tab === 'person') return 'Search actors, directors, writers, crew...';
+  if(tab === 'users') return 'Search Logbox users by name...';
+  return 'Search movies, series, games, or diary...';
+}
+
+function syncDiarySearchTabsUi(immediate = false){
+  const tabsRow = document.getElementById('diarySearchTabsRow');
+  const ink = document.getElementById('diarySearchTabInk');
+  const activeTab = (_diarySearchMode === 'log') ? 'media' : (_diarySearchTab || 'media');
+  if(tabsRow){
+    let activeBtn = null;
+    tabsRow.querySelectorAll('.diary-search-tab-btn').forEach(btn => {
+      const isMatch = btn.dataset.searchTab === activeTab;
+      btn.classList.toggle('on', isMatch);
+      btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      if(isMatch) activeBtn = btn;
+    });
+    if(ink && activeBtn){
+      const lbl = activeBtn.querySelector('.diary-search-tab-lbl');
+      const rawW = (lbl && lbl.offsetWidth > 0) ? (lbl.offsetWidth + 18) : Math.round(activeBtn.offsetWidth * 0.62);
+      const targetW = Math.min(activeBtn.offsetWidth - 12, Math.max(36, rawW));
+      const targetX = activeBtn.offsetLeft + Math.round((activeBtn.offsetWidth - targetW) / 2);
+      if(targetW > 0){
+        if(immediate){
+          ink.style.transition = 'none';
+          ink.style.width = `${targetW}px`;
+          ink.style.transform = `translate3d(${targetX}px, 0, 0)`;
+          ink.style.opacity = '1';
+          ink.offsetHeight;
+          ink.style.transition = '';
+        } else {
+          ink.style.width = `${targetW}px`;
+          ink.style.transform = `translate3d(${targetX}px, 0, 0)`;
+          ink.style.opacity = '1';
+        }
+      }
+    }
+  }
+  const input = document.getElementById('diarySearchInput');
+  if(input) input.placeholder = getSearchPlaceholderForTab(activeTab);
+}
+
+function setDiarySearchTab(tab){
+  if(_diarySearchMode === 'log') return;
+  const nextTab = ['media', 'person', 'users'].includes(tab) ? tab : 'media';
+  if(_diarySearchTab === nextTab){
+    syncDiarySearchTabsUi(false);
+    return;
+  }
+  _diarySearchTab = nextTab;
+  _lastRenderedSearchKey = '';
+  _savedQueryThisSearch = '';
+  clearTimeout(_searchDebounceTimer);
+  if(_universalSearchAbort){ try{ _universalSearchAbort.abort(); }catch(_){} }
+  syncDiarySearchTabsUi(false);
+  const resEl = document.getElementById('diarySearchResults');
+  if(resEl) resEl.scrollTop = 0;
+  const input = document.getElementById('diarySearchInput');
+  renderUniversalSearchResults(input ? input.value : '', { immediate: true });
+}
+window.setDiarySearchTab = setDiarySearchTab;
+
 function openDiarySearch(opts = {}){
   updateStickyHeaderHeight();
-  document.querySelector('.nav')?.classList.remove('hidden');
   const overlay = document.getElementById('diarySearchOverlay');
   const input = document.getElementById('diarySearchInput');
   if(!overlay || !input) return;
   _diarySearchMode = (opts && opts.mode === 'log') ? 'log' : 'browse';
+  _diarySearchTab = (_diarySearchMode === 'log')
+    ? 'media'
+    : (['media', 'person', 'users'].includes(opts?.tab) ? opts.tab : 'media');
   _savedQueryThisSearch = '';
   _lastRenderedSearchKey = '';
   _searchPriorityItem = (opts && opts.priorityItem && opts.priorityItem.title) ? opts.priorityItem : null;
   _searchPriorityUnified = null;
   overlay.classList.toggle('is-log-mode', _diarySearchMode === 'log');
   _diarySearchFilter = 'all';
-  input.placeholder = _diarySearchMode === 'log'
-    ? 'Search film, series, or game to log…'
-    : 'Search movies, series, games, or diary...';
+  const initQuery = (opts && typeof opts.query === 'string') ? opts.query : '';
   overlay.style.display = 'flex';
   const resEl = document.getElementById('diarySearchResults');
-  if(resEl){ resEl.scrollTop = 0; resEl._navLastScrollY = 0; }
+  if(resEl) resEl.scrollTop = 0;
   overlay.offsetHeight; // force reflow for smooth expansion animation
+  syncDiarySearchTabsUi(true);
   overlay.classList.add('show');
-  input.value = '';
+  input.value = initQuery;
   const clearBtn = document.getElementById('diarySearchClearBtn');
-  if(clearBtn) clearBtn.style.display = 'none';
-  renderUniversalSearchResults('');
-  if(resEl){ resEl.scrollTop = 0; resEl._navLastScrollY = 0; }
-  setTimeout(() => input.focus(), 140);
+  if(clearBtn) clearBtn.style.display = initQuery.length > 0 ? 'flex' : 'none';
+  renderUniversalSearchResults(initQuery, initQuery ? { immediate: true } : {});
+  requestAnimationFrame(() => syncDiarySearchTabsUi(true));
+  if(resEl) resEl.scrollTop = 0;
+  if(!opts?.skipFocus){
+    setTimeout(() => input.focus(), 140);
+  }
 }
 
 function closeDiarySearch(opts = {}){
-  document.querySelector('.nav')?.classList.remove('hidden');
   const overlay = document.getElementById('diarySearchOverlay');
   if(!opts?.skipKeyboardDismiss){
     dismissKeyboardUnified(overlay);
@@ -23921,6 +24231,7 @@ function closeDiarySearch(opts = {}){
         overlay.style.display = 'none';
         overlay.classList.remove('is-log-mode');
         _diarySearchMode = 'browse';
+        _diarySearchTab = 'media';
         _searchPriorityItem = null;
         _searchPriorityUnified = null;
       }
@@ -24077,6 +24388,314 @@ function cleanFranchise(s) {
     .trim();
 }
 
+function formatPersonDeptLabel(dept){
+  const map = {
+    Directing: 'Director',
+    Acting: 'Actor',
+    Writing: 'Writer',
+    Sound: 'Music & Sound',
+    Camera: 'Cinematography',
+    Editing: 'Editor',
+    Production: 'Producer',
+    Art: 'Art Direction'
+  };
+  return map[dept] || dept || 'Cast & Crew';
+}
+
+function renderPersonSearchCard(person, index){
+  const esc = escapeHtmlStr;
+  const p = person || {};
+  const name = esc(p.name || 'Unknown');
+  const deptLabel = formatPersonDeptLabel(p.known_for_department || '');
+  const portraitUrl = p.profile_path ? `https://image.tmdb.org/t/p/w185${p.profile_path}` : '';
+  const fallbackSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+  const thumb = portraitUrl
+    ? `<img class="diary-search-thumb" src="${esc(portraitUrl)}" alt="${name}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex'"><div class="diary-search-thumb-ph" style="display:none">${fallbackSvg}</div>`
+    : `<div class="diary-search-thumb-ph">${fallbackSvg}</div>`;
+  const knownForArr = Array.isArray(p.known_for)
+    ? p.known_for.map(k => (k && (k.title || k.name || k.original_title || k.original_name)) || '').filter(Boolean).slice(0, 3)
+    : [];
+  const knownForText = knownForArr.join(', ') || p.knownForText || '';
+  const metaIcon = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+  return `
+    <div class="diary-search-card person" onclick="selectPersonSearchResult(${index})">
+      <div class="diary-search-thumb-wrap">${thumb}</div>
+      <div class="diary-search-info">
+        <div class="diary-search-title-row">
+          <span class="diary-search-title">${name}</span>
+        </div>
+        <div class="diary-search-meta">
+          <span class="search-type-svg" aria-label="${esc(deptLabel)}" title="${esc(deptLabel)}">${metaIcon}</span>
+          <span>${esc(deptLabel)}</span>
+        </div>
+        ${knownForText ? `<div class="diary-search-notes-preview" style="color:var(--text3)">Known for ${esc(knownForText)}</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function renderUserSearchCard(u, index){
+  const esc = escapeHtmlStr;
+  const userObj = u || {};
+  const name = userObj.displayName || 'Member';
+  const initialChar = name ? name[0].toUpperCase() : '?';
+  const thumb = userObj.pfp
+    ? `<img class="diary-search-thumb" src="${esc(userObj.pfp)}" alt="${esc(name)}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex'"><div class="diary-search-thumb-ph" style="display:none">${esc(initialChar)}</div>`
+    : `<div class="diary-search-thumb-ph">${esc(initialChar)}</div>`;
+  const isSelf = !!(currentUser && currentUser.uid === userObj.uid && !IS_DEV_SESSION);
+  const metaIcon = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`;
+  const totalCount = Number(userObj.totalCount) || 0;
+  const metaText = totalCount > 0
+    ? `${totalCount} logged · ${Number(userObj.moviesCount) || 0} films · ${Number(userObj.seriesCount) || 0} series · ${Number(userObj.gamesCount) || 0} games`
+    : 'Public Diary on Logbox';
+  const bioStr = String(userObj.bio || '').trim();
+  const bioSnippet = bioStr ? (bioStr.length > 68 ? bioStr.slice(0, 68) + '…' : bioStr) : '';
+  return `
+    <div class="diary-search-card user" onclick="selectUserSearchResult(${index})">
+      <div class="diary-search-thumb-wrap">${thumb}</div>
+      <div class="diary-search-info">
+        <div class="diary-search-title-row">
+          <span class="diary-search-title">${esc(name)}</span>
+          ${isSelf ? '<span class="search-status-pill logged" style="font-size:11px;opacity:0.68">You</span>' : ''}
+        </div>
+        <div class="diary-search-meta">
+          <span class="search-type-svg" aria-label="User" title="Logbox User">${metaIcon}</span>
+          <span>${esc(metaText)}</span>
+        </div>
+        ${bioSnippet ? `<div class="diary-search-notes-preview" style="color:var(--text3)">"${esc(bioSnippet)}"</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function collectFallbackUserSearchUids(rawQ){
+  const uids = new Set();
+  if(OWNER_UID) uids.add(OWNER_UID);
+  if(PUBLIC_UID) uids.add(PUBLIC_UID);
+  if(currentUser && currentUser.uid && !IS_DEV_SESSION) uids.add(currentUser.uid);
+  const lastUid = getLastUid();
+  if(lastUid) uids.add(lastUid);
+  try {
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i) || '';
+      const m = k.match(/^lgr_([A-Za-z0-9]{16,})_(name|pfp|wl)$/);
+      if(m && m[1]) uids.add(m[1]);
+    }
+  } catch(_){}
+  const trimmed = String(rawQ || '').trim();
+  if(/^[A-Za-z0-9]{20,36}$/.test(trimmed)) uids.add(trimmed);
+  return [...uids].filter(Boolean).slice(0, 16);
+}
+
+async function fetchSingleUserSummary(uid){
+  if(!uid) return null;
+  if(currentUser && currentUser.uid === uid && !IS_DEV_SESSION){
+    const counts = typeof getUniqueMediaCounts === 'function'
+      ? getUniqueMediaCounts(DATA)
+      : { total: 0, movies: 0, series: 0, games: 0 };
+    const selfSummary = {
+      uid,
+      displayName: (typeof getDisplayName === 'function' ? getDisplayName() : '') || currentUser.displayName || 'Member',
+      pfp: (typeof getPfp === 'function' ? getPfp() : '') || '',
+      bio: (typeof getBio === 'function' ? getBio() : '') || '',
+      totalCount: counts.total,
+      moviesCount: counts.movies,
+      seriesCount: counts.series,
+      gamesCount: counts.games
+    };
+    _resolvedUserProfileCache.set(uid, { ts: Date.now(), data: selfSummary });
+    return selfSummary;
+  }
+
+  const cached = _resolvedUserProfileCache.get(uid);
+  if(cached && (Date.now() - cached.ts) < 120000){
+    return cached.data;
+  }
+
+  let profileDoc = null;
+  let entryDocs = null;
+  try {
+    const [pSnap, eSnap] = await Promise.all([
+      getDoc(doc(db_fs, `users/${uid}/meta/profile`)).catch(() => null),
+      getDocs(collection(db_fs, `users/${uid}/entries`)).catch(() => null)
+    ]);
+    if(pSnap && pSnap.exists()) profileDoc = pSnap.data() || {};
+    if(eSnap && eSnap.docs) entryDocs = eSnap.docs.map(d => d.data());
+  } catch(_){}
+
+  let localName = '';
+  let localPfp = '';
+  let localBio = '';
+  try {
+    localName = localStorage.getItem(`lgr_${uid}_name`) || '';
+    localPfp = localStorage.getItem(`lgr_${uid}_pfp`) || '';
+    localBio = localStorage.getItem(`lgr_${uid}_bio`) || '';
+  } catch(_){}
+
+  const displayName = (profileDoc && profileDoc.displayName) || localName || (entryDocs && entryDocs.length ? 'Member' : '');
+  if(!profileDoc && !entryDocs && !displayName){
+    _resolvedUserProfileCache.set(uid, { ts: Date.now(), data: null });
+    return null;
+  }
+
+  let counts = { total: 0, movies: 0, series: 0, games: 0 };
+  if(Array.isArray(entryDocs) && entryDocs.length && typeof getUniqueMediaCounts === 'function'){
+    const cloned = entryDocs.map(x => ({ ...x }));
+    if(typeof migrateRatings === 'function') migrateRatings(cloned);
+    counts = getUniqueMediaCounts(cloned);
+  }
+  const summary = {
+    uid,
+    displayName: displayName || 'Member',
+    pfp: (profileDoc && profileDoc.pfp) || localPfp || '',
+    bio: (profileDoc && typeof profileDoc.bio === 'string' ? profileDoc.bio : '') || localBio || '',
+    totalCount: counts.total,
+    moviesCount: counts.movies,
+    seriesCount: counts.series,
+    gamesCount: counts.games
+  };
+  _resolvedUserProfileCache.set(uid, { ts: Date.now(), data: summary });
+  return summary;
+}
+
+async function fetchPublicDirectorySlice(){
+  if(!currentUser) return [];
+  if(_userDirectoryCache.permissionDenied && (Date.now() - _userDirectoryCache.ts) < 60000){
+    return [];
+  }
+  if((Date.now() - _userDirectoryCache.ts) < 60000 && _userDirectoryCache.docs.length){
+    return _userDirectoryCache.docs;
+  }
+  if(_userDirectoryCache.pending) return _userDirectoryCache.pending;
+  _userDirectoryCache.pending = (async () => {
+    try {
+      const qRef = fsQuery(collection(db_fs, 'public_users'), orderBy('updatedAt', 'desc'), fsLimit(80));
+      const snap = await getDocs(qRef);
+      const docs = snap && snap.docs ? snap.docs.map(d => ({ ...d.data(), uid: d.data()?.uid || d.id })).filter(d => d.uid && d.displayName) : [];
+      _userDirectoryCache.docs = docs;
+      _userDirectoryCache.ts = Date.now();
+      _userDirectoryCache.permissionDenied = false;
+      return docs;
+    } catch(err){
+      _userDirectoryCache.ts = Date.now();
+      if(err && (err.code === 'permission-denied' || String(err.message || '').toLowerCase().includes('permission'))){
+        _userDirectoryCache.permissionDenied = true;
+      }
+      return _userDirectoryCache.docs || [];
+    } finally {
+      _userDirectoryCache.pending = null;
+    }
+  })();
+  return _userDirectoryCache.pending;
+}
+
+async function searchLogboxUsers(rawQ){
+  const qNorm = normalizeUserSearchName(rawQ);
+  const rawTrim = String(rawQ || '').trim();
+  if(!qNorm && !rawTrim) return [];
+
+  const prefixTask = (currentUser && !_userDirectoryCache.permissionDenied && qNorm)
+    ? getDocs(fsQuery(collection(db_fs, 'public_users'), orderBy('nameLower'), startAt(qNorm), endAt(qNorm + '\uf8ff'), fsLimit(20)))
+        .then(snap => snap && snap.docs ? snap.docs.map(d => ({ ...d.data(), uid: d.data()?.uid || d.id })).filter(d => d.uid && d.displayName) : [])
+        .catch(err => {
+          if(err && (err.code === 'permission-denied' || String(err.message || '').toLowerCase().includes('permission'))){
+            _userDirectoryCache.permissionDenied = true;
+            _userDirectoryCache.ts = Date.now();
+          }
+          return [];
+        })
+    : Promise.resolve([]);
+
+  const sliceTask = fetchPublicDirectorySlice();
+  const fallbackUids = collectFallbackUserSearchUids(rawTrim);
+  const fallbackTask = Promise.all(fallbackUids.map(uid => fetchSingleUserSummary(uid))).then(list => list.filter(Boolean));
+
+  const [prefixDocs, sliceDocs, fallbackDocs] = await Promise.all([prefixTask, sliceTask, fallbackTask]);
+
+  const byUid = new Map();
+  const mergeDoc = (d) => {
+    if(!d || !d.uid) return;
+    const prev = byUid.get(d.uid);
+    if(!prev){
+      byUid.set(d.uid, { ...d });
+      return;
+    }
+    byUid.set(d.uid, {
+      ...prev,
+      ...d,
+      displayName: d.displayName || prev.displayName,
+      pfp: d.pfp || prev.pfp || '',
+      bio: d.bio || prev.bio || '',
+      totalCount: Math.max(Number(d.totalCount) || 0, Number(prev.totalCount) || 0),
+      moviesCount: Math.max(Number(d.moviesCount) || 0, Number(prev.moviesCount) || 0),
+      seriesCount: Math.max(Number(d.seriesCount) || 0, Number(prev.seriesCount) || 0),
+      gamesCount: Math.max(Number(d.gamesCount) || 0, Number(prev.gamesCount) || 0)
+    });
+  };
+  prefixDocs.forEach(mergeDoc);
+  sliceDocs.forEach(mergeDoc);
+  fallbackDocs.forEach(mergeDoc);
+
+  // Ensure live signed-in user overrides stale remote snapshot
+  if(currentUser && !IS_DEV_SESSION && byUid.has(currentUser.uid)){
+    const selfDoc = await fetchSingleUserSummary(currentUser.uid);
+    if(selfDoc) mergeDoc(selfDoc);
+  }
+
+  const foldedQ = foldSearchTextClient(rawTrim);
+  const ranked = [];
+  for(const u of byUid.values()){
+    let score = 0;
+    if(rawTrim && u.uid === rawTrim){
+      score = 1050;
+    } else if(rawTrim && u.uid.toLowerCase().startsWith(rawTrim.toLowerCase()) && rawTrim.length >= 6){
+      score = 920;
+    } else {
+      score = computeRelevanceScore(u.displayName || '', rawTrim, 'movie', (u.totalCount ? Math.min(40, u.totalCount / 5) : 0), false, false);
+      if(score <= 0 && u.bio && foldedQ && foldSearchTextClient(u.bio).includes(foldedQ)){
+        score = 320;
+      }
+    }
+    if(score > 0){
+      ranked.push({ user: u, score });
+    }
+  }
+
+  ranked.sort((a, b) => b.score - a.score || (Number(b.user.totalCount) || 0) - (Number(a.user.totalCount) || 0));
+  return ranked.slice(0, 25).map(r => r.user);
+}
+
+function selectPersonSearchResult(index){
+  const person = _currentPersonResults && _currentPersonResults[index];
+  if(!person) return;
+  const knownForArr = Array.isArray(person.known_for)
+    ? person.known_for.map(k => (k && (k.title || k.name || k.original_title || k.original_name)) || '').filter(Boolean).slice(0, 3)
+    : [];
+  const enriched = {
+    ...person,
+    knownForText: knownForArr.join(', ') || person.knownForText || ''
+  };
+  const activeQueryLower = (_lastSearchQuery || '').trim().toLowerCase();
+  if(!activeQueryLower || _savedQueryThisSearch !== activeQueryLower){
+    pushSearchHistoryPerson(enriched);
+  }
+  const dept = String(enriched.known_for_department || '').trim();
+  const mode = dept === 'Directing' ? 'director' : 'cast';
+  openPersonCard(enriched, null, { mode });
+}
+window.selectPersonSearchResult = selectPersonSearchResult;
+
+function selectUserSearchResult(index){
+  const userObj = _currentUserResults && _currentUserResults[index];
+  if(!userObj || !userObj.uid) return;
+  const activeQueryLower = (_lastSearchQuery || '').trim().toLowerCase();
+  if(!activeQueryLower || _savedQueryThisSearch !== activeQueryLower){
+    pushSearchHistoryUser(userObj);
+  }
+  openUserPublicProfileInApp(userObj.uid, userObj);
+}
+window.selectUserSearchResult = selectUserSearchResult;
+
 function renderUniversalSearchResults(query, opts = {}){
   const resultsContainer = document.getElementById('diarySearchResults');
   const countEl = document.getElementById('diarySearchCount');
@@ -24091,21 +24710,32 @@ function renderUniversalSearchResults(query, opts = {}){
   const currentSeq = ++_searchSequenceId;
   clearTimeout(_searchDebounceTimer);
 
+  const activeTab = (_diarySearchMode === 'log') ? 'media' : (_diarySearchTab || 'media');
+  const minQueryLen = activeTab === 'users' ? 1 : 2;
+
   // Local datasets
   const localDiary = (typeof DATA !== 'undefined' && DATA.length) ? [...DATA] : (window.DATA ? [...window.DATA] : []);
   const localWL = getWL() || [];
 
-  if(q.length < 2){
+  if(q.length < minQueryLen){
     _lastRenderedSearchKey = '';
     _savedQueryThisSearch = '';
     _lastSearchQuery = '';
-    const historyEntries = loadSearchHistory()
-      .filter(h => h.kind === 'query' || _diarySearchFilter === 'all' || h.type === _diarySearchFilter);
+    const historyEntries = loadSearchHistory().filter(h => {
+      if(activeTab === 'person'){
+        return h.kind === 'person' || (h.kind === 'query' && h.tab === 'person');
+      }
+      if(activeTab === 'users'){
+        return h.kind === 'user' || (h.kind === 'query' && h.tab === 'users');
+      }
+      if(h.kind === 'query') return !h.tab || h.tab === 'media';
+      return h.kind === 'media' && (_diarySearchFilter === 'all' || h.type === _diarySearchFilter);
+    });
 
     // Build featured Info Card item (ephemeral — never stored inside Search History)
     let priorityHtml = '';
     _searchPriorityUnified = null;
-    if(_searchPriorityItem && _diarySearchMode === 'log'){
+    if(activeTab === 'media' && _searchPriorityItem && _diarySearchMode === 'log'){
       const pType = normalizeMediaType(_searchPriorityItem.type || _searchPriorityItem.mediaType || 'movie');
       if(_diarySearchFilter === 'all' || pType === _diarySearchFilter){
         const matchedDiary = localDiary.find(d => isSameMediaEntry(d, _searchPriorityItem.title, pType, _searchPriorityItem.tmdbId, _searchPriorityItem.igdbId));
@@ -24123,17 +24753,21 @@ function renderUniversalSearchResults(query, opts = {}){
     if(priorityHtml || historyEntries.length){
       _currentSearchHistory = historyEntries;
       _currentSearchResults = [];
+      _currentPersonResults = [];
+      _currentUserResults = [];
       if(countEl) countEl.textContent = historyEntries.length ? `${historyEntries.length} recent` : '';
       const secTitle = _diarySearchMode === 'log' ? 'Recent' : 'Search History';
       const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       let historyHtml = '';
       if(historyEntries.length){
         const rowsHtml = historyEntries.map((entry, idx) => {
-          const isMedia = entry.kind === 'media';
-          const labelText = isMedia ? entry.title : (entry.query || entry.title);
-          const iconSvg = isMedia
-            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>'
-            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>';
+          const isQuery = entry.kind === 'query';
+          const labelText = isQuery ? (entry.query || entry.title) : (entry.kind === 'person' ? entry.name : (entry.kind === 'user' ? entry.displayName : entry.title));
+          const iconSvg = isQuery
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>'
+            : (entry.kind === 'user'
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>'
+                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>');
           return `
             <button type="button" class="diary-search-history-row" onclick="selectSearchHistoryItem(${idx})">
               <span class="diary-search-history-left">
@@ -24159,7 +24793,19 @@ function renderUniversalSearchResults(query, opts = {}){
 
     _currentSearchHistory = [];
     _currentSearchResults = [];
+    _currentPersonResults = [];
+    _currentUserResults = [];
     if(countEl) countEl.textContent = '';
+    const emptyTitle = activeTab === 'person'
+      ? 'Search Cast & Crew'
+      : (activeTab === 'users'
+          ? 'Search Logbox Users'
+          : (_diarySearchMode === 'log' ? 'Log an Entry' : 'Search Everything'));
+    const emptySub = activeTab === 'person'
+      ? 'Actors, directors, writers & filmmakers across cinema and TV'
+      : (activeTab === 'users'
+          ? 'Find friends and browse public diaries on Logbox'
+          : (_diarySearchMode === 'log' ? 'Search a movie, series, or game to log it' : 'Movies, TV shows, games, franchises & your diary'));
     resultsContainer.innerHTML = `
       <div class="diary-search-empty">
         <div class="diary-search-empty-icon">
@@ -24168,8 +24814,8 @@ function renderUniversalSearchResults(query, opts = {}){
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </div>
-        <div class="diary-search-empty-title">${_diarySearchMode === 'log' ? 'Log an Entry' : 'Search Everything'}</div>
-        <div class="diary-search-empty-sub">${_diarySearchMode === 'log' ? 'Search a movie, series, or game to log it' : 'Movies, TV shows, games, franchises & your diary'}</div>
+        <div class="diary-search-empty-title">${emptyTitle}</div>
+        <div class="diary-search-empty-sub">${emptySub}</div>
       </div>
     `;
     return;
@@ -24187,7 +24833,7 @@ function renderUniversalSearchResults(query, opts = {}){
     </div>
   `;
 
-  // Debounced (or immediate on Enter/history tap) unified search
+  // Debounced (or immediate on Enter/history tap) search scoped strictly to the selected tab
   const debounceMs = (opts && opts.immediate) ? 0 : 220;
   _searchDebounceTimer = setTimeout(async () => {
       if(currentSeq !== _searchSequenceId) return;
@@ -24196,6 +24842,83 @@ function renderUniversalSearchResults(query, opts = {}){
       if(_universalSearchAbort){ try{ _universalSearchAbort.abort(); }catch(_){} }
       _universalSearchAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const sig = _universalSearchAbort ? _universalSearchAbort.signal : undefined;
+
+    if(activeTab === 'person'){
+      try {
+        const cacheKey = `person:${q}`;
+        let people = null;
+        const cached = _personSearchCache.get(cacheKey);
+        if(cached && (Date.now() - cached.ts) < 120000){
+          people = cached.items;
+        } else {
+          const pRes = await fetch(`${API_BASE}/api/search/person?query=${encodeURIComponent(rawQ)}`, { signal: sig });
+          if(!pRes.ok) throw new Error('HTTP ' + pRes.status);
+          const pData = await pRes.json();
+          people = Array.isArray(pData.results) ? pData.results : [];
+          if(_personSearchCache.size >= 50){
+            const oldestKey = _personSearchCache.keys().next().value;
+            _personSearchCache.delete(oldestKey);
+          }
+          _personSearchCache.set(cacheKey, { ts: Date.now(), items: people });
+        }
+        if(currentSeq !== _searchSequenceId) return;
+        _currentPersonResults = people;
+        if(countEl) countEl.textContent = `${people.length} results`;
+        if(!people.length){
+          const safeQ = escapeHtmlStr(rawQ);
+          resultsContainer.innerHTML = `
+            <div class="diary-search-empty">
+              <div class="diary-search-empty-icon"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
+              <div class="diary-search-empty-title">No cast or crew found</div>
+              <div class="diary-search-empty-sub">No actors, directors, or crew matched "${safeQ}"</div>
+            </div>
+          `;
+          return;
+        }
+        resultsContainer.innerHTML = people.map((p, idx) => renderPersonSearchCard(p, idx)).join('');
+        _lastRenderedSearchKey = `person:${_diarySearchFilter}:${_diarySearchMode}:${q}`;
+      } catch(err){
+        if(err && err.name === 'AbortError') return;
+        console.warn('Person search error:', err);
+        if(currentSeq === _searchSequenceId){
+          resultsContainer.innerHTML = `
+            <div class="diary-search-empty">
+              <div class="diary-search-empty-title">Search unavailable</div>
+              <div class="diary-search-empty-sub">Could not load cast & crew right now</div>
+            </div>
+          `;
+        }
+      }
+      return;
+    }
+
+    if(activeTab === 'users'){
+      try {
+        const users = await searchLogboxUsers(rawQ);
+        if(currentSeq !== _searchSequenceId) return;
+        _currentUserResults = users;
+        if(countEl) countEl.textContent = `${users.length} results`;
+        if(!users.length){
+          const safeQ = escapeHtmlStr(rawQ);
+          const subMsg = !currentUser
+            ? `Sign in to search all Logbox users, or paste a user UID.`
+            : `No public user profiles matched "${safeQ}"`;
+          resultsContainer.innerHTML = `
+            <div class="diary-search-empty">
+              <div class="diary-search-empty-icon"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+              <div class="diary-search-empty-title">No Logbox users found</div>
+              <div class="diary-search-empty-sub">${subMsg}</div>
+            </div>
+          `;
+          return;
+        }
+        resultsContainer.innerHTML = users.map((u, idx) => renderUserSearchCard(u, idx)).join('');
+        _lastRenderedSearchKey = `users:${_diarySearchFilter}:${_diarySearchMode}:${q}`;
+      } catch(err){
+        console.warn('User search error:', err);
+      }
+      return;
+    }
 
     try {
       // 1. Local diary & watchlist matches (accent-folded + client phonetic/typo tolerant)
@@ -24426,70 +25149,12 @@ function renderUniversalSearchResults(query, opts = {}){
       }).join('');
 
       resultsContainer.innerHTML = html;
-      _lastRenderedSearchKey = `${_diarySearchFilter}:${_diarySearchMode}:${q}`;
+      _lastRenderedSearchKey = `media:${_diarySearchFilter}:${_diarySearchMode}:${q}`;
     } catch(e) {
       if(e && e.name === 'AbortError') return;
       console.warn('Universal search error:', e);
     }
   }, debounceMs);
-}
-
-function renderSearchCategoryGroup(titleText, iconEmoji, items, categoryKey, query, isFilteredView = false) {
-  if (!items || !items.length) return '';
-  const limit = isFilteredView ? items.length : 4;
-  const initialItems = items.slice(0, limit);
-  const extraItems = items.slice(limit);
-  const hasMore = extraItems.length > 0;
-  const sectionId = `diarySearchSec_${categoryKey}`;
-
-  let out = `
-    <div class="diary-search-sec-title">
-      <span>${iconEmoji} ${titleText}</span>
-      <span style="font-size:9.5px;font-weight:700;color:var(--text3);margin-left:auto">${items.length}</span>
-    </div>
-  `;
-
-  out += initialItems.map(m => {
-    const origIdx = _currentSearchResults.indexOf(m.item);
-    return renderSearchItemCard(m.item, origIdx, query);
-  }).join('');
-
-  if (hasMore) {
-    out += `
-      <div id="${sectionId}" style="display:none">
-        ${extraItems.map(m => {
-          const origIdx = _currentSearchResults.indexOf(m.item);
-          return renderSearchItemCard(m.item, origIdx, query);
-        }).join('')}
-      </div>
-      <button type="button" class="diary-search-more-btn" id="${sectionId}_btn" onclick="toggleSearchSectionMore('${sectionId}', '${categoryKey}', ${extraItems.length})">
-        <span>View more ${categoryKey} (${extraItems.length} more)</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </button>
-    `;
-  }
-
-  return out;
-}
-
-function toggleSearchSectionMore(sectionId, categoryKey, count) {
-  const el = document.getElementById(sectionId);
-  const btn = document.getElementById(`${sectionId}_btn`);
-  if (!el || !btn) return;
-  const isHidden = el.style.display === 'none';
-  if (isHidden) {
-    el.style.display = 'block';
-    btn.innerHTML = `
-      <span>Show less</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
-    `;
-  } else {
-    el.style.display = 'none';
-    btn.innerHTML = `
-      <span>View more ${categoryKey} (${count} more)</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-    `;
-  }
 }
 
 function renderSearchCollectionCard(c){
@@ -24597,13 +25262,25 @@ function selectSearchHistoryItem(index){
   if(!entry) return;
   if(entry.kind === 'query'){
     const qText = String(entry.query || entry.title || '').trim();
-    if(qText.length < 2) return;
-    pushSearchHistoryQuery(qText);
+    const minLen = (_diarySearchTab === 'users' && _diarySearchMode !== 'log') ? 1 : 2;
+    if(qText.length < minLen) return;
+    pushSearchHistoryQuery(qText, _diarySearchTab);
     _savedQueryThisSearch = qText.toLowerCase();
     const inp = document.getElementById('diarySearchInput');
     if(inp) inp.value = qText;
     dismissKeyboardUnified(document.getElementById('diarySearchOverlay'));
     renderUniversalSearchResults(qText, { immediate: true });
+    return;
+  }
+  if(entry.kind === 'person'){
+    pushSearchHistoryPerson(entry);
+    const dept = String(entry.known_for_department || '').trim();
+    openPersonCard(entry, null, { mode: dept === 'Directing' ? 'director' : 'cast' });
+    return;
+  }
+  if(entry.kind === 'user'){
+    pushSearchHistoryUser(entry);
+    openUserPublicProfileInApp(entry.uid, entry);
     return;
   }
   selectUniversalSearchResult(entry);
@@ -24728,7 +25405,6 @@ function resetHeroStickyHeader({ scrollBody, heroWrap, backdropEl, heroTitleEl, 
   if(stickyTitleEl && titleText !== undefined) stickyTitleEl.textContent = titleText;
   if(scrollBody){
     scrollBody.scrollTop = 0;
-    scrollBody._navLastScrollY = 0;
     scrollBody._stickyCollapsed = false;
   }
   if(backdropEl){
@@ -24776,7 +25452,6 @@ document.addEventListener('click', (e) => {
 
 function closeDeepCard(){
   cleanupDeepPosterFlip();
-  document.querySelector('.nav')?.classList.remove('hidden');
   stopDeepMediaVideo();
   stopDeepHeroTrailer();
   closeDeepScreenshot();
@@ -24807,7 +25482,6 @@ function closeDeepCard(){
 async function openDeepCard(mediaItem){
   if(!mediaItem) return;
   if(typeof closeCalDayOverlay === 'function' && document.getElementById('calDayOverlay')?.classList.contains('show')) closeCalDayOverlay();
-  document.querySelector('.nav')?.classList.remove('hidden');
   stopDeepMediaVideo();
   stopDeepHeroTrailer();
   closeDeepScreenshot();
@@ -24853,7 +25527,6 @@ async function openDeepCard(mediaItem){
     baseScale: 1
   });
 
-  document.querySelector('.nav')?.classList.remove('hidden');
   cleanupDeepPosterFlip();
   const origin = (_lastPosterTapOrigin && (Date.now() - _lastPosterTapOrigin.ts) < 550) ? _lastPosterTapOrigin : null;
   _lastPosterTapOrigin = null;
@@ -24873,10 +25546,7 @@ async function openDeepCard(mediaItem){
       if(scrollBody) scrollBody.scrollTop = 0;
       const toRect = targetWrap.getBoundingClientRect();
       requestAnimationFrame(() => {
-        if(scrollBody){
-          scrollBody.scrollTop = 0;
-          scrollBody._navLastScrollY = 0;
-        }
+        if(scrollBody) scrollBody.scrollTop = 0;
         syncDeepSticky();
         overlay.classList.add('show');
         if(toRect.width > 0 && toRect.height > 0){
@@ -24927,10 +25597,7 @@ async function openDeepCard(mediaItem){
       overlay.style.display = 'flex';
       if(scrollBody) scrollBody.scrollTop = 0;
       requestAnimationFrame(() => {
-        if(scrollBody){
-          scrollBody.scrollTop = 0;
-          scrollBody._navLastScrollY = 0;
-        }
+        if(scrollBody) scrollBody.scrollTop = 0;
         syncDeepSticky();
         overlay.classList.add('show');
       });
@@ -26257,7 +26924,6 @@ function toggleMovieWLFromCollection(tmdbId, title, poster, year, releaseDate){
 }
 
 function closeCollectionOverlay(){
-  document.querySelector('.nav')?.classList.remove('hidden');
   const overlay = document.getElementById('collOverlay');
   if(overlay){
     overlay.classList.remove('show');
@@ -26546,7 +27212,6 @@ function selectCollectionMovie(tmdbId, title, poster, year){
 
 async function openCollectionOverlay(collectionId, collectionName, currentMovieId){
   if(!collectionId) return;
-  document.querySelector('.nav')?.classList.remove('hidden');
   syncSystemBarColor('#111318');
   _activeCollectionId = collectionId;
   _activeCollectionCurrentMovieId = currentMovieId;
@@ -26562,7 +27227,6 @@ async function openCollectionOverlay(collectionId, collectionName, currentMovieI
 
   if(wlBtn) wlBtn.style.display = 'none';
   if(scroll) scroll.scrollTop = 0;
-  if(scroll) scroll._navLastScrollY = 0;
   if(titleEl) titleEl.textContent = collectionName || 'Movie Collection';
   if(subEl) subEl.textContent = 'Loading franchise timeline…';
   if(posterEl) posterEl.style.display = 'none';
@@ -26571,9 +27235,9 @@ async function openCollectionOverlay(collectionId, collectionName, currentMovieI
 
   if(overlay){
     overlay.style.display = 'flex';
-    if(scroll){ scroll.scrollTop = 0; scroll._navLastScrollY = 0; }
+    if(scroll) scroll.scrollTop = 0;
     requestAnimationFrame(() => {
-      if(scroll){ scroll.scrollTop = 0; scroll._navLastScrollY = 0; }
+      if(scroll) scroll.scrollTop = 0;
       overlay.classList.add('show');
     });
   }
@@ -26931,7 +27595,6 @@ function openDirectorMember(idx){
 }
 
 function closePersonCard(){
-  document.querySelector('.nav')?.classList.remove('hidden');
   const personScrollBody = document.getElementById('personScrollBody');
   if(personScrollBody) personScrollBody._stickyCollapsed = false;
   const personStickyHdr = document.getElementById('personStickyHdr');
@@ -26993,7 +27656,6 @@ function applyPersonHeroCover(portraitUrl){
 
 async function openPersonCard(personItem, context, opts = {}){
   if(!personItem) return;
-  document.querySelector('.nav')?.classList.remove('hidden');
   const mode = opts?.mode === 'director' ? 'director' : 'cast';
   const personId = validMediaId(personItem.id || personItem.personId || personItem.tmdbId);
   const name = personItem.name || personItem.title || (mode === 'director' ? 'Director' : 'Cast Member');
@@ -27098,16 +27760,11 @@ async function openPersonCard(personItem, context, opts = {}){
   if(contentContainer) contentContainer.style.display = 'none';
 
   if(scrollBody) scrollBody.scrollTop = 0;
-  if(scrollBody) scrollBody._navLastScrollY = 0;
-  document.querySelector('.nav')?.classList.remove('hidden');
   if(overlay){
     overlay.style.display = 'flex';
     if(scrollBody) scrollBody.scrollTop = 0;
     requestAnimationFrame(() => {
-      if(scrollBody){
-        scrollBody.scrollTop = 0;
-        scrollBody._navLastScrollY = 0;
-      }
+      if(scrollBody) scrollBody.scrollTop = 0;
       overlay.classList.add('show');
     });
   }
@@ -27459,6 +28116,28 @@ function renderPersonCard(data, initialPerson, context){
     });
   });
 
+  if(isDirMode && seenCredits.size === 0){
+    const addCreditFallback = (item, roleStr) => {
+      if(!item || !item.id || (item.media_type !== 'movie' && item.media_type !== 'tv')) return;
+      const mType = item.media_type === 'tv' ? 'series' : 'movie';
+      const key = `${mType}:${item.id}`;
+      if(seenCredits.has(key)) return;
+      const releaseStr = item.release_date || item.first_air_date || '';
+      seenCredits.set(key, {
+        id: Number(item.id),
+        mediaType: mType,
+        title: item.title || item.name || 'Untitled',
+        poster: item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '',
+        backdropPath: item.backdrop_path || '',
+        year: releaseStr ? releaseStr.slice(0, 4) : '',
+        role: roleStr || '',
+        score: Number(item.vote_count || 0) * 1.2 + Number(item.popularity || 0) * 1.5 + (item.poster_path ? 30 : 0)
+      });
+    };
+    rawCrew.forEach(item => addCreditFallback(item, item?.job || item?.department || ''));
+    rawCast.forEach(item => addCreditFallback(item, item?.character || ''));
+  }
+
   _activePersonCreditsAll = [...seenCredits.values()].sort((a, b) => b.score - a.score);
 
   // Hero Wide Cover: person-accurate ambient portrait wash (or sleek dark studio fallback)
@@ -27783,7 +28462,7 @@ function renderDeepPersonalSection(item, deepData){
       : (isTba ? 'Upcoming · TBA' : 'Saved in Watchlist');
     const wlNote = readonly
       ? `${wlSeasonText} is on ${activeName}'s ${(isUp || isTba) ? 'upcoming list' : 'watchlist'}.`
-      : (nextEp ? `${wlSeasonText} has Episode ${nextEp.episodeNumber}${fmtRel ? ` releasing ${fmtRel}` : ' releasing soon'}. Stays on Upcoming until season finishes.`
+      : (nextEp ? `${wlSeasonText} has Episode ${nextEp.episodeNumber}${fmtRel ? ` releasing ${fmtRel}` : ' releasing soon'}. Moves to Watchlist after the season finishes.`
         : ((isUp || isTba) ? `${wlSeasonText} is scheduled on your Upcoming shelf.` : `${wlSeasonText} is in your watchlist. Log it once you have finished watching or playing.`));
     const activeWlUid = encodeURIComponent(getWatchlistItemUid(wlItem || item));
     const currentWatchDate = wlItem?.watchDate || '';
@@ -27828,6 +28507,13 @@ function renderDeepPersonalSection(item, deepData){
     const unloggedMsg = readonly
       ? `<strong style="color:var(--text)">${item.title || item.name}</strong> is not in ${activeName}'s diary.`
       : `You haven't logged <strong style="color:var(--text)">${item.title || item.name}</strong> yet.`;
+    const unloggedRelDate = item.releaseDate || data?.release_date || data?.first_air_date || data?.released || '';
+    const unloggedHasUpcoming = !!(
+      isUpcomingReleaseDate(unloggedRelDate) ||
+      shouldMarkItemAsTba({ releaseDate: unloggedRelDate, year: item.year, status: data?.status, season: getWatchlistSeason(item) }) ||
+      (normalizeMediaType(itemType) === 'series' && data?.next_episode_to_air && String(data.next_episode_to_air.air_date || '').slice(0, 10) >= formatYmdLocal(getLocalTodayMidnight()))
+    );
+    const unloggedWlBtnLabel = unloggedHasUpcoming ? '+ Upcoming' : '+ Watchlist';
     personalContent.innerHTML = `
       <div style="font-size:13.5px;color:var(--text2);margin-bottom:12px">
         ${unloggedMsg}
@@ -27840,7 +28526,7 @@ function renderDeepPersonalSection(item, deepData){
         </button>
         <button class="deep-action-btn btn-wl" onclick="quickAddDeepToWL('${safeTitle}', '${itemType}', '${item.year||''}', '${safePoster}')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-          + Watchlist
+          ${unloggedWlBtnLabel}
         </button>
         <span class="deep-plan-icon-wrap" title="Plan watch date">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -28104,12 +28790,18 @@ function renderDeepSeasonsSection(data, initialItem){
       ? `<img class="deep-season-poster" src="https://image.tmdb.org/t/p/w185${s.poster_path}" loading="lazy" alt="">`
       : `<div class="deep-season-poster" style="display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.4"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg></div>`;
     const isUp = isUpcomingReleaseDate(s.air_date);
+    const nextEpObj = data?.next_episode_to_air;
+    const isNextEpSeason = !!(nextEpObj && Number(nextEpObj.season_number) === sNum && String(nextEpObj.air_date || '').slice(0, 10) >= formatYmdLocal(today));
+    const isSeasonUpcoming = isUp || isNextEpSeason;
     const fmtDate = formatReleaseDateShort(s.air_date);
     let dateText = fmtDate || (s.air_date ? s.air_date.slice(0, 4) : 'TBA');
     if(isUp && fmtDate){
       const rel = parseLocalDateYmd(s.air_date);
       const dLeft = rel ? Math.max(0, Math.round((rel.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))) : 0;
       dateText = `${fmtDate} · in ${dLeft}d`;
+    } else if(isNextEpSeason && nextEpObj?.air_date){
+      const epFmt = formatReleaseDateShort(nextEpObj.air_date);
+      if(epFmt) dateText = `Ep ${nextEpObj.episode_number} · ${epFmt}`;
     }
     const metaParts = [dateText, `${s.episode_count || 0} Episodes`].filter(Boolean);
 
@@ -28117,15 +28809,17 @@ function renderDeepSeasonsSection(data, initialItem){
       isSameMediaEntry(x, showTitle, 'series', showTmdbId, null) && Number(x.lastSeason || 0) === sNum
     );
     const wlSeasonTarget = { type: 'series', tmdbId: showTmdbId, title: showTitle, season: sNum, lastSeason: sNum };
-    const inWl = wl.some(x => isSameWatchlistEntry(x, wlSeasonTarget));
+    const wlSeasonEntry = wl.find(x => isSameWatchlistEntry(x, wlSeasonTarget));
+    const inWl = !!wlSeasonEntry;
+    const inUpcomingList = !!(wlSeasonEntry ? isUpcomingOrTbaWatchlistItem(wlSeasonEntry) : isSeasonUpcoming);
 
     let actionsHtml = '';
     if(!readonly){
       const logChip = loggedForSeason
         ? `<button type="button" class="deep-season-btn is-logged" onclick="closeDeepCard();openEdit(${loggedForSeason.id})">✓ Logged</button>`
         : `<button type="button" class="deep-season-btn" onclick="openLogSeasonModalFromDeep(${sNum})">+ Log S${sNum}</button>`;
-      const wlLabel = inWl ? 'In Watchlist' : (isUp ? '+ Upcoming' : '+ Watchlist');
-      const wlCls = ['deep-season-btn', inWl ? 'is-in-wl' : '', (!inWl && isUp) ? 'is-upcoming' : ''].filter(Boolean).join(' ');
+      const wlLabel = inWl ? (inUpcomingList ? 'In Upcoming' : 'In Watchlist') : (isSeasonUpcoming ? '+ Upcoming' : '+ Watchlist');
+      const wlCls = ['deep-season-btn', inWl ? 'is-in-wl' : '', (!inWl && isSeasonUpcoming) ? 'is-upcoming' : ''].filter(Boolean).join(' ');
       const wlChip = loggedForSeason ? '' : `<button type="button" class="${wlCls}" onclick="toggleDeepSeasonWL(${sNum})">${wlLabel}</button>`;
       actionsHtml = `<div class="deep-season-actions">${logChip}${wlChip}</div>`;
     }
@@ -28647,6 +29341,16 @@ document.getElementById('diarySearchClearBtn')?.addEventListener('click', () => 
   const inp = document.getElementById('diarySearchInput');
   if(inp){ inp.value = ''; inp.focus(); renderUniversalSearchResults(''); }
 });
+document.querySelectorAll('#diarySearchTabsRow .diary-search-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setDiarySearchTab(btn.dataset.searchTab || 'media');
+  });
+});
+window.addEventListener('resize', () => {
+  if(document.getElementById('diarySearchOverlay')?.classList.contains('show')){
+    syncDiarySearchTabsUi(true);
+  }
+});
 document.getElementById('diarySearchInput')?.addEventListener('input', (e) => {
   _savedQueryThisSearch = '';
   renderUniversalSearchResults(e.target.value);
@@ -28656,10 +29360,12 @@ document.getElementById('diarySearchInput')?.addEventListener('keydown', (e) => 
     e.preventDefault();
     const rawQ = String(e.target?.value || '').trim();
     const overlayEl = document.getElementById('diarySearchOverlay');
-    if(rawQ.length >= 2){
-      pushSearchHistoryQuery(rawQ);
+    const activeTab = (_diarySearchMode === 'log') ? 'media' : (_diarySearchTab || 'media');
+    const minLen = activeTab === 'users' ? 1 : 2;
+    if(rawQ.length >= minLen){
+      pushSearchHistoryQuery(rawQ, activeTab);
       _savedQueryThisSearch = rawQ.toLowerCase();
-      const curKey = `${_diarySearchFilter}:${_diarySearchMode}:${rawQ.toLowerCase()}`;
+      const curKey = `${activeTab}:${_diarySearchFilter}:${_diarySearchMode}:${rawQ.toLowerCase()}`;
       const hasRenderedCards = !!document.querySelector('#diarySearchResults .diary-search-card');
       if(_lastRenderedSearchKey !== curKey || !hasRenderedCards){
         renderUniversalSearchResults(rawQ, { immediate: true });
@@ -28777,7 +29483,6 @@ window.openDiarySearch  = openDiarySearch;
 window.closeDiarySearch = closeDiarySearch;
 window.renderUniversalSearchResults = renderUniversalSearchResults;
 window.selectUniversalSearchResult = selectUniversalSearchResult;
-window.toggleSearchSectionMore = toggleSearchSectionMore;
 window.quickAddDeepToWL = quickAddDeepToWL;
 window.showPublicProfilePage = showPublicProfilePage;
 window.renderPublicProfile = renderPublicProfile;
