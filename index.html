@@ -27962,7 +27962,7 @@ function renderPersonCredits(typeFilter){
     return true;
   });
 
-  _activePersonCreditsVisible = filtered.slice(0, 60);
+  _activePersonCreditsVisible = filtered.slice(0, 150);
   if(creditsHdr){
     if(isDirMode){
       creditsHdr.textContent = filter === 'series'
@@ -28071,74 +28071,56 @@ function renderPersonCard(data, initialPerson, context){
     }
   }
 
-  // Prepare Deduplicated Combined Credits
+  // Prepare Deduplicated Combined Credits (sorted by release date: newest first -> oldest, undated last)
   const rawCast = Array.isArray(data.combined_credits?.cast) ? data.combined_credits.cast : [];
   const rawCrew = Array.isArray(data.combined_credits?.crew) ? data.combined_credits.crew : [];
   const seenCredits = new Map();
-
-  if(!isDirMode){
-    rawCast.forEach(item => {
-      if(!item || !item.id || (item.media_type !== 'movie' && item.media_type !== 'tv')) return;
-      const mType = item.media_type === 'tv' ? 'series' : 'movie';
-      const key = `${mType}:${item.id}`;
-      if(seenCredits.has(key)) return;
-      const releaseStr = item.release_date || item.first_air_date || '';
-      seenCredits.set(key, {
-        id: Number(item.id),
-        mediaType: mType,
-        title: item.title || item.name || 'Untitled',
-        poster: item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '',
-        backdropPath: item.backdrop_path || '',
-        year: releaseStr ? releaseStr.slice(0, 4) : '',
-        role: item.character || '',
-        score: Number(item.vote_count || 0) * 1.5 + Number(item.popularity || 0) * 2 + (item.poster_path ? 40 : 0)
-      });
-    });
-  }
-
-  rawCrew.forEach(item => {
+  const parseCreditSortTs = (relStr) => {
+    const s = String(relStr || '').trim();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return Date.parse(s + 'T00:00:00Z') || -Infinity;
+    if(/^\d{4}-\d{2}$/.test(s)) return Date.parse(s + '-01T00:00:00Z') || -Infinity;
+    if(/^\d{4}/.test(s)) return Date.parse(s.slice(0, 4) + '-01-01T00:00:00Z') || -Infinity;
+    return -Infinity;
+  };
+  const addPersonCredit = (item, roleStr, voteMult, popMult, posterBonus) => {
     if(!item || !item.id || (item.media_type !== 'movie' && item.media_type !== 'tv')) return;
-    const normJob = String(item.job || '').trim().toLowerCase();
-    if(isDirMode && normJob !== 'director' && normJob !== 'co-director') return;
     const mType = item.media_type === 'tv' ? 'series' : 'movie';
     const key = `${mType}:${item.id}`;
     if(seenCredits.has(key)) return;
-    const releaseStr = item.release_date || item.first_air_date || '';
+    const releaseStr = String(item.release_date || item.first_air_date || '').slice(0, 10);
     seenCredits.set(key, {
       id: Number(item.id),
       mediaType: mType,
       title: item.title || item.name || 'Untitled',
       poster: item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '',
       backdropPath: item.backdrop_path || '',
+      releaseDate: releaseStr,
+      sortTs: parseCreditSortTs(releaseStr),
       year: releaseStr ? releaseStr.slice(0, 4) : '',
-      role: item.job || item.department || '',
-      score: Number(item.vote_count || 0) * (isDirMode ? 1.5 : 1.2) + Number(item.popularity || 0) * (isDirMode ? 2 : 1.5) + (item.poster_path ? (isDirMode ? 40 : 30) : 0)
+      role: roleStr || '',
+      score: Number(item.vote_count || 0) * voteMult + Number(item.popularity || 0) * popMult + (item.poster_path ? posterBonus : 0)
     });
+  };
+
+  if(!isDirMode){
+    rawCast.forEach(item => addPersonCredit(item, item?.character || '', 1.5, 2, 40));
+  }
+
+  rawCrew.forEach(item => {
+    const normJob = String(item?.job || '').trim().toLowerCase();
+    if(isDirMode && normJob !== 'director' && normJob !== 'co-director') return;
+    addPersonCredit(item, item?.job || item?.department || '', isDirMode ? 1.5 : 1.2, isDirMode ? 2 : 1.5, isDirMode ? 40 : 30);
   });
 
   if(isDirMode && seenCredits.size === 0){
-    const addCreditFallback = (item, roleStr) => {
-      if(!item || !item.id || (item.media_type !== 'movie' && item.media_type !== 'tv')) return;
-      const mType = item.media_type === 'tv' ? 'series' : 'movie';
-      const key = `${mType}:${item.id}`;
-      if(seenCredits.has(key)) return;
-      const releaseStr = item.release_date || item.first_air_date || '';
-      seenCredits.set(key, {
-        id: Number(item.id),
-        mediaType: mType,
-        title: item.title || item.name || 'Untitled',
-        poster: item.poster_path ? `https://image.tmdb.org/t/p/w185${item.poster_path}` : '',
-        backdropPath: item.backdrop_path || '',
-        year: releaseStr ? releaseStr.slice(0, 4) : '',
-        role: roleStr || '',
-        score: Number(item.vote_count || 0) * 1.2 + Number(item.popularity || 0) * 1.5 + (item.poster_path ? 30 : 0)
-      });
-    };
-    rawCrew.forEach(item => addCreditFallback(item, item?.job || item?.department || ''));
-    rawCast.forEach(item => addCreditFallback(item, item?.character || ''));
+    rawCrew.forEach(item => addPersonCredit(item, item?.job || item?.department || '', 1.2, 1.5, 30));
+    rawCast.forEach(item => addPersonCredit(item, item?.character || '', 1.2, 1.5, 30));
   }
 
-  _activePersonCreditsAll = [...seenCredits.values()].sort((a, b) => b.score - a.score);
+  _activePersonCreditsAll = [...seenCredits.values()].sort((a, b) => {
+    if(b.sortTs !== a.sortTs) return b.sortTs - a.sortTs;
+    return b.score - a.score;
+  });
 
   // Hero Wide Cover: person-accurate ambient portrait wash (or sleek dark studio fallback)
   applyPersonHeroCover(portraitUrl);
