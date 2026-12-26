@@ -1,6 +1,25 @@
 LOGBOX — Patch Notes
 Personal Media Diary by Logbox (ATOMYN)
 ————————————————————————————————————————
+2.2.31
+26 December 2026
+
+  - Added hybrid direct streaming links to Where to Watch (IN) icons
+    using KV-cached Movie of the Night API lookup on tap + keyless
+    Wikidata & Apple iTunes India links, plus Android deep-link support
+    to jump straight into installed OTT apps cleanly
+  - Releasing TV series now stay visible at the top of Watchlist while
+    remaining in the top Upcoming shelf sorted chronologically, with
+    episode-named titles (Series S1 Ep 3), simplified "days away"
+    countdowns, and cleaner Upcoming cards without genre tags
+  - Fixed Game logging and review keyboard focus handling so Started /
+    Replayed statuses without a review box dismiss stale search keyboards
+    while review-enabled modes focus immediately
+  - Added 3-line overview + storyline clamping with inline tap-to-expand
+    on Game Info Cards matching Movies & Series
+  - Updated the Diary header counter (#ct) to match the active Film,
+    Series, or Game filter instead of always displaying the combined total
+
 2.2.30
 26 December 2026
 

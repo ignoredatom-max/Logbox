@@ -1,0 +1,4 @@
+- Added hybrid direct streaming links for Where to Watch IN (KV-cached Movie of the Night API + keyless Wikidata & Apple iTunes India fallback) plus Android deep-link launch inside installed OTT apps
+- Releasing TV series in Watchlist stay visible at the top of Watchlist as well as Upcoming with EP names and clean "days away" countdowns
+- Fixed game logging with no review box cleanly hiding any stale keyboard while keeping focus sticky on review-enabled modals
+- Game Info Cards now clamp overview + storyline to 3 lines with inline tap-to-expand, and the Diary header counter reflects active Film / Series / Game filters

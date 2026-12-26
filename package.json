@@ -1,6 +1,6 @@
 {
   "name": "logbox-pwa",
-  "version": "2.2.30",
+  "version": "2.2.31",
   "description": "Logbox — Personal Media Diary",
   "private": true,
   "scripts": {

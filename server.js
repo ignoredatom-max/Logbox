@@ -102,6 +102,7 @@ async function fetchTmdbDirect(endpoint, queryParams = {}) {
 const CACHE_DIR = path.join(ROOT, '.cache');
 const CATALOG_CACHE_FILE = path.join(CACHE_DIR, 'search-index.json');
 const TELEMETRY_CACHE_FILE = path.join(CACHE_DIR, 'search-events.json');
+const OTT_LINKS_CACHE_FILE = path.join(CACHE_DIR, 'streaming-links.json');
 const CATALOG_TTL_MS = 24 * 60 * 60 * 1000;
 
 function loadLocalDevSecrets() {
@@ -117,10 +118,49 @@ function loadLocalDevSecrets() {
     tmdbKey: process.env.TMDB_API_KEY || vars.TMDB_API_KEY || TMDB_API_KEY,
     twitchClientId: process.env.TWITCH_CLIENT_ID || vars.TWITCH_CLIENT_ID || '',
     twitchClientSecret: process.env.TWITCH_CLIENT_SECRET || vars.TWITCH_CLIENT_SECRET || '',
+    motnApiKey: process.env.MOTN_API_KEY || vars.MOTN_API_KEY || '',
+    rapidApiKey: process.env.RAPIDAPI_KEY || vars.RAPIDAPI_KEY || '',
   };
 }
 
 let _engineMod = null;
+let _ottMod = null;
+let _localOttCache = null;
+
+async function getOttMod() {
+  if (!_ottMod) {
+    _ottMod = await import('./worker/src/streaming-links.js');
+  }
+  return _ottMod;
+}
+
+function loadLocalOttDiskCache() {
+  if (_localOttCache) return _localOttCache;
+  _localOttCache = {};
+  try {
+    if (fs.existsSync(OTT_LINKS_CACHE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(OTT_LINKS_CACHE_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') _localOttCache = parsed;
+    }
+  } catch (_) {
+    _localOttCache = {};
+  }
+  return _localOttCache;
+}
+
+function saveLocalOttDiskCache(store) {
+  try {
+    if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
+    const keys = Object.keys(store);
+    if (keys.length > 500) {
+      keys
+        .sort((a, b) => Number(store[a]?.updatedAt || 0) - Number(store[b]?.updatedAt || 0))
+        .slice(0, keys.length - 500)
+        .forEach(k => delete store[k]);
+    }
+    fs.writeFileSync(OTT_LINKS_CACHE_FILE, JSON.stringify(store));
+  } catch (_) {}
+}
 let _localSearchIndex = null;
 let _localCatalogMeta = null;
 let _localRefreshPromise = null;
@@ -376,6 +416,53 @@ const server = http.createServer(async (req, res) => {
       } catch (e) {
         res.writeHead(500);
         res.end(JSON.stringify({ error: e.message }));
+      }
+      return;
+    }
+
+    // Streaming direct-link resolver (Movie of the Night + free Wikidata/iTunes fallback)
+    if (pathname === '/api/streaming-links') {
+      const type = String(parsedUrl.query.type || 'movie').trim().toLowerCase();
+      const id = String(parsedUrl.query.id || '').trim();
+      const imdbId = String(parsedUrl.query.imdb_id || parsedUrl.query.imdbId || '').trim();
+      const title = String(parsedUrl.query.title || '').trim();
+      const country = String(parsedUrl.query.country || 'in').trim().toLowerCase();
+      const service = String(parsedUrl.query.service || '').trim().toLowerCase();
+      const mode = String(parsedUrl.query.mode || 'full').trim().toLowerCase();
+
+      if (!/^\d+$/.test(id)) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ error: 'Missing or invalid numeric TMDB "id" parameter' }));
+        return;
+      }
+
+      try {
+        const { resolveStreamingLinks } = await getOttMod();
+        const secrets = loadLocalDevSecrets();
+        const store = loadLocalOttDiskCache();
+        const result = await resolveStreamingLinks({
+          type,
+          id,
+          imdbId,
+          title,
+          country,
+          service,
+          mode,
+          keys: {
+            motnApiKey: secrets.motnApiKey,
+            rapidApiKey: secrets.rapidApiKey,
+          },
+          cacheGet: (k) => store[k] || null,
+          cacheSet: (k, val) => {
+            store[k] = val;
+            saveLocalOttDiskCache(store);
+          },
+        });
+        res.writeHead(200);
+        res.end(JSON.stringify(result));
+      } catch (e) {
+        res.writeHead(500);
+        res.end(JSON.stringify({ ok: false, links: {}, error: e.message }));
       }
       return;
     }

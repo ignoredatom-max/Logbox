@@ -5651,6 +5651,24 @@ body:not(.readonly) .profile-name{cursor:pointer;}
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
+.deep-overview-text:not(.is-clamped){
+  white-space:pre-line;
+}
+.deep-overview-storyline{
+  display:inline;
+}
+.deep-overview-text:not(.is-clamped) .deep-overview-storyline{
+  display:block;
+  margin-top:10px;
+  font-size:13.5px;
+  color:var(--text2);
+  line-height:1.6;
+  white-space:pre-line;
+}
+.deep-overview-storyline-lbl{
+  font-weight:600;
+  color:var(--text);
+}
 
 /* Age / Content Rating Badges Grid */
 .deep-age-badges-grid{
@@ -7025,6 +7043,11 @@ body:not(.readonly) .profile-name{cursor:pointer;}
 .deep-provider-btn:active{
   transform:scale(0.92);
   opacity:0.85;
+}
+.deep-provider-btn.is-resolving{
+  opacity:0.55;
+  transform:scale(0.95);
+  pointer-events:none;
 }
 .deep-provider-logo{
   width:28px;
@@ -11264,7 +11287,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
               <span>Where to Watch · IN</span>
             </div>
             <div class="deep-providers-wrap" id="deepProvidersWrap"></div>
-            <div class="deep-justwatch-attr">India OTT availability by <a href="https://www.justwatch.com" target="_blank">JustWatch</a> via TMDB</div>
+            <div class="deep-justwatch-attr">India OTT availability by <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer">JustWatch</a> via TMDB · Direct links via <a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener noreferrer">Movie of the Night</a></div>
           </div>
 
           <!-- 6. DETAILS / METADATA GRID -->
@@ -11689,7 +11712,7 @@ body:not(.readonly) .profile-name{cursor:pointer;}
     <div class="sheet-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
     <div class="sheet-info">
       <div class="sheet-label" id="checkUpdateLabel">Check for App Updates</div>
-      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.30 · check GitHub Releases</div>
+      <div class="sheet-sub" id="checkUpdateSub">Installed v2.2.31 · check GitHub Releases</div>
     </div>
     <div class="sheet-arrow">›</div>
   </div>
@@ -12193,7 +12216,7 @@ function initNativeBackHandler(){
   });
 }
 
-const NATIVE_APP_VERSION = '2.2.30';
+const NATIVE_APP_VERSION = '2.2.31';
 const RELEASES_LATEST_API = 'https://api.github.com/repos/ignoredatom-max/Logbox/releases/latest';
 const RELEASES_LATEST_WEB = 'https://github.com/ignoredatom-max/Logbox/releases/latest';
 
@@ -12260,59 +12283,78 @@ function resolveStreamingProviderTarget(providerName, providerId, watchLink){
 
   let packages = [];
   let url = '';
+  let serviceKey = '';
 
   if(pid === 8 || pid === 1796 || n.includes('netflix')){
+    serviceKey = 'netflix';
     packages = ['com.netflix.mediaclient'];
     url = 'https://www.netflix.com/';
-  } else if(pid === 2336 || pid === 122 || n.includes('hotstar') || n.includes('jiohotstar') || n.includes('disney')){
+  } else if(pid === 2336 || pid === 122 || pid === 337 || n.includes('hotstar') || n.includes('jiohotstar') || n.includes('disney')){
+    serviceKey = 'hotstar';
     packages = ['in.startv.hotstar', 'in.startv.hotstar.dplus', 'com.disney.disneyplus'];
     url = 'https://www.hotstar.com/';
-  } else if(pid === 119 || pid === 9 || pid === 10 || n.includes('amazon') || n.includes('prime video')){
+  } else if(pid === 119 || pid === 9 || pid === 10 || pid === 2100 || n.includes('amazon') || n.includes('prime video')){
+    serviceKey = 'prime';
     packages = ['com.amazon.avod.thirdpartyclient'];
     url = 'https://www.primevideo.com/';
   } else if(pid === 220 || n.includes('jiocinema') || n.includes('jio cinema')){
+    serviceKey = 'jiocinema';
     packages = ['com.jio.media.ondemand'];
     url = 'https://www.jiocinema.com/';
   } else if(pid === 350 || pid === 2 || n.includes('apple tv')){
+    serviceKey = 'apple';
     packages = ['com.apple.atve.android.appletv', 'com.apple.atve.androidtv.appletv'];
     url = 'https://tv.apple.com/';
   } else if(pid === 237 || n.includes('sonyliv') || n.includes('sony liv')){
+    serviceKey = 'sonyliv';
     packages = ['com.sonyliv'];
     url = 'https://www.sonyliv.com/';
   } else if(pid === 232 || n.includes('zee5') || n.includes('zee 5')){
+    serviceKey = 'zee5';
     packages = ['com.graymatrix.did'];
     url = 'https://www.zee5.com/';
   } else if(pid === 192 || pid === 188 || n.includes('youtube')){
+    serviceKey = 'youtube';
     packages = ['com.google.android.youtube'];
     url = 'https://www.youtube.com/';
   } else if(pid === 283 || n.includes('crunchyroll')){
+    serviceKey = 'crunchyroll';
     packages = ['com.crunchyroll.crunchyroid'];
     url = 'https://www.crunchyroll.com/';
   } else if(pid === 11 || n.includes('mubi')){
+    serviceKey = 'mubi';
     packages = ['com.mubi'];
     url = 'https://mubi.com/';
   } else if(pid === 562 || n.includes('lionsgate')){
+    serviceKey = 'lionsgate';
     packages = ['com.lionsgateplay.videoapp'];
     url = 'https://lionsgateplay.com/';
   } else if(pid === 515 || n.includes('mx player')){
+    serviceKey = 'mxplayer';
     packages = ['com.mxtech.videoplayer.ad'];
     url = 'https://www.mxplayer.in/';
   } else if(pid === 532 || n === 'aha' || n.includes('aha ')){
+    serviceKey = 'aha';
     packages = ['ahaflix.tv'];
     url = 'https://www.aha.video/';
   } else if(pid === 315 || n.includes('hoichoi')){
+    serviceKey = 'hoichoi';
     packages = ['com.viewlift.hoichoi'];
     url = 'https://www.hoichoi.tv/';
   } else if(pid === 309 || n.includes('sun nxt')){
+    serviceKey = 'sunnxt';
     packages = ['com.suntv.sunnxt'];
     url = 'https://www.sunnxt.com/';
   } else if(pid === 538 || n.includes('plex')){
+    serviceKey = 'plex';
     packages = ['com.plexapp.android'];
     url = 'https://watch.plex.tv/';
   } else if(pid === 344 || n.includes('viki')){
+    serviceKey = 'viki';
     packages = ['com.viki.android'];
     url = 'https://www.viki.com/';
   } else if(pid === 510 || pid === 520 || n.includes('discovery')){
+    serviceKey = 'discovery';
     packages = ['com.discoveryplus.mobile.android'];
     url = 'https://www.discoveryplus.in/';
   } else {
@@ -12323,22 +12365,180 @@ function resolveStreamingProviderTarget(providerName, providerId, watchLink){
 
   return {
     name: nameRaw,
+    serviceKey,
     packagesCsv: packages.join(','),
     url
   };
 }
 
 let _activeDeepProviders = [];
-function openStreamingProvider(idx){
-  const target = _activeDeepProviders && _activeDeepProviders[idx];
-  if(!target || !target.url) return;
-  if(IS_NATIVE_APP && window.LoggerNativeBridge && typeof window.LoggerNativeBridge.openAppOrUrl === 'function'){
+let _activeDeepProviderMeta = null;
+const _ottMemLinksCache = new Map();
+const _ottInFlightPromises = new Map();
+let _ottProviderOpening = false;
+
+function getClientOttLinksCache(mediaType, tmdbId){
+  const key = `lgr_ott_v1:${mediaType}:${tmdbId}`;
+  const now = Date.now();
+  const mem = _ottMemLinksCache.get(key);
+  if(mem && mem.expiresAt > now) return mem;
+  try {
+    const raw = localStorage.getItem(key);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.expiresAt > now){
+        _ottMemLinksCache.set(key, parsed);
+        return parsed;
+      }
+      localStorage.removeItem(key);
+    }
+  } catch(_){}
+  return null;
+}
+
+function setClientOttLinksCache(mediaType, tmdbId, payload){
+  if(!payload || !payload.links) return;
+  const key = `lgr_ott_v1:${mediaType}:${tmdbId}`;
+  const ttlMs = payload.hasMotnData ? (7 * 24 * 60 * 60 * 1000) : (5 * 60 * 1000);
+  const entry = {
+    links: payload.links || {},
+    hasMotnData: Boolean(payload.hasMotnData),
+    motnConfigured: Boolean(payload.motnConfigured),
+    expiresAt: Date.now() + ttlMs
+  };
+  _ottMemLinksCache.set(key, entry);
+  try {
+    localStorage.setItem(key, JSON.stringify(entry));
+  } catch(_){}
+}
+
+async function fetchDeepStreamingLinks(meta, serviceKey, mode = 'full'){
+  if(!meta || !meta.id) return null;
+  const cleanMode = String(mode || 'full').trim().toLowerCase() === 'free' ? 'free' : 'full';
+  const reqKey = `${meta.type}:${meta.id}:${serviceKey || ''}:${cleanMode}`;
+  if(_ottInFlightPromises.has(reqKey)) return _ottInFlightPromises.get(reqKey);
+
+  const task = (async () => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 3200) : null;
     try {
-      const opened = window.LoggerNativeBridge.openAppOrUrl(target.packagesCsv || '', target.url);
-      if(opened) return;
+      const qs = new URLSearchParams({
+        type: meta.type,
+        id: String(meta.id),
+        country: 'in'
+      });
+      if(meta.imdbId) qs.set('imdb_id', meta.imdbId);
+      if(meta.title) qs.set('title', meta.title);
+      if(serviceKey) qs.set('service', serviceKey);
+      if(cleanMode === 'free') qs.set('mode', 'free');
+
+      const res = await fetch(`${API_BASE}/api/streaming-links?${qs.toString()}`, {
+        signal: controller ? controller.signal : undefined
+      });
+      if(!res.ok) return null;
+      const data = await res.json();
+      if(data && data.ok && data.links){
+        setClientOttLinksCache(meta.type, meta.id, data);
+        return data;
+      }
     } catch(_){}
+    finally {
+      if(timer) clearTimeout(timer);
+      _ottInFlightPromises.delete(reqKey);
+    }
+    return null;
+  })();
+
+  _ottInFlightPromises.set(reqKey, task);
+  return task;
+}
+
+function launchStreamingTarget(packagesCsv, url, isDirect){
+  const cleanUrl = String(url || '').trim();
+  if(!cleanUrl) return;
+  if(IS_NATIVE_APP && window.LoggerNativeBridge){
+    if(isDirect){
+      if(typeof window.LoggerNativeBridge.openDeepLinkOrApp === 'function'){
+        try {
+          if(window.LoggerNativeBridge.openDeepLinkOrApp(packagesCsv || '', cleanUrl)) return;
+        } catch(_){}
+      }
+      if(typeof window.LoggerNativeBridge.openExternalUrl === 'function'){
+        try {
+          if(window.LoggerNativeBridge.openExternalUrl(cleanUrl)) return;
+        } catch(_){}
+      }
+    } else if(typeof window.LoggerNativeBridge.openAppOrUrl === 'function'){
+      try {
+        if(window.LoggerNativeBridge.openAppOrUrl(packagesCsv || '', cleanUrl)) return;
+      } catch(_){}
+    }
   }
-  openExternalUrl(target.url);
+  openExternalUrl(cleanUrl);
+}
+
+async function openStreamingProvider(idx, btnEl){
+  const target = _activeDeepProviders && _activeDeepProviders[idx];
+  if(!target || !target.url || _ottProviderOpening) return;
+  const meta = _activeDeepProviderMeta;
+
+  // Synchronous path when already cached or unmapped service
+  const cached = (meta && meta.id && target.serviceKey) ? getClientOttLinksCache(meta.type, meta.id) : null;
+  if(cached && (cached.links?.[target.serviceKey] || cached.hasMotnData || !cached.motnConfigured)){
+    const cachedDirect = cached.links?.[target.serviceKey] || '';
+    launchStreamingTarget(target.packagesCsv, cachedDirect || target.url, Boolean(cachedDirect));
+    return;
+  }
+  if(!meta || !meta.id || !target.serviceKey){
+    launchStreamingTarget(target.packagesCsv, target.url, false);
+    return;
+  }
+
+  // On Web/PWA, claim the synchronous popup slot before awaiting network lookup so browsers never block it
+  let pendingWin = null;
+  if(!IS_NATIVE_APP){
+    try {
+      pendingWin = window.open('', '_blank');
+      if(pendingWin && pendingWin.document){
+        pendingWin.document.open();
+        pendingWin.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Opening ${escapeHtmlStr(target.name || 'stream')}...</title><style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#191C20;color:rgba(255,255,255,0.72);font:500 15px/1.4 Georgia,serif;letter-spacing:0.2px;}</style></head><body>Opening ${escapeHtmlStr(target.name || 'streaming page')}…</body></html>`);
+        pendingWin.document.close();
+      }
+    } catch(_){
+      pendingWin = null;
+    }
+  }
+
+  _ottProviderOpening = true;
+  if(btnEl && btnEl.classList) btnEl.classList.add('is-resolving');
+  try {
+    const resolved = await fetchDeepStreamingLinks(meta, target.serviceKey, 'full');
+    const directUrl = resolved?.links?.[target.serviceKey] || '';
+    const finalUrl = directUrl || target.url;
+    if(IS_NATIVE_APP){
+      launchStreamingTarget(target.packagesCsv, finalUrl, Boolean(directUrl));
+    } else if(pendingWin && !pendingWin.closed){
+      try {
+        pendingWin.location.replace(finalUrl);
+      } catch(_){
+        openExternalUrl(finalUrl);
+      }
+    } else {
+      const postWin = window.open(finalUrl, '_blank', 'noopener,noreferrer');
+      if(!postWin){
+        openExternalUrl(finalUrl);
+        if(typeof toast === 'function'){
+          toast(`Ready on ${target.name || 'stream'}`, 'link', 3200, {
+            label: 'Open',
+            onClick: () => openExternalUrl(finalUrl)
+          });
+        }
+      }
+    }
+  } finally {
+    _ottProviderOpening = false;
+    if(btnEl && btnEl.classList) btnEl.classList.remove('is-resolving');
+  }
 }
 window.openStreamingProvider = openStreamingProvider;
 
@@ -14545,7 +14745,11 @@ function countUniquePeakMedia(entries){
 
 function refreshStats(){
   const counts = getUniqueMediaCounts(DATA);
-  animCount('ct', counts.total);
+  const activeFilter = typeof filter === 'string' ? filter : 'all';
+  const filteredTotal = activeFilter === 'movie'
+    ? counts.movies
+    : (activeFilter === 'series' ? counts.series : (activeFilter === 'game' ? counts.games : counts.total));
+  animCount('ct', filteredTotal);
   animCount('cm', counts.movies);
   animCount('cs', counts.series);
   animCount('cg', counts.games);
@@ -14929,6 +15133,12 @@ function renderWatchlistCardHtml(item, targetIdx, relIdx = 0, hideSep = false){
   } else {
     subMeta = item.genre || '';
   }
+  const nextEp = !isColl ? getWatchlistNextEpisodeInfo(item) : null;
+  if(nextEp && nextEp.episodeNumber > 0){
+    const epDateTxt = formatWatchDateCompact(nextEp.airDate);
+    const epPrefix = epDateTxt ? `Ep ${nextEp.episodeNumber} · ${epDateTxt}` : `Ep ${nextEp.episodeNumber}`;
+    subMeta = subMeta ? `${epPrefix} · ${subMeta}` : epPrefix;
+  }
   if(item.watchDate){
     const fmtPlan = formatWatchDateCompact(item.watchDate);
     if(fmtPlan) subMeta = subMeta ? `Planned ${fmtPlan} · ${subMeta}` : `Planned ${fmtPlan}`;
@@ -15004,10 +15214,22 @@ function renderWL(){
   const matchingAll = wl.filter(x => isWlTypeMatch(x.type, wlFilter));
   updateWlCounter(matchingAll.length, wlFilter);
 
-  // Released items matching current filter (exclude dated upcoming, releasing series & TBA upcoming)
+  // Released items matching current filter (keep releasing series visible on top of Watchlist as well as Upcoming)
   const released = matchingAll
-    .filter(x => !isUpcomingOrTbaWatchlistItem(x))
-    .sort((a, b) => (b?.isReleasingSeries ? 1 : 0) - (a?.isReleasingSeries ? 1 : 0));
+    .filter(x => !isUpcomingOrTbaWatchlistItem(x) || Boolean(getWatchlistNextEpisodeInfo(x, today)))
+    .sort((a, b) => {
+      const aEp = getWatchlistNextEpisodeInfo(a, today);
+      const bEp = getWatchlistNextEpisodeInfo(b, today);
+      const aRel = aEp ? 1 : 0;
+      const bRel = bEp ? 1 : 0;
+      if(aRel !== bRel) return bRel - aRel;
+      if(aRel && bRel){
+        const aTs = parseLocalDateYmd(aEp.airDate)?.getTime() || 0;
+        const bTs = parseLocalDateYmd(bEp.airDate)?.getTime() || 0;
+        if(aTs !== bTs) return aTs - bTs;
+      }
+      return 0;
+    });
 
   if(!released.length){
     if(!wl.length){
@@ -15309,15 +15531,18 @@ function undoWatchlistRemoval(item, originalIdx){
   }
 
   const isUpcoming = isUpcomingOrTbaWatchlistItem(item);
+  const isReleasingSeries = Boolean(getWatchlistNextEpisodeInfo(item));
   if(isUpcoming){
     renderUpcoming();
   }
   syncAndroidNativeReminders();
   if(document.getElementById('page-calendar')?.classList.contains('on')) renderCalendar();
 
-  // Restore into DOM smoothly if on watchlist view and item is released
+  // Restore into DOM smoothly if on watchlist view and visible in #wl-list
   const container = document.getElementById('wl-list');
-  if(container && !isUpcoming){
+  if(isReleasingSeries){
+    renderWL();
+  } else if(container && !isUpcoming){
     const emptyEl = container.querySelector('.empty');
     if(emptyEl) emptyEl.remove();
 
@@ -18416,7 +18641,15 @@ let _lastModalNonInputTouchMs = 0;
 let _lastStickyKeepTouchMs = 0;
 let _lastProgrammaticImeHideMs = 0;
 let _modalReviewKeyboardLocked = false;
-const _MODAL_ALLOW_BLUR_SELECTOR = '#searchInp, #dateInp, #dateBtn, #fsDateRow, #dateRow, #fStatus, select, #selClear, #modalCloseBtn, #cancelBtn, #saveBtn, #deleteEntryBtn, #modalDeleteBtn, #shareBtn, #confirmOverlay';
+let _statusFocusRetryTimer = null;
+const _MODAL_ALLOW_BLUR_SELECTOR = '#searchInp, #dateInp, #dateBtn, #fsDateRow, #dateRow, #statusField, #fStatus, select, #selClear, #modalCloseBtn, #cancelBtn, #saveBtn, #deleteEntryBtn, #modalDeleteBtn, #shareBtn, #confirmOverlay';
+
+function clearStatusFocusRetry(){
+  if(_statusFocusRetryTimer){
+    clearTimeout(_statusFocusRetryTimer);
+    _statusFocusRetryTimer = null;
+  }
+}
 
 function isModalNotesVisible(){
   const notesEl = document.getElementById('fNotes');
@@ -18655,7 +18888,7 @@ function triggerNotesFocus(focusRetry){
     const target = ev.target;
     if(!target || typeof target.closest !== 'function') return;
     if(target.closest(_MODAL_ALLOW_BLUR_SELECTOR)) return;
-    if(target.closest('#ratingBar, #favBtn, #modalWlBtn, #notesField, .season-pill')){
+    if(target.closest('#ratingBar, #favBtn, #modalWlBtn, #notesField, .season-btn, .season-pill')){
       if(document.activeElement !== notesEl) triggerNotesFocus(false);
     }
   }, { capture: false, passive: true });
@@ -18720,7 +18953,54 @@ function setStatusOpts(val){
   }
   updateStatusDependentFields();
 }
-document.getElementById('fStatus').addEventListener('change', updateStatusDependentFields);
+function syncModalReviewKeyboardState({ focusIfShown = false, allowDismiss = true } = {}){
+  clearStatusFocusRetry();
+  if(!isOverlayVisible('overlay', 'class')) return;
+  const notesEl = document.getElementById('fNotes');
+  if(isModalNotesVisible()){
+    if(focusIfShown || _modalReviewKeyboardLocked){
+      try {
+        const statusEl = document.getElementById('fStatus');
+        if(statusEl && document.activeElement === statusEl) statusEl.blur();
+      } catch(_){}
+      const now = performance.now();
+      _vvShrunkForFocus = false;
+      _lastStickyKeepTouchMs = now;
+      _lastModalNonInputTouchMs = now;
+      triggerNotesFocus(false);
+      requestAnimationFrame(() => triggerNotesFocus(true));
+      if(focusIfShown){
+        _statusFocusRetryTimer = setTimeout(() => {
+          _statusFocusRetryTimer = null;
+          if(!isOverlayVisible('overlay', 'class') || !isModalNotesVisible() || !_modalReviewKeyboardLocked) return;
+          const active = document.activeElement;
+          if(active && typeof active.matches === 'function' && active.matches('#searchInp, #dateInp')) return;
+          if(active === notesEl) return;
+          try {
+            const statusEl = document.getElementById('fStatus');
+            if(statusEl && active === statusEl) statusEl.blur();
+          } catch(_){}
+          triggerNotesFocus(false);
+        }, 90);
+      }
+    }
+  } else {
+    _modalReviewKeyboardLocked = false;
+    clearStatusFocusRetry();
+    if(allowDismiss){
+      const active = document.activeElement;
+      const inSearchOrDate = !!(active && typeof active.matches === 'function' && active.matches('#searchInp, #dateInp'));
+      if(!inSearchOrDate){
+        dismissKeyboardUnified(document.getElementById('diarySearchOverlay'));
+        dismissKeyboardUnified(overlay);
+      }
+    }
+  }
+}
+document.getElementById('fStatus').addEventListener('change', () => {
+  updateStatusDependentFields();
+  syncModalReviewKeyboardState({ focusIfShown: true, allowDismiss: true });
+});
 
 function updateFsStatusDockLabel(statusVal, isRewatch){
   const lbl = document.getElementById('fsStatusDockLabel');
@@ -18789,6 +19069,17 @@ function updateStatusDependentFields(){
     if(!hideRatingAndReview) requestAnimationFrame(() => updateSlider(mRating, true));
   }
   if(notesField) notesField.style.display = hideRatingAndReview ? 'none' : (isFullscreen ? 'flex' : 'block');
+  if(hideRatingAndReview){
+    _modalReviewKeyboardLocked = false;
+    clearStatusFocusRetry();
+    if(isOverlayVisible('overlay', 'class')){
+      const active = document.activeElement;
+      const inSearchOrDate = !!(active && typeof active.matches === 'function' && active.matches('#searchInp, #dateInp'));
+      if(!inSearchOrDate){
+        dismissKeyboardUnified(overlay);
+      }
+    }
+  }
   updateModalWlButtonState();
 }
 
@@ -18889,10 +19180,16 @@ function renderSeasonPicker(selectedSeason){
 
   picker.querySelectorAll('.season-btn').forEach(btn=>{
     btn.addEventListener('click',()=>{
+      const wasNotesVisible = isModalNotesVisible();
       const s=+btn.dataset.s;
       mLastSeason = (s === mLastSeason) ? 0 : s;
       renderSeasonPicker(mLastSeason);
       updateStatusDependentFields();
+      const nowNotesVisible = isModalNotesVisible();
+      syncModalReviewKeyboardState({
+        focusIfShown: (!wasNotesVisible && nowNotesVisible) || _modalReviewKeyboardLocked,
+        allowDismiss: true
+      });
     });
   });
 
@@ -19111,7 +19408,10 @@ function getModalFabGeometry(){
 
 function openModal(entry,prefill){
   if(_searchFocusTimer){ clearTimeout(_searchFocusTimer); _searchFocusTimer = null; }
+  clearStatusFocusRetry();
+  _modalReviewKeyboardLocked = false;
   _lastModalNonInputTouchMs = 0;
+  _lastStickyKeepTouchMs = 0;
   _lastProgrammaticImeHideMs = 0;
   cancelModalMorphAnims(true);
 
@@ -19203,10 +19503,15 @@ function openModal(entry,prefill){
   updateSlider(mRating, true);
 
   if(!entry && !prefill && searchInp){
+    _modalReviewKeyboardLocked = false;
     triggerSearchFocus();
-  } else {
+  } else if(isModalNotesVisible()){
     triggerNotesFocus(false);
     requestAnimationFrame(() => triggerNotesFocus(true));
+  } else {
+    _modalReviewKeyboardLocked = false;
+    dismissKeyboardUnified(document.getElementById('diarySearchOverlay'));
+    dismissKeyboardUnified(overlay);
   }
 
   if(canMorph){
@@ -19263,7 +19568,9 @@ function openModal(entry,prefill){
 }
 
 function closeModal(){
+  clearStatusFocusRetry();
   _modalReviewKeyboardLocked = false;
+  _lastStickyKeepTouchMs = 0;
   wlLogIdx = -1;
   closeDD();
   closeTypeDropdown();
@@ -19399,6 +19706,8 @@ document.getElementById('confirmDeleteBtn')?.addEventListener('click', async () 
 
 // Save
 document.getElementById('saveBtn').addEventListener('click',async()=>{
+  clearStatusFocusRetry();
+  _modalReviewKeyboardLocked = false;
   const title=(mTitle||searchInp.value).trim();
   if(!title){searchInp.style.boxShadow='0 0 0 2px var(--red)';setTimeout(()=>searchInp.style.boxShadow='',900);searchInp.focus({ preventScroll: true });return;}
   const statusVal = document.getElementById('fStatus').value;
@@ -20862,36 +21171,35 @@ function renderUpcoming(){
     const rel = !isTba ? parseLocalDateYmd(effDateStr) : null;
     const days = rel ? Math.max(0, Math.round((rel.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))) : 0;
     const numDisplay = isTba ? 'TBA' : (days===1?'1':String(days));
-    let lblDisplay = '';
-    if(nextEp && nextEp.episodeNumber > 0 && !isTba){
-      const epTag = `EP ${nextEp.episodeNumber}`;
-      lblDisplay = days===1 ? `${epTag} · day away` : (days===0 ? `${epTag} · today` : `${epTag} · days away`);
-    } else {
-      lblDisplay = isTba ? 'date pending' : (days===1?'day away':days===0?'today':'days away');
-    }
+    const lblDisplay = isTba ? 'date pending' : (days===1?'day away':days===0?'today':'days away');
     const relDateText = (!isTba && effDateStr) ? formatReleaseDateShort(effDateStr) : '';
     const relDateHtml = relDateText ? `<div class="upcoming-rel-date">${escapeHtmlStr(relDateText)}</div>` : '';
-    const displayTitle = getWatchlistDisplayTitle(item);
+    let displayTitle = getWatchlistDisplayTitle(item);
+    let upcomingTitleHtml = escapeHtmlStr(displayTitle);
+    if(nextEp && nextEp.episodeNumber > 0 && !isTba){
+      const epSeason = getWatchlistSeason(item) || Number(item.trackedSeason || 0);
+      const epTag = epSeason > 0 ? `S${epSeason} Ep ${nextEp.episodeNumber}` : `Ep ${nextEp.episodeNumber}`;
+      displayTitle = `${item.title || ''} ${epTag}`.trim();
+      upcomingTitleHtml = `${escapeHtmlStr(item.title || '')} <span style="white-space:nowrap">${escapeHtmlStr(epTag)}</span>`;
+    }
     const poster = renderPosterHtml(item.poster, displayTitle, item.type, 'upcoming-poster', 'upcoming-poster-ph');
     const blurPoster = item.poster
       ? `<div class="upcoming-poster-blur-wrap" aria-hidden="true"><img class="upcoming-poster-blur" src="${escapeHtmlStr(item.poster)}" loading="lazy" alt="" onerror="this.parentElement.remove()"></div>`
       : '';
     const typeIconHtml = `<span class="upcoming-type-ico" aria-hidden="true">${getMediaSvgIcon(item.type)}</span>`;
-    const genre = item.genre?`<div class="upcoming-genre">${item.genre.split(',')[0]}</div>`:'';
     return `<div class="upcoming-card ${item.type}${isTba ? ' is-tba' : ''}" style="cursor:pointer" onclick="openWatchlistItem('${encodeURIComponent(itemUid)}', event)">
       <div class="upcoming-poster-wrap">
         ${poster}
         ${blurPoster}
       </div>
       <div class="upcoming-body">
-        <div class="upcoming-title">${displayTitle}</div>
+        <div class="upcoming-title">${upcomingTitleHtml}</div>
         <div class="upcoming-counter-row">
           <div class="upcoming-countdown-num">${numDisplay}</div>
           ${typeIconHtml}
         </div>
         <div class="upcoming-countdown-lbl">${lblDisplay}</div>
         ${relDateHtml}
-        ${genre}
       </div>
     </div>`;
   }).join('');
@@ -24208,7 +24516,6 @@ window.selectPriorityLogItem = selectPriorityLogItem;
 
 function selectUniversalSearchResult(itemDataStrOrIndex, opts = {}){
   const isLogMode = (_diarySearchMode === 'log');
-  closeDiarySearch({ skipKeyboardDismiss: isLogMode });
   try {
     let item = null;
     let rank = null;
@@ -24220,7 +24527,11 @@ function selectUniversalSearchResult(itemDataStrOrIndex, opts = {}){
     } else {
       item = itemDataStrOrIndex;
     }
-    if(!item) return;
+    if(!item){
+      closeDiarySearch();
+      return;
+    }
+    closeDiarySearch({ skipKeyboardDismiss: isLogMode });
     const activeQueryLower = (_lastSearchQuery || '').trim().toLowerCase();
     if(!opts?.skipHistory && (!activeQueryLower || _savedQueryThisSearch !== activeQueryLower || item.kind === 'media')){
       pushSearchHistoryItem(item);
@@ -24261,6 +24572,7 @@ function selectUniversalSearchResult(itemDataStrOrIndex, opts = {}){
     const matchingLogged = findMatchingLoggedEntry(item, null);
     openDeepCard(matchingLogged || item);
   } catch(e){
+    if(isLogMode) dismissKeyboardUnified(document.getElementById('diarySearchOverlay'));
     console.error('Failed to open search result:', e);
   }
 }
@@ -24589,9 +24901,9 @@ async function openDeepCard(mediaItem){
     : `${mediaType}:${(mediaItem.title||'').toLowerCase().trim()}:${mediaItem.year||''}:${extractMediaImageKey(mediaItem.poster, mediaType)}`;
   if(DEEP_CACHE.has(cacheKey)){
     const cachedData = DEEP_CACHE.get(cacheKey);
-    renderDeepCard(cachedData, mediaItem);
     if(skeletonContainer) skeletonContainer.style.display = 'none';
     if(contentContainer) contentContainer.style.display = 'block';
+    renderDeepCard(cachedData, mediaItem);
     return;
   }
 
@@ -24604,9 +24916,9 @@ async function openDeepCard(mediaItem){
       if(resolvedId) DEEP_CACHE.set(`${mediaType}:id:${resolvedId}`, deepData);
       // Only render if modal is still open for this item
       if(_activeDeepItem && _activeDeepItem.title === mediaItem.title){
-        renderDeepCard(deepData, mediaItem);
         if(skeletonContainer) skeletonContainer.style.display = 'none';
         if(contentContainer) contentContainer.style.display = 'block';
+        renderDeepCard(deepData, mediaItem);
       }
     } else {
       if(skeletonContainer) skeletonContainer.style.display = 'none';
@@ -24983,18 +25295,24 @@ function renderDeepCard(data, initialItem){
   const overviewText = document.getElementById('deepOverviewText');
   const storylineText = document.getElementById('deepStorylineText');
   const rawOverview = data.overview || data.description_raw || data.summary || initialItem.notes || '';
+  const cleanSummary = rawOverview.trim();
+  const cleanStoryline = (data.storyline && data.storyline.trim() && data.storyline.trim() !== cleanSummary)
+    ? data.storyline.trim()
+    : '';
 
-  if(rawOverview.trim()){
-    overviewText.textContent = rawOverview.trim();
+  if(cleanSummary || cleanStoryline){
+    if(cleanSummary && cleanStoryline){
+      overviewText.innerHTML = `${escapeHtmlStr(cleanSummary)} <span class="deep-overview-storyline"><span class="deep-overview-storyline-lbl">Storyline:</span> ${escapeHtmlStr(cleanStoryline)}</span>`;
+    } else {
+      overviewText.textContent = cleanSummary || cleanStoryline;
+    }
     overviewSec.style.display = 'block';
   } else {
+    overviewText.textContent = '';
     overviewSec.style.display = 'none';
   }
-
-  if(data.storyline && data.storyline.trim() && data.storyline.trim() !== rawOverview.trim()){
-    storylineText.textContent = `Storyline: ${data.storyline.trim()}`;
-    storylineText.style.display = 'block';
-  } else {
+  if(storylineText){
+    storylineText.textContent = '';
     storylineText.style.display = 'none';
   }
 
@@ -25389,8 +25707,9 @@ function renderDeepCard(data, initialItem){
     mediaSec.style.display = 'none';
   }
 
-  // 10. WHERE TO WATCH (TMDB PROVIDERS — CLICKABLE APP/BROWSER LAUNCH)
+  // 10. WHERE TO WATCH (TMDB PROVIDERS — CLICKABLE APP/BROWSER LAUNCH + DIRECT DEEP LINKS)
   _activeDeepProviders = [];
+  _activeDeepProviderMeta = null;
   const providersSec = document.getElementById('deepProvidersSec');
   const providersWrap = document.getElementById('deepProvidersWrap');
   const wpObj = data['watch/providers'] || data.watch_providers || data.providers;
@@ -25401,6 +25720,12 @@ function renderDeepCard(data, initialItem){
     const hasStreamOpts = !!(userCountry && ((userCountry.flatrate && userCountry.flatrate.length) || (userCountry.free && userCountry.free.length) || (userCountry.ads && userCountry.ads.length)));
 
     if(hasStreamOpts){
+      _activeDeepProviderMeta = {
+        type: type === 'series' ? 'tv' : 'movie',
+        id: String(validMediaId(data.id) || validMediaId(initialItem?.tmdbId) || ''),
+        imdbId: String(data.imdb_id || data.external_ids?.imdb_id || '').trim(),
+        title: String(mainTitle || '').trim()
+      };
       const watchPageLink = userCountry.link || '';
       const renderProviderList = (arr) => arr.map(p => {
         if(!p || !p.logo_path) return '';
@@ -25408,7 +25733,7 @@ function renderDeepCard(data, initialItem){
         const pIdx = _activeDeepProviders.length;
         _activeDeepProviders.push(target);
         const safeName = escapeHtmlStr(p.provider_name || 'Streaming service');
-        return `<button type="button" class="deep-provider-btn" onclick="openStreamingProvider(${pIdx})" title="Open ${safeName}" aria-label="Open ${safeName}"><img class="deep-provider-logo" src="https://image.tmdb.org/t/p/w92${p.logo_path}" alt="${safeName}"></button>`;
+        return `<button type="button" class="deep-provider-btn" onclick="openStreamingProvider(${pIdx}, this)" title="Open ${safeName}" aria-label="Open ${safeName}"><img class="deep-provider-logo" src="https://image.tmdb.org/t/p/w92${p.logo_path}" alt="${safeName}"></button>`;
       }).join('');
 
       let pGroupsHtml = '';
@@ -25444,6 +25769,9 @@ function renderDeepCard(data, initialItem){
       }
       providersWrap.innerHTML = pGroupsHtml;
       providersSec.style.display = 'block';
+      if(_activeDeepProviderMeta.id && !getClientOttLinksCache(_activeDeepProviderMeta.type, _activeDeepProviderMeta.id)){
+        fetchDeepStreamingLinks(_activeDeepProviderMeta, '', 'free');
+      }
     } else {
       providersSec.style.display = 'none';
     }
@@ -25540,6 +25868,8 @@ function renderDeepCardFallback(item){
   }
   document.getElementById('deepTitle').textContent = item.title;
   document.getElementById('deepOverviewText').textContent = item.notes || 'No extended overview available for this entry.';
+  const fbStory = document.getElementById('deepStorylineText');
+  if(fbStory){ fbStory.textContent = ''; fbStory.style.display = 'none'; }
   document.getElementById('deepOverviewSec').style.display = 'block';
 
   // Single Age Rating chip (below title)
@@ -26309,7 +26639,7 @@ function openHeroTrailerExternal(){
 }
 window.openHeroTrailerExternal = openHeroTrailerExternal;
 
-function syncDeepOverviewState(){
+function syncDeepOverviewState(retryCount = 0){
   const el = document.getElementById('deepOverviewText');
   if(!el) return;
   el.classList.add('is-clamped');
@@ -26321,7 +26651,12 @@ function syncDeepOverviewState(){
   requestAnimationFrame(() => {
     const ovSec = document.getElementById('deepOverviewSec');
     const overlayEl = document.getElementById('deepOverlay');
-    if(!ovSec || ovSec.style.display === 'none' || !overlayEl?.classList.contains('show')) return;
+    if(!overlayEl || overlayEl.style.display === 'none') return;
+    if(!overlayEl.classList.contains('show')){
+      if(retryCount < 4) syncDeepOverviewState(retryCount + 1);
+      return;
+    }
+    if(!ovSec || ovSec.style.display === 'none') return;
     if(el.scrollHeight > el.clientHeight + 2){
       el.classList.add('is-expandable');
       el.setAttribute('role', 'button');

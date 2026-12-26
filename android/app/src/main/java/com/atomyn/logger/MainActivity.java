@@ -659,6 +659,59 @@ public class MainActivity extends BridgeActivity {
                     }
 
                     @JavascriptInterface
+                    public boolean openDeepLinkOrApp(String packageName, String deepUrl) {
+                        final String rawPkgs = (packageName == null) ? "" : packageName.trim();
+                        final String url = (deepUrl == null) ? "" : deepUrl.trim();
+                        final boolean validUrl = url.startsWith("https://") || url.startsWith("http://");
+                        if (!validUrl && rawPkgs.isEmpty()) {
+                            return false;
+                        }
+                        final String[] pkgList = rawPkgs.isEmpty() ? new String[0] : rawPkgs.split(",");
+                        runOnUiThread(() -> {
+                            if (validUrl) {
+                                final Uri uri = Uri.parse(url);
+                                for (String rawPkg : pkgList) {
+                                    String pkg = rawPkg == null ? "" : rawPkg.trim();
+                                    if (pkg.isEmpty()) {
+                                        continue;
+                                    }
+                                    try {
+                                        Intent appDeepIntent = new Intent(Intent.ACTION_VIEW, uri);
+                                        appDeepIntent.setPackage(pkg);
+                                        appDeepIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                        startActivity(appDeepIntent);
+                                        return;
+                                    } catch (Throwable ignored) {
+                                    }
+                                }
+                                try {
+                                    Intent webOrAppIntent = new Intent(Intent.ACTION_VIEW, uri);
+                                    webOrAppIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    startActivity(webOrAppIntent);
+                                    return;
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                            for (String rawPkg : pkgList) {
+                                String pkg = rawPkg == null ? "" : rawPkg.trim();
+                                if (pkg.isEmpty()) {
+                                    continue;
+                                }
+                                try {
+                                    Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
+                                    if (launchIntent != null) {
+                                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                        startActivity(launchIntent);
+                                        return;
+                                    }
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                        });
+                        return true;
+                    }
+
+                    @JavascriptInterface
                     public boolean openGoogleSearch(String query) {
                         final String trimmed = (query == null) ? "" : query.trim();
                         if (trimmed.isEmpty()) {

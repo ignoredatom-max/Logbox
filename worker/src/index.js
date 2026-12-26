@@ -14,6 +14,30 @@ import {
   isMainPlayableGame as engineIsMainPlayableGame,
   normalizeExternalApiResult,
 } from './search-engine.js';
+import { resolveStreamingLinks } from './streaming-links.js';
+
+const _workerOttMemCache = new Map();
+
+function readWorkerOttMem(key) {
+  const entry = _workerOttMemCache.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt && Date.now() > entry.expiresAt) {
+    _workerOttMemCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function writeWorkerOttMem(key, value, ttlSec) {
+  if (_workerOttMemCache.size >= 250) {
+    const firstKey = _workerOttMemCache.keys().next().value;
+    if (firstKey) _workerOttMemCache.delete(firstKey);
+  }
+  _workerOttMemCache.set(key, {
+    value,
+    expiresAt: Date.now() + (Math.max(60, Number(ttlSec) || 3600) * 1000),
+  });
+}
 
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/ignoredatom-max\.github\.io$/,
@@ -514,12 +538,68 @@ export default {
             '/api/tv/:id/season/:season',
             '/api/person/:id',
             '/api/game/:id',
+            '/api/streaming-links?type=movie|tv&id=...&country=in',
             '/api/image?path=...',
           ],
         },
         200,
         corsHeaders
       );
+    }
+
+    // 0b. Streaming Direct-Link Resolver (Movie of the Night KV-cached + Wikidata/iTunes free fallback)
+    if (pathname === '/api/streaming-links') {
+      const type = (searchParams.get('type') || 'movie').trim().toLowerCase();
+      const id = (searchParams.get('id') || '').trim();
+      const imdbId = (searchParams.get('imdb_id') || searchParams.get('imdbId') || '').trim();
+      const title = (searchParams.get('title') || '').trim();
+      const country = (searchParams.get('country') || 'in').trim().toLowerCase();
+      const service = (searchParams.get('service') || '').trim().toLowerCase();
+      const mode = (searchParams.get('mode') || 'full').trim().toLowerCase();
+
+      if (!/^\d+$/.test(id)) {
+        return errorResponse('Missing or invalid numeric TMDB "id" parameter', 400, corsHeaders);
+      }
+
+      const result = await resolveStreamingLinks({
+        type,
+        id,
+        imdbId,
+        title,
+        country,
+        service,
+        mode,
+        keys: {
+          motnApiKey: env.MOTN_API_KEY || '',
+          rapidApiKey: env.RAPIDAPI_KEY || '',
+        },
+        cacheGet: async (k) => {
+          const memHit = readWorkerOttMem(k);
+          if (memHit) return memHit;
+          if (!env.SEARCH_INDEX) return null;
+          const kvVal = await env.SEARCH_INDEX.get(k, 'json');
+          if (kvVal) writeWorkerOttMem(k, kvVal, 3600);
+          return kvVal;
+        },
+        cacheSet: async (k, val, ttlSec) => {
+          writeWorkerOttMem(k, val, Math.min(ttlSec, 3600));
+          if (env.SEARCH_INDEX) {
+            await env.SEARCH_INDEX.put(k, JSON.stringify(val), { expirationTtl: Math.max(60, ttlSec) });
+          }
+        },
+      });
+
+      const cacheHeader = result.motnQuotaLimited
+        ? 'no-store'
+        : (result.hasMotnData ? 'public, max-age=3600, s-maxage=86400' : 'public, max-age=1800, s-maxage=3600');
+      return new Response(JSON.stringify(result), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': cacheHeader,
+          ...corsHeaders,
+        },
+      });
     }
 
     try {

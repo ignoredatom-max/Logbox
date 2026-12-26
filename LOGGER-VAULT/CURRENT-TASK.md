@@ -2,23 +2,28 @@
 
 > **Tag**: `#task` `#handoff`
 > **Last Updated**: December 2026
-> **Current Production Version**: **`Logbox v2.2.30` (`versionCode 39`)**
+> **Current Production Version**: **`Logbox v2.2.31` (`versionCode 40`)**
 > **Related Notes**: [[HOME]], [[AI-START-HERE]], [[CURRENT-STATE]], [[CHANGELOG]], [[How to Release Changes]]
 
 ---
 
 ## 1. Current Baseline Status
-All planned work for **`Logbox v2.2.30` (`versionCode 39`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
-- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, `/api/tv/:id/season/:season` (episode air-date schedules), and allowlisted `?url=` image proxy support.
-- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2230`.
-- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.30.apk`, `versionCode 39`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
-- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.30` Series Episode Timeline shelf, ongoing Watchlist top retention + automatic next-episode rollover counters, subtle faint card release dates, and sticky modal review keyboard guard.
+All planned work for **`Logbox v2.2.31` (`versionCode 40`)** is **deployed across Web PWA (`main`), Cloudflare Worker, and Android APK**:
+- **Cloudflare Worker (`logger-proxy.ignoredatom.workers.dev`)**: Live with daily catalog + 2-layer fuzzy/phonetic search engine (`worker/src/search-engine.js`), KV index (`SEARCH_INDEX`), `/api/person/:id`, `/api/tv/:id/season/:season`, `/api/streaming-links` (KV-cached Movie of the Night v4 + keyless Wikidata/Apple iTunes India fallback in `worker/src/streaming-links.js`), and allowlisted `?url=` image proxy support.
+- **Web PWA (`main`)**: Deployed to `https://ignoredatom-max.github.io/Logbox/` with Service Worker `logbox-cache-v2231`.
+- **Android APK (`com.atomyn.logger`)**: Signed Release APK (`Logbox-v2.2.31.apk`, `versionCode 40`) published on [GitHub Releases](https://github.com/ignoredatom-max/Logbox/releases/latest) and indexed in the signed F-Droid repo at `https://ignoredatom-max.github.io/Logbox/fdroid/repo/index-v2.json`.
+- **Obsidian Knowledge Base (`LOGGER-VAULT/`)**: Synchronized with `v2.2.31` hybrid OTT streaming links, Android deep-link bridge (`openDeepLinkOrApp`), Watchlist top-pinning & EP Upcoming cards, Game 3-line overview clamping, modal review keyboard fix, and filter-aware Diary header counter.
 
 There are **zero open half-finished code tasks** in the working tree.
 
 ---
 
-## 2. Key Changes Inside Current Baseline (`v2.2.30`)
+## 2. Key Changes Inside Current Baseline (`v2.2.31`)
+1. **Hybrid Direct OTT Streaming Links & Android Deep-Link Bridge (`worker/src/streaming-links.js`, `worker/src/index.js`, `server.js`, `index.html`, `MainActivity.java`)**: Added `/api/streaming-links` with `mode=free` card-open warm-up (KV/disk cache check + keyless Wikidata SPARQL & Apple iTunes India lookup, spending zero MOTN quota on view) and `mode=full` on-tap resolution (supporting optional `MOTN_API_KEY` / `RAPIDAPI_KEY` cached 21 days in KV), falling back gracefully to OTT homepages and routing direct URLs through `LoggerNativeBridge.openDeepLinkOrApp()` inside installed Android OTT apps.
+2. **Watchlist Top-Pinning & Upcoming Episode Card Cleanup (`index.html`)**: Kept actively releasing TV series visible at index `0` of `#wl-list` as well as inside chronologically sorted `#upcomingGrid`, formatted series Upcoming card titles as `<Series> S<n> Ep <n>`, simplified the countdown subtitle to `days away`, and removed `.upcoming-genre` tags from Upcoming cards.
+3. **Game Logging Keyboard Fix, 3-Line Game Overview & Filter Header Counter (`index.html`)**: Fixed `openModal()`, `closeModal()`, `selectUniversalSearchResult()`, and `syncModalReviewKeyboardState()` so Started/Replayed/Rewatched entries dismiss prior search keyboards cleanly while review-enabled statuses focus `#fNotes`; merged Game `storyline` inline into `#deepOverviewText` (`.deep-overview-storyline`) for 3-line inline clamp/expand parity; and updated `refreshStats()` so `#ct` shows the active `Film`/`Series`/`Game` filter count cleanly.
+
+### Previous (`v2.2.30` Baseline Highlights)
 1. **Series Episode Timeline & Worker Endpoint (`worker/src/index.js`, `server.js`, `index.html`)**: Added `/api/tv/:id/season/:season` endpoint + local proxy fallback and `#deepEpisodesSec` directly below `#deepCastSec` with season selector pills, vertical timeline rail (`E1`..`Season Finale`), countdown/runtime badges, and chevron expand/collapse.
 2. **Ongoing Series Watchlist Retention, Episode Counters & Faint Release Dates (`index.html`)**: Added `getWatchlistNextEpisodeInfo()`, `getEffectiveUpcomingDate()`, `syncSeriesItemEpisodeMeta()`, and `SEASON_EPISODES_CACHE` so releasing TV series stay in `#upcomingSection` at the top of Watchlist with an `EP N · days away` counter that auto-advances episode-by-episode until the final episode of the season airs, accompanied by `.upcoming-rel-date` above `.upcoming-genre`, plus Calendar & notification integration.
 3. **Sticky Review Keyboard & Cursor Guard (`index.html`)**: Added `_modalReviewKeyboardLocked`, `initOverlayStickyKeyboard()` (`mousedown.preventDefault()`, `#fNotes` blur/touch restoration, non-closing fullscreen modal backdrop), and Back-only unlock in `window.__onNativeImeHidden` & `visualViewport.resize` so Rating, Like, and modal control taps keep focus & keyboard pinned in `#fNotes`.
